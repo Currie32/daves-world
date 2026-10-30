@@ -102,5 +102,13 @@
     "emoji": "🗺️",
     "route": "/sites-and-bites",
     "comingSoon": false
+  },
+  {
+    "id": "science",
+    "title": "Science",
+    "description": "An interactive, visual map of biology and medicine, starting from dementia.",
+    "emoji": "🧬",
+    "route": "/science",
+    "comingSoon": false
   }
 ]

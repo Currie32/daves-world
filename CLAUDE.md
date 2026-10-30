@@ -37,6 +37,7 @@ firestore.rules      # Firestore security rules
 | `/better-spotify` | BetterSpotify.jsx | Spotify podcasts: continue listening, latest episodes (14 days), followed shows by latest release, embedding-based recommendations; Music tab: song recs grouped by genre from last-3-months listening (kids' music excluded) and the Playlist sub-tab (20 auto-picked new songs: unheard songs by your most-listened artists plus a few new artists, `buildPlaylist` in `lib/musicRecs.js`; `/playlist-generator` redirects there); hearts save/remove songs in your Spotify Liked Songs; episode rows show a one-line description preview with Show more; in-page player with play queue (`lib/useSpotifyWebPlayer.js`); podcast episodes play from the show's public RSS feed when found (`lib/podcastFeed.js`), with playback speed and lock-screen controls, else through Spotify |
 | `/city-walk-planner` | CityWalkPlanner.jsx | Optimized walking/transit route builder with Google Maps export |
 | `/sites-and-bites` | SitesAndBites.jsx | Curated must-see guide per destination (eat/drink/cafes/museums/attractions/outdoors) with area overview and area-coloured Leaflet map; admin generates via Claude (areas, then parallel per-category calls, verified with Places and streamed live into Firestore), everyone can view; Must-see needs Claude's pick plus high Google rating, Kid-friendly filter |
+| `/science`, `/science/:conceptId` | Science.jsx | Learn biology/medicine, starting from dementia. Default view: 3D explorer (`components/science/explorer/`) that dives body → brain → hippocampus → CA1 tissue → neuron → synapse/axon → protein / chromosome → DNA (`data/science/levels.js`, scenes in `explorer/scenes/`, `?level=` in URL); Braak/Thal overlays on a real brain. Second tab: concept map. Topic pages (`data/science/concepts.js`) have interactive visuals (`components/science/visuals/`) and numbered citations (`data/science/sources.js`, DOIs verified via Crossref) |
 
 ## Design System
 
@@ -88,6 +89,10 @@ firestore.rules      # Firestore security rules
 - **Google Routes API**: Server-side walking/transit directions with waypoint optimization (`walk_directions` Cloud Function, City Walk Planner) — must be enabled both as a GCP project API and in the Maps API key's own API restrictions
 - **Claude API**: Sites and Bites guide generation (`generate_destination`, streamed JSON Lines)
 - **Places API (New) Text Search**: verifies and geolocates Sites and Bites places (Enterprise tier fields)
+- **BodyParts3D** (DBCLS, CC BY-SA 2.1 JP): body and brain meshes for the Science explorer, converted to meshopt GLBs in `frontend/public/science/models/` (credit shown in the explorer)
+- **NeuroMorpho.Org**: human CA1 pyramidal neuron reconstruction (`public/science/neurons/ca1-human.json`)
+- **RCSB Protein Data Bank**: protein structures fetched at runtime (Science topic pages via 3Dmol.js; explorer renders its own backbone)
+- **Ensembl REST**: chromosome bands and APP/MAPT coding starts, baked into `data/science/genome.js`
 - **Places API (New) Nearby Search**: Server-side POI discovery by category (`nearby_places` Cloud Function, City Walk Planner)
 
 ## Commands
