@@ -1,0 +1,10 @@
+[package]
+name = "circulation"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "Lumped-parameter cardiovascular model built from components"
+
+[dependencies]
+units = { path = "../units" }
+solver = { path = "../solver" }

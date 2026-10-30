@@ -16,6 +16,7 @@ frontend/
     App.jsx          # Router setup (BrowserRouter + Layout wrapper)
 functions/           # Python Cloud Functions (recipe scraper)
 firestore.rules      # Firestore security rules
+science/             # Rust physiology engine (Cargo workspace; see science/README.md)
 ```
 
 ## Pages
@@ -103,7 +104,13 @@ cd frontend && npm run build    # Production build
 firebase deploy                 # Deploy everything (from project root)
 firebase deploy --only hosting  # Deploy just the frontend
 firebase deploy --only firestore:rules  # Deploy security rules
+cd science && cargo test --workspace --release   # Physiology engine tests (needs Xcode CLT)
+~/.juliaup/bin/julia science/reference/julia/smith2004_cellml.jl  # Regenerate Julia reference data
 ```
+
+## Physiology engine (`science/`)
+
+Long-term project: an interactive, physics-based, data-validated model of the human body (education first, research later), to become its own site. Rust engine compiled to WASM; React page on top. Rules (see `science/README.md`): every equation/parameter cited and DOI-verified; test-first; physics + independent-reference (Julia, generated mechanically from official CellML files by `reference/julia/cellml_to_julia.py`) + validation tests against published results and human data; tolerances fixed before results; misses are documented as known discrepancies (`#[ignore = "known discrepancy …"]`), never loosened. Work happens on the `human-body-model` branch.
 
 ## Spotify Dev Mode Limitations
 

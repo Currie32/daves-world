@@ -1,0 +1,67 @@
+# Physiology engine
+
+A physics-based, data-validated model of the human body, built from first
+principles. The engine is Rust (compiled to WebAssembly for the browser); the
+page that drives it lives in `frontend/`. The engine has no UI code, so it can
+move to its own site later.
+
+## Rules
+
+1. **Nothing unverified goes in.** Every equation and parameter cites a
+   peer-reviewed source (or a curated machine-readable model of one), and every
+   DOI is checked against Crossref before it is added.
+2. **Test first.** Each behaviour starts as a failing test.
+3. **Three layers of tests:**
+   - *Physics:* conservation laws, units, solver accuracy on problems with exact
+     answers (`crates/solver/tests`, `crates/units/tests`, `*/tests/physics.rs`).
+   - *Reference:* agreement with an independent solution of the official model
+     file (`reference/julia/`, compared in `*/tests/reference_*.rs`).
+   - *Validation:* agreement with published results and measured human data,
+     with the source and tolerance written next to each check
+     (`*/tests/published_results.rs`, `*/tests/human_data.rs`).
+4. **Tolerances are set before results are seen**, and stated in the test.
+   A model that misses human data is reported as a known limitation; the
+   tolerance is never loosened to make it pass.
+
+## Layout
+
+```
+crates/units        physical quantities (mmHg, mL, s) with dimension-checked arithmetic
+crates/solver       ODE integrators (RK4, adaptive Dormand–Prince 5(4) with dense output)
+crates/circulation  cardiovascular network components + Smith et al. 2004 model
+reference/cellml    official model files (Physiome Model Repository)
+reference/julia     independent reference solutions (CellMLToolkit.jl + OrdinaryDiffEq.jl)
+reference/data      reference trajectories written by the Julia scripts
+```
+
+## Running
+
+```sh
+cargo test --workspace                       # needs the Xcode Command Line Tools on macOS
+julia reference/julia/smith2004_cellml.jl    # regenerate reference/data/smith2004_cellml.csv
+```
+
+## Models
+
+| Model | Source | Status |
+|---|---|---|
+| Closed-loop circulation with ventricular interaction and inertial valves | Smith, Chase, Nokes, Shaw & Wake 2004, *Med Eng Phys* 26:131–139, doi:10.1016/j.medengphy.2003.10.001; CellML: Physiome workspace `smith_chase_nokes_shaw_wake_2004` @ f7b732c | matches the official CellML model to ~1e-9 (Julia, Vern9); 2 known discrepancies with the paper |
+
+## Validation data
+
+| Quantity | Range | Source |
+|---|---|---|
+| LV end-diastolic volume | men 62–150 mL, women 46–106 mL | Lang et al. 2015, *Eur Heart J Cardiovasc Imaging* 16:233–271, doi:10.1093/ehjci/jev014, Table 2 |
+| LV end-systolic volume | men 21–61 mL, women 14–42 mL | same |
+| LV ejection fraction | men 52–72 %, women 54–74 % | same |
+
+## Known discrepancies
+
+Tests marked `#[ignore = "known discrepancy …"]` encode a published claim the
+model does not reproduce. They stay in the suite (`cargo test -- --ignored`)
+until resolved; their tolerances are not changed.
+
+| Check | Published (Smith et al. 2004 abstract) | Model (official CellML parameters, steady state) | Notes |
+|---|---|---|---|
+| Doubling systemic resistance | 120/80 → 165/130 mmHg | 116.5/79.0 → 176.4/143.7 mmHg | Rust matches the official CellML model to ~1e-9, so the gap is between the curated model (built from the authors' MATLAB code) and the paper's reported numbers. After 10 beats (not yet steady) the model gives 169.5/137.5. |
+| Thoracic pressure −4 → 0 mmHg | cardiac output −9% | −19% (5.28 → 4.27 L/min) | Same. The paper may apply thoracic pressure to different compartments or use different parameters for this experiment; the thesis (Smith 2004, University of Canterbury) should settle it. |
