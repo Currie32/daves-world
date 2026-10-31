@@ -76,7 +76,7 @@ export default function BodyModel() {
                   <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--color-text-muted)' }}>
                     Anatomy: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japan (Mitsuhashi et al. 2009,{' '}
                     <a href="https://doi.org/10.1093/nar/gkn613" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>doi:10.1093/nar/gkn613</a>).
-                    Each vessel group is coloured by the pressure of the one model compartment it belongs to; heart size follows ventricular volume (illustrative scale).
+                    Each vessel group is coloured by the pressure of the one model compartment it belongs to. The heart is shown at its anatomical size (its shape is not modelled yet); its volumes are in the pressure–volume loop.
                   </p>
                 </>
               ) : (

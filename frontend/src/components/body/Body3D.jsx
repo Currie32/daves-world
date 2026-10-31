@@ -45,9 +45,7 @@ function Anatomy({ getLatest, selected, onSelect, view }) {
   const circ = useAnatomy('/science/models/circulation.glb');
   const mats = useRef({});
   const pulses = useRef(Object.fromEntries(VESSELS.map(v => [v.part, makePulse()])));
-  const heartScale = useRef(null);
   const heartPulse = useRef(makePulse());
-  const refVolume = useRef(null);
 
   const heartCenter = useMemo(() => partPoint(circ.ventricles), [circ]);
 
@@ -81,10 +79,9 @@ function Anatomy({ getLatest, selected, onSelect, view }) {
       m.emissive.copy(m.color);
       m.emissiveIntensity = 0.08 + 0.55 * f;
     }
-    // Heart: size follows combined ventricular volume (illustrative scale).
-    const vol = s.v_lv + s.v_rv;
-    if (refVolume.current == null) refVolume.current = vol;
-    if (heartScale.current) heartScale.current.scale.setScalar(Math.cbrt(vol / refVolume.current));
+    // The heart is shown at its true anatomical size (not animated): the model
+    // gives ventricular volumes but not heart shape, and no measured motion is
+    // wired in yet. Its brightness follows left-ventricular pressure.
     const hm = mats.current.ventricles;
     if (hm) hm.emissiveIntensity = 0.1 + 0.6 * heartPulse.current.frac(s.p_lv, dt);
   });
@@ -114,10 +111,10 @@ function Anatomy({ getLatest, selected, onSelect, view }) {
         />
       ))}
 
-      {/* heart, scaled about its own centre */}
-      <group position={heartCenter}>
-        <group ref={heartScale}>
-          <group position={heartCenter.map(c => -c)}>
+      {/* heart at its anatomical size */}
+      <group>
+        <group>
+          <group>
             {circ.ventricles && (
               <Part part={circ.ventricles} {...pick('heart')} material={<meshStandardMaterial ref={m => { mats.current.ventricles = m; }} color="#b8443a" emissive="#ff5a3c" emissiveIntensity={0.2} roughness={0.5} />} />
             )}
