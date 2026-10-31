@@ -187,7 +187,7 @@ function Anatomy({ getLatest, selected, onSelect, view, atlas, fit }) {
   );
 }
 
-export default function Body3D({ getLatest, selected, onSelect, view = 'body', atlas, fit, level = 'body', cut = true, filament, filamentMode = 'beat' }) {
+export default function Body3D({ getLatest, selected, onSelect, view = 'body', atlas, fit, level = 'body', cut = true, filament, filamentMode = 'beat', compare = null }) {
   return (
     <Canvas
       key={level}
@@ -202,7 +202,12 @@ export default function Body3D({ getLatest, selected, onSelect, view = 'body', a
       <directionalLight position={[-6, -2, -4]} intensity={0.5} color="#9fb8ff" />
       <Suspense fallback={null}>
         {level === 'heart'
-          ? atlas && fit && <HeartCutaway atlas={atlas} fit={fit} getLatest={getLatest} cut={cut} />
+          ? atlas && fit && (compare ? (
+            <>
+              <HeartCutaway atlas={atlas} fit={compare.fit} getLatest={compare.getLatest} cut={cut} slot={-1} distance={27} />
+              <HeartCutaway atlas={atlas} fit={fit} getLatest={getLatest} cut={cut} slot={1} distance={27} />
+            </>
+          ) : <HeartCutaway atlas={atlas} fit={fit} getLatest={getLatest} cut={cut} />)
           : level === 'proteins'
           ? <ProteinFilament set={filament} getLatest={getLatest} mode={filamentMode} />
           : <Anatomy getLatest={getLatest} selected={selected} onSelect={onSelect} view={view} atlas={atlas} fit={fit} />}

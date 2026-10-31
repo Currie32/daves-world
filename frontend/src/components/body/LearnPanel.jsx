@@ -1,23 +1,7 @@
 import { useMemo, useState } from 'react';
 import LESSONS from '../../lib/body/lessons';
 import SOURCES, { sourceHref } from '../../lib/body/sources';
-
-// Renders lesson text: **bold** and [@source] → numbered citation.
-function LessonText({ text, numbers }) {
-  const parts = [];
-  const re = /\*\*([^*]+)\*\*|\[@([^\]]+)\]/g;
-  let last = 0;
-  let m;
-  let i = 0;
-  while ((m = re.exec(text))) {
-    if (m.index > last) parts.push(text.slice(last, m.index));
-    if (m[1]) parts.push(<strong key={i++}>{m[1]}</strong>);
-    else parts.push(<sup key={i++} style={{ color: 'var(--color-accent)', fontSize: '0.72em' }}>[{m[2].split(',').map(k => numbers[k.trim()]).join(',')}]</sup>);
-    last = re.lastIndex;
-  }
-  if (last < text.length) parts.push(text.slice(last));
-  return <>{parts}</>;
-}
+import LessonText from './LessonText';
 
 const card = {
   background: 'var(--color-surface)',
@@ -26,8 +10,8 @@ const card = {
   padding: '0.6rem 0.75rem',
 };
 
-export default function LearnPanel({ onAction, onStep, onFreePlay }) {
-  const [lessonId, setLessonId] = useState(null);
+export default function LearnPanel({ onAction, onStep, onFreePlay, initialLesson = null }) {
+  const [lessonId, setLessonId] = useState(initialLesson);
   const [step, setStep] = useState(0);
   const lesson = LESSONS.find(l => l.id === lessonId);
 

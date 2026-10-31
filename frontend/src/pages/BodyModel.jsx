@@ -1,4 +1,5 @@
-import { Suspense, lazy, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
+import { fitToVolumes } from '../lib/body/heartAtlas';
 import { useHeartAtlas } from '../lib/body/useHeartAtlas';
 import { useThinFilament } from '../lib/body/useThinFilament';
 import { calciumState, CALCIUM_DISPLAY_THRESHOLD } from '../lib/body/proteins';
@@ -15,11 +16,16 @@ const Body3D = lazy(() => import('../components/body/Body3D'));
 import ConditionControls from '../components/body/ConditionControls';
 import LearnPanel from '../components/body/LearnPanel';
 import ClinicalReadout from '../components/body/ClinicalReadout';
-import { computeMeasures } from '../lib/body/measures';
+import { computeMeasures, beatNumbers } from '../lib/body/measures';
+import CONDITIONS from '../lib/body/conditions';
+import ConditionStage from '../components/body/ConditionStage';
 import Vitals from '../components/body/Vitals';
 import { PressureTraces, PVLoop } from '../components/body/Charts';
 
 const SPEEDS = [0.25, 1, 5, 20, 50];
+// "Watch it develop": simulated seconds for the change, and playback speed.
+const DEVELOP_S = 40;
+const DEVELOP_SPEED = 5;
 
 // Zoom ladder from the whole body down to molecules.
 const LEVELS = [
@@ -39,7 +45,7 @@ const VALVE_ROWS = [
 ];
 
 // Live labels for the heart cutaway.
-function HeartOverlay({ sample, cut, onCut }) {
+function HeartOverlay({ sample, cut, onCut, compare, onCompare }) {
   if (!sample) return null;
   const box = { background: 'rgba(15,23,32,0.82)', border: '1px solid #2b3b4d', borderRadius: 8, padding: '6px 9px', color: '#e8eef5', fontSize: 12 };
   return (
@@ -51,6 +57,9 @@ function HeartOverlay({ sample, cut, onCut }) {
         <div style={{ color: '#9fb2c6' }}>Aorta {sample.p_ao.toFixed(0)} mmHg · lung arteries {sample.p_pa.toFixed(0)} mmHg</div>
         <label style={{ display: 'flex', gap: 5, alignItems: 'center', marginTop: 4, cursor: 'pointer', color: '#c9d6e3' }}>
           <input type="checkbox" checked={cut} onChange={e => onCut(e.target.checked)} /> cut open
+        </label>
+        <label style={{ display: 'flex', gap: 5, alignItems: 'center', marginTop: 2, cursor: 'pointer', color: '#c9d6e3' }}>
+          <input type="checkbox" checked={compare} onChange={e => onCompare(e.target.checked)} /> healthy heart alongside
         </label>
       </div>
       <div style={{ position: 'absolute', top: 10, right: 10, zIndex: 1, ...box }}>
@@ -154,6 +163,10 @@ export default function BodyModel() {
   const [cut, setCut] = useState(true);
   const [filamentMode, setFilamentMode] = useState('beat');
   const [showInfo, setShowInfo] = useState(false);
+  const [conditionId, setConditionId] = useState('healthy');
+  const [levelIndex, setLevelIndex] = useState(2);
+  const [learn, setLearn] = useState({ key: 0, lesson: null });
+  const [compareHeart, setCompareHeart] = useState(true);
   const period = sim.view.beat ? 60 / sim.view.beat.heart_rate_bpm : null;
 
   // The model's latest beat as end-diastolic/end-systolic volumes for both
@@ -170,6 +183,65 @@ export default function BodyModel() {
   const heart = useHeartAtlas(display === '3d' ? heartTargets : null);
   const filament = useThinFilament(display === '3d' && level === 'proteins');
   const measures = useMemo(() => computeMeasures(samples, beat), [samples, beat]);
+  const nowNumbers = useMemo(() => beatNumbers(samples, beat), [samples, beat]);
+
+  // The healthy heart for side-by-side comparison: the atlas fitted to the
+  // normal beat, replaying that recorded beat in step with the clock.
+  const normal = sim.normal;
+  const healthyFit = useMemo(() => {
+    if (!heart.atlas || !normal) return null;
+    const rv = normal.loop.map(x => x.v_rv);
+    return fitToVolumes(heart.atlas, { lv_edv: normal.beat.lv_edv_ml, lv_esv: normal.beat.lv_esv_ml, rv_edv: Math.max(...rv), rv_esv: Math.min(...rv) });
+  }, [heart.atlas, normal]);
+  const { getLatest } = sim;
+  const getHealthy = useCallback(() => {
+    const now = getLatest();
+    const loop = normal?.loop;
+    if (!now || !loop?.length) return null;
+    const t0 = loop[0].t;
+    const span = loop[loop.length - 1].t - t0;
+    const phase = (((now.t - t0) % span) + span) % span;
+    let i = Math.min(loop.length - 1, Math.round((phase / span) * (loop.length - 1)));
+    while (i > 0 && loop[i].t - t0 > phase) i--;
+    return loop[i];
+  }, [getLatest, normal]);
+  const compare = level === 'heart' && compareHeart && healthyFit ? { fit: healthyFit, getLatest: getHealthy } : null;
+
+  // Condition stage: every control at normal except the chosen condition's.
+  const defaults = () => Object.fromEntries(sim.metadata.controls.map(c => [c.key, c.default]));
+  const targetsFor = (id, i) => {
+    const c = CONDITIONS.find(x => x.id === id);
+    const t = defaults();
+    if (c) t[c.control] = c.levels[i].value;
+    return t;
+  };
+  const labelFor = (id, i) => {
+    const c = CONDITIONS.find(x => x.id === id);
+    return c ? `${c.name}, ${c.levels[i].label.toLowerCase()}` : 'Healthy';
+  };
+  const develop = (id = conditionId, i = levelIndex) => {
+    sim.rampTo(targetsFor(id, i), DEVELOP_S, { mark: labelFor(id, i) });
+    sim.setSpeed(DEVELOP_SPEED);
+    sim.setRunning(true);
+  };
+  const jump = () => {
+    const t = targetsFor(conditionId, levelIndex);
+    for (const [k, v] of Object.entries(t)) sim.setControl(k, v);
+    sim.markTrend(labelFor(conditionId, levelIndex));
+    sim.setSpeed(20);
+    sim.setRunning(true);
+  };
+  const recover = () => {
+    sim.rampTo(defaults(), DEVELOP_S, { mark: 'Back to healthy' });
+    sim.setSpeed(DEVELOP_SPEED);
+    sim.setRunning(true);
+  };
+  const selectCondition = (id, i) => {
+    setConditionId(id);
+    setLevelIndex(i);
+    if (id === 'healthy') recover();
+    else develop(id, i);
+  };
 
   // A lesson's "try it" button: optionally reset every condition, set some,
   // and fast-forward so the body settles.
@@ -202,16 +274,30 @@ export default function BodyModel() {
       {sim.status === 'loading' && <p style={{ color: 'var(--color-text-muted)' }}>Loading the model and letting it settle into a steady heartbeat…</p>}
 
       {sim.metadata && sim.status === 'ready' && (
+        <ConditionStage
+          sim={sim}
+          nowNumbers={nowNumbers}
+          conditionId={conditionId}
+          levelIndex={levelIndex}
+          onSelect={selectCondition}
+          onDevelop={() => develop()}
+          onJump={jump}
+          onRecover={() => { setConditionId('healthy'); recover(); }}
+          onLesson={id => { setLeftTab('learn'); setLearn(l => ({ key: l.key + 1, lesson: id })); }}
+        />
+      )}
+
+      {sim.metadata && sim.status === 'ready' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 300px) minmax(0, 1fr) minmax(300px, 380px)', gap: '1rem', alignItems: 'start' }} className="body-grid">
           <style>{`@media (max-width: 1150px) { .body-grid { grid-template-columns: minmax(0, 1fr) !important; } }`}</style>
 
           <div>
             <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
               <button onClick={() => setLeftTab('learn')} style={btn(leftTab === 'learn')}>Learn</button>
-              <button onClick={() => setLeftTab('conditions')} style={btn(leftTab === 'conditions')}>Conditions</button>
+              <button onClick={() => setLeftTab('conditions')} style={btn(leftTab === 'conditions')}>Fine controls</button>
             </div>
             {leftTab === 'learn' ? (
-              <LearnPanel onAction={runAction} onStep={setHighlight} onFreePlay={() => setLeftTab('conditions')} />
+              <LearnPanel key={learn.key} initialLesson={learn.lesson} onAction={runAction} onStep={setHighlight} onFreePlay={() => setLeftTab('conditions')} />
             ) : (
               <ConditionControls
                 controls={sim.metadata.controls}
@@ -248,13 +334,20 @@ export default function BodyModel() {
               {display === '3d' ? (
                 <>
                   <div style={{ height: 'min(70vh, 640px)', minHeight: 420, position: 'relative' }}>
-                    {level === 'heart' && <HeartOverlay sample={sim.view.latest} cut={cut} onCut={setCut} />}
+                    {level === 'heart' && <HeartOverlay sample={sim.view.latest} cut={cut} onCut={setCut} compare={compareHeart} onCompare={setCompareHeart} />}
+                    {compare && (
+                      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 30, zIndex: 1, display: 'flex', justifyContent: 'space-around', pointerEvents: 'none' }}>
+                        {['Healthy', 'Now'].map(t => (
+                          <span key={t} style={{ background: 'rgba(15,23,32,0.82)', border: '1px solid #2b3b4d', borderRadius: 999, padding: '3px 12px', color: '#e8eef5', fontSize: 13, fontWeight: 600 }}>{t}</span>
+                        ))}
+                      </div>
+                    )}
                     {level === 'proteins' && <ProteinOverlay sample={sim.view.latest} filament={filament} mode={filamentMode} onMode={setFilamentMode} />}
                     <div style={{ position: 'absolute', left: 10, bottom: 8, zIndex: 1, fontSize: 11.5, color: '#9fb2c6', pointerEvents: 'none' }}>
                       Drag to rotate · scroll to zoom toward the cursor · right-drag to pan · double-click anything to focus on it
                     </div>
                     <Suspense fallback={<div style={{ height: '100%', borderRadius: 10, background: '#0f1720' }} />}>
-                      <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={camera} atlas={heart.atlas} fit={heart.fit} level={level} cut={cut} filament={filament.set} filamentMode={filamentMode} />
+                      <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={camera} atlas={heart.atlas} fit={heart.fit} level={level} cut={cut} filament={filament.set} filamentMode={filamentMode} compare={compare} />
                     </Suspense>
                   </div>
                   {level === 'proteins' ? <ProteinNote /> : (

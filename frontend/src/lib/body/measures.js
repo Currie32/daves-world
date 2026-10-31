@@ -19,6 +19,29 @@ export const MEASURES = {
   pPu: { label: 'Lung-vein (left filling) pressure, mean', unit: 'mmHg' },
 };
 
+/** Numeric readouts for one beat (used for trends and comparisons). */
+export function beatNumbers(samples, beatSummary) {
+  if (!beatSummary || !samples.length) return null;
+  const period = 60 / beatSummary.heart_rate_bpm;
+  const beat = lastBeat(samples, period);
+  const co = beatSummary.cardiac_output_l_min;
+  return {
+    sys: beatSummary.systolic_mmhg,
+    dia: beatSummary.diastolic_mmhg,
+    map: beatSummary.mean_arterial_mmhg,
+    ef: beatSummary.lv_ef_percent,
+    sv: beatSummary.stroke_volume_ml,
+    co,
+    edv: beatSummary.lv_edv_ml,
+    esv: beatSummary.lv_esv_ml,
+    avGrad: aorticMeanGradient(beat),
+    mvGrad: mitralMeanGradient(beat),
+    mPAP: meanPressure(beat, 'p_pa'),
+    pvr: pvrWoodUnits(beat, co),
+    pPu: meanPressure(beat, 'p_pu'),
+  };
+}
+
 /**
  * Compute every readout for the latest beat. Each entry: { value (string),
  * verdict?: { text, flag: 'ok' | 'warn', source } }.

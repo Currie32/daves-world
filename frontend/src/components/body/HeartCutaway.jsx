@@ -23,7 +23,9 @@ function regionIndex(atlas, names) {
   return idx;
 }
 
-export default function HeartCutaway({ atlas, fit, getLatest, cut = true }) {
+// slot: −1 / 0 / +1 places the heart left / centre / right on screen (for a
+// side-by-side comparison); distance: camera distance.
+export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot = 0, distance = 11 }) {
   // Frame: centre and cutting plane from the mean end-diastolic shape.
   const frame = useMemo(() => {
     const mu = meanShape(atlas);
@@ -66,6 +68,7 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true }) {
   // (as for the body: (x, y, z) → (x, z, −y)). Clipping planes live in world
   // space, so rotate the plane's normal the same way.
   const worldNormal = useMemo(() => new THREE.Vector3(frame.normal.x, frame.normal.z, -frame.normal.y), [frame]);
+  // the plane passes through this heart's centre (offsets are in-plane)
   const plane = useMemo(() => new THREE.Plane(worldNormal.clone(), 0), [worldNormal]);
   const clip = cut ? [plane] : [];
 
@@ -77,13 +80,20 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true }) {
     // base (valves) up, apex down, as in an anatomical four-chamber drawing
     const a = frame.longAxis;
     camera.up.set(a.x, a.z, -a.y);
-    camera.position.copy(worldNormal.clone().multiplyScalar(-11));
+    camera.position.copy(worldNormal.clone().multiplyScalar(-distance));
     camera.lookAt(0, 0, 0);
     if (controls) {
       controls.target.set(0, 0, 0);
       controls.update();
     }
-  }, [camera, controls, worldNormal, frame]);
+  }, [camera, controls, worldNormal, frame, distance]);
+
+  // screen-right direction for the camera above: forward × up
+  const offset = useMemo(() => {
+    const a = frame.longAxis;
+    const right = new THREE.Vector3().crossVectors(worldNormal, new THREE.Vector3(a.x, a.z, -a.y)).normalize();
+    return right.multiplyScalar(slot * 4.4).toArray();
+  }, [worldNormal, frame, slot]);
 
   const work = useRef(new Float64Array(NODES * 3));
   const meshes = useRef({});
@@ -139,6 +149,7 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true }) {
   });
 
   return (
+    <group position={offset}>
     <group rotation={[-Math.PI / 2, 0, 0]}>
       <mesh ref={m => { meshes.current.muscle = m; }} geometry={geoms.muscle}>
         <meshStandardMaterial color="#b56a5c" roughness={0.6} side={THREE.DoubleSide} clippingPlanes={clip} />
@@ -169,6 +180,6 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true }) {
         </group>
       ))}
     </group>
+    </group>
   );
 }
-
