@@ -16,7 +16,7 @@ const LENGTH_UM = 150;
 const HEALTHY_LUMEN_UM = 30;
 const WALL_UM = 6; // display thickness (first version, not from a source)
 const CELLS = 34;
-const HEALTHY_SPEED_UM_S = 18; // display speed for healthy mean flow (slow motion)
+const HEALTHY_SPEED_UM_S = 18; // display speed per simulated second at healthy mean flow (slow motion)
 
 function rand(seed) {
   let x = seed;
@@ -26,7 +26,7 @@ function rand(seed) {
   };
 }
 
-function Vessel({ y, radiusUm, getSample, flowKey, meanFlow, seed, outlineUm = null }) {
+function Vessel({ y, radiusUm, getSample, getClock, flowKey, meanFlow, seed, outlineUm = null }) {
   const cellGeom = useMemo(() => {
     const pts = rbcProfile(20).map(([r, z]) => new THREE.Vector2(r * S, z * S));
     const g = new THREE.LatheGeometry(pts, 32);
@@ -52,8 +52,10 @@ function Vessel({ y, radiusUm, getSample, flowKey, meanFlow, seed, outlineUm = n
   };
   const inst = useRef();
   const tmp = useMemo(() => new THREE.Object3D(), []);
+  // cells advance by simulated time, so playback speed and pause apply
+  const lastT = useRef(null);
 
-  useFrame((_, dt) => {
+  useFrame(() => {
     const m = inst.current;
     const s = getSample();
     if (!m) return;
@@ -62,7 +64,10 @@ function Vessel({ y, radiusUm, getSample, flowKey, meanFlow, seed, outlineUm = n
     const flow = s ? Math.max(0, s[flowKey]) : meanFlow;
     // velocity ∝ flow / area; healthy lumen at mean flow moves at HEALTHY_SPEED_UM_S
     const speed = HEALTHY_SPEED_UM_S * (flow / meanFlow) * (HEALTHY_LUMEN_UM / 2 / radiusUm) ** 2;
-    const step = Math.min(0.1, dt);
+    const clock = getClock();
+    const t = clock ? clock.t : null;
+    const step = t != null && lastT.current != null ? Math.min(2, Math.max(0, t - lastT.current)) : 0;
+    lastT.current = t;
     cells.forEach((c, i) => {
       c.x += speed * step;
       if (c.x > LENGTH_UM / 2) c.x -= LENGTH_UM;
@@ -156,8 +161,8 @@ export default function VesselScene({ getNow, getHealthy, ratio = 1, flowKey = '
   return (
     // shifted right so the cross-sections and tubes together are centred
     <group position={[0.75, 0, 0]}>
-      <Vessel y={1.9} radiusUm={healthyR} getSample={getHealthy} flowKey={flowKey} meanFlow={meanFlow} seed={7} />
-      <Vessel y={-1.9} radiusUm={healthyR * ratio} getSample={getNow} flowKey={flowKey} meanFlow={meanFlow} seed={11} outlineUm={ratio < 0.999 ? healthyR : null} />
+      <Vessel y={1.9} radiusUm={healthyR} getSample={getHealthy} getClock={getNow} flowKey={flowKey} meanFlow={meanFlow} seed={7} />
+      <Vessel y={-1.9} radiusUm={healthyR * ratio} getSample={getNow} getClock={getNow} flowKey={flowKey} meanFlow={meanFlow} seed={11} outlineUm={ratio < 0.999 ? healthyR : null} />
     </group>
   );
 }
