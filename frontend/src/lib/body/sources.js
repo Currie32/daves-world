@@ -52,6 +52,19 @@ const SOURCES = {
     cite: 'Lang RM et al. Recommendations for cardiac chamber quantification by echocardiography in adults. Eur Heart J Cardiovasc Imaging 2015;16:233–271 (Table 2).',
     doi: '10.1093/ehjci/jev014',
   },
+  yamada2020: {
+    cite: 'Yamada Y, Namba K, Fujii T. Cardiac muscle thin filament structures reveal calcium regulatory mechanism. Nat Commun 2020;11:153 (PDB 6KN7, 6KN8).',
+    doi: '10.1038/s41467-019-14008-1',
+    verified: 'Tropomyosin "shifted azimuthally along the surface of actin filament by about 10 Å"; troponin core rotates "about 30°"; actin from rabbit skeletal muscle (Methods). Quoted from the PMC full text (PMC6952405).',
+  },
+  openstaxMuscle: {
+    cite: 'Betts JG et al. Anatomy and Physiology 2e, §10.3 Muscle Fiber Contraction and Relaxation. OpenStax (CC BY-NC-SA).',
+    url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/10-3-muscle-fiber-contraction-and-relaxation',
+  },
+  openstaxCardiacMuscle: {
+    cite: 'Betts JG et al. Anatomy and Physiology 2e, §19.2 Cardiac Muscle and Electrical Activity. OpenStax (CC BY-NC-SA).',
+    url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity',
+  },
 };
 
 export default SOURCES;

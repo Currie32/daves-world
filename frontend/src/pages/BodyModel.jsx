@@ -1,5 +1,9 @@
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { useHeartAtlas } from '../lib/body/useHeartAtlas';
+import { useThinFilament } from '../lib/body/useThinFilament';
+import { calciumState, CALCIUM_DISPLAY_THRESHOLD } from '../lib/body/proteins';
+import { PROTEIN_KINDS } from '../components/body/proteinKinds';
+import SOURCES, { sourceHref } from '../lib/body/sources';
 import { useSimulation } from '../lib/body/useSimulation';
 import { PARTS } from '../lib/body/parts';
 import { MODEL, CHECKS, NOT_INCLUDED, NORMAL_RANGES } from '../lib/body/validation';
@@ -23,7 +27,7 @@ const LEVELS = [
   { id: 'chest', label: 'Chest', level: 'body', camera: 'chest', ready: true },
   { id: 'heart', label: 'Inside the heart', level: 'heart', camera: 'heart', ready: true },
   { id: 'muscle', label: 'Heart muscle', level: 'muscle', camera: 'muscle', ready: false },
-  { id: 'proteins', label: 'Proteins', level: 'proteins', camera: 'proteins', ready: false },
+  { id: 'proteins', label: 'Proteins', level: 'proteins', camera: 'proteins', ready: true },
   { id: 'dna', label: 'DNA', level: 'dna', camera: 'dna', ready: false },
 ];
 
@@ -68,6 +72,77 @@ function HeartOverlay({ sample, cut, onCut }) {
   );
 }
 
+const FILAMENT_MODES = [
+  ['beat', 'Follow the heartbeat'],
+  ['low-calcium', 'No calcium (6KN7)'],
+  ['high-calcium', 'Calcium bound (6KN8)'],
+];
+
+// Controls and live labels for the thin filament view.
+function ProteinOverlay({ sample, filament, mode, onMode }) {
+  const box = { background: 'rgba(15,23,32,0.82)', border: '1px solid #2b3b4d', borderRadius: 8, padding: '6px 9px', color: '#e8eef5', fontSize: 12 };
+  const a = sample ? sample.activation : 0;
+  const shown = mode === 'beat' ? calciumState(a) : mode;
+  const state = filament.set?.states.find(st => st.label === shown);
+  return (
+    <>
+      <div style={{ position: 'absolute', top: 10, left: 10, zIndex: 1, maxWidth: 300, ...box }}>
+        <div style={{ fontWeight: 600, marginBottom: 3 }}>Thin filament of heart muscle <span style={{ fontWeight: 400, color: '#9fb2c6' }}>(measured structure)</span></div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, margin: '4px 0' }}>
+          {FILAMENT_MODES.map(([id, label]) => (
+            <button key={id} onClick={() => onMode(id)} style={{ fontSize: 11.5, padding: '2px 7px', borderRadius: 6, cursor: 'pointer', border: '1px solid #3d5168', background: mode === id ? '#c0622f' : 'transparent', color: '#e8eef5' }}>{label}</button>
+          ))}
+        </div>
+        <div>Showing: <strong>{shown === 'high-calcium' ? 'calcium bound' : 'no calcium'}</strong>{state && <span style={{ color: '#9fb2c6' }}> · PDB {state.id}, {state.resolution} Å cryo-EM</span>}</div>
+        {mode === 'beat' && (
+          <div style={{ marginTop: 4 }}>
+            <div style={{ color: '#9fb2c6', fontSize: 11 }}>Model activation e(t) {a.toFixed(2)} (switch at {CALCIUM_DISPLAY_THRESHOLD})</div>
+            <div style={{ height: 5, background: '#2b3b4d', borderRadius: 3, position: 'relative', marginTop: 2 }}>
+              <div style={{ width: `${Math.min(100, a * 100)}%`, height: '100%', background: '#c0622f', borderRadius: 3 }} />
+              <div style={{ position: 'absolute', left: `${CALCIUM_DISPLAY_THRESHOLD * 100}%`, top: -2, width: 1, height: 9, background: '#e8eef5' }} />
+            </div>
+          </div>
+        )}
+        {filament.error && <div style={{ color: '#ff8a80' }}>Could not load the structures: {filament.error}</div>}
+        {!filament.set && !filament.error && <div style={{ color: '#9fb2c6' }}>Loading structures…</div>}
+      </div>
+      <div style={{ position: 'absolute', top: 10, right: 10, zIndex: 1, ...box }}>
+        {Object.entries(PROTEIN_KINDS).map(([k, p]) => (
+          <div key={k} title={p.role} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <span style={{ width: 9, height: 9, borderRadius: 2, background: p.color, display: 'inline-block' }} />{p.label}
+          </div>
+        ))}
+        <div style={{ color: '#9fb2c6', marginTop: 2, fontSize: 11 }}>faint orange = other state</div>
+      </div>
+    </>
+  );
+}
+
+const cite = (key, label) => (
+  <a href={sourceHref(SOURCES[key])} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>{label || `doi:${SOURCES[key].doi}`}</a>
+);
+
+// What the proteins view shows, and what it does not.
+function ProteinNote() {
+  return (
+    <div style={{ marginTop: 8, fontSize: 12.5, lineHeight: 1.55 }}>
+      <p style={{ margin: 0 }}>
+        <strong>What you are looking at.</strong> Inside every heart muscle cell, thin filaments like this one slide past myosin to shorten the cell. At rest, tropomyosin (orange) covers the sites on actin where myosin heads bind. When calcium binds troponin, the troponin–tropomyosin complex moves and uncovers those sites, so the heart contracts (OpenStax A&P {cite('openstaxCardiacMuscle', '§19.2')}, {cite('openstaxMuscle', '§10.3')}).
+        In these two cryo-EM structures, tropomyosin shifts by about 10 Å around the filament when calcium binds, less near the tropomyosin head-to-tail junction, and the troponin core turns about 30° (Yamada et al. 2020, {cite('yamada2020')}). Compare the solid and faint orange rods.
+      </p>
+      <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 12 }}>
+        {Object.entries(PROTEIN_KINDS).map(([k, p]) => (
+          <li key={k}><span style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 2, background: p.color, marginRight: 5 }} /><strong>{p.label}</strong>: {p.role}</li>
+        ))}
+      </ul>
+      <p style={{ margin: '6px 0 0', color: 'var(--color-text-muted)', fontSize: 11.5 }}>
+        <strong>Not simulated.</strong> The circulation model has no calcium and no proteins. “Follow the heartbeat” only switches between the two published structures when the model’s activation curve crosses {CALCIUM_DISPLAY_THRESHOLD} (our display choice, for timing), and there is no in-between motion. Conditions you set do not change these proteins.
+        Structures: RCSB Protein Data Bank 6KN7 and 6KN8, backbone (C-alpha) traces, superposed on actin. Troponin and tropomyosin are human; the actin is rabbit skeletal muscle actin, which the authors used to build the filament.
+      </p>
+    </div>
+  );
+}
+
 export default function BodyModel() {
   const sim = useSimulation();
   const [selected, setSelected] = useState(null);
@@ -77,6 +152,7 @@ export default function BodyModel() {
   const [camera, setCamera] = useState('body');
   const [level, setLevel] = useState('body');
   const [cut, setCut] = useState(true);
+  const [filamentMode, setFilamentMode] = useState('beat');
   const [showInfo, setShowInfo] = useState(false);
   const period = sim.view.beat ? 60 / sim.view.beat.heart_rate_bpm : null;
 
@@ -92,6 +168,7 @@ export default function BodyModel() {
     return { lv_edv: round(beat.lv_edv_ml), lv_esv: round(beat.lv_esv_ml), rv_edv: round(Math.max(...rv)), rv_esv: round(Math.min(...rv)) };
   }, [beat, samples, period]);
   const heart = useHeartAtlas(display === '3d' ? heartTargets : null);
+  const filament = useThinFilament(display === '3d' && level === 'proteins');
   const measures = useMemo(() => computeMeasures(samples, beat), [samples, beat]);
 
   // A lesson's "try it" button: optionally reset every condition, set some,
@@ -172,13 +249,16 @@ export default function BodyModel() {
                 <>
                   <div style={{ height: 'min(70vh, 640px)', minHeight: 420, position: 'relative' }}>
                     {level === 'heart' && <HeartOverlay sample={sim.view.latest} cut={cut} onCut={setCut} />}
+                    {level === 'proteins' && <ProteinOverlay sample={sim.view.latest} filament={filament} mode={filamentMode} onMode={setFilamentMode} />}
                     <div style={{ position: 'absolute', left: 10, bottom: 8, zIndex: 1, fontSize: 11.5, color: '#9fb2c6', pointerEvents: 'none' }}>
                       Drag to rotate · scroll to zoom toward the cursor · right-drag to pan · double-click anything to focus on it
                     </div>
                     <Suspense fallback={<div style={{ height: '100%', borderRadius: 10, background: '#0f1720' }} />}>
-                      <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={camera} atlas={heart.atlas} fit={heart.fit} level={level} cut={cut} />
+                      <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={camera} atlas={heart.atlas} fit={heart.fit} level={level} cut={cut} filament={filament.set} filamentMode={filamentMode} />
                     </Suspense>
                   </div>
+                  {level === 'proteins' ? <ProteinNote /> : (
+                  <>
                   {heart.fit && <HeartFitNote fit={heart.fit} />}
                   <div style={{ marginTop: 8 }}><PressureLegend sample={sim.view.latest} /></div>
                   <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--color-text-muted)' }}>
@@ -187,6 +267,8 @@ export default function BodyModel() {
                     Each vessel group is coloured by the pressure of the one model compartment it belongs to. Ventricles: UK Biobank biventricular atlas, 630 healthy adults (Mauger et al. 2019,{' '}
                     <a href="https://doi.org/10.1186/s12968-019-0551-6" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>doi:10.1186/s12968-019-0551-6</a>; Cardiac Atlas Project; biv-me template), used for education. Atria are not in the model and are shown static.
                   </p>
+                  </>
+                  )}
                 </>
               ) : (
                 <CirculationDiagram sample={sim.view.latest} volumeMoved={sim.view.volumeMoved} selected={selected} onSelect={id => setSelected(selected === id ? null : id)} />

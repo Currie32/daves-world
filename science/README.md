@@ -32,6 +32,8 @@ crates/circulation  cardiovascular network components + Smith et al. 2004 model
 reference/cellml    official model files (Physiome Model Repository)
 reference/julia     independent reference solutions (CellMLToolkit.jl + OrdinaryDiffEq.jl)
 reference/data      reference trajectories written by the Julia scripts
+reference/cardiac-atlas  UK Biobank biventricular atlas export for the 3D heart (see its README)
+reference/proteins  PDB structure export for the Proteins view (see its README)
 ```
 
 ## Running
