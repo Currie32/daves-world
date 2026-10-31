@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import CONDITIONS, { HEALTHY, TREND_KEYS } from '../../lib/body/conditions';
 import SOURCES, { sourceHref } from '../../lib/body/sources';
 import LessonText from './LessonText';
+import CloseUps from './CloseUps';
 
 // Diseases centre stage: pick a condition and a severity, watch the body move
 // from healthy to diseased, and compare healthy with now, number by number
@@ -153,7 +154,7 @@ function Trend({ k, trend, healthy, now }) {
  * beat), condition / level selection, onSelect(conditionId, levelIndex),
  * onDevelop(), onJump(), onRecover(), onLesson(lessonId).
  */
-export default function ConditionStage({ sim, nowNumbers, conditionId, levelIndex, onSelect, onDevelop, onJump, onRecover, onLesson }) {
+export default function ConditionStage({ sim, nowNumbers, closeStats, getHealthy, conditionId, levelIndex, onSelect, onDevelop, onJump, onRecover, onLesson }) {
   const cond = CONDITIONS.find(c => c.id === conditionId) || HEALTHY;
   const isHealthy = cond === HEALTHY;
   const healthy = sim.normal?.numbers;
@@ -240,6 +241,10 @@ export default function ConditionStage({ sim, nowNumbers, conditionId, levelInde
         </div>
 
         <div>
+          <h3 style={{ margin: '0 0 0.4rem', fontSize: '0.95rem' }}>Look inside <span style={{ fontWeight: 400, fontSize: 12, color: MUTED }}>(live; all structures under “Valves &amp; vessels” in the 3D view)</span></h3>
+          <div style={{ marginBottom: '0.8rem' }}>
+            <CloseUps ids={cond.closeups} getNow={sim.getLatest} getHealthy={getHealthy} stats={closeStats} values={sim.values} />
+          </div>
           <h3 style={{ margin: '0 0 0.4rem', fontSize: '0.95rem' }}>Healthy vs now</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8 }}>
             {cond.watch.map(k => <Compare key={k} k={k} healthy={healthy} now={nowNumbers} />)}

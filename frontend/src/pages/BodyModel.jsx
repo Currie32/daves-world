@@ -19,6 +19,9 @@ import ClinicalReadout from '../components/body/ClinicalReadout';
 import { computeMeasures, beatNumbers } from '../lib/body/measures';
 import CONDITIONS from '../lib/body/conditions';
 import ConditionStage from '../components/body/ConditionStage';
+import CloseUps from '../components/body/CloseUps';
+import { beatStats, CLOSEUPS } from '../lib/body/closeups';
+import { lastBeat } from '../lib/body/clinical';
 import Vitals from '../components/body/Vitals';
 import { PressureTraces, PVLoop } from '../components/body/Charts';
 
@@ -32,6 +35,7 @@ const LEVELS = [
   { id: 'body', label: 'Body', level: 'body', camera: 'body', ready: true },
   { id: 'chest', label: 'Chest', level: 'body', camera: 'chest', ready: true },
   { id: 'heart', label: 'Inside the heart', level: 'heart', camera: 'heart', ready: true },
+  { id: 'vessels', label: 'Valves & vessels', level: 'vessels', camera: 'vessels', ready: true },
   { id: 'muscle', label: 'Heart muscle', level: 'muscle', camera: 'muscle', ready: false },
   { id: 'proteins', label: 'Proteins', level: 'proteins', camera: 'proteins', ready: true },
   { id: 'dna', label: 'DNA', level: 'dna', camera: 'dna', ready: false },
@@ -205,6 +209,9 @@ export default function BodyModel() {
     while (i > 0 && loop[i].t - t0 > phase) i--;
     return loop[i];
   }, [getLatest, normal]);
+  const closeStats = useMemo(() => (
+    normal && samples.length && period ? { now: beatStats(lastBeat(samples, period)), healthy: beatStats(normal.loop) } : null
+  ), [normal, samples, period]);
   const compare = level === 'heart' && compareHeart && healthyFit ? { fit: healthyFit, getLatest: getHealthy } : null;
 
   // Condition stage: every control at normal except the chosen condition's.
@@ -277,6 +284,8 @@ export default function BodyModel() {
         <ConditionStage
           sim={sim}
           nowNumbers={nowNumbers}
+          closeStats={closeStats}
+          getHealthy={getHealthy}
           conditionId={conditionId}
           levelIndex={levelIndex}
           onSelect={selectCondition}
@@ -333,6 +342,17 @@ export default function BodyModel() {
               </div>
               {display === '3d' ? (
                 <>
+                  {level === 'vessels' ? (
+                    <div>
+                      <p style={{ margin: '0 0 8px', fontSize: 13, lineHeight: 1.5 }}>
+                        Each structure healthy (left) and now (right), live. Valves open as blood flows; dots move at a speed proportional to blood velocity; colours show pressure (same scales as the 3D body). <span style={{ color: 'var(--color-text-muted)' }}>First version: sizes come from the relations in each caption; vessel wall thickening and other long-term changes are not modelled.</span>
+                      </p>
+                      <CloseUps ids={Object.keys(CLOSEUPS)} getNow={sim.getLatest} getHealthy={getHealthy} stats={closeStats} values={sim.values} />
+                      <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--color-text-muted)' }}>
+                        Gorlin R, Gorlin SG. Hydraulic formula for calculation of the area of the stenotic mitral valve, other cardiac valves, and central circulatory shunts. Am Heart J 1951;41:1–29 (<a href="https://doi.org/10.1016/0002-8703(51)90002-6" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>doi</a>). Simplified Bernoulli and the 4 m/s threshold: Baumgartner et al. 2017 (<a href="https://doi.org/10.1093/ehjci/jew335" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>doi</a>). Poiseuille’s law: OpenStax A&amp;P 2e <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>§20.2</a>.
+                      </p>
+                    </div>
+                  ) : (
                   <div style={{ height: 'min(70vh, 640px)', minHeight: 420, position: 'relative' }}>
                     {level === 'heart' && <HeartOverlay sample={sim.view.latest} cut={cut} onCut={setCut} compare={compareHeart} onCompare={setCompareHeart} />}
                     {compare && (
@@ -350,7 +370,8 @@ export default function BodyModel() {
                       <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={camera} atlas={heart.atlas} fit={heart.fit} level={level} cut={cut} filament={filament.set} filamentMode={filamentMode} compare={compare} />
                     </Suspense>
                   </div>
-                  {level === 'proteins' ? <ProteinNote /> : (
+                  )}
+                  {level === 'vessels' ? null : level === 'proteins' ? <ProteinNote /> : (
                   <>
                   {heart.fit && <HeartFitNote fit={heart.fit} />}
                   <div style={{ marginTop: 8 }}><PressureLegend sample={sim.view.latest} /></div>

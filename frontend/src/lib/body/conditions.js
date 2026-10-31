@@ -17,11 +17,13 @@ export const HEALTHY = {
   name: 'Healthy',
   summary: 'Every condition at its normal value: the reference the other conditions are compared with.',
   watch: ['bp', 'co', 'ef', 'edv'],
+  closeups: ['aorticValve', 'smallArteries'],
 };
 
 const CONDITIONS = [
   {
     id: 'hypertension',
+    closeups: ['smallArteries', 'aorta'],
     name: 'High blood pressure',
     lesson: 'hypertension',
     control: 'systemic_resistance',
@@ -41,6 +43,7 @@ const CONDITIONS = [
   },
   {
     id: 'hfref',
+    closeups: ['aorta', 'lungVeins'],
     name: 'Weak heart muscle',
     lesson: 'systolic-hf',
     control: 'lv_contractility',
@@ -59,6 +62,7 @@ const CONDITIONS = [
   },
   {
     id: 'hfpef',
+    closeups: ['mitralValve', 'lungVeins'],
     name: 'Stiff heart muscle',
     lesson: 'diastolic-dysfunction',
     control: 'lv_stiffness',
@@ -77,6 +81,7 @@ const CONDITIONS = [
   },
   {
     id: 'aortic-stenosis',
+    closeups: ['aorticValve', 'aorta'],
     name: 'Narrow aortic valve',
     lesson: 'aortic-stenosis',
     control: 'aortic_valve_resistance',
@@ -95,6 +100,7 @@ const CONDITIONS = [
   },
   {
     id: 'mitral-stenosis',
+    closeups: ['mitralValve', 'lungVeins'],
     name: 'Narrow mitral valve',
     lesson: 'mitral-stenosis',
     control: 'mitral_valve_resistance',
@@ -114,6 +120,7 @@ const CONDITIONS = [
   },
   {
     id: 'pulmonary-hypertension',
+    closeups: ['lungArteries', 'veins'],
     name: 'Lung blood pressure',
     lesson: 'pulmonary-hypertension',
     control: 'pulmonary_resistance',
@@ -132,6 +139,7 @@ const CONDITIONS = [
   },
   {
     id: 'blood-loss',
+    closeups: ['veins', 'aorta'],
     name: 'Blood loss',
     lesson: 'blood-loss',
     control: 'blood_volume_change',

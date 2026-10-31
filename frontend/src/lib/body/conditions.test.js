@@ -5,6 +5,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import CONDITIONS, { TREND_KEYS } from './conditions';
+import { CLOSEUPS } from './closeups';
 import LESSONS from './lessons';
 import SOURCES from './sources';
 import { loadEngine } from './engine';
@@ -34,6 +35,7 @@ describe('conditions', () => {
       expect(controls, c.id).toHaveProperty(c.control);
       expect(LESSONS.map(l => l.id), c.id).toContain(c.lesson);
       for (const k of c.watch) expect(TREND_KEYS, `${c.id}: ${k}`).toHaveProperty(k);
+      for (const k of c.closeups) expect(CLOSEUPS, `${c.id}: ${k}`).toHaveProperty(k);
       const text = [...c.mechanism, c.note || ''].join(' ');
       for (const m of text.matchAll(/\[@([^\]]+)\]/g)) expect(SOURCES, c.id).toHaveProperty(m[1]);
       for (const l of c.levels) {
