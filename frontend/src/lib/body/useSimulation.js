@@ -126,6 +126,14 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
     setValues(v => ({ ...v, [key]: engine.controlValue(key) }));
   }, []);
 
+  // Every condition back to its normal value, without restarting the clock.
+  const resetControls = useCallback(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    for (const c of engine.metadata.controls) engine.setControl(c.key, c.default);
+    setValues(readValues(engine));
+  }, []);
+
   const resetAll = useCallback(async () => {
     const engine = engineRef.current;
     if (!engine) return;
@@ -152,5 +160,5 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
   }, []);
   const getHistory = useCallback(() => historyRef.current, []);
 
-  return { status, error, metadata, values, normal, view, running, speed, setControl, resetAll, setRunning, setSpeed, getLatest, getHistory };
+  return { status, error, metadata, values, normal, view, running, speed, setControl, resetControls, resetAll, setRunning, setSpeed, getLatest, getHistory };
 }

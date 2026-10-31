@@ -9,6 +9,9 @@ import PressureLegend from '../components/body/PressureLegend';
 // three.js is heavy; load the 3D body in its own chunk.
 const Body3D = lazy(() => import('../components/body/Body3D'));
 import ConditionControls from '../components/body/ConditionControls';
+import LearnPanel from '../components/body/LearnPanel';
+import ClinicalReadout from '../components/body/ClinicalReadout';
+import { computeMeasures } from '../lib/body/measures';
 import Vitals from '../components/body/Vitals';
 import { PressureTraces, PVLoop } from '../components/body/Charts';
 
@@ -18,6 +21,8 @@ export default function BodyModel() {
   const sim = useSimulation();
   const [selected, setSelected] = useState(null);
   const [display, setDisplay] = useState('3d');
+  const [leftTab, setLeftTab] = useState('learn');
+  const [highlight, setHighlight] = useState([]);
   const [camera, setCamera] = useState('body');
   const [showInfo, setShowInfo] = useState(false);
   const period = sim.view.beat ? 60 / sim.view.beat.heart_rate_bpm : null;
@@ -34,6 +39,16 @@ export default function BodyModel() {
     return { lv_edv: round(beat.lv_edv_ml), lv_esv: round(beat.lv_esv_ml), rv_edv: round(Math.max(...rv)), rv_esv: round(Math.min(...rv)) };
   }, [beat, samples, period]);
   const heart = useHeartAtlas(display === '3d' ? heartTargets : null);
+  const measures = useMemo(() => computeMeasures(samples, beat), [samples, beat]);
+
+  // A lesson's "try it" button: optionally reset every condition, set some,
+  // and fast-forward so the body settles.
+  const runAction = a => {
+    if (a.reset) sim.resetControls();
+    for (const [k, v] of Object.entries(a.set || {})) sim.setControl(k, v);
+    if (a.speed != null) sim.setSpeed(a.speed);
+    sim.setRunning(true);
+  };
 
   return (
     <div style={{ maxWidth: 1400, margin: '0 auto', padding: '1.5rem 1.25rem 3rem' }}>
@@ -60,12 +75,22 @@ export default function BodyModel() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 300px) minmax(0, 1fr) minmax(300px, 380px)', gap: '1rem', alignItems: 'start' }} className="body-grid">
           <style>{`@media (max-width: 1150px) { .body-grid { grid-template-columns: minmax(0, 1fr) !important; } }`}</style>
 
-          <ConditionControls
-            controls={sim.metadata.controls}
-            values={sim.values}
-            onChange={sim.setControl}
-            onReset={sim.resetAll}
-          />
+          <div>
+            <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
+              <button onClick={() => setLeftTab('learn')} style={btn(leftTab === 'learn')}>Learn</button>
+              <button onClick={() => setLeftTab('conditions')} style={btn(leftTab === 'conditions')}>Conditions</button>
+            </div>
+            {leftTab === 'learn' ? (
+              <LearnPanel onAction={runAction} onStep={setHighlight} onFreePlay={() => setLeftTab('conditions')} />
+            ) : (
+              <ConditionControls
+                controls={sim.metadata.controls}
+                values={sim.values}
+                onChange={sim.setControl}
+                onReset={sim.resetControls}
+              />
+            )}
+          </div>
 
           <main>
             <section style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 12, padding: '0.75rem' }}>
@@ -107,7 +132,7 @@ export default function BodyModel() {
                 </button>
                 <span style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>Speed</span>
                 {SPEEDS.map(s => (
-                  <button key={s} onClick={() => sim.setSpeed(s)} style={btn(sim.speed === s)}>{s < 1 ? `${s}×` : `${s}×`}</button>
+                  <button key={s} onClick={() => sim.setSpeed(s)} style={btn(sim.speed === s)}>{`${s}×`}</button>
                 ))}
                 <span style={{ marginLeft: 'auto', fontSize: 12.5, color: 'var(--color-text-muted)', fontVariantNumeric: 'tabular-nums' }}>
                   simulated time {formatTime(sim.view.time)}
@@ -133,6 +158,7 @@ export default function BodyModel() {
           </main>
 
           <aside style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <ClinicalReadout measures={measures} highlight={highlight} />
             <Vitals beat={sim.view.beat} normal={sim.normal?.beat} />
             <PVLoop samples={sim.view.samples} period={period} normalLoop={sim.normal?.loop} />
             <PressureTraces samples={sim.view.samples} />
