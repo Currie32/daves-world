@@ -58,10 +58,30 @@ julia reference/julia/smith2004_cellml.jl    # regenerate reference/data/smith20
 ## Known discrepancies
 
 Tests marked `#[ignore = "known discrepancy …"]` encode a published claim the
-model does not reproduce. They stay in the suite (`cargo test -- --ignored`)
-until resolved; their tolerances are not changed.
+model does not reproduce. They stay in the suite (`cargo test -- --ignored`);
+their tolerances are not changed.
 
-| Check | Published (Smith et al. 2004 abstract) | Model (official CellML parameters, steady state) | Notes |
+| Check | Published (Smith et al. 2004 abstract) | Official CellML parameters (steady state) |
+|---|---|---|
+| Doubling systemic resistance | 120/80 → 165/130 mmHg | 116.5/79.0 → 176.4/143.7 mmHg |
+| Thoracic pressure −4 → 0 mmHg | cardiac output −9% | −19% |
+
+**Investigation (2026-10-30).** The Rust model matches the official CellML model
+to ~1e-9, so the gap is between the authors' code and the abstract. The first
+author's thesis (`reference/papers/`, Smith 2004) applies thoracic pressure to
+the same compartments (Eqs 2.14, 2.19–2.20) but gives two other parameter sets.
+Neither reproduces the abstract either (`cargo run --release -p circulation
+--example thesis_params`):
+
+| Parameter set | Baseline | 2 × R_sys | P_th → 0 |
 |---|---|---|---|
-| Doubling systemic resistance | 120/80 → 165/130 mmHg | 116.5/79.0 → 176.4/143.7 mmHg | Rust matches the official CellML model to ~1e-9, so the gap is between the curated model (built from the authors' MATLAB code) and the paper's reported numbers. After 10 beats (not yet steady) the model gives 169.5/137.5. |
-| Thoracic pressure −4 → 0 mmHg | cardiac output −9% | −19% (5.28 → 4.27 L/min) | Same. The paper may apply thoracic pressure to different compartments or use different parameters for this experiment; the thesis (Smith 2004, University of Canterbury) should settle it. |
+| CellML (authors' MATLAB) | 116.5/79.0 | 176/144 | −19% |
+| Thesis Tables 5.1–5.3 | 84/58 (EF 26%) | 102/84 | −4% |
+| Thesis Table 7.2 (optimised) | 124/81 | 185/148 | −13% |
+
+The thesis is also internally inconsistent: Table 7.3's "before optimisation"
+outputs (mean aortic pressure 119 mmHg) do not follow from its Table 5.1
+parameters. Conclusion: the two abstract figures cannot be independently
+reproduced, so they are not used as validation targets. Responses to
+interventions should instead be validated against independent experimental
+measurements.

@@ -1,1 +1,3 @@
 target/
+# third-party PDFs are kept locally, not committed; see reference/papers/README.md
+reference/papers/*.pdf
