@@ -18,12 +18,12 @@ beforeAll(async () => {
   controls = Object.fromEntries(engine.metadata.controls.map(c => [c.key, c]));
 });
 
-// From a fresh start with the condition applied, run the 75 s warm-up the
+// From a fresh start with the condition applied, run the 100 s warm-up the
 // page uses (the model needs ~100 beats to settle).
 function settle(key, value) {
   engine.reset();
   engine.setControl(key, value);
-  const samples = engine.advance(75);
+  const samples = engine.advance(100);
   return beatNumbers(samples, engine.lastBeat());
 }
 
@@ -68,11 +68,10 @@ describe('conditions', () => {
     }
   }
 
-  it('the healthy model has preserved EF and is below hypertension', () => {
-    // its aortic diastolic (~79) makes it "elevated" (≥70) under ESC 2024
+  it('the healthy model (60/min) has non-elevated blood pressure and preserved EF', () => {
     engine.reset();
-    const n = beatNumbers(engine.advance(75), engine.lastBeat());
-    expect(bpCategoryEsc2024(n.sys, n.dia).key).not.toBe('hypertension');
+    const n = beatNumbers(engine.advance(100), engine.lastBeat());
+    expect(bpCategoryEsc2024(n.sys, n.dia).key).toBe('non_elevated');
     expect(efCategoryEsc2021(n.ef).key).toBe('preserved');
   }, 30000);
 });

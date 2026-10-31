@@ -45,7 +45,7 @@ describe('engine wrapper', () => {
     const beat = engine.lastBeat();
     expect(beat.systolic_mmhg).toBeGreaterThan(100);
     expect(beat.systolic_mmhg).toBeLessThan(130);
-    expect(beat.heart_rate_bpm).toBeCloseTo(80, 6);
+    expect(beat.heart_rate_bpm).toBeCloseTo(60, 6); // engine runs the model at a resting 60/min
   });
 
   it('survives a long fast-forward (memory growth keeps views valid)', () => {

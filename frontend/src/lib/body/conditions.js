@@ -90,11 +90,11 @@ const CONDITIONS = [
     control: 'systemic_resistance',
     summary: 'Narrowed small arteries raise the pressure the heart pumps against.',
     watch: ['bp', 'sv', 'ef', 'co'],
-    note: 'Every step meets the ESC 2024 definition of hypertension (≥140/90) [@esc2024htn]; mild/moderate/severe are illustrative. The model’s healthy baseline is already "elevated" because its aortic diastolic pressure is above 70.',
+    note: 'Every step meets the ESC 2024 definition of hypertension (≥140/90) [@esc2024htn]; mild/moderate/severe are illustrative.',
     levels: [
-      { label: 'Mild', value: 1.25, check: { bp: 'hypertension', key: 'sys', max: 140 }, graded: false },
-      { label: 'Moderate', value: 1.5, check: { bp: 'hypertension', key: 'sys', min: 140 }, graded: false },
-      { label: 'Severe', value: 2.0, check: { bp: 'hypertension', key: 'sys', min: 160 }, graded: false },
+      { label: 'Mild', value: 1.5, check: { bp: 'hypertension', key: 'sys', max: 140 }, graded: false },
+      { label: 'Moderate', value: 1.8, check: { bp: 'hypertension', key: 'sys', min: 140 }, graded: false },
+      { label: 'Severe', value: 2.2, check: { bp: 'hypertension', key: 'sys', min: 160 }, graded: false },
     ],
     tour: [
       {
@@ -110,7 +110,7 @@ const CONDITIONS = [
         view: 'artery',
         do: 'disease',
         speed: 1,
-        text: 'Watch the lower artery narrow. Resistance to flow rises with the fourth power of narrowing: halve the radius and resistance goes up 16 times [@openstaxFlow]. Here the radius shrinks a little, which is enough to double the resistance. Cells squeeze through a smaller opening.',
+        text: 'Watch the lower artery narrow. Resistance to flow rises with the fourth power of narrowing: halve the radius and resistance goes up 16 times [@openstaxFlow]. Here the radius shrinks by under a fifth, which is enough to more than double the resistance: compare the two openings end-on. Cells squeeze through a smaller opening.',
         key: ['bp'],
       },
       {
@@ -142,9 +142,9 @@ const CONDITIONS = [
     summary: 'A weaker left ventricle ejects less of its blood each beat (heart failure with reduced ejection fraction).',
     watch: ['ef', 'edv', 'co', 'pPu'],
     levels: [
-      { label: 'Mildly reduced EF', value: 0.6, check: { ef: 'mildly_reduced' }, graded: true, source: 'esc2021hf' },
-      { label: 'Reduced EF', value: 0.4, check: { ef: 'reduced' }, graded: true, source: 'esc2021hf' },
-      { label: 'Severe', value: 0.25, check: { ef: 'reduced', key: 'ef', max: 30 }, graded: false },
+      { label: 'Mildly reduced EF', value: 0.45, check: { ef: 'mildly_reduced' }, graded: true, source: 'esc2021hf' },
+      { label: 'Reduced EF', value: 0.3, check: { ef: 'reduced' }, graded: true, source: 'esc2021hf' },
+      { label: 'Severe', value: 0.2, check: { ef: 'reduced', key: 'ef', max: 30 }, graded: false },
     ],
     tour: [
       {
@@ -236,8 +236,8 @@ const CONDITIONS = [
     summary: 'A stiff, narrowed outflow valve: the left ventricle must push harder.',
     watch: ['avGrad', 'avJet', 'bp', 'sv'],
     levels: [
-      { label: 'Mild', value: 2.5, check: { key: 'avGrad', min: 10, max: 20 }, graded: true, source: 'baumgartner2017' },
-      { label: 'Moderate', value: 5, check: { key: 'avGrad', min: 20, max: 40 }, graded: true, source: 'baumgartner2017' },
+      { label: 'Mild', value: 2, check: { key: 'avGrad', min: 10, max: 20 }, graded: true, source: 'baumgartner2017' },
+      { label: 'Moderate', value: 4, check: { key: 'avGrad', min: 20, max: 40 }, graded: true, source: 'baumgartner2017' },
       { label: 'Severe', value: 12, check: { key: 'avGrad', min: 40 }, graded: true, source: 'baumgartner2017' },
     ],
     tour: [
@@ -282,8 +282,8 @@ const CONDITIONS = [
     note: 'Guidelines grade mitral stenosis by valve area (severe ≤1.5 cm²) [@esc2025vhd], which the model does not have; these steps are illustrative.',
     levels: [
       { label: 'Mild', value: 2, check: { key: 'mvGrad', min: 4 }, graded: false },
-      { label: 'Moderate', value: 3, check: { key: 'mvGrad', min: 6 }, graded: false },
-      { label: 'Severe', value: 5, check: { key: 'mvGrad', min: 8 }, graded: false },
+      { label: 'Moderate', value: 3.5, check: { key: 'mvGrad', min: 6 }, graded: false },
+      { label: 'Severe', value: 6, check: { key: 'mvGrad', min: 8 }, graded: false },
     ],
     tour: [
       {
@@ -325,7 +325,7 @@ const CONDITIONS = [
     summary: 'High resistance in the lung vessels overloads the right ventricle.',
     watch: ['mPAP', 'pvr', 'co', 'bp'],
     levels: [
-      { label: 'Mild', value: 1.5, check: { key: 'mPAP', min: 20 }, graded: false },
+      { label: 'Mild', value: 1.7, check: { key: 'mPAP', min: 20 }, graded: false },
       { label: 'Moderate', value: 2.5, check: { key: 'mPAP', min: 25 }, graded: false },
       { label: 'Severe', value: 4, check: { key: 'mPAP', min: 35 }, graded: false },
     ],
@@ -369,9 +369,9 @@ const CONDITIONS = [
     summary: 'Less blood in the circulation, so the heart fills less.',
     watch: ['bp', 'co', 'edv', 'sv'],
     levels: [
-      { label: '200 mL', value: -200, check: { key: 'edv', max: 110 }, graded: false },
-      { label: '400 mL', value: -400, check: { key: 'edv', max: 104 }, graded: false },
-      { label: '600 mL', value: -600, check: { key: 'edv', max: 98 }, graded: false },
+      { label: '200 mL', value: -200, check: { key: 'edv', max: 117 }, graded: false },
+      { label: '400 mL', value: -400, check: { key: 'edv', max: 113 }, graded: false },
+      { label: '600 mL', value: -600, check: { key: 'edv', max: 109 }, graded: false },
     ],
     tour: [
       {

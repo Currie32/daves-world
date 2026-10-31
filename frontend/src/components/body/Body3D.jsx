@@ -192,7 +192,7 @@ export default function Body3D({ getLatest, selected, onSelect, view = 'body', a
   return (
     <Canvas
       key={level}
-      camera={{ position: level === 'heart' ? [0, 0, 11] : level === 'proteins' ? [0, 0, 14] : level === 'vessel' ? [0, 0.6, 9.5] : [0, 1.0, 12], fov: 38, near: 0.01, far: 200 }}
+      camera={{ position: level === 'heart' ? [0, 0, 11] : level === 'proteins' ? [0, 0, 14] : level === 'vessel' ? [0, 0, 15.5] : [0, 1.0, 12], fov: 38, near: 0.01, far: 200 }}
       gl={{ localClippingEnabled: true }}
       dpr={[1, 2]}
       style={{ background: 'radial-gradient(ellipse at 50% 35%, #1d2a3a 0%, #0f1720 75%)', borderRadius: 10 }}

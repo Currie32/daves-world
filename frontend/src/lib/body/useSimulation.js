@@ -6,7 +6,7 @@ import { beatNumbers } from './measures';
 const HISTORY_S = 4;
 // The model needs ~100 beats for slow volume shifts to settle (see
 // science/README.md); warm up before showing anything.
-const WARM_UP_S = 75;
+const WARM_UP_S = 100;
 // Never advance more than this much *wall-clock* time in one frame (e.g. after
 // the tab was in the background).
 const MAX_FRAME_S = 0.1;

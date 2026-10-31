@@ -27,7 +27,7 @@ export const CHECKS = [
 
 export const NOT_INCLUDED = [
   'Reflexes (baroreflex): heart rate and vessel tone do not respond to blood pressure, so responses to blood loss or hypertension are not physiological yet.',
-  'Heart rate is fixed at 80 beats/min.',
+  'Heart rate is fixed at 60 beats/min (the published model uses 80; only the beat period is changed).',
   'Atria are not modelled separately; there is no atrial contraction.',
   'Breathing, gravity and posture.',
   'Individual organs and their blood flow; coronary circulation.',

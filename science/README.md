@@ -49,6 +49,8 @@ julia reference/julia/smith2004_cellml.jl    # regenerate reference/data/smith20
 |---|---|---|
 | Closed-loop circulation with ventricular interaction and inertial valves | Smith, Chase, Nokes, Shaw & Wake 2004, *Med Eng Phys* 26:131–139, doi:10.1016/j.medengphy.2003.10.001; CellML: Physiome workspace `smith_chase_nokes_shaw_wake_2004` @ f7b732c | matches the official CellML model to ~1e-9 (Julia, Vern9); 2 known discrepancies with the paper |
 
+The page's engine (`crates/engine`, `base_params()`) runs this model at a resting **60 beats/min** (beat period 1.0 s) instead of the published 80/min (0.75 s); every other parameter is the published value, and activation timing within the beat is unchanged, so the longer beat lengthens diastole. All validation and reference tests above use the published 80/min parameters.
+
 ## Validation data
 
 | Quantity | Range | Source |

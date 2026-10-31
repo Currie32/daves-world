@@ -7,7 +7,9 @@ import { rbcProfile, RBC } from '../../lib/body/rbc';
 // length. Healthy lumen 30 µm (arterioles average ≤30 µm, OpenStax §20.1);
 // the "now" radius follows Poiseuille from the model's resistance. Red cells
 // are Evans–Fung biconcave discs (7.8 µm) moving at a speed proportional to
-// the model's flow ÷ lumen area, slowed down for viewing.
+// the model's flow ÷ lumen area, slowed down for viewing. Each vessel has an
+// end-on cross-section beside it; the narrowed one shows the healthy lumen
+// as a dashed outline.
 
 const S = 0.06; // scene units per µm
 const LENGTH_UM = 150;
@@ -24,7 +26,7 @@ function rand(seed) {
   };
 }
 
-function Vessel({ y, radiusUm, getSample, flowKey, meanFlow, seed }) {
+function Vessel({ y, radiusUm, getSample, flowKey, meanFlow, seed, outlineUm = null }) {
   const cellGeom = useMemo(() => {
     const pts = rbcProfile(20).map(([r, z]) => new THREE.Vector2(r * S, z * S));
     const g = new THREE.LatheGeometry(pts, 32);
@@ -99,11 +101,50 @@ function Vessel({ y, radiusUm, getSample, flowKey, meanFlow, seed }) {
         <cylinderGeometry args={[R, R, L, 48, 1, true, -Math.PI / 2, Math.PI]} />
         <meshStandardMaterial color="#d79a8c" roughness={0.6} transparent opacity={0.12} depthWrite={false} />
       </mesh>
+      {/* end-on cross-section, to the left: the opening seen down the vessel */}
+      <group position={[-L / 2 - 1.5, 0, 0]}>
+        <mesh>
+          <ringGeometry args={[r, R, 64]} />
+          <meshStandardMaterial color="#b9675a" roughness={0.8} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh>
+          <ringGeometry args={[r - 0.02, r, 64]} />
+          <meshBasicMaterial color="#efc2b5" side={THREE.DoubleSide} />
+        </mesh>
+        <mesh>
+          <circleGeometry args={[r, 64]} />
+          <meshStandardMaterial color="#5a1512" roughness={0.9} side={THREE.DoubleSide} />
+        </mesh>
+        {outlineUm && <DashedCircle radius={outlineUm * S} />}
+      </group>
+      {outlineUm && [1, -1].map(sg => <DashedLine key={sg} y={sg * outlineUm * S} length={L} z={R} />)}
       <instancedMesh ref={inst} args={[cellGeom, undefined, CELLS]}>
         <meshStandardMaterial color="#b3261e" roughness={0.45} />
       </instancedMesh>
     </group>
   );
+}
+
+// Dashed outline of the healthy lumen, drawn on top of the narrowed vessel.
+function dashed(points) {
+  const g = new THREE.BufferGeometry().setFromPoints(points);
+  const line = new THREE.Line(g, new THREE.LineDashedMaterial({ color: '#ffffff', dashSize: 0.12, gapSize: 0.08, transparent: true, opacity: 0.9, depthTest: false }));
+  line.computeLineDistances();
+  line.renderOrder = 10;
+  return line;
+}
+
+function DashedCircle({ radius }) {
+  const obj = useMemo(() => dashed(Array.from({ length: 97 }, (_, i) => {
+    const a = (i / 96) * Math.PI * 2;
+    return new THREE.Vector3(Math.cos(a) * radius, Math.sin(a) * radius, 0.01);
+  })), [radius]);
+  return <primitive object={obj} />;
+}
+
+function DashedLine({ y, length, z }) {
+  const obj = useMemo(() => dashed([new THREE.Vector3(-length / 2, y, z), new THREE.Vector3(length / 2, y, z)]), [y, length, z]);
+  return <primitive object={obj} />;
 }
 
 /**
@@ -113,9 +154,10 @@ function Vessel({ y, radiusUm, getSample, flowKey, meanFlow, seed }) {
 export default function VesselScene({ getNow, getHealthy, ratio = 1, flowKey = 'q_sys', meanFlow = 88 }) {
   const healthyR = HEALTHY_LUMEN_UM / 2;
   return (
-    <group>
+    // shifted right so the cross-sections and tubes together are centred
+    <group position={[0.75, 0, 0]}>
       <Vessel y={1.9} radiusUm={healthyR} getSample={getHealthy} flowKey={flowKey} meanFlow={meanFlow} seed={7} />
-      <Vessel y={-1.9} radiusUm={healthyR * ratio} getSample={getNow} flowKey={flowKey} meanFlow={meanFlow} seed={11} />
+      <Vessel y={-1.9} radiusUm={healthyR * ratio} getSample={getNow} flowKey={flowKey} meanFlow={meanFlow} seed={11} outlineUm={ratio < 0.999 ? healthyR : null} />
     </group>
   );
 }

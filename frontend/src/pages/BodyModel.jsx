@@ -223,7 +223,7 @@ export default function BodyModel() {
                 {level === 'vessel' && vessel && (
                   <>
                     <span style={{ ...label, position: 'absolute', top: 12, left: 12, zIndex: 1 }}>Healthy · 30 µm across</span>
-                    <span style={{ ...label, position: 'absolute', bottom: 34, left: 12, zIndex: 1 }}>Now · {(30 * vessel.ratio).toFixed(0)} µm across</span>
+                    <span style={{ ...label, position: 'absolute', bottom: 34, left: 12, zIndex: 1 }}>Now · {(30 * vessel.ratio).toFixed(0)} µm across{vessel.ratio < 0.999 ? ' · dashed = healthy width' : ''}</span>
                   </>
                 )}
                 {level === 'proteins' && <ProteinLabel sample={sim.view.latest} filament={filament} />}

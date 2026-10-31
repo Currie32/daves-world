@@ -2,7 +2,7 @@
 
 use circulation::smith2004::{Params, Smith2004};
 use circulation::{simulate, CirculationModel};
-use engine::{ControlId, Simulator, Validation, SAMPLE_DT};
+use engine::{base_params, ControlId, Simulator, Validation, SAMPLE_DT};
 
 #[test]
 fn advancing_in_frame_sized_chunks_matches_one_continuous_run() {
@@ -12,7 +12,7 @@ fn advancing_in_frame_sized_chunks_matches_one_continuous_run() {
     for _ in 0..180 {
         sim.advance(1.0 / 60.0).unwrap();
     }
-    let model = Smith2004::new(Params::published());
+    let model = Smith2004::new(base_params());
     let reference = simulate(&model, 3.0, 1e-3).unwrap();
     let ours = sim.state();
     let theirs = &reference.states.last().unwrap();
@@ -53,7 +53,7 @@ fn changing_a_condition_mid_run_reaches_the_same_steady_state_as_starting_with_i
     sim.advance(150.0).unwrap();
     let live = sim.last_beat().unwrap();
 
-    let mut p = Params::published();
+    let mut p = base_params();
     p.r_sys = units::Resistance::mmhg_s_per_ml(p.r_sys.in_mmhg_s_per_ml() * 2.0);
     let model = Smith2004::new(p);
     let t = model.period();
@@ -81,10 +81,10 @@ fn last_beat_matches_the_trace_summary_of_the_same_beat() {
     assert!(sim.last_beat().is_none(), "no complete beat yet");
     sim.advance(3.0).unwrap();
     let live = sim.last_beat().unwrap();
-    let model = Smith2004::new(Params::published());
+    let model = Smith2004::new(base_params());
     let t = model.period();
-    // 3.0 s = 4 full beats; the last complete beat is [2.25, 3.0]
-    let reference = simulate(&model, 3.0, SAMPLE_DT).unwrap().beat_summary(3.0 * t, 4.0 * t);
+    // 3.0 s = 3 full beats at 60/min; the last complete beat is [2.0, 3.0]
+    let reference = simulate(&model, 3.0, SAMPLE_DT).unwrap().beat_summary(2.0 * t, 3.0 * t);
     assert!((live.systolic_mmhg - reference.systolic_mmhg).abs() < 1e-3);
     assert!((live.lv_edv_ml - reference.lv_edv_ml).abs() < 1e-3);
     assert!((live.cardiac_output_l_min - reference.cardiac_output_l_min).abs() < 1e-3);
@@ -156,4 +156,16 @@ fn every_control_runs_across_its_whole_range() {
             }
         }
     }
+}
+
+#[test]
+fn the_page_model_beats_at_60_per_minute() {
+    // The published model beats at 80/min (period 0.75 s); the engine runs it
+    // at a resting 60/min (period 1.0 s), within the 60–100 normal adult range
+    // (OpenStax A&P 2e §19.4). Only the beat period changes.
+    let mut sim = Simulator::new();
+    assert_eq!(sim.period(), 1.0);
+    sim.advance(10.0).unwrap();
+    let beat = sim.last_beat().unwrap();
+    assert!((beat.heart_rate_bpm - 60.0).abs() < 1e-9, "heart rate {}", beat.heart_rate_bpm);
 }

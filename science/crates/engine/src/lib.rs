@@ -9,7 +9,7 @@
 use circulation::smith2004::{Params, Smith2004, AO, LV, PA, PU, RV, VC};
 use circulation::{BeatSummary, CirculationModel, Sample, Trace, ATOL, RTOL};
 use solver::{Dopri5, SolverError};
-use units::{Elastance, Pressure, Resistance};
+use units::{Elastance, Pressure, Resistance, Time};
 
 /// Spacing of the samples returned by [`Simulator::advance`] (s).
 pub const SAMPLE_DT: f64 = 0.002;
@@ -209,6 +209,19 @@ pub struct Simulator {
 /// t they fall below what f64 can resolve (e.g. 1e-14 s at t = 75 s).
 const MIN_STEP: f64 = 1e-9;
 
+/// Resting heart rate the page runs at. The published model beats at 80/min
+/// (period 0.75 s); 60/min is within the normal adult resting range of
+/// 60–100/min (OpenStax A&P 2e §19.4). Only the beat period differs from the
+/// published parameters; activation timing within the beat is unchanged.
+pub const HEART_RATE_BPM: f64 = 60.0;
+
+/// The published parameters at the page's heart rate.
+pub fn base_params() -> Params {
+    let mut p = Params::published();
+    p.period = Time::s(60.0 / HEART_RATE_BPM);
+    p
+}
+
 impl Default for Simulator {
     fn default() -> Self {
         Self::new()
@@ -217,7 +230,7 @@ impl Default for Simulator {
 
 impl Simulator {
     pub fn new() -> Self {
-        let model = Smith2004::new(Params::published());
+        let model = Smith2004::new(base_params());
         let y = model.initial_state();
         let first = model.observe(0.0, &y);
         Simulator {
@@ -294,8 +307,8 @@ impl Simulator {
     }
 
     fn params(&self) -> Params {
-        let mut p = Params::published();
-        let base = Params::published();
+        let mut p = base_params();
+        let base = base_params();
         let v = |id| self.control_value(id);
         p.r_sys = Resistance::mmhg_s_per_ml(base.r_sys.in_mmhg_s_per_ml() * v(ControlId::SystemicResistance));
         p.r_pul = Resistance::mmhg_s_per_ml(base.r_pul.in_mmhg_s_per_ml() * v(ControlId::PulmonaryResistance));
