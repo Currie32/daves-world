@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Frame, Part } from '../science/explorer/anatomy';
 import { makeFrame, partPoint, useAnatomy } from '../science/explorer/anatomyData';
 import { RAMPS } from '../../lib/body/ramps';
+import { beatPositions, toBody } from '../../lib/body/heartAtlas';
 
 // Real human anatomy (BodyParts3D) driven by the circulation model. Each
 // vessel group shows the pressure of the model compartment it belongs to:
@@ -40,7 +41,45 @@ const VESSELS = [
   { part: 'pulmonary_veins', key: 'p_pu', ramp: 'pulmonaryVenous' },
 ];
 
-function Anatomy({ getLatest, selected, onSelect, view }) {
+// Ventricles from the UK Biobank atlas, fitted to the model's beat and moved
+// every frame so the LV cavity holds the model's current LV volume.
+function AtlasHeart({ atlas, fit, getLatest, pick }) {
+  const geom = useMemo(() => {
+    if (!atlas) return null;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(5810 * 3), 3));
+    // outer surfaces + valve rims; the cavities stay hidden inside
+    const show = ['LV_EPICARDIAL', 'RV_EPICARDIAL', 'MITRAL_VALVE_CUT', 'AORTA_VALVE_CUT', 'TRICUSPID_VALVE_CUT', 'PULMONARY_VALVE__CUT']
+      .map(n => atlas.manifest.materialNames.indexOf(n));
+    const idx = [];
+    for (let f = 0; f < atlas.mats.length; f++) if (show.includes(atlas.mats[f])) idx.push(atlas.faces[3 * f], atlas.faces[3 * f + 1], atlas.faces[3 * f + 2]);
+    g.setIndex(idx);
+    return g;
+  }, [atlas]);
+  const work = useRef(new Float64Array(5810 * 3));
+  const mesh = useRef();
+  const mat = useRef();
+  const pulse = useRef(makePulse());
+  useFrame((_, dt) => {
+    const s = getLatest();
+    const g = mesh.current?.geometry;
+    if (!g || !fit || !s) return;
+    beatPositions(atlas, fit, s.v_lv, work.current);
+    toBody(atlas, work.current, g.attributes.position.array);
+    g.attributes.position.needsUpdate = true;
+    g.computeVertexNormals();
+    g.computeBoundingSphere();
+    if (mat.current) mat.current.emissiveIntensity = 0.08 + 0.5 * pulse.current.frac(s.p_lv, dt);
+  });
+  if (!geom || !fit) return null;
+  return (
+    <mesh ref={mesh} geometry={geom} {...pick('heart')}>
+      <meshStandardMaterial ref={mat} color="#b8443a" emissive="#ff5a3c" emissiveIntensity={0.2} roughness={0.5} side={THREE.DoubleSide} />
+    </mesh>
+  );
+}
+
+function Anatomy({ getLatest, selected, onSelect, view, atlas, fit }) {
   const body = useAnatomy('/science/models/body.glb');
   const circ = useAnatomy('/science/models/circulation.glb');
   const mats = useRef({});
@@ -79,9 +118,7 @@ function Anatomy({ getLatest, selected, onSelect, view }) {
       m.emissive.copy(m.color);
       m.emissiveIntensity = 0.08 + 0.55 * f;
     }
-    // The heart is shown at its true anatomical size (not animated): the model
-    // gives ventricular volumes but not heart shape, and no measured motion is
-    // wired in yet. Its brightness follows left-ventricular pressure.
+    // Static anatomical ventricles are only shown until the atlas heart is fitted.
     const hm = mats.current.ventricles;
     if (hm) hm.emissiveIntensity = 0.1 + 0.6 * heartPulse.current.frac(s.p_lv, dt);
   });
@@ -115,7 +152,9 @@ function Anatomy({ getLatest, selected, onSelect, view }) {
       <group>
         <group>
           <group>
-            {circ.ventricles && (
+            {fit ? (
+              <AtlasHeart atlas={atlas} fit={fit} getLatest={getLatest} pick={pick} />
+            ) : circ.ventricles && (
               <Part part={circ.ventricles} {...pick('heart')} material={<meshStandardMaterial ref={m => { mats.current.ventricles = m; }} color="#b8443a" emissive="#ff5a3c" emissiveIntensity={0.2} roughness={0.5} />} />
             )}
             {circ.left_atrium && <Part part={circ.left_atrium} {...pick('heart')} material={<meshStandardMaterial color="#c4574c" roughness={0.5} />} />}
@@ -131,7 +170,7 @@ function Anatomy({ getLatest, selected, onSelect, view }) {
   );
 }
 
-export default function Body3D({ getLatest, selected, onSelect, view = 'body' }) {
+export default function Body3D({ getLatest, selected, onSelect, view = 'body', atlas, fit }) {
   return (
     <Canvas
       camera={{ position: [0, 1.0, 12], fov: 38, near: 0.01, far: 200 }}
@@ -143,7 +182,7 @@ export default function Body3D({ getLatest, selected, onSelect, view = 'body' })
       <directionalLight position={[5, 8, 6]} intensity={1.5} />
       <directionalLight position={[-6, -2, -4]} intensity={0.5} color="#9fb8ff" />
       <Suspense fallback={null}>
-        <Anatomy getLatest={getLatest} selected={selected} onSelect={onSelect} view={view} />
+        <Anatomy getLatest={getLatest} selected={selected} onSelect={onSelect} view={view} atlas={atlas} fit={fit} />
       </Suspense>
       <OrbitControls makeDefault enableDamping dampingFactor={0.08} enablePan={false} minDistance={1.5} maxDistance={30} />
     </Canvas>

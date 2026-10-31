@@ -28,3 +28,9 @@ segmental artery" occur in both lung and other organs).
 | `ventricles`, `left_atrium`, `right_atrium` | heart | "Wall of ventricle", "Wall of left atrium", "Wall of right atrium" | 1 each |
 
 No mesh is in more than one group.
+
+## heart-atlas.json / heart-atlas.bin
+
+Not BodyParts3D: the UK Biobank biventricular atlas (Mauger et al. 2019) mean ED/ES shape and
+first 20 PCA modes, on the biv-me template, rigidly placed into the BodyParts3D frame. Built by
+`science/reference/cardiac-atlas/export_atlas.py`; see the README there.

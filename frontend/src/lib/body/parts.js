@@ -2,7 +2,7 @@
 // clicks it in the diagram.
 
 export const PARTS = {
-  heart: { name: 'Heart', text: 'Two pumps side by side. The right ventricle sends oxygen-poor blood to the lungs; the left ventricle sends oxygen-rich blood to the body. In the 3D view the heart is shown at its true anatomical size and is not animated yet: the model computes ventricular volumes (see the pressure–volume loop) but not the heart’s shape. Its brightness follows left-ventricular pressure.' },
+  heart: { name: 'Heart', text: 'Two pumps side by side. The right ventricle sends oxygen-poor blood to the lungs; the left ventricle sends oxygen-rich blood to the body. In the 3D view the ventricles come from a statistical atlas of 630 healthy UK Biobank hearts imaged with MRI: of all the shapes in that atlas, the one shown is the most typical whose cavities hold this beat’s volumes, and it moves between its measured end-diastolic and end-systolic shapes so the left ventricle always holds the model’s current volume. The atria are not part of the model and stay static.' },
   arteries: { name: 'Systemic arteries', text: 'Every artery of the body, from the aorta to the arteries of the fingers. The model treats them as one elastic compartment, so they all share one pressure: the colour shows that pressure and they pulse with each beat.' },
   veins: { name: 'Systemic veins', text: 'Every vein returning blood to the heart. The model treats them as one large, compliant compartment holding most of the blood volume; the colour shows its pressure.' },
   pulmonary_arteries: { name: 'Pulmonary arteries', text: 'Carry oxygen-poor blood from the right ventricle into the lungs. One compartment in the model, inside the chest.' },

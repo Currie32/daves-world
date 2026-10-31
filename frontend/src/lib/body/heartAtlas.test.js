@@ -1,0 +1,74 @@
+// A beating heart from measured human hearts (UK Biobank atlas, Mauger et al.
+// 2019), fitted to the circulation model's volumes. Expected values and
+// tolerances were fixed before the implementation.
+import { describe, it, expect, beforeAll } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parseAtlas, meanShape, volumes, fitToVolumes, beatPositions } from './heartAtlas';
+
+const dir = fileURLToPath(new URL('../../../public/science/models/', import.meta.url));
+let atlas;
+
+beforeAll(() => {
+  const manifest = JSON.parse(readFileSync(dir + 'heart-atlas.json', 'utf8'));
+  const bin = readFileSync(dir + 'heart-atlas.bin');
+  atlas = parseAtlas(manifest, bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
+});
+
+const rel = (a, b) => Math.abs(a - b) / b;
+
+describe('atlas mean shape', () => {
+  it('has the volumes computed from the original HDF5 file (within 0.5%)', () => {
+    // computed in Python from UKBRVLV.h5 + the biv-me template (closed surfaces)
+    const v = volumes(atlas, meanShape(atlas));
+    expect(rel(v.ed.lv, 141.4)).toBeLessThan(0.005);
+    expect(rel(v.ed.rv, 178.9)).toBeLessThan(0.005);
+    expect(rel(v.es.lv, 61.8)).toBeLessThan(0.005);
+    expect(rel(v.es.rv, 83.6)).toBeLessThan(0.005);
+    expect(rel(v.ed.myocardium, 102.7)).toBeLessThan(0.01);
+    expect(rel(v.es.myocardium, 92.6)).toBeLessThan(0.01);
+  });
+
+  it('matches healthy UK Biobank reference values (within 1 SD; Petersen 2017, Table 12, all)', () => {
+    const v = volumes(atlas, meanShape(atlas));
+    const within = (x, mean, sd) => Math.abs(x - mean) <= sd;
+    expect(within(v.ed.lv, 143, 34)).toBe(true);
+    expect(within(v.es.lv, 58, 17)).toBe(true);
+    expect(within(v.ed.rv, 154, 40)).toBe(true);
+    expect(within(v.es.rv, 69, 24)).toBe(true);
+  });
+});
+
+describe('fitToVolumes', () => {
+  it('returns the mean shape when asked for the mean volumes', () => {
+    const v = volumes(atlas, meanShape(atlas));
+    const fit = fitToVolumes(atlas, { lv_edv: v.ed.lv, rv_edv: v.ed.rv, lv_esv: v.es.lv, rv_esv: v.es.rv });
+    expect(Math.max(...fit.z.map(Math.abs))).toBeLessThan(0.05);
+  });
+
+  it('hits the model’s volumes exactly (within 0.1 mL) with a typical shape', () => {
+    const target = { lv_edv: 111.7, rv_edv: 114.0, lv_esv: 45.7, rv_esv: 50.0 };
+    const fit = fitToVolumes(atlas, target);
+    expect(Math.abs(fit.volumes.ed.lv - 111.7)).toBeLessThan(0.1);
+    expect(Math.abs(fit.volumes.ed.rv - 114.0)).toBeLessThan(0.1);
+    expect(Math.abs(fit.volumes.es.lv - 45.7)).toBeLessThan(0.1);
+    expect(Math.abs(fit.volumes.es.rv - 50.0)).toBeLessThan(0.1);
+    expect(fit.atypical).toBe(false);
+  });
+
+  it('flags shapes outside healthy variation (any mode beyond 3 SD)', () => {
+    const fit = fitToVolumes(atlas, { lv_edv: 160, rv_edv: 140, lv_esv: 120, rv_esv: 80 });
+    expect(Math.abs(fit.volumes.ed.lv - 160)).toBeLessThan(0.1);
+    expect(fit.atypical).toBe(true);
+  });
+});
+
+describe('beatPositions', () => {
+  it('gives exactly the model’s LV volume at every point of the beat (within 0.1 mL)', () => {
+    const fit = fitToVolumes(atlas, { lv_edv: 111.7, rv_edv: 114.0, lv_esv: 45.7, rv_esv: 50.0 });
+    for (const v of [111.7, 100, 80, 60, 45.7]) {
+      const p = beatPositions(atlas, fit, v);
+      expect(Math.abs(volumes(atlas, null, p).lv - v)).toBeLessThan(0.1);
+    }
+  });
+});

@@ -1,0 +1,107 @@
+{
+ "description": "Mean biventricular shape at end-diastole (ED) and end-systole (ES) and the first 20 PCA modes (mm per SD) of the UK Biobank healthy reference atlas (630 subjects).",
+ "source": {
+  "atlas": "Cardiac Atlas Project, Biventricular PCA Modes (UK Biobank), UKBRVLV.h5, sha256 f6145755b5bf0fd43c2a26a5d20a14a30c32bb657a3ee61120ac1eecd06bef08",
+  "atlasCitation": "Mauger CA et al. Right ventricular shape and function: cardiovascular magnetic resonance reference morphology and biventricular risk factor morphometrics in UK Biobank. J Cardiovasc Magn Reson 2019;21:41. doi:10.1186/s12968-019-0551-6",
+  "cohortCitation": "Petersen SE et al. Reference ranges for cardiac structure and function using CMR in Caucasians from the UK Biobank population cohort. J Cardiovasc Magn Reson 2017;19:18. doi:10.1186/s12968-017-0327-9",
+  "template": "biv-me template (5810 nodes, 11760 triangles), Apache-2.0, UOA-Heart-Mechanics-Research/biv-me @ d4e80103; Pankewitz et al. Med Image Anal 2024;93:103091, doi:10.1016/j.media.2024.103091",
+  "use": "Education only, with citation (no explicit licence on the atlas download page)."
+ },
+ "nodes": 5810,
+ "modes": 20,
+ "varianceExplainedPercent": 83.29952654937439,
+ "eigenvalueSqrtMm": [
+  354.0158,
+  188.3883,
+  168.8453,
+  138.9386,
+  131.0627,
+  109.582,
+  107.5339,
+  104.4037,
+  98.9349,
+  85.535,
+  75.3582,
+  73.7007,
+  67.9211,
+  65.5419,
+  64.1245,
+  59.4687,
+  57.4971,
+  54.4936,
+  53.9803,
+  53.1569
+ ],
+ "materialNames": [
+  "AORTA_VALVE",
+  "AORTA_VALVE_CUT",
+  "LV_ENDOCARDIAL",
+  "LV_EPICARDIAL",
+  "MITRAL_VALVE",
+  "MITRAL_VALVE_CUT",
+  "PULMONARY_VALVE",
+  "PULMONARY_VALVE__CUT",
+  "RV_EPICARDIAL",
+  "RV_FREEWALL",
+  "RV_SEPTUM",
+  "TRICUSPID_VALVE",
+  "TRICUSPID_VALVE_CUT"
+ ],
+ "toBodyParts3D": {
+  "R": [
+   [
+    0.98227,
+    -0.049771,
+    0.180747
+   ],
+   [
+    0.065951,
+    0.994227,
+    -0.084635
+   ],
+   [
+    -0.175491,
+    0.095055,
+    0.979881
+   ]
+  ],
+  "t": [
+   29.5642,
+   -136.3021,
+   1216.3354
+  ],
+  "method": "rigid ICP of ED mean epicardium to BodyParts3D FJ2428 (Wall of ventricle), worst 10% excluded; no scaling",
+  "residualMm": {
+   "mean": 4.09,
+   "median": 3.11,
+   "p90": 8.84
+  }
+ },
+ "layout": {
+  "mu": {
+   "offset": 0,
+   "count": 34860,
+   "dtype": "float32"
+  },
+  "modes": {
+   "offset": 139440,
+   "count": 697200,
+   "dtype": "int16"
+  },
+  "modeScale": {
+   "offset": 1533840,
+   "count": 20,
+   "dtype": "float32"
+  },
+  "faces": {
+   "offset": 1533920,
+   "count": 35280,
+   "dtype": "uint16"
+  },
+  "materials": {
+   "offset": 1604480,
+   "count": 11760,
+   "dtype": "uint8"
+  }
+ }
+}

@@ -1,4 +1,5 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
+import { useHeartAtlas } from '../lib/body/useHeartAtlas';
 import { useSimulation } from '../lib/body/useSimulation';
 import { PARTS } from '../lib/body/parts';
 import { MODEL, CHECKS, NOT_INCLUDED, NORMAL_RANGES } from '../lib/body/validation';
@@ -16,10 +17,23 @@ const SPEEDS = [0.25, 1, 5, 20, 50];
 export default function BodyModel() {
   const sim = useSimulation();
   const [selected, setSelected] = useState(null);
-  const [showInfo, setShowInfo] = useState(false);
   const [display, setDisplay] = useState('3d');
   const [camera, setCamera] = useState('body');
+  const [showInfo, setShowInfo] = useState(false);
   const period = sim.view.beat ? 60 / sim.view.beat.heart_rate_bpm : null;
+
+  // The model's latest beat as end-diastolic/end-systolic volumes for both
+  // ventricles; the heart atlas is fitted to these.
+  const { beat, samples } = sim.view;
+  const heartTargets = useMemo(() => {
+    if (!beat || !period || !samples.length) return null;
+    const tEnd = samples[samples.length - 1].t;
+    const last = samples.filter(x => x.t > tEnd - period);
+    const rv = last.map(x => x.v_rv);
+    const round = v => Math.round(v * 10) / 10;
+    return { lv_edv: round(beat.lv_edv_ml), lv_esv: round(beat.lv_esv_ml), rv_edv: round(Math.max(...rv)), rv_esv: round(Math.min(...rv)) };
+  }, [beat, samples, period]);
+  const heart = useHeartAtlas(display === '3d' ? heartTargets : null);
 
   return (
     <div style={{ maxWidth: 1400, margin: '0 auto', padding: '1.5rem 1.25rem 3rem' }}>
@@ -69,14 +83,16 @@ export default function BodyModel() {
                 <>
                   <div style={{ height: 'min(70vh, 640px)', minHeight: 420 }}>
                     <Suspense fallback={<div style={{ height: '100%', borderRadius: 10, background: '#0f1720' }} />}>
-                      <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={camera} />
+                      <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={camera} atlas={heart.atlas} fit={heart.fit} />
                     </Suspense>
                   </div>
+                  {heart.fit && <HeartFitNote fit={heart.fit} />}
                   <div style={{ marginTop: 8 }}><PressureLegend sample={sim.view.latest} /></div>
                   <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--color-text-muted)' }}>
                     Anatomy: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japan (Mitsuhashi et al. 2009,{' '}
                     <a href="https://doi.org/10.1093/nar/gkn613" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>doi:10.1093/nar/gkn613</a>).
-                    Each vessel group is coloured by the pressure of the one model compartment it belongs to. The heart is shown at its anatomical size (its shape is not modelled yet); its volumes are in the pressure–volume loop.
+                    Each vessel group is coloured by the pressure of the one model compartment it belongs to. Ventricles: UK Biobank biventricular atlas, 630 healthy adults (Mauger et al. 2019,{' '}
+                    <a href="https://doi.org/10.1186/s12968-019-0551-6" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>doi:10.1186/s12968-019-0551-6</a>; Cardiac Atlas Project; biv-me template), used for education. Atria are not in the model and are shown static.
                   </p>
                 </>
               ) : (
@@ -122,6 +138,20 @@ export default function BodyModel() {
       )}
 
       {showInfo && <InfoDialog onClose={() => setShowInfo(false)} />}
+    </div>
+  );
+}
+
+// How the fitted heart compares with healthy hearts.
+function HeartFitNote({ fit }) {
+  let k = 0;
+  fit.z.forEach((v, i) => { if (Math.abs(v) > Math.abs(fit.z[k])) k = i; });
+  const sd = Math.abs(fit.z[k]);
+  return (
+    <div style={{ marginTop: 8, fontSize: 12.5, lineHeight: 1.5, padding: '0.45rem 0.65rem', borderRadius: 8, background: fit.atypical ? '#fdf3dc' : 'var(--color-bg)', border: `1px solid ${fit.atypical ? '#f0d9a0' : 'var(--color-border)'}` }}>
+      <strong>Heart shape:</strong> the most typical healthy heart (UK Biobank atlas) whose ventricles hold this beat’s volumes:
+      LV {fit.volumes.ed.lv.toFixed(0)}→{fit.volumes.es.lv.toFixed(0)} mL, RV {fit.volumes.ed.rv.toFixed(0)}→{fit.volumes.es.rv.toFixed(0)} mL. Largest departure from the healthy mean: shape mode {k + 1}, {sd.toFixed(1)} SD.
+      {fit.atypical && <span style={{ color: '#9a6700', fontWeight: 600 }}> ! Outside healthy variation (beyond 3 SD): real hearts with these volumes look different, and the atlas cannot show how.</span>}
     </div>
   );
 }
