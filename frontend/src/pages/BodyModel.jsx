@@ -81,7 +81,10 @@ export default function BodyModel() {
               </div>
               {display === '3d' ? (
                 <>
-                  <div style={{ height: 'min(70vh, 640px)', minHeight: 420 }}>
+                  <div style={{ height: 'min(70vh, 640px)', minHeight: 420, position: 'relative' }}>
+                    <div style={{ position: 'absolute', left: 10, bottom: 8, zIndex: 1, fontSize: 11.5, color: '#9fb2c6', pointerEvents: 'none' }}>
+                      Drag to rotate · scroll to zoom toward the cursor · right-drag to pan · double-click anything to focus on it
+                    </div>
                     <Suspense fallback={<div style={{ height: '100%', borderRadius: 10, background: '#0f1720' }} />}>
                       <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={camera} atlas={heart.atlas} fit={heart.fit} />
                     </Suspense>
@@ -123,7 +126,7 @@ export default function BodyModel() {
                 </>
               ) : (
                 <p style={{ margin: 0, fontSize: 14, color: 'var(--color-text-muted)' }}>
-                  Click the heart, arteries, veins or lung vessels (or anything in the schematic) to learn what it does and how the model represents it. Drag to rotate, scroll to zoom.
+                  Click the heart, arteries, veins or lung vessels (or anything in the schematic) to learn what it does and how the model represents it.
                 </p>
               )}
             </section>

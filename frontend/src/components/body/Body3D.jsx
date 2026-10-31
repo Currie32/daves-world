@@ -123,6 +123,17 @@ function Anatomy({ getLatest, selected, onSelect, view, atlas, fit }) {
     if (hm) hm.emissiveIntensity = 0.1 + 0.6 * heartPulse.current.frac(s.p_lv, dt);
   });
 
+  // Double-click: glide so the clicked point becomes the centre of rotation,
+  // keeping the current viewing direction and moving in if far away.
+  const focus = e => {
+    e.stopPropagation();
+    if (!controls) return;
+    const target = e.point.clone();
+    const back = camera.position.clone().sub(controls.target);
+    const dist = Math.min(back.length(), 2.5);
+    goal.current = { pos: target.clone().add(back.normalize().multiplyScalar(dist)), target };
+  };
+
   const pick = key => ({
     onClick: e => { e.stopPropagation(); onSelect(key); },
     onPointerOver: e => { e.stopPropagation(); document.body.style.cursor = 'pointer'; },
@@ -131,6 +142,7 @@ function Anatomy({ getLatest, selected, onSelect, view, atlas, fit }) {
   const glow = key => (selected === key ? 0.35 : 0);
 
   return (
+    <group onDoubleClick={focus}>
     <Frame frame={FRAME}>
       {/* context: skin, skeleton, brain, organs */}
       {body.skeleton && <Part part={body.skeleton} material={<meshStandardMaterial color="#e8e0cf" roughness={0.75} transparent opacity={0.22} depthWrite={false} />} />}
@@ -164,9 +176,10 @@ function Anatomy({ getLatest, selected, onSelect, view, atlas, fit }) {
       </group>
 
       {body.skin && (
-        <Part part={body.skin} renderOrder={3} material={<meshStandardMaterial color="#e7b49a" roughness={0.6} transparent opacity={0.1} depthWrite={false} />} />
+        <Part part={body.skin} renderOrder={3} raycast={() => null} material={<meshStandardMaterial color="#e7b49a" roughness={0.6} transparent opacity={0.1} depthWrite={false} />} />
       )}
     </Frame>
+    </group>
   );
 }
 
@@ -184,7 +197,8 @@ export default function Body3D({ getLatest, selected, onSelect, view = 'body', a
       <Suspense fallback={null}>
         <Anatomy getLatest={getLatest} selected={selected} onSelect={onSelect} view={view} atlas={atlas} fit={fit} />
       </Suspense>
-      <OrbitControls makeDefault enableDamping dampingFactor={0.08} enablePan={false} minDistance={1.5} maxDistance={30} />
+      {/* scroll zooms toward the cursor; right-drag pans; double-click a part to orbit around it */}
+      <OrbitControls makeDefault enableDamping dampingFactor={0.08} zoomToCursor screenSpacePanning minDistance={0.05} maxDistance={30} />
     </Canvas>
   );
 }
