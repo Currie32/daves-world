@@ -1,7 +1,7 @@
 import h5py, numpy as np, json
-D='/Users/davidcurie/Projects/daves-world/science/reference/cardiac-atlas/'
-OUT='/Users/davidcurie/Projects/daves-world/frontend/public/science/models/'
-SCR='/private/tmp/claude-501/-Users-davidcurie-Projects-daves-world/dbd8d371-e3b1-4cc9-804f-fac675efa548/scratchpad/'
+D='./'
+OUT='../../../frontend/public/science/models/'
+SCR='./'  # folder holding bp3d/ (BodyParts3D OBJ files) and atlas_R.npy/atlas_t.npy
 K=20
 f=h5py.File(D+'UKBRVLV.h5','r'); MU=np.array(f['MU']).ravel(); C=np.array(f['COEFF'])[:K]; L=np.array(f['LATENT']).ravel()[:K]; EX=np.array(f['EXPLAINED']).ravel()[:K]
 faces=(np.loadtxt(D+'biv-me/ETIndicesSorted.txt',dtype=int)-1).astype(np.uint16)
