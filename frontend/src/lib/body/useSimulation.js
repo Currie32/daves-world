@@ -144,5 +144,13 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
     setSpeedState(s);
   }, []);
 
-  return { status, error, metadata, values, normal, view, running, speed, setControl, resetAll, setRunning, setSpeed };
+  // For per-frame consumers (the 3D body): read the newest samples without
+  // waiting for a React render.
+  const getLatest = useCallback(() => {
+    const h = historyRef.current;
+    return h.length ? h[h.length - 1] : null;
+  }, []);
+  const getHistory = useCallback(() => historyRef.current, []);
+
+  return { status, error, metadata, values, normal, view, running, speed, setControl, resetAll, setRunning, setSpeed, getLatest, getHistory };
 }

@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { useSimulation } from '../lib/body/useSimulation';
 import { PARTS } from '../lib/body/parts';
 import { MODEL, CHECKS, NOT_INCLUDED, NORMAL_RANGES } from '../lib/body/validation';
 import CirculationDiagram from '../components/body/CirculationDiagram';
+import PressureLegend from '../components/body/PressureLegend';
+
+// three.js is heavy; load the 3D body in its own chunk.
+const Body3D = lazy(() => import('../components/body/Body3D'));
 import ConditionControls from '../components/body/ConditionControls';
 import Vitals from '../components/body/Vitals';
 import { PressureTraces, PVLoop } from '../components/body/Charts';
@@ -13,6 +17,8 @@ export default function BodyModel() {
   const sim = useSimulation();
   const [selected, setSelected] = useState(null);
   const [showInfo, setShowInfo] = useState(false);
+  const [display, setDisplay] = useState('3d');
+  const [camera, setCamera] = useState('body');
   const period = sim.view.beat ? 60 / sim.view.beat.heart_rate_bpm : null;
 
   return (
@@ -49,7 +55,33 @@ export default function BodyModel() {
 
           <main>
             <section style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 12, padding: '0.75rem' }}>
-              <CirculationDiagram sample={sim.view.latest} volumeMoved={sim.view.volumeMoved} selected={selected} onSelect={id => setSelected(selected === id ? null : id)} />
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8, alignItems: 'center' }}>
+                <button onClick={() => setDisplay('3d')} style={btn(display === '3d')}>3D body</button>
+                <button onClick={() => setDisplay('schematic')} style={btn(display === 'schematic')}>Schematic</button>
+                {display === '3d' && (
+                  <span style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
+                    <button onClick={() => setCamera('body')} style={btn(camera === 'body')}>Whole body</button>
+                    <button onClick={() => setCamera('chest')} style={btn(camera === 'chest')}>Heart close-up</button>
+                  </span>
+                )}
+              </div>
+              {display === '3d' ? (
+                <>
+                  <div style={{ height: 'min(70vh, 640px)', minHeight: 420 }}>
+                    <Suspense fallback={<div style={{ height: '100%', borderRadius: 10, background: '#0f1720' }} />}>
+                      <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={camera} />
+                    </Suspense>
+                  </div>
+                  <div style={{ marginTop: 8 }}><PressureLegend sample={sim.view.latest} /></div>
+                  <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--color-text-muted)' }}>
+                    Anatomy: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japan (Mitsuhashi et al. 2009,{' '}
+                    <a href="https://doi.org/10.1093/nar/gkn613" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>doi:10.1093/nar/gkn613</a>).
+                    Each vessel group is coloured by the pressure of the one model compartment it belongs to; heart size follows ventricular volume (illustrative scale).
+                  </p>
+                </>
+              ) : (
+                <CirculationDiagram sample={sim.view.latest} volumeMoved={sim.view.volumeMoved} selected={selected} onSelect={id => setSelected(selected === id ? null : id)} />
+              )}
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, borderTop: '1px solid var(--color-border)', paddingTop: 8 }}>
                 <button onClick={() => sim.setRunning(!sim.running)} style={btn(true)} aria-label={sim.running ? 'Pause' : 'Play'}>
                   {sim.running ? '❚❚ Pause' : '▶ Play'}
@@ -75,7 +107,7 @@ export default function BodyModel() {
                 </>
               ) : (
                 <p style={{ margin: 0, fontSize: 14, color: 'var(--color-text-muted)' }}>
-                  Click any chamber, vessel or valve in the diagram to learn what it does. Chamber size follows its volume; dashes move at the speed blood flows.
+                  Click the heart, arteries, veins or lung vessels (or anything in the schematic) to learn what it does and how the model represents it. Drag to rotate, scroll to zoom.
                 </p>
               )}
             </section>
