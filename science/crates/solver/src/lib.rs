@@ -244,7 +244,11 @@ impl Dopri5 {
             if accepted + rejected >= self.max_steps {
                 return Err(SolverError::TooManySteps { t });
             }
-            if t + h > t_end {
+            // If the step would end within 1% of t_end, stretch it to end exactly
+            // there (as in Hairer's DOPRI5). Otherwise round-off in t += h can
+            // leave a sliver before t_end too small to integrate.
+            let last = t + 1.01 * h >= t_end;
+            if last {
                 h = t_end - t;
             }
             if h <= f64::EPSILON * t.abs().max(1.0) * 10.0 {
@@ -313,7 +317,7 @@ impl Dopri5 {
                 }
                 on_step(&Step { t0: t, h, rcont });
                 accepted += 1;
-                t += h;
+                t = if last { t_end } else { t + h };
                 std::mem::swap(&mut y, &mut ynew);
                 k.swap(0, 6);
                 h = if rejected > 0 && err > 0.5 { h_new.min(h) } else { h_new };

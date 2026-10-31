@@ -109,3 +109,29 @@ fn dopri5_rejects_non_finite_state() {
     let solver = Dopri5::new(1e-8, 1e-10);
     assert!(solver.integrate(&Blowup, 0.0, &[1.0], 2.0).is_err());
 }
+
+#[test]
+fn dopri5_lands_exactly_on_the_end_time_at_large_t() {
+    // Round-off in t += h can leave a sliver (~1e-13) before t_end that is
+    // below the resolution of t; the solver must stretch the last step rather
+    // than attempt an unresolvable one. Seen in practice at t ≈ 75 s with a
+    // 5 ms step cap.
+    let solver = Dopri5::new(1e-9, 1e-9).with_max_step(5e-3);
+    let mut t = 75.0;
+    let mut y = vec![1.0];
+    for _ in 0..2000 {
+        let sol = solver.integrate(&Decay { k: 0.01 }, t, &y, t + 0.1).expect("integrates");
+        assert_eq!(sol.t, t + 0.1, "must land exactly on t_end");
+        t = sol.t;
+        y = sol.y;
+    }
+    assert!((y[0] - (-0.01f64 * (t - 75.0)).exp()).abs() < 1e-8);
+}
+
+#[test]
+fn dopri5_sampling_hits_end_time_exactly_at_large_t() {
+    let solver = Dopri5::new(1e-9, 1e-9).with_max_step(5e-3);
+    let times: Vec<f64> = (1..=50).map(|k| 75.4 + k as f64 * 0.002).collect();
+    let out = solver.sample(&Decay { k: 0.01 }, 75.4, &[1.0], &times).expect("samples");
+    assert_eq!(out.len(), times.len());
+}

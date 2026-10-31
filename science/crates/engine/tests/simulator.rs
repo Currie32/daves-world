@@ -138,3 +138,22 @@ fn steps_below_floating_point_resolution_are_carried_not_errors() {
     sim.advance(0.01).unwrap();
     assert!((sim.time() - (before + 0.01 + 1000.0 * 1e-14)).abs() < 1e-9);
 }
+
+#[test]
+fn every_control_runs_across_its_whole_range() {
+    // Move each control (alone) to points across its range, the way a user
+    // drags a slider, and keep simulating in frame-sized steps.
+    for c in engine::controls() {
+        for k in 0..=4 {
+            let value = c.min + (c.max - c.min) * k as f64 / 4.0;
+            let mut sim = Simulator::new();
+            sim.advance(75.0).unwrap();
+            sim.set_control(c.id, value).unwrap();
+            for _ in 0..200 {
+                if let Err(e) = sim.advance(0.1) {
+                    panic!("{} = {value}: {e}", c.key);
+                }
+            }
+        }
+    }
+}
