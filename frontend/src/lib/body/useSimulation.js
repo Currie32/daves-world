@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadEngine } from './engine';
 import { beatNumbers } from './measures';
+import { rampValue } from './ramp';
 
 // Seconds of simulated time kept for the scrolling traces.
 const HISTORY_S = 4;
@@ -97,7 +98,9 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
           const ramp = rampRef.current;
           if (ramp) {
             const k = Math.min(1, Math.max(0, (engine.time() - ramp.t0) / ramp.dur));
-            for (const key of Object.keys(ramp.to)) engine.setControl(key, ramp.from[key] + k * (ramp.to[key] - ramp.from[key]));
+            for (const c of engine.metadata.controls) {
+              if (c.key in ramp.to) engine.setControl(c.key, rampValue(ramp.from[c.key], ramp.to[c.key], k, c.min, c.max));
+            }
             ramp.k = k;
             if (k >= 1) {
               rampRef.current = null;
@@ -171,9 +174,10 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
   /**
    * Move controls gradually to `targets` over `durationS` simulated seconds,
    * starting from `from` (default: their current values). `mark` labels the
-   * start on the trend charts; `thenSpeed` sets the playback speed once done.
+   * start on the trend charts; `speed` is the playback speed while changing
+   * and `thenSpeed` the speed once done (unless the user picks one meanwhile).
    */
-  const rampTo = useCallback((targets, durationS, { from, mark, thenSpeed } = {}) => {
+  const rampTo = useCallback((targets, durationS, { from, mark, speed, thenSpeed } = {}) => {
     const engine = engineRef.current;
     if (!engine) return;
     const start = {};
@@ -184,6 +188,10 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
     rampRef.current = { from: start, to: targets, t0: engine.time(), dur: durationS, k: 0, thenSpeed };
     pendingMark.current = mark || null;
     setValues(readValues(engine));
+    if (speed != null) {
+      speedRef.current = speed;
+      setSpeedState(speed);
+    }
   }, []);
 
   /** Label the next trend point (e.g. "Severe aortic stenosis"). */
@@ -211,7 +219,14 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
     setRunningState(r);
   }, []);
 
-  const setSpeed = useCallback(s => {
+  // A speed picked by the user also cancels a pending automatic change.
+  // With { afterChange: true } it waits for a running change to finish.
+  const setSpeed = useCallback((s, { afterChange = false } = {}) => {
+    if (afterChange && rampRef.current) {
+      rampRef.current.thenSpeed = s;
+      return;
+    }
+    if (rampRef.current) rampRef.current.thenSpeed = undefined;
     speedRef.current = s;
     setSpeedState(s);
   }, []);

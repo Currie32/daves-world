@@ -155,16 +155,14 @@ export default function BodyModel() {
     }
     const speed = cond.tour[i].speed ?? 1;
     sim.setRunning(true);
-    if (need === applied.current) { sim.setSpeed(speed); return; }
+    if (need === applied.current) { sim.setSpeed(speed, { afterChange: true }); return; }
     applied.current = need;
     if (need === 'healthy') {
-      sim.rampTo(defaults(), HEALTHY_S, { mark: 'Healthy', thenSpeed: speed });
-      sim.setSpeed(HEALTHY_SPEED);
+      sim.rampTo(defaults(), HEALTHY_S, { mark: 'Healthy', speed: HEALTHY_SPEED, thenSpeed: speed });
     } else {
       const t = defaults();
       t[cond.control] = cond.levels[lvl].value;
-      sim.rampTo(t, DEVELOP_S, { mark: `${cond.name}, ${cond.levels[lvl].label.toLowerCase()}`, thenSpeed: speed });
-      sim.setSpeed(DEVELOP_SPEED);
+      sim.rampTo(t, DEVELOP_S, { mark: `${cond.name}, ${cond.levels[lvl].label.toLowerCase()}`, speed: DEVELOP_SPEED, thenSpeed: speed });
     }
   };
   const goStep = i => { setStep(i); setFreeView(null); applyStep(condition, i, levelIndex); };
