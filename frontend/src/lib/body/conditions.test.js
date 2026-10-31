@@ -1,12 +1,10 @@
 // Every severity step must land, once the model settles, in the category it
 // is named after; conditions must reference real controls, readouts,
-// lessons and sources.
+// views and sources; tours must use real readouts.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import CONDITIONS, { TREND_KEYS } from './conditions';
-import { CLOSEUPS } from './closeups';
-import LESSONS from './lessons';
+import CONDITIONS, { TREND_KEYS, VIEWS } from './conditions';
 import SOURCES from './sources';
 import { loadEngine } from './engine';
 import { beatNumbers } from './measures';
@@ -30,14 +28,21 @@ function settle(key, value) {
 }
 
 describe('conditions', () => {
-  it('reference real controls, lessons, readouts and sources', () => {
+  it('reference real controls, views, readouts and sources', () => {
+    const cite = text => { for (const m of (text || '').matchAll(/\[@([^\]]+)\]/g)) expect(SOURCES, text.slice(0, 40)).toHaveProperty(m[1]); };
     for (const c of CONDITIONS) {
-      expect(controls, c.id).toHaveProperty(c.control);
-      expect(LESSONS.map(l => l.id), c.id).toContain(c.lesson);
       for (const k of c.watch) expect(TREND_KEYS, `${c.id}: ${k}`).toHaveProperty(k);
-      for (const k of c.closeups) expect(CLOSEUPS, `${c.id}: ${k}`).toHaveProperty(k);
-      const text = [...c.mechanism, c.note || ''].join(' ');
-      for (const m of text.matchAll(/\[@([^\]]+)\]/g)) expect(SOURCES, c.id).toHaveProperty(m[1]);
+      cite(c.note);
+      expect(c.tour.length, c.id).toBeGreaterThan(1);
+      for (const st of c.tour) {
+        expect(VIEWS, `${c.id}: ${st.title}`).toHaveProperty(st.view);
+        if (st.do) expect(['healthy', 'disease']).toContain(st.do);
+        if (st.do === 'disease') expect(c.levels, c.id).toBeDefined();
+        for (const k of st.key || []) expect(TREND_KEYS, `${c.id}: ${k}`).toHaveProperty(k);
+        cite(st.text);
+      }
+      if (!c.levels) continue;
+      expect(controls, c.id).toHaveProperty(c.control);
       for (const l of c.levels) {
         expect(l.value).toBeGreaterThanOrEqual(controls[c.control].min);
         expect(l.value).toBeLessThanOrEqual(controls[c.control].max);
@@ -46,8 +51,12 @@ describe('conditions', () => {
     }
   });
 
+  it('every condition tour visits the condition', () => {
+    for (const c of CONDITIONS) if (c.levels) expect(c.tour.some(st => st.do === 'disease'), c.id).toBe(true);
+  });
+
   for (const c of CONDITIONS) {
-    for (const l of c.levels) {
+    for (const l of c.levels || []) {
       it(`${c.name}, ${l.label}: lands in its category`, () => {
         const n = settle(c.control, l.value);
         const { bp, ef, key, min, max } = l.check;

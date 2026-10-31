@@ -99,7 +99,13 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
             const k = Math.min(1, Math.max(0, (engine.time() - ramp.t0) / ramp.dur));
             for (const key of Object.keys(ramp.to)) engine.setControl(key, ramp.from[key] + k * (ramp.to[key] - ramp.from[key]));
             ramp.k = k;
-            if (k >= 1) rampRef.current = null;
+            if (k >= 1) {
+              rampRef.current = null;
+              if (ramp.thenSpeed != null) {
+                speedRef.current = ramp.thenSpeed;
+                setSpeedState(ramp.thenSpeed);
+              }
+            }
             setValues(readValues(engine));
           }
           const fresh = engine.advance(wall * speedRef.current);
@@ -165,9 +171,9 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
   /**
    * Move controls gradually to `targets` over `durationS` simulated seconds,
    * starting from `from` (default: their current values). `mark` labels the
-   * start on the trend charts.
+   * start on the trend charts; `thenSpeed` sets the playback speed once done.
    */
-  const rampTo = useCallback((targets, durationS, { from, mark } = {}) => {
+  const rampTo = useCallback((targets, durationS, { from, mark, thenSpeed } = {}) => {
     const engine = engineRef.current;
     if (!engine) return;
     const start = {};
@@ -175,7 +181,7 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
       start[c.key] = from && c.key in from ? from[c.key] : engine.controlValue(c.key);
       engine.setControl(c.key, start[c.key]);
     }
-    rampRef.current = { from: start, to: targets, t0: engine.time(), dur: durationS, k: 0 };
+    rampRef.current = { from: start, to: targets, t0: engine.time(), dur: durationS, k: 0, thenSpeed };
     pendingMark.current = mark || null;
     setValues(readValues(engine));
   }, []);

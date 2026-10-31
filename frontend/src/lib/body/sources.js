@@ -65,6 +65,22 @@ const SOURCES = {
     cite: 'Betts JG et al. Anatomy and Physiology 2e, §19.2 Cardiac Muscle and Electrical Activity. OpenStax (CC BY-NC-SA).',
     url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity',
   },
+  openstaxFlow: {
+    cite: 'Betts JG et al. Anatomy and Physiology 2e, §20.2 Blood Flow, Blood Pressure, and Resistance. OpenStax (CC BY-NC-SA).',
+    url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance',
+  },
+  openstaxVessels: {
+    cite: 'Betts JG et al. Anatomy and Physiology 2e, §20.1 Structure and Function of Blood Vessels. OpenStax (CC BY-NC-SA).',
+    url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels',
+  },
+  openstaxRbc: {
+    cite: 'Betts JG et al. Anatomy and Physiology 2e, §18.3 Erythrocytes. OpenStax (CC BY-NC-SA).',
+    url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/18-3-erythrocytes',
+  },
+  evansFung1972: {
+    cite: 'Evans E, Fung YC. Improved measurements of the erythrocyte geometry. Microvasc Res 1972;4:335–347.',
+    doi: '10.1016/0026-2862(72)90069-6',
+  },
 };
 
 export default SOURCES;

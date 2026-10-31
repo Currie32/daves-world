@@ -4,6 +4,7 @@ import {
   lastBeat, aorticMeanGradient, mitralMeanGradient, meanPressure, pvrWoodUnits,
   bpCategoryEsc2024, efCategoryEsc2021, aorticStenosisGradient, pulmonaryHypertension,
 } from './clinical';
+import { jetSpeed } from './hemodynamics';
 
 export const MEASURES = {
   bp: { label: 'Blood pressure (aortic)', unit: 'mmHg' },
@@ -39,6 +40,11 @@ export function beatNumbers(samples, beatSummary) {
     mPAP: meanPressure(beat, 'p_pa'),
     pvr: pvrWoodUnits(beat, co),
     pPu: meanPressure(beat, 'p_pu'),
+    pVc: meanPressure(beat, 'p_vc'),
+    lvPeak: Math.max(...beat.map(x => x.p_lv)),
+    rvPeak: Math.max(...beat.map(x => x.p_rv)),
+    // peak jet speed by simplified Bernoulli, ΔP = 4v² (Baumgartner 2017)
+    avJet: jetSpeed(Math.max(0, ...beat.filter(x => x.q_av > 0).map(x => x.p_lv - x.p_ao))),
   };
 }
 

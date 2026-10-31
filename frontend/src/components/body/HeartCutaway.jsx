@@ -25,7 +25,9 @@ function regionIndex(atlas, names) {
 
 // slot: −1 / 0 / +1 places the heart left / centre / right on screen (for a
 // side-by-side comparison); distance: camera distance.
-export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot = 0, distance = 11 }) {
+// focus: null for the whole heart, or a valve name to look at it close up.
+// valveOpen: opening area relative to healthy per valve (e.g. { aortic: 0.3 }).
+export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot = 0, distance = 11, focus = null, valveOpen = null }) {
   // Frame: centre and cutting plane from the mean end-diastolic shape.
   const frame = useMemo(() => {
     const mu = meanShape(atlas);
@@ -46,7 +48,7 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
     const longAxis = base.clone().sub(apex).normalize();
     const lvToRv = new THREE.Vector3(...valves.tricuspid.center).sub(new THREE.Vector3(...valves.mitral.center));
     const normal = new THREE.Vector3().crossVectors(longAxis, lvToRv).normalize();
-    return { centre, normal, longAxis };
+    return { centre, normal, longAxis, valves };
   }, [atlas]);
 
   const shared = useMemo(() => new THREE.BufferAttribute(new Float32Array(NODES * 3), 3), []);
@@ -79,14 +81,30 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
   useEffect(() => {
     // base (valves) up, apex down, as in an anatomical four-chamber drawing
     const a = frame.longAxis;
-    camera.up.set(a.x, a.z, -a.y);
-    camera.position.copy(worldNormal.clone().multiplyScalar(-distance));
-    camera.lookAt(0, 0, 0);
+    // target: the heart's centre, or a valve (atlas mm → scene, then the
+    // group's rotation (x, y, z) → (x, z, −y))
+    const toWorld = v => new THREE.Vector3(v[0], v[2], -v[1]);
+    const longW = toWorld([a.x, a.y, a.z]);
+    let target = new THREE.Vector3(0, 0, 0);
+    let dir = worldNormal.clone().negate(); // look at the cut face
+    let dist = distance;
+    if (focus && frame.valves[focus]) {
+      const v = frame.valves[focus];
+      target = toWorld(v.center.map((x, k) => (x - frame.centre[k]) * SCALE));
+      // from outside the heart, down the valve's axis, tilted ~35° toward the cut face
+      dir = toWorld(v.normal).multiplyScalar(0.82).add(worldNormal.clone().multiplyScalar(-0.57)).normalize();
+      dist = 6;
+    }
+    // keep the heart's long axis as "up" where possible
+    const up = longW.clone().addScaledVector(dir, -longW.dot(dir));
+    camera.up.copy(up.lengthSq() > 1e-6 ? up.normalize() : worldNormal);
+    camera.position.copy(target.clone().addScaledVector(dir, dist));
+    camera.lookAt(target);
     if (controls) {
-      controls.target.set(0, 0, 0);
+      controls.target.copy(target);
       controls.update();
     }
-  }, [camera, controls, worldNormal, frame, distance]);
+  }, [camera, controls, worldNormal, frame, distance, focus]);
 
   // screen-right direction for the camera above: forward × up
   const offset = useMemo(() => {
@@ -95,6 +113,10 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
     return right.multiplyScalar(slot * 4.4).toArray();
   }, [worldNormal, frame, slot]);
 
+  const openRef = useRef(valveOpen);
+  useEffect(() => { openRef.current = valveOpen; }, [valveOpen]);
+  const focusRef = useRef(focus);
+  useEffect(() => { focusRef.current = focus; }, [focus]);
   const work = useRef(new Float64Array(NODES * 3));
   const meshes = useRef({});
   const valveRefs = useRef({});
@@ -133,10 +155,25 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
       r.ring.scale.setScalar(v.radius * SCALE);
       r.ring.material.color.set(open ? '#4cd17a' : '#b9b2a8');
       r.ring.material.emissive.set(open ? '#2f9e57' : '#4a4540');
+      // leaflets: a disc across the ring with an opening while blood flows;
+      // the opening's area (relative to healthy) is set by valveOpen
+      if (r.leaf && r.hole) {
+        r.leaf.position.copy(pos);
+        r.leaf.quaternion.copy(r.ring.quaternion);
+        r.leaf.scale.setScalar(v.radius * SCALE * 0.97);
+        const area = openRef.current?.[name] ?? 1;
+        const openFrac = Math.min(1, q / 40);
+        const hr = v.radius * SCALE * 0.85 * Math.sqrt(area) * openFrac;
+        r.hole.visible = hr > 1e-3;
+        r.hole.position.copy(pos).addScaledVector(n, 0.002);
+        r.hole.quaternion.copy(r.ring.quaternion);
+        r.hole.scale.setScalar(Math.max(hr, 1e-4));
+      }
       // jet: a cone starting at the valve, pointing along the flow direction
       const dir = INFLOW[name] ? n.clone().negate() : n;
       const len = Math.max(1e-3, q * JET_MM_PER_ML_S * SCALE);
-      r.jet.visible = open;
+      // in a valve close-up, only that valve's jet is shown
+      r.jet.visible = open && (!focusRef.current || focusRef.current === name);
       r.jet.position.copy(pos);
       r.jet.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
       const w = v.radius * SCALE * 0.35;
@@ -165,6 +202,14 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
           <mesh ref={m => { valveRefs.current[name] = { ...(valveRefs.current[name] || {}), ring: m }; }}>
             <torusGeometry args={[1, 0.12, 12, 48]} />
             <meshStandardMaterial color="#b9b2a8" emissive="#4a4540" roughness={0.4} />
+          </mesh>
+          <mesh ref={m => { valveRefs.current[name] = { ...(valveRefs.current[name] || {}), leaf: m }; }}>
+            <circleGeometry args={[1, 48]} />
+            <meshStandardMaterial color="#f0dccb" emissive="#3a2a22" roughness={0.7} side={THREE.DoubleSide} transparent opacity={0.95} polygonOffset polygonOffsetFactor={-1} />
+          </mesh>
+          <mesh ref={m => { valveRefs.current[name] = { ...(valveRefs.current[name] || {}), hole: m }; }} renderOrder={5}>
+            <circleGeometry args={[1, 48]} />
+            <meshBasicMaterial color="#2a0807" side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-4} />
           </mesh>
           {/* jet arrow, drawn on top of the anatomy so it is never hidden */}
           <group ref={m => { valveRefs.current[name] = { ...(valveRefs.current[name] || {}), jet: m }; }} visible={false}>
