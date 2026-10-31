@@ -17,6 +17,57 @@ import { PressureTraces, PVLoop } from '../components/body/Charts';
 
 const SPEEDS = [0.25, 1, 5, 20, 50];
 
+// Zoom ladder from the whole body down to molecules.
+const LEVELS = [
+  { id: 'body', label: 'Body', level: 'body', camera: 'body', ready: true },
+  { id: 'chest', label: 'Chest', level: 'body', camera: 'chest', ready: true },
+  { id: 'heart', label: 'Inside the heart', level: 'heart', camera: 'heart', ready: true },
+  { id: 'muscle', label: 'Heart muscle', level: 'muscle', camera: 'muscle', ready: false },
+  { id: 'proteins', label: 'Proteins', level: 'proteins', camera: 'proteins', ready: false },
+  { id: 'dna', label: 'DNA', level: 'dna', camera: 'dna', ready: false },
+];
+
+const VALVE_ROWS = [
+  ['mitral', 'Mitral', 'q_mt', 'lung veins → LV'],
+  ['aortic', 'Aortic', 'q_av', 'LV → aorta'],
+  ['tricuspid', 'Tricuspid', 'q_tc', 'veins → RV'],
+  ['pulmonary', 'Pulmonary', 'q_pv', 'RV → lungs'],
+];
+
+// Live labels for the heart cutaway.
+function HeartOverlay({ sample, cut, onCut }) {
+  if (!sample) return null;
+  const box = { background: 'rgba(15,23,32,0.82)', border: '1px solid #2b3b4d', borderRadius: 8, padding: '6px 9px', color: '#e8eef5', fontSize: 12 };
+  return (
+    <>
+      <div style={{ position: 'absolute', top: 10, left: 10, zIndex: 1, ...box }}>
+        <div style={{ fontWeight: 600, marginBottom: 3 }}>Inside the heart <span style={{ fontWeight: 400, color: '#9fb2c6' }}>(four-chamber cut)</span></div>
+        <div><span style={{ color: '#ff8a80' }}>■</span> Left ventricle {sample.p_lv.toFixed(0)} mmHg · {sample.v_lv.toFixed(0)} mL</div>
+        <div><span style={{ color: '#82b1ff' }}>■</span> Right ventricle {sample.p_rv.toFixed(0)} mmHg · {sample.v_rv.toFixed(0)} mL</div>
+        <div style={{ color: '#9fb2c6' }}>Aorta {sample.p_ao.toFixed(0)} mmHg · lung arteries {sample.p_pa.toFixed(0)} mmHg</div>
+        <label style={{ display: 'flex', gap: 5, alignItems: 'center', marginTop: 4, cursor: 'pointer', color: '#c9d6e3' }}>
+          <input type="checkbox" checked={cut} onChange={e => onCut(e.target.checked)} /> cut open
+        </label>
+      </div>
+      <div style={{ position: 'absolute', top: 10, right: 10, zIndex: 1, ...box }}>
+        {VALVE_ROWS.map(([id, name, q, path]) => {
+          const flow = Math.max(0, sample[q]);
+          const open = flow > 0.5;
+          return (
+            <div key={id} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+              <span style={{ width: 8, height: 8, borderRadius: 4, background: open ? '#3a8f55' : '#8a8178', display: 'inline-block' }} />
+              <span style={{ minWidth: 64 }}>{name}</span>
+              <span style={{ color: '#9fb2c6', minWidth: 92 }}>{path}</span>
+              <span style={{ fontVariantNumeric: 'tabular-nums', minWidth: 62, textAlign: 'right' }}>{open ? `${flow.toFixed(0)} mL/s` : 'shut'}</span>
+            </div>
+          );
+        })}
+        <div style={{ color: '#9fb2c6', marginTop: 3, fontSize: 11 }}>Jet length ∝ flow (0.15 mm per mL/s)</div>
+      </div>
+    </>
+  );
+}
+
 export default function BodyModel() {
   const sim = useSimulation();
   const [selected, setSelected] = useState(null);
@@ -24,6 +75,8 @@ export default function BodyModel() {
   const [leftTab, setLeftTab] = useState('learn');
   const [highlight, setHighlight] = useState([]);
   const [camera, setCamera] = useState('body');
+  const [level, setLevel] = useState('body');
+  const [cut, setCut] = useState(true);
   const [showInfo, setShowInfo] = useState(false);
   const period = sim.view.beat ? 60 / sim.view.beat.heart_rate_bpm : null;
 
@@ -98,20 +151,32 @@ export default function BodyModel() {
                 <button onClick={() => setDisplay('3d')} style={btn(display === '3d')}>3D body</button>
                 <button onClick={() => setDisplay('schematic')} style={btn(display === 'schematic')}>Schematic</button>
                 {display === '3d' && (
-                  <span style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
-                    <button onClick={() => setCamera('body')} style={btn(camera === 'body')}>Whole body</button>
-                    <button onClick={() => setCamera('chest')} style={btn(camera === 'chest')}>Heart close-up</button>
-                  </span>
+                  <nav aria-label="Zoom level" style={{ marginLeft: 'auto', display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center', fontSize: 12.5 }}>
+                    {LEVELS.map((l, i) => (
+                      <span key={l.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        {i > 0 && <span style={{ color: 'var(--color-text-muted)' }}>›</span>}
+                        <button
+                          disabled={!l.ready}
+                          title={l.ready ? '' : 'Coming next'}
+                          onClick={() => { setLevel(l.level); setCamera(l.camera); }}
+                          style={{ ...btn(level === l.level && camera === l.camera), opacity: l.ready ? 1 : 0.45, cursor: l.ready ? 'pointer' : 'default', padding: '0.25rem 0.65rem' }}
+                        >
+                          {l.label}
+                        </button>
+                      </span>
+                    ))}
+                  </nav>
                 )}
               </div>
               {display === '3d' ? (
                 <>
                   <div style={{ height: 'min(70vh, 640px)', minHeight: 420, position: 'relative' }}>
+                    {level === 'heart' && <HeartOverlay sample={sim.view.latest} cut={cut} onCut={setCut} />}
                     <div style={{ position: 'absolute', left: 10, bottom: 8, zIndex: 1, fontSize: 11.5, color: '#9fb2c6', pointerEvents: 'none' }}>
                       Drag to rotate · scroll to zoom toward the cursor · right-drag to pan · double-click anything to focus on it
                     </div>
                     <Suspense fallback={<div style={{ height: '100%', borderRadius: 10, background: '#0f1720' }} />}>
-                      <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={camera} atlas={heart.atlas} fit={heart.fit} />
+                      <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={camera} atlas={heart.atlas} fit={heart.fit} level={level} cut={cut} />
                     </Suspense>
                   </div>
                   {heart.fit && <HeartFitNote fit={heart.fit} />}

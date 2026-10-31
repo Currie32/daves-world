@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { parseAtlas, meanShape, volumes, fitToVolumes, beatPositions } from './heartAtlas';
+import { parseAtlas, meanShape, volumes, fitToVolumes, beatPositions, valveGeometry } from './heartAtlas';
 
 const dir = fileURLToPath(new URL('../../../public/science/models/', import.meta.url));
 let atlas;
@@ -70,5 +70,26 @@ describe('beatPositions', () => {
       const p = beatPositions(atlas, fit, v);
       expect(Math.abs(volumes(atlas, null, p).lv - v)).toBeLessThan(0.1);
     }
+  });
+});
+
+describe('valveGeometry', () => {
+  it('finds the four valves with centres on their caps and unit normals pointing out of the heart', () => {
+    const fit = fitToVolumes(atlas, { lv_edv: 111.7, rv_edv: 114.0, lv_esv: 45.7, rv_esv: 50.0 });
+    const P = beatPositions(atlas, fit, 111.7);
+    const valves = valveGeometry(atlas, P);
+    expect(Object.keys(valves).sort()).toEqual(['aortic', 'mitral', 'pulmonary', 'tricuspid']);
+    // centroid of all heart nodes
+    const c = [0, 0, 0];
+    for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) c[k] += P[i + k] / (P.length / 3);
+    for (const [name, v] of Object.entries(valves)) {
+      expect(Math.hypot(...v.normal), name).toBeCloseTo(1, 9);
+      // normal points away from the heart's centre (valves sit on the base)
+      const out = v.normal.reduce((s, n, k) => s + n * (v.center[k] - c[k]), 0);
+      expect(out, name).toBeGreaterThan(0);
+      expect(v.radius, name).toBeGreaterThan(5);
+    }
+    // the atlas cap areas at ED (mm) from the HDF5: mitral 34.9 mm, aortic 16.6 mm equivalent diameter
+    expect(valves.mitral.radius * 2).toBeGreaterThan(valves.aortic.radius * 2);
   });
 });

@@ -204,3 +204,40 @@ export function toBody(atlas, P, out) {
   }
   return Q;
 }
+
+const VALVES = { mitral: 'MITRAL_VALVE', aortic: 'AORTA_VALVE', tricuspid: 'TRICUSPID_VALVE', pulmonary: 'PULMONARY_VALVE' };
+
+/**
+ * Position, outward normal and equivalent radius (mm) of each valve, from its
+ * cap in the template, for single-phase node positions P (atlas frame).
+ * The normal points away from the heart's centre.
+ */
+export function valveGeometry(atlas, P) {
+  const n = P.length / 3;
+  const heart = [0, 0, 0];
+  for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) heart[k] += P[i + k] / n;
+  const out = {};
+  for (const [name, material] of Object.entries(VALVES)) {
+    const id = atlas.manifest.materialNames.indexOf(material);
+    const nodes = new Set();
+    const normal = [0, 0, 0];
+    let area = 0;
+    for (let f = 0; f < atlas.mats.length; f++) {
+      if (atlas.mats[f] !== id) continue;
+      const [a, b, c] = [atlas.faces[3 * f], atlas.faces[3 * f + 1], atlas.faces[3 * f + 2]];
+      nodes.add(a); nodes.add(b); nodes.add(c);
+      const u = [0, 1, 2].map(k => P[3 * b + k] - P[3 * a + k]);
+      const v = [0, 1, 2].map(k => P[3 * c + k] - P[3 * a + k]);
+      const cr = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      for (let k = 0; k < 3; k++) normal[k] += cr[k];
+      area += Math.hypot(...cr) / 2;
+    }
+    const center = [0, 0, 0];
+    for (const i of nodes) for (let k = 0; k < 3; k++) center[k] += P[3 * i + k] / nodes.size;
+    const len = Math.hypot(...normal);
+    let nrm = normal.map(x => x / len);
+    if (nrm.reduce((s, x, k) => s + x * (center[k] - heart[k]), 0) < 0) nrm = nrm.map(x => -x);
+    out[name] = { center, normal: nrm, radius: Math.sqrt(area / Math.PI) };
+  }
+  return out;
+}
