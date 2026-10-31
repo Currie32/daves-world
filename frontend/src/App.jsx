@@ -5,6 +5,7 @@ import Recommendations from './pages/Recommendations';
 import Weather from './pages/Weather';
 import MovieFinder from './pages/MovieFinder';
 import TrailPoster from './pages/TrailPoster';
+import Running from './pages/Running';
 import BookFinder from './pages/BookFinder';
 import SP500PE from './pages/SP500PE';
 import Events from './pages/Events';
@@ -32,6 +33,8 @@ export default function App() {
           <Route path="/weather" element={<Weather />} />
           <Route path="/weather-forecast" element={<Navigate to="/weather" replace />} />
           <Route path="/movie-finder" element={<MovieFinder />} />
+          <Route path="/running" element={<Running />} />
+          <Route path="/running/:runId" element={<Running />} />
           <Route path="/trail-poster" element={<TrailPoster />} />
           <Route path="/book-finder" element={<BookFinder />} />
           <Route path="/sp500-pe" element={<SP500PE />} />

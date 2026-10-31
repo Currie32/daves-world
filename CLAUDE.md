@@ -28,6 +28,7 @@ science/             # Rust physiology engine (Cargo workspace; see science/READ
 | `/recommendations` | Recommendations.jsx | Curated recommendations with map + admin CRUD |
 | `/weather` | Weather.jsx | Ensemble forecast with uncertainty viz, plus History tab (`components/WeatherHistory.jsx`: past month/year temp and precipitation vs 1991-2020 normals); `/weather-forecast` redirects here |
 | `/movie-finder` | MovieFinder.jsx | Movie discovery by mood/taste with streaming availability |
+| `/running` | Running.jsx | Public run log from a Strava export: year totals, 12-month heatmap framed on Port Moody (`heatmap/{year}` docs from `scripts/running/build_heatmap.py`), recent runs, run detail with a topo map linked to one elevation + heart-rate chart (hover either to move a cursor on the other; heart rate shows only for the signed-in admin, from the admin-only `run_health` collection, one value per route point via `scripts/running/add_heart_rate.py`), splits, climb/flat/descent breakdown. Data imported by `scripts/running/` (first and last 1 km of every route are trimmed before upload; stats use the full track) |
 | `/trail-poster` | TrailPoster.jsx | Trail poster maker with MapLibre GL, contour lines, export |
 | `/book-finder` | BookFinder.jsx | Book recommendations from seed books via Google Books API |
 | `/sp500-pe` | SP500PE.jsx | Historical S&P 500 P/E, CAPE, and earnings growth charts |

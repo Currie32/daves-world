@@ -78,3 +78,10 @@ functions/__pycache__/
 frontend/src/data/cookbooks/
 frontend/src/data/recipes.json
 frontend/public/recipes.json
+
+# Running importer: raw Strava export (contains untrimmed GPS) and local output
+scripts/strava_export/
+scripts/running/out/
+scripts/running/.venv/
+scripts/running/out_hr/
+scripts/strava_exports/

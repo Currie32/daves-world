@@ -118,5 +118,13 @@
     "emoji": "🫀",
     "route": "/body-model",
     "comingSoon": false
+  },
+  {
+    "id": "running",
+    "title": "Running",
+    "description": "Trail runs from Strava: vertical, grade-adjusted pace, routes.",
+    "emoji": "🏃",
+    "route": "/running",
+    "comingSoon": false
   }
 ]

@@ -21,6 +21,24 @@ service cloud.firestore {
     match /user_prefs/{userId}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
+    // Runs are published already trimmed (first/last 1 km removed) by scripts/running.
+    match /runs/{doc} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == "8THLJbKP0qRINQ5RqjoUKIMtdVY2";
+      match /track/{trackDoc} {
+        allow read: if true;
+        allow write: if request.auth != null && request.auth.uid == "8THLJbKP0qRINQ5RqjoUKIMtdVY2";
+      }
+    }
+    // Per-year thinned copies of the already-trimmed routes (scripts/running/build_heatmap.py).
+    match /heatmap/{doc} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == "8THLJbKP0qRINQ5RqjoUKIMtdVY2";
+    }
+    // Heart rate stays private: only the admin can read or write it.
+    match /run_health/{doc} {
+      allow read, write: if request.auth != null && request.auth.uid == "8THLJbKP0qRINQ5RqjoUKIMtdVY2";
+    }
     match /city_walks/{doc} {
       allow read: if true;
       allow write: if request.auth != null && request.auth.uid == "8THLJbKP0qRINQ5RqjoUKIMtdVY2";
