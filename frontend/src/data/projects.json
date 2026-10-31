@@ -110,5 +110,13 @@
     "emoji": "🧬",
     "route": "/science",
     "comingSoon": false
+  },
+  {
+    "id": "body-model",
+    "title": "Human Body Model",
+    "description": "A live, physics-based simulation of the heart and circulation. Change conditions and watch the body respond.",
+    "emoji": "🫀",
+    "route": "/body-model",
+    "comingSoon": false
   }
 ]

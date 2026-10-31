@@ -1,0 +1,17 @@
+[package]
+name = "engine-wasm"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "WebAssembly exports for the simulator (plain C ABI, no code generators)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+engine = { path = "../engine" }
+circulation = { path = "../circulation" }
+solver = { path = "../solver" }
+
+[dev-dependencies]
+serde_json = "1"

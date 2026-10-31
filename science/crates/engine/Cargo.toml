@@ -1,0 +1,11 @@
+[package]
+name = "engine"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "Interactive simulator: advance in real time, change conditions, read vitals"
+
+[dependencies]
+units = { path = "../units" }
+solver = { path = "../solver" }
+circulation = { path = "../circulation" }

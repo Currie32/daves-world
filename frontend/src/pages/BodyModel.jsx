@@ -1,0 +1,151 @@
+import { useState } from 'react';
+import { useSimulation } from '../lib/body/useSimulation';
+import { PARTS } from '../lib/body/parts';
+import { MODEL, CHECKS, NOT_INCLUDED, NORMAL_RANGES } from '../lib/body/validation';
+import CirculationDiagram from '../components/body/CirculationDiagram';
+import ConditionControls from '../components/body/ConditionControls';
+import Vitals from '../components/body/Vitals';
+import { PressureTraces, PVLoop } from '../components/body/Charts';
+
+const SPEEDS = [0.25, 1, 5, 20, 50];
+
+export default function BodyModel() {
+  const sim = useSimulation();
+  const [selected, setSelected] = useState(null);
+  const [showInfo, setShowInfo] = useState(false);
+  const period = sim.view.beat ? 60 / sim.view.beat.heart_rate_bpm : null;
+
+  return (
+    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '1.5rem 1.25rem 3rem' }}>
+      <header style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: '0.75rem 1.5rem', marginBottom: '1rem' }}>
+        <div style={{ maxWidth: 760 }}>
+          <h1 style={{ margin: '0 0 0.3rem', fontSize: '2.3rem' }}>Human Body Model</h1>
+          <p style={{ margin: 0, color: 'var(--color-text-muted)', lineHeight: 1.5 }}>
+            A physics-based simulation of the heart and circulation, running live in your browser. Change a condition and watch the
+            body respond. Every part shows how it has been checked against data.
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: 12, color: '#9a6700', background: '#fdf3dc', border: '1px solid #f0d9a0', borderRadius: 999, padding: '3px 10px' }}>
+            ! For education only, not medical advice
+          </span>
+          <button onClick={() => setShowInfo(true)} style={btn(true)}>Model &amp; validation</button>
+        </div>
+      </header>
+
+      {sim.status === 'error' && <p style={{ color: '#b3261e' }}>The simulation stopped: {sim.error}</p>}
+      {sim.status === 'loading' && <p style={{ color: 'var(--color-text-muted)' }}>Loading the model and letting it settle into a steady heartbeat…</p>}
+
+      {sim.metadata && sim.status === 'ready' && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 300px) minmax(0, 1fr) minmax(300px, 380px)', gap: '1rem', alignItems: 'start' }} className="body-grid">
+          <style>{`@media (max-width: 1150px) { .body-grid { grid-template-columns: minmax(0, 1fr) !important; } }`}</style>
+
+          <ConditionControls
+            controls={sim.metadata.controls}
+            values={sim.values}
+            onChange={sim.setControl}
+            onReset={sim.resetAll}
+          />
+
+          <main>
+            <section style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 12, padding: '0.75rem' }}>
+              <CirculationDiagram sample={sim.view.latest} volumeMoved={sim.view.volumeMoved} selected={selected} onSelect={id => setSelected(selected === id ? null : id)} />
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, borderTop: '1px solid var(--color-border)', paddingTop: 8 }}>
+                <button onClick={() => sim.setRunning(!sim.running)} style={btn(true)} aria-label={sim.running ? 'Pause' : 'Play'}>
+                  {sim.running ? '❚❚ Pause' : '▶ Play'}
+                </button>
+                <span style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>Speed</span>
+                {SPEEDS.map(s => (
+                  <button key={s} onClick={() => sim.setSpeed(s)} style={btn(sim.speed === s)}>{s < 1 ? `${s}×` : `${s}×`}</button>
+                ))}
+                <span style={{ marginLeft: 'auto', fontSize: 12.5, color: 'var(--color-text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                  simulated time {formatTime(sim.view.time)}
+                </span>
+              </div>
+            </section>
+
+            <section style={{ marginTop: 10, background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 12, padding: '0.7rem 0.85rem', minHeight: 64 }}>
+              {selected ? (
+                <>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <strong>{PARTS[selected].name}</strong>
+                    <button onClick={() => setSelected(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-muted)' }} aria-label="Close">✕</button>
+                  </div>
+                  <p style={{ margin: '0.3rem 0 0', fontSize: 14, lineHeight: 1.55 }}>{PARTS[selected].text}</p>
+                </>
+              ) : (
+                <p style={{ margin: 0, fontSize: 14, color: 'var(--color-text-muted)' }}>
+                  Click any chamber, vessel or valve in the diagram to learn what it does. Chamber size follows its volume; dashes move at the speed blood flows.
+                </p>
+              )}
+            </section>
+          </main>
+
+          <aside style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <Vitals beat={sim.view.beat} normal={sim.normal?.beat} />
+            <PVLoop samples={sim.view.samples} period={period} normalLoop={sim.normal?.loop} />
+            <PressureTraces samples={sim.view.samples} />
+          </aside>
+        </div>
+      )}
+
+      {showInfo && <InfoDialog onClose={() => setShowInfo(false)} />}
+    </div>
+  );
+}
+
+function InfoDialog({ onClose }) {
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Model and validation" onClick={onClose}
+      style={{ position: 'fixed', inset: 0, background: 'rgba(20,16,12,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', zIndex: 50 }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: 'var(--color-surface)', borderRadius: 14, maxWidth: 720, width: '100%', maxHeight: '85vh', overflowY: 'auto', padding: '1.25rem 1.4rem', lineHeight: 1.55 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <h2 style={{ margin: 0 }}>Model &amp; validation</h2>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: 18, cursor: 'pointer' }} aria-label="Close">✕</button>
+        </div>
+        <h3 style={{ marginBottom: 4 }}>The model</h3>
+        <p style={{ margin: 0, fontSize: 14 }}>
+          {MODEL.name}. {MODEL.citation}{' '}
+          <a href={`https://doi.org/${MODEL.doi}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>doi:{MODEL.doi}</a>.
+          Parameters come from the curated <a href={MODEL.cellml} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>Physiome CellML model</a>.
+          The engine is written in Rust and runs in your browser as WebAssembly.
+        </p>
+        <h3 style={{ marginBottom: 4 }}>How it has been checked</h3>
+        <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: 14 }}>
+          {CHECKS.map(c => (
+            <li key={c.what} style={{ marginBottom: 6 }}>
+              <span style={{ fontWeight: 600, color: c.status === 'pass' ? '#2f7d4a' : '#9a6700' }}>{c.status === 'pass' ? '✓ Pass' : '! Known discrepancy'}</span>{' '}
+              <strong>{c.what}.</strong> {c.detail}
+            </li>
+          ))}
+        </ul>
+        <p style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
+          Normal ranges: {NORMAL_RANGES.source},{' '}
+          <a href={`https://doi.org/${NORMAL_RANGES.doi}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>doi:{NORMAL_RANGES.doi}</a>.
+        </p>
+        <h3 style={{ marginBottom: 4 }}>Not in the model yet</h3>
+        <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: 14 }}>
+          {NOT_INCLUDED.map(n => <li key={n}>{n}</li>)}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  return `${m}:${(s - m * 60).toFixed(1).padStart(4, '0')}`;
+}
+
+function btn(active) {
+  return {
+    border: `1px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
+    background: active ? 'var(--color-accent)' : 'var(--color-surface)',
+    color: active ? '#fff' : 'var(--color-text)',
+    borderRadius: 999,
+    padding: '0.3rem 0.8rem',
+    fontSize: 13,
+    cursor: 'pointer',
+    fontFamily: 'var(--font-body)',
+  };
+}
