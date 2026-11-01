@@ -62,13 +62,40 @@ a { color: var(--venous); }
 .draft { margin-left: auto; font-size: 12px; color: var(--factor); border: 1px solid currentColor; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
 
 /* home */
-.hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-block: 12px 28px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: center; padding-block: 12px 28px; }
 .hero h1 { font-size: clamp(2.1rem, 4.2vw, 3.3rem); }
 .hero p { color: var(--muted); font-size: 1.08rem; max-width: 56ch; margin-top: 12px; }
 .search { margin-top: 20px; display: flex; gap: 8px; max-width: 560px; }
 .search input { flex: 1; font: inherit; padding: 11px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 .search-results { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 560px; min-height: 30px; }
-.hero-art { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.zoomer { background: radial-gradient(ellipse at 50% 35%, var(--scene-bg), var(--sunk)); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: min(640px, 82vh); }
+.zcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 10px 14px; font-size: 13px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.zcrumbs button { border: 0; background: transparent; color: var(--venous); padding: 2px 4px; font-size: 13px; }
+.zcrumbs span { color: var(--muted); }
+.zcrumbs .zlevel { margin-left: auto; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--venous); }
+.zstage { display: grid; place-items: center; min-height: 0; overflow: hidden; padding: 8px; }
+.zstage svg { width: 100%; height: 100%; }
+.zcap { padding: 10px 14px 14px; border-top: 1px solid var(--line); background: var(--surface); display: grid; gap: 8px; justify-items: start; font-size: 14px; }
+.atl { font-family: var(--font-body); font-size: 12px; fill: #5d4650; font-style: italic; }
+.hot { cursor: pointer; }
+.hot.planned { cursor: default; }
+.hot .ring { fill: none; stroke: #fff; stroke-width: 2.5; animation: ringpulse 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.hot .dot { fill: var(--accent); stroke: #fff; stroke-width: 2; }
+.hot.planned .dot { fill: #8a8f96; }
+.hot.planned .ring { stroke: #c7cbd0; animation: none; }
+.hot text { font-family: var(--font-body); font-size: 13px; font-weight: 600; fill: #1d2228; paint-order: stroke; stroke: rgba(255,255,255,.88); stroke-width: 4px; stroke-linejoin: round; }
+.hot.planned text { fill: #5d646c; font-weight: 500; }
+.hot:hover .dot, .hot:focus-visible .dot { r: 7; }
+@keyframes release { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(34px); opacity: 0; } }
+.release { animation: release 1.8s ease-in infinite; }
+@keyframes caflash { 0%, 100% { opacity: 0; } 20% { opacity: .28; } }
+.caflash { animation: caflash 1s ease-in-out infinite; }
+@keyframes ringpulse { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
+.zoom-out { animation: zout .4s ease-in forwards; }
+.zoom-in { animation: zin .45s ease-out; }
+.fade-in { animation: fadein .3s ease-out; }
+@keyframes zout { to { transform: scale(3.2); opacity: 0; } }
+@keyframes zin { from { transform: scale(.5); opacity: 0; } }
 .entries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .entry { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 12px; align-content: start; }
 .entry h2 { font-size: 1.35rem; }
@@ -106,8 +133,7 @@ button.chip:hover, a.chip:hover { border-color: var(--venous); }
 .key i.loop { border-top-style: dashed; border-color: var(--accent); }
 .key .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
-.workspace.closed { grid-template-columns: minmax(0, 1fr) 0; }
+.workspace { display: block; }
 .mapwrap { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
 .map { display: block; min-width: 1240px; width: 100%; height: auto; }
 .map text { font-family: var(--font-body); }
@@ -134,11 +160,18 @@ button.chip:hover, a.chip:hover { border-color: var(--venous); }
 .outside-note { fill: var(--muted); font-size: 11px; font-style: italic; }
 
 /* drawer */
-.drawer { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
-.workspace.closed .drawer { display: none; }
+.modal-back { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, #0b1218 55%, transparent); display: grid; place-items: center; padding: 3vh 3vw; animation: fadein .18s ease-out; }
+.modal { background: var(--surface); color: var(--ink); border-radius: 14px; width: min(1240px, 100%); height: min(880px, 100%); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.28); animation: popin .22s ease-out; }
+.modal-scene { background: var(--scene-bg); border-right: 1px solid var(--line); padding: 22px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
+.modal-scene .stage { display: grid; place-items: center; min-height: 0; }
+.modal-scene .stage svg { width: 100%; max-height: 100%; height: auto; }
+.modal-body { overflow-y: auto; padding: 22px 24px; display: grid; gap: 14px; align-content: start; }
+.modal-body h2 { font-size: 1.9rem; }
+.modal-body > p { font-size: 15.5px; max-width: 60ch; }
+@keyframes fadein { from { opacity: 0; } }
+@keyframes popin { from { opacity: 0; transform: translateY(10px) scale(.985); } }
 .drawer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.drawer h2 { font-size: 1.4rem; }
-.close { border: 0; background: transparent; font-size: 20px; line-height: 1; color: var(--muted); padding: 2px 6px; }
+.close { border: 1px solid var(--line); background: var(--surface); font-size: 18px; line-height: 1; color: var(--muted); padding: 6px 10px; border-radius: 8px; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag { font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--sunk); color: var(--muted); }
 .tag.lvl { color: var(--venous); }
@@ -148,7 +181,7 @@ button.chip:hover, a.chip:hover { border-color: var(--venous); }
 .scene-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .live { font-size: 11.5px; color: var(--ok); display: inline-flex; align-items: center; gap: 6px; }
 .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.6s ease-in-out infinite; }
-.drawer h3 { font-family: var(--font-body); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.modal-body h3 { font-family: var(--font-body); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
 .links { display: grid; gap: 6px; }
 .linkrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: baseline; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 10px; }
 .linkrow:hover { border-color: var(--venous); }
@@ -191,8 +224,8 @@ button.chip:hover, a.chip:hover { border-color: var(--venous); }
 .levelview .scene { max-width: 640px; }
 
 @media (max-width: 1000px) {
-  .workspace, .workspace.closed { grid-template-columns: minmax(0, 1fr); }
-  .drawer { position: static; max-height: none; }
+  .modal { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 40%) minmax(0, 1fr); }
+  .modal-scene { border-right: 0; border-bottom: 1px solid var(--line); }
   .hero { grid-template-columns: minmax(0, 1fr); }
   .entries { grid-template-columns: minmax(0, 1fr); }
   .bx, .ladder { grid-template-columns: minmax(0, 1fr); }
@@ -506,7 +539,8 @@ const BODY_CV = {
 // Each returns an SVG; `d` = disease variant. Motion is scripted here; in the app it is driven by the live model.
 const svg = (inner, label, vb = '0 0 320 180') => `<svg viewBox="${vb}" role="img" aria-label="${label}">${inner}</svg>`;
 const SCENES = {
-  heart: d => svg(`
+  heart: d => svg(ART.heart(d), 'Heart', '0 0 400 480'),
+  heartFlat: d => svg(`
     <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
     <g class="beat">
       <path d="M160 156 C110 128 72 100 72 70 C72 46 90 30 112 30 C134 30 150 44 160 60 C170 44 186 30 208 30 C230 30 248 46 248 70 C248 100 210 128 160 156 Z"
@@ -594,7 +628,8 @@ const SCENES = {
       ${spikes}<text x="12" y="130" font-size="11" fill="var(--muted)">sympathetic nerve → small artery</text>
       <text x="12" y="170" font-size="11" fill="var(--muted)">${d ? 'More nerve signals: artery held tighter' : 'Occasional signals adjust artery width'}</text>`, 'Nerve signals reaching an artery');
   },
-  heartcell: d => {
+  heartcell: d => svg(ART.heartwall(d), 'Heart wall tissue', '0 0 400 480'),
+  heartcellFlat: d => {
     let cells = '';
     const w = d ? 30 : 20;
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) cells += `<rect x="${20 + c * 96 + (r % 2) * 40}" y="${30 + r * (w + 14)}" width="90" height="${w}" rx="${w / 2}" fill="color-mix(in srgb, var(--accent) 26%, var(--scene-bg))" stroke="var(--accent)" stroke-width="1.2"/>`;
@@ -603,7 +638,8 @@ const SCENES = {
     return svg(`<g class="sq" style="transform-origin:160px 90px">${cells}</g>${col}
       <text x="12" y="172" font-size="11" fill="var(--muted)">${d ? 'Wider cells; collagen (gold) between them' : 'Heart muscle cells, ~140 × 19 µm, joined end to end'}</text>`, 'Heart muscle tissue');
   },
-  sarcomere: d => svg(`
+  sarcomere: () => svg(ART.sarcomere(), 'Sarcomere', '0 0 400 480'),
+  sarcomereFlat: d => svg(`
     ${[60, 160, 260].map(x => `<rect x="${x - 3}" y="40" width="6" height="100" fill="var(--ink)" opacity=".7"/>`).join('')}
     <g class="slide">${[55, 75, 95, 115].map(y => `<rect x="63" y="${y}" width="58" height="4" fill="var(--venous)"/>`).join('')}</g>
     <g class="slideR">${[55, 75, 95, 115].map(y => `<rect x="99" y="${y}" width="58" height="4" fill="var(--venous)"/>`).join('')}</g>
@@ -624,6 +660,271 @@ const SCENES = {
 };
 const scene = (key, d) => (SCENES[key] || SCENES.placeholder)(d);
 
+// ───────────────────────── anatomical artwork + zoomable body ─────────────────────────
+// Illustration colours are literal (they are the drawing, not the UI) and read on both themes.
+let UID = 0;
+const uid = p => `${p}${++UID}`;
+
+const ART = {
+  body() {
+    const skin = uid('skin'), lung = uid('lung'), brain = uid('br'), heart = uid('ht'), kid = uid('kd'), liv = uid('lv');
+    return `<defs>
+      <linearGradient id="${skin}" x1="0" x2="1"><stop offset="0" stop-color="#e9c2ae"/><stop offset=".5" stop-color="#f6dccd"/><stop offset="1" stop-color="#deb19b"/></linearGradient>
+      <radialGradient id="${lung}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#f6c1c4"/><stop offset="1" stop-color="#d98a92"/></radialGradient>
+      <radialGradient id="${brain}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#f7d3d6"/><stop offset="1" stop-color="#d79aa4"/></radialGradient>
+      <radialGradient id="${heart}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e2585a"/><stop offset="1" stop-color="#8f1d24"/></radialGradient>
+      <radialGradient id="${kid}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#c46a5c"/><stop offset="1" stop-color="#7e2f2a"/></radialGradient>
+      <radialGradient id="${liv}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#b65a45"/><stop offset="1" stop-color="#6e2a22"/></radialGradient>
+    </defs>
+    <path d="M200 16 C223 16 236 34 236 58 C236 82 224 98 214 104 L214 116 C240 120 266 124 276 138 C286 152 290 190 294 230 C298 268 304 300 310 330 C312 342 302 346 298 334 C290 304 282 270 276 236 C274 226 270 220 268 228 C266 262 264 292 262 316 C268 360 266 410 258 466 L232 466 C228 420 220 372 206 330 L194 330 C180 372 172 420 168 466 L142 466 C134 410 132 360 138 316 C136 292 134 262 132 228 C130 220 126 226 124 236 C118 270 110 304 102 334 C98 346 88 342 90 330 C96 300 102 268 106 230 C110 190 114 152 124 138 C134 124 160 120 186 116 L186 104 C176 98 164 82 164 58 C164 34 177 16 200 16 Z"
+      fill="url(#${skin})" opacity=".55" stroke="#c99a86" stroke-width="1.2"/>
+    <ellipse cx="200" cy="46" rx="27" ry="21" fill="url(#${brain})"/>
+    <path d="M181 42 q6 -8 12 0 t12 0 t12 0 M184 52 q6 -6 12 0 t12 0 t10 0" fill="none" stroke="#b9727f" stroke-width="1.1" opacity=".8"/>
+    <path d="M196 120 L196 300 M204 120 L204 300" stroke="#b03030" stroke-width="3" opacity=".55"/>
+    <path d="M190 120 L190 300" stroke="#3d5a99" stroke-width="3.5" opacity=".5"/>
+    <path d="M168 146 C150 160 148 206 160 218 C172 226 190 220 192 206 L192 152 C188 140 176 140 168 146 Z" fill="url(#${lung})" opacity=".92"/>
+    <path d="M232 146 C250 160 252 206 240 218 C228 226 210 220 208 206 L208 152 C212 140 224 140 232 146 Z" fill="url(#${lung})" opacity=".92"/>
+    <path d="M210 160 C224 160 232 172 228 188 C224 204 212 214 204 220 C196 212 190 200 192 186 C194 170 200 160 210 160 Z" fill="url(#${heart})" class="beat"/>
+    <path d="M150 226 C170 216 214 216 222 230 C226 244 196 250 168 248 C152 246 146 236 150 226 Z" fill="url(#${liv})" opacity=".85"/>
+    <path d="M170 252 c-10 0 -14 14 -9 24 c5 10 16 10 18 3 c-4 -4 -4 -12 0 -16 c-1 -7 -4 -11 -9 -11z" fill="url(#${kid})"/>
+    <path d="M230 252 c10 0 14 14 9 24 c-5 10 -16 10 -18 3 c4 -4 4 -12 0 -16 c1 -7 4 -11 9 -11z" fill="url(#${kid})"/>`;
+  },
+  head() {
+    const skin = uid('hs'), brain = uid('hb');
+    return `<defs>
+      <linearGradient id="${skin}" x1="0" x2="1"><stop offset="0" stop-color="#f2d2c1"/><stop offset="1" stop-color="#dcae98"/></linearGradient>
+      <radialGradient id="${brain}" cx=".4" cy=".35" r=".85"><stop offset="0" stop-color="#f8d7da"/><stop offset=".7" stop-color="#e2a7b0"/><stop offset="1" stop-color="#c47f8c"/></radialGradient>
+    </defs>
+    <path d="M120 400 C110 330 90 300 92 230 C94 130 160 70 240 72 C320 74 360 130 356 200 C354 236 350 252 362 270 C372 284 376 292 366 300 C358 306 352 306 352 314 C352 324 360 330 354 340 C350 350 340 348 342 360 C344 374 330 384 300 386 C284 388 280 400 282 420 L120 420 Z"
+      fill="url(#${skin})" opacity=".6" stroke="#c99a86" stroke-width="1.4"/>
+    <clipPath id="${brain}c"><path d="M128 230 C120 160 170 104 240 102 C300 100 340 140 338 196 C336 236 318 252 292 258 C286 280 262 292 236 286 C222 302 190 306 170 292 C146 290 130 266 128 230 Z"/></clipPath>
+    <path d="M128 230 C120 160 170 104 240 102 C300 100 340 140 338 196 C336 236 318 252 292 258 C286 280 262 292 236 286 C222 302 190 306 170 292 C146 290 130 266 128 230 Z" fill="url(#${brain})"/>
+    <g clip-path="url(#${brain}c)">${gyri(128, 102, 210, 200, 6)}</g>
+    <ellipse cx="282" cy="292" rx="36" ry="20" fill="#d69aa6"/>
+    ${[0, 1, 2, 3, 4].map(i => `<path d="M${252 + i * 2} ${282 + i * 4} q30 4 58 0" fill="none" stroke="#b6707f" stroke-width="1"/>`).join('')}
+    <path d="M252 296 C250 330 246 360 244 400" stroke="#d9a3ad" stroke-width="18" stroke-linecap="round"/>`;
+  },
+  brain() {
+    const b = uid('bb'), clip = uid('bc');
+    return `<defs>
+      <radialGradient id="${b}" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#fadde0"/><stop offset=".65" stop-color="#e6aeb7"/><stop offset="1" stop-color="#c47f8c"/></radialGradient>
+      <clipPath id="${clip}"><path d="M60 240 C50 150 120 80 210 76 C300 72 360 128 362 196 C364 246 342 270 316 278 C310 304 280 318 254 308 C238 330 200 334 180 318 C150 324 124 310 112 294 C80 296 64 272 60 240 Z"/></clipPath>
+    </defs>
+    <ellipse cx="300" cy="318" rx="58" ry="34" fill="#dca2ad"/>
+    ${Array.from({ length: 8 }, (_, i) => `<path d="M${250 + i} ${300 + i * 6} q50 6 104 0" fill="none" stroke="#b56d7c" stroke-width="1.1"/>`).join('')}
+    <path d="M250 318 C246 360 240 400 236 440" stroke="#e0b0b8" stroke-width="30" stroke-linecap="round"/>
+    <g clip-path="url(#${clip})">
+      <rect x="40" y="60" width="340" height="300" fill="url(#${b})"/>
+      <path d="M60 60 L170 60 L190 200 L140 250 L60 260 Z" fill="#f2b9b8" opacity=".35"/>
+      <path d="M170 60 L320 60 L300 190 L190 200 Z" fill="#e8b3c9" opacity=".3"/>
+      <path d="M300 190 L380 160 L380 300 L300 290 Z" fill="#d9b3e0" opacity=".35"/>
+      <path d="M140 250 L190 200 L300 190 L300 290 L180 330 L110 300 Z" fill="#f3c8a6" opacity=".38"/>
+      ${gyri(60, 76, 302, 250, 9)}
+    </g>
+    <path d="M60 240 C50 150 120 80 210 76 C300 72 360 128 362 196 C364 246 342 270 316 278 C310 304 280 318 254 308 C238 330 200 334 180 318 C150 324 124 310 112 294 C80 296 64 272 60 240 Z" fill="none" stroke="#b56d7c" stroke-width="2"/>
+    <path d="M140 254 C190 226 250 214 300 214" fill="none" stroke="#a65c6c" stroke-width="2.4"/>
+    <text x="100" y="150" class="atl">frontal</text><text x="240" y="120" class="atl">parietal</text><text x="322" y="234" class="atl">occipital</text><text x="186" y="282" class="atl">temporal</text><text x="290" y="370" class="atl">cerebellum</text>`;
+  },
+  hippocampus() {
+    const bg = uid('he'), noise = uid('hn');
+    const pts = bezierPts([60, 150], [170, 50], [330, 90], [330, 230], 26).concat(bezierPts([330, 230], [330, 330], [240, 390], [150, 360], 14).slice(1));
+    const neurons = pts.map(([x, y], i) => {
+      const s = 7 + (i % 3);
+      return `<path d="M${x} ${y - s} L${x + s * .8} ${y + s * .6} L${x - s * .8} ${y + s * .6} Z" fill="#5d3c8f" opacity=".9"/><path d="M${x} ${y - s} L${x - 6} ${y - s - 24}" stroke="#8a6cb4" stroke-width="1.2"/>`;
+    }).join('');
+    let glia = '';
+    for (let i = 0; i < 70; i++) glia += `<circle cx="${(i * 97) % 400}" cy="${(i * 61) % 480}" r="${1.5 + (i % 3)}" fill="#6a4a9c" opacity=".55"/>`;
+    return `<defs>
+      <radialGradient id="${bg}" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#f8d3df"/><stop offset="1" stop-color="#e7a9c0"/></radialGradient>
+      <filter id="${noise}"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .78  0 0 0 0 .42  0 0 0 0 .58  0 0 0 .35 0"/></filter>
+    </defs>
+    <rect width="400" height="480" fill="url(#${bg})"/><rect width="400" height="480" filter="url(#${noise})"/>
+    ${glia}${neurons}
+    <text x="20" y="460" class="atl">stained slice of the hippocampus (memory): rows of pyramidal neurons</text>`;
+  },
+  neuron() {
+    const soma = uid('so'), myel = uid('my'), glow = uid('gl');
+    const dend = (x, y, a, len, w, depth) => {
+      if (depth === 0) return '';
+      const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+      return `<path d="M${x} ${y} Q${(x + x2) / 2 + Math.sin(a) * 8} ${(y + y2) / 2 - Math.cos(a) * 8} ${x2} ${y2}" stroke="#b46a95" stroke-width="${w}" fill="none" stroke-linecap="round"/>` +
+        dend(x2, y2, a - .45, len * .7, w * .62, depth - 1) + dend(x2, y2, a + .4, len * .65, w * .62, depth - 1);
+    };
+    return `<defs>
+      <radialGradient id="${soma}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f1c4dc"/><stop offset=".7" stop-color="#c77aa4"/><stop offset="1" stop-color="#9a4f7c"/></radialGradient>
+      <linearGradient id="${myel}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf3dc"/><stop offset="1" stop-color="#d9c79a"/></linearGradient>
+      <radialGradient id="${glow}"><stop offset="0" stop-color="#fff5b0"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+    </defs>
+    ${dend(130, 220, -2.3, 70, 9, 4)}${dend(130, 230, 2.6, 60, 8, 4)}${dend(120, 250, 2.0, 66, 8, 3)}${dend(150, 205, -1.4, 64, 7, 3)}
+    <path id="axon" d="M168 240 C220 246 260 250 300 250 C330 250 350 252 372 256" stroke="#b46a95" stroke-width="5" fill="none"/>
+    ${[0, 1, 2, 3].map(i => `<rect x="${196 + i * 44}" y="${238 + i * 3}" width="36" height="20" rx="10" fill="url(#${myel})" stroke="#c2ad78"/>`).join('')}
+    <circle cx="378" cy="258" r="12" fill="#c77aa4"/>
+    <ellipse cx="140" cy="236" rx="40" ry="34" fill="url(#${soma})"/>
+    <circle cx="136" cy="232" r="15" fill="#7d4fa2"/><circle cx="132" cy="228" r="4.5" fill="#3c2259"/>
+    ${[[160, 220], [118, 252], [158, 254]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="3.5" fill="#e8964f" transform="rotate(25 ${x} ${y})"/><path d="M${x - 4} ${y} h8" stroke="#a65a1f" stroke-width=".8"/>`).join('')}
+    <circle r="14" fill="url(#${glow})"><animateMotion dur="1.6s" repeatCount="indefinite" path="M168 240 C220 246 260 250 300 250 C330 250 350 252 372 256"/></circle>
+    <text x="20" y="460" class="atl">a neuron: dendrites receive, the axon (insulated by myelin) sends</text>`;
+  },
+  synapse() {
+    const pre = uid('pr');
+    let ves = '', nt = '';
+    [[130, 90], [168, 76], [210, 92], [252, 80], [286, 104], [150, 130], [196, 128], [240, 140], [272, 160], [124, 172], [176, 176], [222, 190]]
+      .forEach(([x, y]) => { ves += `<circle cx="${x}" cy="${y}" r="12" fill="#fbe7a1" stroke="#c8a23e" stroke-width="1.5"/>`; for (let k = 0; k < 3; k++) ves += `<circle cx="${x - 4 + k * 4}" cy="${y + (k % 2) * 3 - 1}" r="1.8" fill="#d1663a"/>`; });
+    for (let i = 0; i < 12; i++) nt += `<circle cx="${150 + i * 9}" cy="224" r="3" fill="#d1663a" class="release" style="animation-delay:-${(i * .17).toFixed(2)}s"/>`;
+    return `<defs><radialGradient id="${pre}" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#f1c4dc"/><stop offset="1" stop-color="#b36692"/></radialGradient></defs>
+      <path d="M90 60 C90 30 310 30 310 60 L310 210 C310 226 290 230 200 230 C110 230 90 226 90 210 Z" fill="url(#${pre})"/>
+      ${ves}
+      <path d="M70 262 C130 254 270 254 330 262 L330 400 L70 400 Z" fill="#e8b4cd"/>
+      ${Array.from({ length: 9 }, (_, i) => `<rect x="${108 + i * 22}" y="252" width="10" height="16" rx="3" fill="#5a7bc4"/>`).join('')}
+      ${nt}
+      <text x="20" y="440" class="atl">synapse: vesicles release neurotransmitter onto receptors (blue)</text>`;
+  },
+  heart(thick = false) {
+    const rv = uid('rv'), lv = uid('lv'), ao = uid('ao'), pa = uid('pa'), vc = uid('vc');
+    return `<defs>
+      <radialGradient id="${rv}" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#e7656a"/><stop offset=".7" stop-color="#b3333c"/><stop offset="1" stop-color="#7c1a23"/></radialGradient>
+      <radialGradient id="${lv}" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#d85258"/><stop offset=".7" stop-color="#a0262f"/><stop offset="1" stop-color="#6b141b"/></radialGradient>
+      <linearGradient id="${ao}" x1="0" x2="1"><stop offset="0" stop-color="#c5333b"/><stop offset=".5" stop-color="#ef7277"/><stop offset="1" stop-color="#b52a33"/></linearGradient>
+      <linearGradient id="${pa}" x1="0" x2="1"><stop offset="0" stop-color="#4e63a8"/><stop offset=".5" stop-color="#8195d6"/><stop offset="1" stop-color="#3f5294"/></linearGradient>
+      <linearGradient id="${vc}" x1="0" x2="1"><stop offset="0" stop-color="#3b4f92"/><stop offset=".5" stop-color="#7286c9"/><stop offset="1" stop-color="#34488a"/></linearGradient>
+    </defs>
+    <path d="M128 40 L128 190" stroke="url(#${vc})" stroke-width="34" stroke-linecap="round"/>
+    <path d="M236 200 C236 130 232 92 210 72 C186 50 140 52 120 74" fill="none" stroke="url(#${ao})" stroke-width="38" stroke-linecap="round"/>
+    <path d="M196 214 C192 170 186 146 166 124" fill="none" stroke="url(#${pa})" stroke-width="34" stroke-linecap="round"/>
+    <g class="beat">
+      <path d="M118 196 C96 210 92 250 112 270 C128 284 150 276 158 252 C164 230 150 196 118 196 Z" fill="#b8424c"/>
+      <path d="M286 176 C312 180 318 210 302 224 C290 232 274 226 272 212 C270 196 274 178 286 176 Z" fill="#a8323b"/>
+      <path d="M150 210 C190 186 270 184 300 214 C330 250 318 330 262 400 C254 410 246 414 240 404 C206 350 168 300 150 262 C140 240 140 220 150 210 Z" fill="url(#${lv})" stroke="${thick ? '#4e0c12' : '#7c1a23'}" stroke-width="${thick ? 10 : 2}"/>
+      <path d="M150 210 C180 196 214 196 232 206 C228 270 236 340 246 404 C206 350 168 300 150 262 C140 240 140 220 150 210 Z" fill="url(#${rv})"/>
+      <path d="M232 206 C228 270 236 340 246 404" fill="none" stroke="#e8c36a" stroke-width="7" opacity=".85"/>
+      <path d="M232 206 C228 270 236 340 246 404" fill="none" stroke="#c92f36" stroke-width="2.4"/>
+      <path d="M160 216 C150 240 158 280 182 300" fill="none" stroke="#c92f36" stroke-width="2" opacity=".8"/>
+    </g>
+    <text x="74" y="36" class="atl">superior vena cava</text><text x="196" y="40" class="atl">aorta</text><text x="30" y="120" class="atl">pulmonary artery</text>
+    <text x="112" y="440" class="atl">right ventricle</text><text x="236" y="440" class="atl">left ventricle${thick ? ' (thickened)' : ''}</text>`;
+  },
+  heartwall(thick = false) {
+    const bg = uid('hw'), str = uid('st');
+    const w = thick ? 46 : 34;
+    let fibres = '';
+    for (let r = 0; r < 8; r++) {
+      const y = 30 + r * (w + 16);
+      for (let c = -1; c < 3; c++) {
+        const x = c * 170 + (r % 2) * 85;
+        fibres += `<rect x="${x}" y="${y}" width="164" height="${w}" rx="${w / 2}" fill="url(#${str})" stroke="#a83a5e" stroke-width="1"/>
+          <ellipse cx="${x + 82}" cy="${y + w / 2}" rx="11" ry="${w / 5}" fill="#5b3a8c"/><rect x="${x + 162}" y="${y + 2}" width="4" height="${w - 4}" fill="#6c1f3d"/>`;
+      }
+      fibres += `<path d="M0 ${y + w + 8} H400" stroke="#d24a55" stroke-width="5" opacity=".75"/>`;
+      if (thick) fibres += `<path d="M0 ${y + w + 4} q20 -4 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#f3e2a8" stroke-width="3" opacity=".9"/>`;
+    }
+    return `<defs>
+      <linearGradient id="${bg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6cfdc"/><stop offset="1" stop-color="#eab0c4"/></linearGradient>
+      <pattern id="${str}" width="5" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="10" fill="#e48aa5"/><rect width="1.6" height="10" fill="#c45f82"/></pattern>
+    </defs>
+    <rect width="400" height="480" fill="url(#${bg})"/>${fibres}
+    <text x="20" y="470" class="atl">${thick ? 'thickened fibres with scar collagen (gold) between them' : 'heart muscle fibres: striped, branching, joined by intercalated discs'}</text>`;
+  },
+  myocyte() {
+    const cell = uid('mc'), str = uid('ms');
+    let rows = '';
+    for (let i = 0; i < 6; i++) rows += `<rect x="70" y="${150 + i * 30}" width="260" height="20" rx="6" fill="url(#${str})"/>` +
+      (i < 5 ? Array.from({ length: 6 }, (_, k) => `<ellipse cx="${92 + k * 44}" cy="${174 + i * 30}" rx="12" ry="4" fill="#e8964f"/>`).join('') : '');
+    return `<defs>
+      <radialGradient id="${cell}" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#f7c9d6"/><stop offset="1" stop-color="#d98aa4"/></radialGradient>
+      <pattern id="${str}" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#d9677f"/><rect x="0" width="2" height="20" fill="#5b2140"/><rect x="8" width="4" height="20" fill="#b44263"/></pattern>
+    </defs>
+    <path d="M40 160 C40 120 90 120 120 124 L300 124 C340 120 368 130 366 170 L370 330 C368 360 330 366 300 360 L110 360 C60 364 40 350 42 320 Z" fill="url(#${cell})" stroke="#a83a5e" stroke-width="2"/>
+    ${rows}
+    <ellipse cx="200" cy="245" rx="34" ry="12" fill="#6c4aa0"/>
+    <rect x="70" y="150" width="260" height="170" fill="#fff6a8" class="caflash"/>
+    <text x="20" y="420" class="atl">one heart muscle cell: myofibrils (striped) packed with mitochondria (orange)</text>`;
+  },
+  sarcomere() {
+    let thin = '', thick = '';
+    for (let r = 0; r < 5; r++) {
+      const y = 140 + r * 44;
+      thin += `<g class="slide"><path d="M70 ${y - 10} H190" stroke="#5a7bc4" stroke-width="5" stroke-dasharray="6 2"/></g><g class="slideR"><path d="M210 ${y - 10} H330" stroke="#5a7bc4" stroke-width="5" stroke-dasharray="6 2"/></g>`;
+      thick += `<rect x="130" y="${y + 2}" width="140" height="9" rx="4" fill="#8a4fa8"/>` + Array.from({ length: 12 }, (_, k) => `<circle cx="${138 + k * 11 + (k > 5 ? 8 : 0)}" cy="${y - 1}" r="3" fill="#b07ccf"/>`).join('');
+    }
+    return `${[64, 336].map(x => `<rect x="${x - 5}" y="110" width="10" height="240" rx="3" fill="#2c3540"/>`).join('')}
+      <rect x="198" y="120" width="4" height="220" fill="#8a4fa8" opacity=".5"/>
+      ${thin}${thick}
+      <text x="20" y="400" class="atl">a sarcomere: actin (blue) slides over myosin (purple) when calcium rises</text>`;
+  },
+};
+
+function gyri(x0, y0, w, h, n) {
+  // gyri: long winding grooves (dark) with a light ridge beside each, flowing roughly top-to-bottom
+  let out = '', seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const lines = n * 3;
+  for (let i = 0; i < lines; i++) {
+    let x = x0 + (i + rnd() * .6) * (w / lines), y = y0 + rnd() * 20;
+    let d = `M${x.toFixed(1)} ${y.toFixed(1)}`;
+    const steps = 5 + Math.floor(rnd() * 4);
+    for (let k = 0; k < steps; k++) {
+      const nx = x + (rnd() - .5) * 34, ny = y + h / steps;
+      const c1x = x + (rnd() - .5) * 46, c2x = nx + (rnd() - .5) * 46;
+      d += ` C${c1x.toFixed(1)} ${(y + h / steps / 3).toFixed(1)} ${c2x.toFixed(1)} ${(y + 2 * h / steps / 3).toFixed(1)} ${nx.toFixed(1)} ${ny.toFixed(1)}`;
+      x = nx; y = ny;
+    }
+    out += `<path d="${d}" fill="none" stroke="#fff" stroke-width="3" opacity=".28" transform="translate(4 0)"/><path d="${d}" fill="none" stroke="#a8586a" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>`;
+  }
+  return out;
+}
+function bezierPts(p0, p1, p2, p3, n) {
+  return Array.from({ length: n }, (_, i) => {
+    const t = i / (n - 1), u = 1 - t;
+    return [0, 1].map(k => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]);
+  });
+}
+
+// Places in the zoomable body: each has artwork, a level, a parent and hotspots to zoom further.
+const PLACES = {
+  body: { title: 'The human body', level: 'Body', art: () => ART.body(), text: 'Tap a glowing point to zoom in. Organs show through the skin.',
+    hot: [{ to: 'head', x: 200, y: 46, label: 'Head' }, { to: 'heart', x: 208, y: 192, label: 'Heart' }, { x: 240, y: 160, label: 'Lungs', planned: true }, { x: 230, y: 266, label: 'Kidneys', planned: true }] },
+  head: { title: 'The head', level: 'Body region', parent: 'body', art: () => ART.head(), text: 'The brain fills most of the skull, protected by bone and fluid.',
+    hot: [{ to: 'brain', x: 230, y: 180, label: 'Brain' }, { x: 330, y: 230, label: 'Eye', planned: true }] },
+  brain: { title: 'The brain', level: 'Organ', parent: 'head', art: () => ART.brain(), text: 'Folded cortex divided into lobes. The temporal lobe holds the hippocampus, key for memory.',
+    hot: [{ to: 'hippocampus', x: 210, y: 264, label: 'Hippocampus' }, { x: 120, y: 170, label: 'Frontal lobe', planned: true }, { x: 300, y: 330, label: 'Cerebellum', planned: true }] },
+  hippocampus: { title: 'Hippocampus tissue', level: 'Tissue', parent: 'brain', art: () => ART.hippocampus(), text: 'Under the microscope: a curved band of pyramidal neurons, the cells that store new memories.',
+    hot: [{ to: 'neuron', x: 236, y: 98, label: 'A neuron' }] },
+  neuron: { title: 'A neuron', level: 'Cell', parent: 'hippocampus', art: () => ART.neuron(), text: 'Signals arrive on branching dendrites and leave as electrical pulses along the axon.',
+    hot: [{ to: 'synapse', x: 378, y: 258, label: 'Synapse' }, { x: 136, y: 232, label: 'Nucleus', planned: true }] },
+  synapse: { title: 'A synapse', level: 'Inside the cell', parent: 'neuron', art: () => ART.synapse(), text: 'Where one neuron talks to the next: chemical messengers cross a tiny gap and dock on receptors.', hot: [] },
+  heart: { title: 'The heart', level: 'Organ', parent: 'body', art: () => ART.heart(), text: 'Four chambers and four valves. The left ventricle pumps blood into the aorta for the whole body.',
+    hot: [{ to: 'heartwall', x: 290, y: 300, label: 'Left ventricle wall' }, { x: 214, y: 214, label: 'Valves', planned: true }], link: { text: 'High blood pressure: how the heart changes', href: '#/disease/hypertension/node/lvh' } },
+  heartwall: { title: 'Heart wall tissue', level: 'Tissue', parent: 'heart', art: () => ART.heartwall(), text: 'Branching, striped muscle fibres joined end to end, with capillaries running between them.',
+    hot: [{ to: 'myocyte', x: 200, y: 112, label: 'A muscle cell' }] },
+  myocyte: { title: 'A heart muscle cell', level: 'Cell', parent: 'heartwall', art: () => ART.myocyte(), text: 'About 140 µm long. Packed with contractile myofibrils and the mitochondria that power them.',
+    hot: [{ to: 'sarcomere', x: 200, y: 190, label: 'A sarcomere' }] },
+  sarcomere: { title: 'A sarcomere', level: 'Inside the cell', parent: 'myocyte', art: () => ART.sarcomere(), text: 'The unit of contraction: myosin heads pull actin filaments together, shortening the cell.', hot: [] },
+};
+
+const zoom = { place: 'body' };
+function zoomerHTML(cls = '') {
+  const p = PLACES[zoom.place];
+  const chain = []; for (let k = zoom.place; k; k = PLACES[k].parent) chain.unshift(k);
+  const hots = p.hot.map(h => `<g class="hot ${h.planned ? 'planned' : ''}" ${h.to ? `data-zoom="${h.to}" tabindex="0" role="button"` : ''} aria-label="${h.label}${h.planned ? ' (planned)' : ''}">
+      <circle class="ring" cx="${h.x}" cy="${h.y}" r="14"/><circle class="dot" cx="${h.x}" cy="${h.y}" r="5"/>
+      <text x="${h.x + 18}" y="${h.y + 4}">${h.label}${h.planned ? ' · planned' : ''}</text></g>`).join('');
+  return `<div class="zcrumbs">${chain.map((k, i) => i < chain.length - 1 ? `<button data-zoom="${k}">${PLACES[k].title}</button><span>›</span>` : `<b>${PLACES[k].title}</b>`).join('')}
+      <span class="zlevel">${p.level}</span></div>
+    <div class="zstage"><svg class="${cls}" viewBox="0 0 400 480" role="img" aria-label="${p.title}">${p.art()}${hots}</svg></div>
+    <div class="zcap"><p>${p.text}</p>${p.link ? `<a class="chip" href="${p.link.href}">${p.link.text} →</a>` : ''}</div>`;
+}
+function zoomTo(to, from) {
+  const box = document.querySelector('.zoomer');
+  if (!box) return;
+  const svgEl = box.querySelector('.zstage svg');
+  const down = from && PLACES[to].parent === zoom.place;
+  if (down && svgEl && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    svgEl.style.transformOrigin = `${(from.x / 400) * 100}% ${(from.y / 480) * 100}%`;
+    svgEl.classList.add('zoom-out');
+    setTimeout(() => { zoom.place = to; box.innerHTML = zoomerHTML('zoom-in'); }, 380);
+  } else { zoom.place = to; box.innerHTML = zoomerHTML('fade-in'); }
+}
+
 // ───────────────────────── disease map ─────────────────────────
 const RANGES = {
   life: { label: 'Whole life', t0: 0.5, t1: 60 * YEAR },
@@ -632,7 +933,7 @@ const RANGES = {
   years: { label: 'Months–decades', t0: MONTH, t1: 60 * YEAR },
 };
 const TICKS = [[1, '1 s'], [MIN, '1 min'], [HOUR, '1 h'], [DAY, '1 day'], [WEEK, '1 wk'], [MONTH, '1 mo'], [YEAR, '1 yr'], [10 * YEAR, '10 yr'], [50 * YEAR, '50 yr']];
-const G = { W: 1500, gutter: 190, top: 40, lane: 72, right: 118, nodeH: 22, rowGap: 23 };
+const G = { W: 1500, gutter: 190, top: 44, lane: 100, right: 118, nodeH: 24, rowGap: 31 };
 
 const state = { range: 'life', sel: null, edge: null, mode: 'map', step: 0, variant: true };
 
@@ -738,7 +1039,7 @@ function mapSVG() {
     const cls = ['node', n.factor ? 'factor' : '', n.type === 'outcome' ? 'outcome' : '', p.span ? 'span' : '', state.sel === id ? 'sel' : '', storyNode === id ? 'story sel' : '',
       (focus && !related.has(id)) || (state.edge !== null && EDGES[state.edge].from !== id && EDGES[state.edge].to !== id) ? 'dim' : ''].join(' ');
     out += `<g class="${cls}" data-node="${id}" tabindex="0" role="button" aria-label="${n.label}">
-      <rect x="${p.x}" y="${p.y - 11}" width="${p.w}" height="22" rx="${p.span ? 6 : 11}"/>
+      <rect x="${p.x}" y="${p.y - 12}" width="${p.w}" height="24" rx="${p.span ? 6 : 12}"/>
       <text x="${p.span ? p.x + 12 : p.x + p.w / 2}" y="${p.y + 4}" text-anchor="${p.span ? 'start' : 'middle'}">${n.label}</text></g>`;
   }
   out += labels;
@@ -747,42 +1048,53 @@ function mapSVG() {
   return out + '</svg>';
 }
 
-function drawerHTML() {
+function modalHTML() {
+  const close = `<button class="close" data-close aria-label="Close">×</button>`;
   if (state.edge !== null) {
     const e = EDGES[state.edge], a = BY_ID[e.from], b = BY_ID[e.to];
-    return `<div class="drawer-top"><div class="eyebrow">${e.loop ? 'Feedback loop' : 'Cause and effect'}</div><button class="close" data-close aria-label="Close">×</button></div>
-      <h2>${a.label} → ${b.label}</h2>
-      <p>${e.label[0].toUpperCase() + e.label.slice(1)}.</p>
-      ${e.loop ? '<p class="inapp">This link points back to an earlier step: once it forms, the disease feeds itself.</p>' : ''}
-      <div class="links">
-        <button class="linkrow" data-go="${a.id}"><span class="arrow">from</span><b>${a.label}</b><span>${LEVEL[a.level]?.name || 'Outside factor'}</span></button>
-        <button class="linkrow" data-go="${b.id}"><span class="arrow">to</span><b>${b.label}</b><span>${LEVEL[b.level]?.name || 'Outside factor'}</span></button>
+    return `<div class="modal-scene">
+        <div class="scene-bar"><span class="eyebrow">${e.loop ? 'Feedback loop' : 'Cause and effect'}</span></div>
+        <div class="stage">${scene(b.scene, true)}</div>
+        <span class="live">Animated preview · live model in the app</span>
       </div>
-      <p class="inapp"><b>In the app:</b> the link carries real numbers: how much one step changes the next, and how fast.</p>`;
+      <div class="modal-body">
+        <div class="drawer-top"><div class="meta"><span class="tag lvl">${LEVEL[a.level]?.name || 'Outside factor'} → ${LEVEL[b.level]?.name || 'Outside factor'}</span></div>${close}</div>
+        <h2>${a.label} → ${b.label}</h2>
+        <p>${e.label[0].toUpperCase() + e.label.slice(1)}.</p>
+        ${e.loop ? '<p class="inapp">This link points back to an earlier step: once it forms, the disease feeds itself.</p>' : ''}
+        <div class="links">
+          <button class="linkrow" data-go="${a.id}"><span class="arrow">from</span><b>${a.label}</b><span>${LEVEL[a.level]?.name || 'Outside factor'}</span></button>
+          <button class="linkrow" data-go="${b.id}"><span class="arrow">to</span><b>${b.label}</b><span>${LEVEL[b.level]?.name || 'Outside factor'}</span></button>
+        </div>
+        <p class="inapp"><b>In the app:</b> the link carries real numbers: how much one step changes the next, and how fast.</p>
+      </div>`;
   }
   const n = BY_ID[state.sel];
   if (!n) return '';
   const ins = EDGES.map((e, i) => ({ e, i })).filter(({ e }) => e.to === n.id);
   const outs = EDGES.map((e, i) => ({ e, i })).filter(({ e }) => e.from === n.id);
-  const row = ({ e, i }, dir) => {
+  const row = ({ e }, dir) => {
     const o = BY_ID[dir === 'in' ? e.from : e.to];
-    return `<button class="linkrow" data-go="${o.id}" data-edge-hint="${i}"><span class="arrow">${dir === 'in' ? '←' : '→'}</span><b>${o.label}</b><span>${e.label}${e.loop ? ' · feedback' : ''}</span></button>`;
+    return `<button class="linkrow" data-go="${o.id}"><span class="arrow">${dir === 'in' ? '←' : '→'}</span><b>${o.label}</b><span>${e.label}${e.loop ? ' · feedback' : ''}</span></button>`;
   };
   const tags = n.factor ? `<span class="tag" style="color:var(--factor)">Outside factor</span>` :
     `<span class="tag lvl">${LEVEL[n.level].name}</span>${n.span ? '<span class="tag t">lifelong</span>' : `<span class="tag t">~${fmtTime(n.t)}</span>`}${n.type === 'outcome' ? '<span class="tag" style="color:var(--outcome)">Outcome</span>' : ''}`;
-  return `<div class="drawer-top"><div class="meta">${tags}</div><button class="close" data-close aria-label="Close">×</button></div>
-    <h2>${n.label}</h2>
-    <div class="scene">
-      <div class="scene-bar"><span class="live">${n.factor ? 'Illustration' : 'Animated preview · live model in the app'}</span>
-      ${n.healthy ? `<span class="seg"><button data-variant="0" aria-pressed="${!state.variant}">Healthy</button><button data-variant="1" aria-pressed="${state.variant}">High BP</button></span>` : ''}</div>
-      ${scene(n.scene, n.factor ? true : state.variant)}
+  return `<div class="modal-scene">
+      <div class="scene-bar"><span class="eyebrow">${n.level ? LEVEL[n.level].name + ' · ' + LEVEL[n.level].scale : 'Outside factor'}</span>
+        ${n.healthy ? `<span class="seg"><button data-variant="0" aria-pressed="${!state.variant}">Healthy</button><button data-variant="1" aria-pressed="${state.variant}">High blood pressure</button></span>` : ''}</div>
+      <div class="stage">${scene(n.scene, n.factor ? true : state.variant)}</div>
+      <span class="live">${n.factor ? 'Illustration' : 'Animated preview · live model in the app'}</span>
     </div>
-    <p>${n.summary || n.text}</p>
-    ${n.healthy ? `<div class="compare"><div class="h"><b>Healthy</b>${n.healthy}</div><div class="d"><b>High blood pressure</b>${n.disease}</div></div>` : ''}
-    ${ins.length ? `<h3>Caused by</h3><div class="links">${ins.map(x => row(x, 'in')).join('')}</div>` : ''}
-    ${outs.length ? `<h3>Leads to</h3><div class="links">${outs.map(x => row(x, 'out')).join('')}</div>` : ''}
-    ${n.level ? `<a class="chip" href="#/body/cardiovascular/${n.level}">See the healthy ${LEVEL[n.level].name.toLowerCase()} level in the body explorer →</a>` : ''}
-    ${n.inapp ? `<p class="inapp"><b>In the app:</b> ${n.inapp}</p>` : ''}`;
+    <div class="modal-body">
+      <div class="drawer-top"><div class="meta">${tags}</div>${close}</div>
+      <h2>${n.label}</h2>
+      <p>${n.summary || n.text}</p>
+      ${n.healthy ? `<div class="compare"><div class="h"><b>Healthy</b>${n.healthy}</div><div class="d"><b>High blood pressure</b>${n.disease}</div></div>` : ''}
+      ${ins.length ? `<h3>Caused by</h3><div class="links">${ins.map(x => row(x, 'in')).join('')}</div>` : ''}
+      ${outs.length ? `<h3>Leads to</h3><div class="links">${outs.map(x => row(x, 'out')).join('')}</div>` : ''}
+      ${n.level ? `<a class="chip" href="#/body/cardiovascular/${n.level}">See the healthy ${LEVEL[n.level].name.toLowerCase()} level in the body explorer →</a>` : ''}
+      ${n.inapp ? `<p class="inapp"><b>In the app:</b> ${n.inapp}</p>` : ''}
+    </div>`;
 }
 
 function renderDisease(sub) {
@@ -814,10 +1126,10 @@ function renderDisease(sub) {
       <span class="key"><i></i>Causes</span>
       <span class="key"><i class="loop"></i>Feedback loop</span>
     </div>
-    <div class="workspace ${open ? '' : 'closed'}">
+    <div class="workspace">
       <div class="mapwrap">${mapSVG()}</div>
-      <aside class="drawer" aria-label="Details">${open ? drawerHTML() : ''}</aside>
-    </div>`;
+    </div>
+    ${open && state.mode === 'map' ? `<div class="modal-back" data-backdrop><div class="modal" role="dialog" aria-modal="true" aria-label="Details">${modalHTML()}</div></div>` : ''}`;
 }
 
 // ───────────────────────── home & body explorer ─────────────────────────
@@ -832,7 +1144,7 @@ function renderHome() {
           <input id="q" type="search" placeholder="Search diseases and body parts, e.g. heart, blood pressure" autocomplete="off"></div>
         <div class="search-results" id="results"></div>
       </div>
-      <div class="hero-art">${scene('circulation')}</div>
+      <div class="zoomer">${zoomerHTML()}</div>
     </section>
     <section class="entries">
       <div class="entry">
@@ -928,8 +1240,21 @@ app.addEventListener('click', e => {
   else if (t.dataset.variant !== undefined) { state.variant = t.dataset.variant === '1'; renderDisease(); }
   else if (t.dataset.level) { const sys = location.hash.split('/')[2] || 'cardiovascular'; location.hash = `#/body/${sys}/${t.dataset.level}`; }
 });
+app.addEventListener('click', e => {
+  const z = e.target.closest('[data-zoom]');
+  if (!z) return;
+  const target = z.dataset.zoom;
+  const h = PLACES[zoom.place].hot.find(x => x.to === target);
+  zoomTo(target, h);
+});
+app.addEventListener('mousedown', e => {
+  if (e.target.matches('[data-backdrop]')) { state.sel = null; state.edge = null; renderDisease(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.querySelector('.modal')) { state.sel = null; state.edge = null; renderDisease(); }
+});
 app.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-node]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-node],[data-zoom]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
 });
 route();
 </script>
