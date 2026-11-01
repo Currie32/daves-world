@@ -109,6 +109,30 @@ const SOURCES = {
     cite: 'Betts JG et al. Anatomy and Physiology 2e, §10.4 Nervous System Control of Muscle Tension. OpenStax (CC BY-NC-SA).',
     url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/10-4-nervous-system-control-of-muscle-tension',
   },
+  openstaxSmoothMuscle: {
+    cite: 'Betts JG et al. Anatomy and Physiology 2e, §10.8 Smooth Muscle. OpenStax (CC BY-NC-SA).',
+    url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/10-8-smooth-muscle',
+  },
+  rizzoni2003: {
+    cite: 'Rizzoni D et al. Prognostic significance of small-artery structure in hypertension. Circulation 2003;108:2230–2235.',
+    doi: '10.1161/01.cir.0000095031.51492.c5',
+  },
+  evangelou2018: {
+    cite: 'Evangelou E et al. Genetic analysis of over 1 million people identifies 535 new loci associated with blood pressure traits. Nat Genet 2018;50:1412–1425.',
+    doi: '10.1038/s41588-018-0205-x',
+  },
+  pdb4zud: {
+    cite: 'Zhang H et al. Structural basis for ligand recognition and functional selectivity at angiotensin receptor. J Biol Chem 2015;290:29127–29139 (PDB 4ZUD).',
+    doi: '10.1074/jbc.M115.689000',
+  },
+  pdb1o86: {
+    cite: 'Natesh R et al. Crystal structure of the human angiotensin-converting enzyme–lisinopril complex. Nature 2003;421:551 (PDB 1O86).',
+    doi: '10.1038/nature01370',
+  },
+  pdb8we8: {
+    cite: 'Gao S, Yao X, Chen J et al. Structural basis for human Cav1.2 inhibition by multiple drugs and the neurotoxin calciseptine. Cell 2023;186:5363–5374 (PDB 8WE8).',
+    doi: '10.1016/j.cell.2023.10.007',
+  },
 };
 
 export default SOURCES;

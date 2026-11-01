@@ -22,8 +22,11 @@ beforeAll(async () => {
 // From a fresh start with the condition applied, run the 100 s warm-up the
 // page uses (the model needs ~100 beats to settle).
 function settle(key, value) {
+  return settleAll({ [key]: value });
+}
+function settleAll(set) {
   engine.reset();
-  engine.setControl(key, value);
+  for (const [k, v] of Object.entries(set)) engine.setControl(k, v);
   const samples = engine.advance(100);
   return beatNumbers(samples, engine.lastBeat());
 }
@@ -34,14 +37,27 @@ describe('conditions', () => {
     for (const c of CONDITIONS) {
       for (const k of c.watch) expect(TREND_KEYS, `${c.id}: ${k}`).toHaveProperty(k);
       cite(c.note);
+      cite(Object.values(c.links || {}).join(' '));
       expect(c.tour.length, c.id).toBeGreaterThan(1);
       for (const st of c.tour) {
         expect(VIEWS, `${c.id}: ${st.title}`).toHaveProperty(st.view);
-        if (st.do) expect(['healthy', 'disease']).toContain(st.do);
+        if (st.do) {
+          const m = /^variant:(.+)$/.exec(st.do);
+          if (m) expect(c.variants, `${c.id}: ${st.title}`).toHaveProperty(m[1]);
+          else expect(['healthy', 'disease']).toContain(st.do);
+        }
         if (st.figure) expect(FIGURES, `${c.id}: ${st.title}`).toHaveProperty(st.figure);
         if (st.do === 'disease') expect(c.levels, c.id).toBeDefined();
         for (const k of st.key || []) expect(TREND_KEYS, `${c.id}: ${k}`).toHaveProperty(k);
         cite(st.text);
+      }
+      for (const [name, v] of Object.entries(c.variants || {})) {
+        expect(v.label, `${c.id}:${name}`).toBeTruthy();
+        for (const [k, val] of Object.entries(v.set)) {
+          expect(controls, `${c.id}:${name}`).toHaveProperty(k);
+          expect(val).toBeGreaterThanOrEqual(controls[k].min);
+          expect(val).toBeLessThanOrEqual(controls[k].max);
+        }
       }
       if (!c.levels) continue;
       expect(controls, c.id).toHaveProperty(c.control);
@@ -76,4 +92,14 @@ describe('conditions', () => {
     expect(bpCategoryEsc2024(n.sys, n.dia).key).toBe('non_elevated');
     expect(efCategoryEsc2021(n.ef).key).toBe('preserved');
   }, 30000);
+
+  it('hypertension, stiff large arteries: high top number, low bottom number, much wider pulse pressure than narrowed small arteries', () => {
+    const h = CONDITIONS.find(c => c.id === 'hypertension');
+    const stiff = settleAll(h.variants.stiff.set);
+    const narrowed = settle(h.control, h.levels[2].value);
+    const pulse = n => n.sys - n.dia;
+    expect(stiff.sys).toBeGreaterThanOrEqual(140);
+    expect(stiff.dia).toBeLessThan(70);
+    expect(pulse(stiff)).toBeGreaterThan(2 * pulse(narrowed));
+  }, { timeout: 60000 });
 });

@@ -3,6 +3,7 @@ import { TREND_KEYS, VIEWS } from '../../lib/body/conditions';
 import SOURCES, { sourceHref } from '../../lib/body/sources';
 import LessonText from './LessonText';
 import ClinicalFigure from './ClinicalFigure';
+import { ladderFor, stepLevel } from '../../lib/body/ladder';
 
 // The guided walkthrough for one condition: one idea per step, the 3D view
 // set by the step, and at most two "healthy → now" numbers.
@@ -56,10 +57,11 @@ export default function TourPanel({ condition, step, onStep, levelIndex, onLevel
   const s = condition.tour[step];
   const n = condition.tour.length;
   const last = step === n - 1;
+  const link = ladderFor(condition).find(l => l.id === stepLevel(s))?.link;
   const numbers = useMemo(() => {
     const out = {};
     let i = 1;
-    for (const text of [...condition.tour.map(x => x.text), condition.note || '']) for (const m of text.matchAll(/\[@([^\]]+)\]/g)) if (!out[m[1]]) out[m[1]] = i++;
+    for (const text of [...condition.tour.map(x => x.text), ...Object.values(condition.links || {}), condition.note || '']) for (const m of text.matchAll(/\[@([^\]]+)\]/g)) if (!out[m[1]]) out[m[1]] = i++;
     return out;
   }, [condition]);
 
@@ -75,6 +77,13 @@ export default function TourPanel({ condition, step, onStep, levelIndex, onLevel
       <h2 style={{ margin: '0 0 0.15rem', fontSize: '1.35rem' }}>{s.title}</h2>
       <div style={{ fontSize: 12, color: MUTED, marginBottom: 8 }}>Showing: {VIEWS[s.view]}</div>
       <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6 }}><LessonText text={s.text} numbers={numbers} /></p>
+
+      {link && (
+        <div style={{ marginTop: 10, padding: '0.45rem 0.65rem', borderRadius: 8, background: 'var(--color-bg)', border: '1px solid var(--color-border)', borderLeft: '3px solid var(--color-accent)' }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-accent)' }}>↓ How this leads to the next level</div>
+          <div style={{ fontSize: 13.5, lineHeight: 1.5, marginTop: 2 }}><LessonText text={link} numbers={numbers} /></div>
+        </div>
+      )}
 
       {ramp && (
         <div style={{ marginTop: 10 }}>

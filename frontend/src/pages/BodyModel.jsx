@@ -22,6 +22,13 @@ import SOURCES, { sourceHref } from '../lib/body/sources';
 import TrendCharts from '../components/body/TrendCharts';
 import Vitals from '../components/body/Vitals';
 import { PressureTraces, PVLoop } from '../components/body/Charts';
+import ScaleLadder from '../components/body/ScaleLadder';
+import { ladderFor, stepLevel, VIEW_LEVEL } from '../lib/body/ladder';
+import { MOLECULES, elementColor } from '../lib/body/molecules';
+import { useMolecule } from '../lib/body/useMolecule';
+import { HEALTHY_LUMEN_UM, ML_UPPER_NORMAL, arterioleWalls } from '../lib/body/arteriole';
+import { CHROMOSOME_ORDER, GENES, geneBand } from '../lib/body/genes';
+import { AT_RISK, AT_RISK_KEYS } from '../lib/body/atRisk';
 
 // three.js is heavy; load the 3D body in its own chunk.
 const Body3D = lazy(() => import('../components/body/Body3D'));
@@ -48,6 +55,13 @@ function viewProps(view) {
     case 'artery': return { level: 'vessel', vessel: { control: 'systemic_resistance', flowKey: 'q_sys' } };
     case 'lung-artery': return { level: 'vessel', vessel: { control: 'pulmonary_resistance', flowKey: 'q_pul' } };
     case 'proteins': return { level: 'proteins' };
+    case 'organs-at-risk': return { level: 'body', camera: 'body', atRisk: true };
+    case 'smooth-muscle': return { level: 'smooth-muscle' };
+    case 'arteriole-wall': return { level: 'smooth-muscle', remodelled: true };
+    case 'molecule-at1r':
+    case 'molecule-ace':
+    case 'molecule-cav': return { level: 'molecule', molecule: view };
+    case 'gene': return { level: 'gene' };
     default: return { level: 'body', camera: 'body' };
   }
 }
@@ -56,6 +70,7 @@ const FREE_VIEWS = [
   ['body', 'Body'], ['chest', 'Chest'], ['heart', 'Inside the heart'], ['heart-compare', 'Healthy vs now'],
   ['heart-short', 'Short axis'], ['heart-short-compare', 'Short axis vs healthy'],
   ['valve-aortic', 'Aortic valve'], ['valve-mitral', 'Mitral valve'], ['artery', 'Small artery'], ['lung-artery', 'Lung small artery'], ['tissue', 'Heart wall tissue'], ['sarcomere', 'Sarcomeres'], ['proteins', 'Proteins'],
+  ['smooth-muscle', 'Smooth muscle cells'], ['arteriole-wall', 'Small artery wall, remodelled'], ['molecule-at1r', 'Angiotensin receptor'], ['molecule-ace', 'ACE enzyme'], ['molecule-cav', 'Calcium channel'], ['gene', 'Genes'], ['organs-at-risk', 'Organs at risk'],
 ];
 
 const label = { background: 'rgba(15,23,32,0.82)', border: '1px solid #2b3b4d', borderRadius: 999, padding: '3px 12px', color: '#e8eef5', fontSize: 13, fontWeight: 600 };
@@ -76,7 +91,7 @@ function ProteinLabel({ sample, filament }) {
 }
 
 // Small print under the viewer: where what you see comes from.
-function Credits({ level, profile }) {
+function Credits({ level, view, profile }) {
   const a = { color: 'var(--color-accent)' };
   const link = (href, text) => <a href={href} target="_blank" rel="noopener noreferrer" style={a}>{text}</a>;
   return (
@@ -97,6 +112,10 @@ function Credits({ level, profile }) {
       )}
       {level === 'sarcomere' && <>Sarcomere length from the model’s left-ventricle volume by a one-fibre model of the wall ({link('https://doi.org/10.1016/S0006-3495(91)82201-9', 'Arts 1991')}); 2.2 µm assumed at healthy end-diastole (first version). Filament lengths rounded from {link('https://doi.org/10.1113/jphysiol.1966.sp007909', 'Gordon 1966')}; thickness and spacing exaggerated. </>}
       {level === 'proteins' && <>Cryo-EM structures PDB 6KN7 / 6KN8 ({link('https://doi.org/10.1038/s41467-019-14008-1', 'Yamada 2020')}); actin is rabbit skeletal. The switch follows the model’s timing only. </>}
+      {level === 'smooth-muscle' && <>Smooth muscle cells: spindle-shaped, one nucleus ({link(SOURCES.openstaxSmoothMuscle.url, 'OpenStax §10.8')}). Healthy opening 30 µm across ({link(SOURCES.openstaxVessels.url, 'OpenStax §20.1')}); the narrowed opening follows Poiseuille from the model’s resistance. Cell count, layers and colours are illustrative; contracted cells are drawn brighter and thicker. {view === 'arteriole-wall' && <>Wall-to-opening ratio 0.07 healthy (illustrative) and 0.13 remodelled; above 0.11 predicted events ({link('https://doi.org/10.1161/01.cir.0000095031.51492.c5', 'Rizzoni 2003')}); walls are drawn about 3× thicker than the ratio gives so cells are visible. </>}</>}
+      {level === 'molecule' && MOLECULES[view] && <>Structure PDB {MOLECULES[view].pdb} ({link(sourceHref(SOURCES[MOLECULES[view].source]), shortName(SOURCES[MOLECULES[view].source]))}): C-alpha trace of each chain with the drug’s atoms from the experimental model. Engineered fusion partners and unrelated molecules were removed. </>}
+      {level === 'gene' && <>Gene positions and chromosome bands: Ensembl release 116, GRCh38. Chromosome heights to scale. Which genes are listed is our choice of drug targets; blood pressure is shaped by many more ({link('https://doi.org/10.1038/s41588-018-0205-x', 'Evangelou 2018')}). </>}
+      {view === 'organs-at-risk' && <>Consequences of untreated hypertension listed in {link(SOURCES.openstaxRegulation.url, 'OpenStax §20.4')}; the highlight shows where they occur, not how likely they are. </>}
       Model: Smith et al. 2004, running live in your browser.
     </p>
   );
@@ -134,7 +153,7 @@ function PressureKey({ healthy, now }) {
     ['Lung veins', 'pulmonaryVenous', 'pPu'],
   ];
   return (
-    <div style={{ position: 'absolute', top: 12, left: 12, zIndex: 1, background: 'rgba(15,23,32,0.85)', border: '1px solid #2b3b4d', borderRadius: 10, padding: '6px 10px', color: '#e8eef5', fontSize: 12, pointerEvents: 'none' }}>
+    <div style={{ position: 'absolute', top: 12, right: 12, zIndex: 1, background: 'rgba(15,23,32,0.85)', border: '1px solid #2b3b4d', borderRadius: 10, padding: '6px 10px', color: '#e8eef5', fontSize: 12, pointerEvents: 'none' }}>
       <div style={{ fontWeight: 600, marginBottom: 3 }}>Vessel colour = pressure (mean)</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'auto auto auto', gap: '2px 10px', alignItems: 'center' }}>
         <span /><span style={{ color: '#9fb2c6' }}>healthy</span><span style={{ color: '#9fb2c6' }}>now</span>
@@ -165,6 +184,69 @@ function SarcomereLabel({ title, n, vRef, style }) {
 
 const tissueLabel = (name, p) => `${name} · cells ${p.cellLengthUm.toFixed(0)} × ${p.cellWidthUm.toFixed(0)} µm${p.fibrosis !== 1 ? ` · fibrosis ×${p.fibrosis}` : ''}`;
 
+// Molecule view: what is shown, the drug, the PDB entry, and the atom colours.
+function MoleculeLabel({ spec }) {
+  return (
+    <div style={{ position: 'absolute', top: 10, left: 10, right: 10, zIndex: 1, display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', pointerEvents: 'none' }}>
+      <span style={label}>{spec.protein} · drug: {spec.drug} · PDB {spec.pdb}</span>
+      <span style={{ ...label, fontWeight: 400, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <span>Drug atoms:</span>
+        {['C', 'N', 'O', 'Cl', 'S', 'Zn'].map(el => (
+          <span key={el} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span style={{ width: 9, height: 9, borderRadius: '50%', background: elementColor(el) }} />{el}</span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+// Smooth-muscle view: opening sizes, and (remodelled) the wall-to-opening ratio.
+function SmoothMuscleLabels({ ratio, remodelled }) {
+  const { healthy, now } = arterioleWalls({ ratio, remodelled });
+  const pos = { position: 'absolute', zIndex: 1, top: 12, pointerEvents: 'none', textAlign: 'center' };
+  return (
+    <>
+      <span style={{ ...label, ...pos, left: '22%' }}>
+        Healthy · {HEALTHY_LUMEN_UM} µm across{remodelled ? ` · wall ÷ opening ${healthy.ml.toFixed(2)}` : ''}
+      </span>
+      <span style={{ ...label, ...pos, right: '4%', ...(remodelled && now.ml > ML_UPPER_NORMAL ? { borderColor: '#ff7a45' } : null) }}>
+        Now · {(HEALTHY_LUMEN_UM * ratio).toFixed(0)} µm across{remodelled ? ` · wall ÷ opening ${now.ml.toFixed(2)} (limit ${ML_UPPER_NORMAL})` : ratio < 0.999 ? ' · cells tightened' : ''}
+      </span>
+    </>
+  );
+}
+
+// Gene view: chromosome and gene names under the four chromosomes, in order.
+function GeneLabels() {
+  return (
+    <div style={{ position: 'absolute', left: 12, right: 12, bottom: 34, zIndex: 1, display: 'grid', gridTemplateColumns: `repeat(${CHROMOSOME_ORDER.length}, minmax(0, 1fr))`, gap: 8, pointerEvents: 'none' }}>
+      {CHROMOSOME_ORDER.map(id => (
+        <div key={id} style={{ ...label, borderRadius: 10, fontWeight: 400, fontSize: 12, lineHeight: 1.35, padding: '4px 8px', textAlign: 'center' }}>
+          <strong>Chromosome {id}</strong>
+          {GENES.genes.filter(g => g.chromosome === id).map(g => (
+            <div key={g.symbol}><strong style={{ color: '#ff9a6b' }}>{g.symbol}</strong> <span style={{ color: '#9fb2c6' }}>{geneBand(g)}</span><br />{g.protein}</div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Organs-at-risk view: pick an organ to light it up on the body.
+function RiskCards({ organ, onPick }) {
+  return (
+    <div style={{ position: 'absolute', top: 12, right: 12, zIndex: 1, width: 'min(230px, 42%)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+      {AT_RISK.map(o => (
+        <button key={o.key} type="button" onClick={() => onPick(organ === o.key ? null : o.key)} aria-pressed={organ === o.key}
+          style={{ textAlign: 'left', cursor: 'pointer', fontFamily: 'var(--font-body)', background: 'rgba(15,23,32,0.88)', color: '#e8eef5', borderRadius: 10, padding: '6px 10px', border: `1px solid ${organ === o.key ? '#ff7a45' : '#2b3b4d'}`, borderLeft: '4px solid #ff7a45' }}>
+          <div style={{ fontSize: 13.5, fontWeight: 700 }}>{o.name}</div>
+          <div style={{ fontSize: 12.5, color: '#c9d6e4' }}>{o.outcomes.join(', ')}</div>
+        </button>
+      ))}
+      <div style={{ fontSize: 11.5, color: '#9fb2c6' }}>{organ ? 'Tap the selected organ again to show all four.' : 'Tap an organ to light up only that one.'}</div>
+    </div>
+  );
+}
+
 export default function BodyModel() {
   const sim = useSimulation();
   const [selected, setSelected] = useState(null);
@@ -173,10 +255,12 @@ export default function BodyModel() {
   const [step, setStep] = useState(0);
   const [levelIndex, setLevelIndex] = useState(DEFAULT_LEVEL);
   const [freeView, setFreeView] = useState(null);
+  const [riskOrgan, setRiskOrgan] = useState(null);
   // which state the body has been sent to: 'healthy' or '<condition>:<level>'
   const applied = useRef('healthy');
 
   const condition = CONDITIONS.find(c => c.id === conditionId);
+  const ladder = useMemo(() => ladderFor(condition), [condition]);
   const tourStep = condition.tour[step];
   const view = freeView || tourStep.view;
   const vp = viewProps(view);
@@ -194,6 +278,9 @@ export default function BodyModel() {
   }, [beat, samples, period]);
   const heart = useHeartAtlas(heartTargets);
   const filament = useThinFilament(level === 'proteins');
+  const moleculeSpec = vp.molecule ? MOLECULES[vp.molecule] : null;
+  const { mol: molecule } = useMolecule(moleculeSpec?.file ?? null);
+  const highlight = vp.atRisk ? (riskOrgan ? [riskOrgan] : AT_RISK_KEYS) : null;
   const measures = useMemo(() => computeMeasures(samples, beat), [samples, beat]);
   const nowNumbers = useMemo(() => beatNumbers(samples, beat), [samples, beat]);
 
@@ -231,6 +318,8 @@ export default function BodyModel() {
     period,
     curveKey: condition.levels && condition.control !== 'blood_volume_change' ? `${condition.id}:${levelIndex}` : null,
   } : null), [normal, period, samples, condition, levelIndex]);
+  const sysRatio = poiseuilleRadiusRatio(sim.values.systemic_resistance ?? 1);
+  const smoothMuscle = normal ? { getHealthy, ratio: sysRatio, remodelled: !!vp.remodelled } : null;
   const compare = vp.compareHeart && healthyFit ? { fit: healthyFit, getLatest: getHealthy } : null;
   const vessel = vp.vessel && normal ? {
     ratio: poiseuilleRadiusRatio(sim.values[vp.vessel.control] ?? 1),
@@ -246,6 +335,7 @@ export default function BodyModel() {
     for (let k = 0; k <= i; k++) {
       if (cond.tour[k].do === 'healthy') need = 'healthy';
       if (cond.tour[k].do === 'disease') need = `${cond.id}:${lvl}`;
+      if (cond.tour[k].do?.startsWith('variant:')) need = `${cond.id}:${cond.tour[k].do}`;
     }
     const speed = cond.tour[i].speed ?? 1;
     sim.setRunning(true);
@@ -253,6 +343,9 @@ export default function BodyModel() {
     applied.current = need;
     if (need === 'healthy') {
       sim.jumpTo(defaults(), SETTLE_S, { mark: 'Healthy', speed });
+    } else if (need.startsWith(`${cond.id}:variant:`)) {
+      const variant = cond.variants[need.slice(`${cond.id}:variant:`.length)];
+      sim.jumpTo({ ...defaults(), ...variant.set }, SETTLE_S, { mark: `${cond.name}, ${variant.label.toLowerCase()}`, speed });
     } else {
       const t = defaults();
       t[cond.control] = cond.levels[lvl].value;
@@ -270,7 +363,7 @@ export default function BodyModel() {
   const chooseLevel = i => {
     setLevelIndex(i);
     // re-apply if the body is in this condition
-    if (applied.current.startsWith(`${condition.id}:`)) { applied.current = ''; applyStep(condition, step, i); }
+    if (applied.current.startsWith(`${condition.id}:`) && !applied.current.includes(':variant:')) { applied.current = ''; applyStep(condition, step, i); }
   };
   // Hand-set controls leave the tour's bookkeeping.
   const setControlByHand = (k, v) => { applied.current = 'custom'; sim.setControl(k, v); };
@@ -318,13 +411,19 @@ export default function BodyModel() {
                     {vp.focus ? 'White ring = how wide the healthy valve opens' : 'White outline = the healthy heart, beating in step'}
                   </span>
                 )}
-                {level === 'body' && condition.id !== 'heartbeat' && normal?.numbers && nowNumbers && <PressureKey healthy={normal.numbers} now={nowNumbers} />}
+                {level === 'body' && !vp.atRisk && condition.id !== 'heartbeat' && normal?.numbers && nowNumbers && <PressureKey healthy={normal.numbers} now={nowNumbers} />}
                 {level === 'vessel' && vessel && (
                   <>
                     <span style={{ ...label, position: 'absolute', top: 12, left: 12, zIndex: 1 }}>Healthy · 30 µm across</span>
                     <span style={{ ...label, position: 'absolute', bottom: 34, left: 12, zIndex: 1 }}>Now · {(30 * vessel.ratio).toFixed(0)} µm across{vessel.ratio < 0.999 ? ' · dashed = healthy width' : ''}</span>
                   </>
                 )}
+                <ScaleLadder ladder={ladder} current={freeView ? VIEW_LEVEL[freeView] : stepLevel(tourStep)} onJump={goStep} />
+                {vp.atRisk && <RiskCards organ={riskOrgan} onPick={setRiskOrgan} />}
+                {level === 'smooth-muscle' && smoothMuscle && <SmoothMuscleLabels ratio={sysRatio} remodelled={!!vp.remodelled} />}
+                {level === 'molecule' && moleculeSpec && <MoleculeLabel spec={moleculeSpec} />}
+                {level === 'gene' && <GeneLabels />}
+                {level === 'gene' && <span style={{ ...label, fontWeight: 400, position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 1, pointerEvents: 'none' }}>Orange ring = where each gene sits on its chromosome (to scale)</span>}
                 {level === 'proteins' && <ProteinLabel sample={sim.view.latest} filament={filament} />}
                 {level === 'tissue' && tissue && (
                   <>
@@ -343,7 +442,7 @@ export default function BodyModel() {
                 </div>
                 <Suspense fallback={<div style={{ height: '100%', borderRadius: 10, background: '#0f1720' }} />}>
                   <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={vp.camera || 'body'} atlas={heart.atlas} fit={heart.fit}
-                    level={level} cut filament={filament.set} filamentMode="beat" compare={compare} focus={vp.focus || null} vessel={vessel} valveOpen={valveOpen} ghost={ghost} plane={vp.plane || 'long'} sarcomere={sarcomere} tissue={tissue} />
+                    level={level} cut filament={filament.set} smoothMuscle={smoothMuscle} molecule={molecule && moleculeSpec ? { mol: molecule, spec: moleculeSpec } : null} highlight={highlight} filamentMode="beat" compare={compare} focus={vp.focus || null} vessel={vessel} valveOpen={valveOpen} ghost={ghost} plane={vp.plane || 'long'} sarcomere={sarcomere} tissue={tissue} />
                 </Suspense>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 }}>
@@ -362,7 +461,7 @@ export default function BodyModel() {
                   <p style={{ margin: '0.3rem 0 0', fontSize: 14, lineHeight: 1.55 }}>{PARTS[selected].text}</p>
                 </div>
               )}
-              <Credits level={level} profile={tissueFor(condition.id)} />
+              <Credits level={level} view={view} profile={tissueFor(condition.id)} />
             </div>
 
             <TourPanel

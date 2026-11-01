@@ -192,6 +192,49 @@ function WallStressFigure({ healthyBeat, nowBeat }) {
   );
 }
 
+// Pressure at three stations, healthy beside now: the aorta (band from
+// diastolic to systolic, dot at the mean), the small arteries and capillaries
+// (the drop from the aortic mean to the vein pressure) and the veins.
+function PressurePathFigure({ healthy, now }) {
+  if (!healthy || !now) return null;
+  const top = Math.max(healthy.sys, now.sys) * 1.12;
+  const xs = [P.l + 50, (P.l + W - P.r) / 2 + 10, W - P.r - 40];
+  const y = v => P.t + (1 - v / top) * (H - P.t - P.b);
+  const hw = 5; // half-width of a station's flat mark
+  const series = [
+    { n: healthy, color: C.healthy, dashed: true, dx: -9, label: 'healthy', labelDy: 14 },
+    { n: now, color: C.art, dashed: false, dx: 9, label: 'now', labelDy: -8 },
+  ];
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block' }} role="img" aria-label="Pressure in the aorta, across the small arteries and in the veins, healthy and now">
+      <Axes x={() => 0} y={y} xt={[]} yt={ticks(0, top)} xl="" yl="mmHg" />
+      {['Aorta', 'Small arteries & capillaries', 'Veins'].map((name, i) => (
+        <text key={name} x={xs[i]} y={H - 8} fontSize="9.5" fill={C.muted} textAnchor="middle">{name}</text>
+      ))}
+      {series.map(({ n, color, dashed, dx, label, labelDy }) => {
+        const dash = dashed ? '4 3' : undefined;
+        const xa = xs[0] + dx;
+        const xv = xs[2] + dx;
+        const drop = n.map - n.pVc;
+        const ymid = (y(n.map) + y(n.pVc)) / 2;
+        return (
+          <g key={label}>
+            {/* systolic–diastolic band in the aorta, dot at the mean */}
+            <rect x={xa - hw} y={y(n.sys)} width={2 * hw} height={Math.max(1, y(n.dia) - y(n.sys))} fill={color} fillOpacity={dashed ? 0.18 : 0.3} stroke={color} strokeWidth="1.2" strokeDasharray={dash} />
+            <circle cx={xa} cy={y(n.map)} r="3.5" fill={dashed ? '#fff' : color} stroke={color} strokeWidth="1.5" />
+            {/* the drop: from the aortic mean, across the small arteries, to the veins */}
+            <path d={`M${xa + hw},${y(n.map)}L${xv - 4},${y(n.pVc)}`} fill="none" stroke={color} strokeWidth={dashed ? 1.5 : 2} strokeDasharray={dash} />
+            <circle cx={xv} cy={y(n.pVc)} r="3.5" fill={dashed ? '#fff' : color} stroke={color} strokeWidth="1.5" />
+            <text x={(xa + xv) / 2 + (dashed ? 22 : -22)} y={ymid + labelDy} fontSize="10" fontWeight={dashed ? 400 : 600} fill={dashed ? C.muted : '#9a3b1c'} textAnchor="middle">
+              {label} drop {drop.toFixed(0)} mmHg
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 /**
  * props: type (FIGURES key), healthyBeat, nowBeat (samples of one beat),
  * period (s), healthy / now (beatNumbers), curveKey ('<condition>:<level>'
@@ -223,6 +266,8 @@ export default function ClinicalFigure({ type, healthyBeat, nowBeat, period, hea
     body = <PVLoopFigure healthy={healthyBeat} now={nowBeat} />;
   } else if (type === 'wall-stress') {
     body = <WallStressFigure healthyBeat={healthyBeat} nowBeat={nowBeat} />;
+  } else if (type === 'pressure-path') {
+    body = <PressurePathFigure healthy={healthy} now={now} />;
   } else if (type === 'starling') {
     body = <StarlingFigure curveKey={curveKey} healthyPt={healthy && { edv: healthy.edv, sv: healthy.sv }} nowPt={now && { edv: now.edv, sv: now.sv }} />;
   }

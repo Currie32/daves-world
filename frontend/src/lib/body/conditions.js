@@ -10,7 +10,11 @@
 //
 // Step fields: title, text, view (see VIEWS), do ('healthy' | 'disease'),
 // speed (playback speed once the change has finished), key (TREND_KEYS),
-// figure (a clinician's chart, lib/body/figures.js).
+// figure (a clinician's chart, lib/body/figures.js), level (scale-ladder
+// level when it differs from the view's, lib/body/ladder.js).
+// `do` may also be 'variant:<name>': a second form of the condition, set by
+// the condition's `variants: { name: { label, set: { control: value } } }`.
+// `links: { <level>: text }` explains how a level leads to the next one.
 //
 // Severity steps (`levels`) land, once the model settles, in the category
 // they are named after; checked against the real engine in
@@ -31,6 +35,13 @@ export const VIEWS = {
   tissue: 'Heart wall tissue (years of remodelling)',
   sarcomere: 'Inside a heart muscle cell: sarcomeres',
   proteins: 'Heart muscle proteins',
+  'organs-at-risk': 'Where the damage lands',
+  'smooth-muscle': 'Smooth muscle cells in a small artery',
+  'arteriole-wall': 'A small artery’s wall, years later',
+  'molecule-at1r': 'Angiotensin II’s receptor (with a blocker)',
+  'molecule-ace': 'Angiotensin-converting enzyme (with a blocker)',
+  'molecule-cav': 'The calcium channel (with a blocker)',
+  gene: 'Genes behind the pathway',
 };
 
 const CONDITIONS = [
@@ -136,46 +147,115 @@ const CONDITIONS = [
       { label: 'Moderate', value: 1.8, check: { bp: 'hypertension', key: 'sys', min: 140 }, graded: false },
       { label: 'Severe', value: 2.2, check: { bp: 'hypertension', key: 'sys', min: 160 }, graded: false },
     ],
+    variants: {
+      stiff: { label: 'Stiff large arteries', set: { aortic_stiffness: 2.5, systemic_resistance: 1.4 } },
+    },
+    links: {
+      body: 'Damage in these organs is the result of years of raised pressure in the arteries that supply them.',
+      system: 'The pressure in the arteries is set by how much the heart pumps and how much the small arteries resist; narrowing them raises it everywhere upstream.',
+      organ: 'Higher pressure is a higher load on the heart and the artery walls; over years both thicken.',
+      tissue: 'The wall of a small artery is mostly smooth muscle: when those cells tighten, the opening narrows.',
+      cell: 'Smooth muscle tightens when calcium rises inside it [@openstaxSmoothMuscle].',
+      molecule: 'Each of these proteins is built from a gene; differences across many genes nudge blood pressure up or down [@evangelou2018].',
+    },
     tour: [
       {
-        title: 'What it is',
-        view: 'body',
+        title: 'What blood pressure is',
+        view: 'heart',
         do: 'healthy',
         speed: 1,
         figure: 'bp-wave',
-        text: 'Hypertension is office blood pressure of **140/90 mmHg or more**; 120/70 up to that is "elevated" [@esc2024htn]. It usually causes no symptoms, which is why it is measured rather than felt. This is a healthy pressure wave.',
         key: ['bp'],
+        text: 'Every beat pushes a wave of pressure into the arteries. Its peak is the top number (systolic), its low point between beats the bottom number (diastolic). Hypertension is **140/90 mmHg or more** on a cuff [@esc2024htn]; it is usually silent [@openstaxRegulation].',
       },
       {
-        title: 'The small arteries narrow',
+        title: 'What sets the pressure',
+        view: 'artery',
+        speed: 1,
+        figure: 'pressure-path',
+        key: ['bp'],
+        level: 'system',
+        text: 'Blood loses most of its pressure crossing the small arteries. Flow = pressure difference ÷ resistance [@openstaxFlow], so the pressure in the arteries depends on how much the heart pumps and how hard the small arteries resist.',
+      },
+      {
+        title: 'Form 1: narrowed small arteries',
         view: 'artery',
         do: 'disease',
         speed: 1,
-        text: 'The lower artery has narrowed (the dashed lines show its healthy width). Resistance to flow rises with the fourth power of narrowing: halve the radius and resistance goes up 16 times [@openstaxFlow]. Here the radius shrinks by under a fifth, which is enough to more than double the resistance: compare the two openings end-on.',
+        figure: 'pressure-path',
         key: ['bp'],
+        text: 'The lower artery has narrowed (dashed: healthy width). Resistance rises with the fourth power of narrowing [@openstaxFlow]: the pressure drop across the small vessels grows, and pressure rises in every artery upstream.',
       },
       {
-        title: 'The pressure wave rises',
-        view: 'body',
+        title: 'Form 2: stiff large arteries',
+        view: 'heart',
+        do: 'variant:stiff',
         speed: 1,
         figure: 'bp-wave',
-        text: 'With the outflow narrowed, pressure rises in all the arteries upstream: the whole wave moves up past the 140/90 lines, and the arteries in the body turn a darker red (see the colour key).',
         key: ['bp'],
+        level: 'organ',
+        text: 'A stiff aorta cannot stretch to absorb each beat, so the top number rises while the bottom number stays low between beats: a much wider pulse pressure (systolic − diastolic) [@openstaxFlow]. Compare step 3, where both numbers rose together. Here the aorta is set 2.5× stiffer with a little extra resistance. Same disease name, different mechanism.',
+      },
+      {
+        title: 'The squeeze: smooth muscle cells',
+        view: 'smooth-muscle',
+        do: 'disease',
+        speed: 1,
+        key: ['bp'],
+        text: 'A small artery’s wall is a ring of spindle-shaped smooth muscle cells [@openstaxSmoothMuscle]. When they shorten, the ring and its opening shrink (right): the narrowing in step 3 is these cells tightening.',
+      },
+      {
+        title: 'The switch inside the cell',
+        view: 'smooth-muscle',
+        speed: 1,
+        level: 'organelle',
+        text: 'Calcium flows into the cell through calcium channels in its membrane and binds calmodulin, which switches on myosin light-chain kinase; that activates the myosin heads and the cell contracts [@openstaxSmoothMuscle].',
+      },
+      {
+        title: 'A hormone that tightens arteries',
+        view: 'molecule-at1r',
+        speed: 1,
+        text: 'Renin and then ACE turn angiotensinogen into angiotensin II, “a powerful vasoconstrictor, greatly increasing blood pressure” [@openstaxRegulation]. It acts by docking on this receptor in the cell membrane; here the receptor is shown with a blocker, olmesartan, sitting in that pocket [@pdb4zud].',
+      },
+      {
+        title: 'Medicines at the molecule',
+        view: 'molecule-ace',
+        speed: 1,
+        text: 'Two other drug targets on the same path: ACE, the enzyme that makes angiotensin II, shown with the ACE inhibitor lisinopril in its active site [@pdb1o86]; and (next view in free exploration) the L-type calcium channel that calcium-channel blockers such as amlodipine plug [@pdb8we8].',
+      },
+      {
+        title: 'The genes behind the path',
+        view: 'gene',
+        speed: 1,
+        text: 'Each protein is built from a gene: angiotensinogen (AGT, chromosome 1), ACE (17), the angiotensin receptor (AGTR1, 3) and the calcium channel (CACNA1C, 12). Blood pressure is highly heritable, but spread over many genes: a study of over a million people found 535 new regions linked to it [@evangelou2018].',
       },
       {
         title: 'The heart pushes harder',
         view: 'heart-compare',
+        do: 'disease',
         speed: 1,
         figure: 'pv-loop',
-        text: 'The left ventricle must now develop more pressure to open the aortic valve, a higher **afterload** [@openstaxPhysiology]. Its pressure–volume loop grows taller and a little narrower: more pressure, slightly less blood out each beat.',
         key: ['lvPeak', 'sv'],
+        text: 'Back at the organ: the left ventricle must develop more pressure to open the aortic valve, a higher afterload [@openstaxPhysiology]. Its pressure–volume loop grows taller.',
       },
       {
-        title: 'Years later: a thicker wall',
+        title: 'Years later: thicker walls',
         view: 'tissue',
         speed: 1,
         figure: 'wall-stress',
         text: 'Each beat now loads the wall harder: peak wall stress (chart) is higher. Over years, a ventricle under pressure overload thickens its wall, which brings wall stress back toward normal [@grossman1975]; its muscle cells enlarge and scar tissue (fibrosis) increases [@hein2003]. The lower block shows that remodelled tissue, from patient studies rather than from this model.',
+      },
+      {
+        title: 'Years later: small arteries remodel',
+        view: 'arteriole-wall',
+        speed: 1,
+        text: 'The small arteries remodel too: their muscular wall thickens relative to the opening. A wall-to-opening (media-to-lumen) ratio above the normal limit of 0.11 predicted heart attacks and strokes [@rizzoni2003]. The right artery is drawn above that limit (illustrative).',
+      },
+      {
+        title: 'Where the damage lands',
+        view: 'organs-at-risk',
+        speed: 1,
+        text: 'Untreated, years of high pressure end in heart attack or stroke, and can lead to aneurysm, peripheral arterial disease, chronic kidney disease or heart failure [@openstaxRegulation]. Tap an organ on the right.',
       },
       {
         title: 'What is missing',
