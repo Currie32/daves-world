@@ -57,8 +57,8 @@ Test first. Every model is translated mechanically and checked against an indepe
 | # | Milestone | Status |
 |---|---|---|
 | 0 | Circulation (Smith 2004), heart atlas, tours, scale ladder, hypertension at every level, five drug classes | done |
-| 1 | **CellML → Rust compiler**, proven by regenerating Smith 2004 and matching the hand-written model and the Julia reference | next |
-| 2 | **Human ventricular cell**: O'Hara–Rudy 2011 (electrical activity and calcium handling), authoritative CellML, validated against the reference solution and published action-potential and calcium-transient figures | |
+| 1 | **CellML → Rust compiler**, proven by regenerating Smith 2004 and matching the hand-written model and the Julia reference | done |
+| 2 | **Human ventricular cell**: O'Hara–Rudy 2011 (electrical activity and calcium handling), authoritative CellML, validated against the reference solution and published action-potential and calcium-transient figures; CellML from the Chaste project's curated repository, independent reference = the authors' own C++ code (Rudy lab) compiled locally | next |
 | 3 | **Contraction**: Land 2017 human myofilament model coupled to the cell (calcium → troponin → force), then to the left ventricle through the one-fibre model (Arts 1991), replacing the time-varying elastance for the LV; validated against human ranges | |
 | 4 | **Modules and ports + model inspector**: multi-rate coupling (ms cell, beat, minutes, days), Web Worker simulation, equations/parameters/evidence/uncertainty UI | |
 | 5 | **Heart failure as a calcium-handling disease**: published cell-level remodelling applied to the cell model; the protein and organelle views driven by simulated calcium and force | |
