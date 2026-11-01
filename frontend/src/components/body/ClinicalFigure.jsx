@@ -5,6 +5,7 @@ import STARLING from '../../data/body/starling.json';
 // contraction. Colours follow the page's validated chart palette.
 
 import { FIGURES, FIGURE_COLORS as C } from '../../lib/body/figures';
+import { wallStress } from '../../lib/body/tissue';
 const W = 360;
 const H = 200;
 const P = { l: 36, r: 10, t: 10, b: 26 };
@@ -136,6 +137,61 @@ function StarlingFigure({ curveKey, healthyPt, nowPt }) {
   );
 }
 
+// Two small panels side by side, each with its own axis from 0 (the end-of-
+// filling stress is ~30× smaller than the peak): wall stress in kPa,
+// healthy beside now.
+function WallStressFigure({ healthyBeat, nowBeat }) {
+  const h = wallStress(healthyBeat);
+  const n = wallStress(nowBeat);
+  const panels = [['Peak contraction', h.systolic, n.systolic], ['End of filling', h.diastolic, n.diastolic]];
+  const top0 = 22; // room for panel titles
+  const left = 36;
+  const mid = 32; // gap between panels, holding the right panel's axis labels
+  const pw = (W - left - P.r - mid) / 2;
+  const base = H - P.b + 4;
+  const gap = 2;
+  const bw = Math.min(40, pw * 0.3);
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block' }} role="img" aria-label="Wall stress at peak contraction and at the end of filling, healthy and now">
+      {panels.map(([name, hv, nv], i) => {
+        const x0 = left + i * (pw + mid);
+        const x1 = x0 + pw;
+        const top = Math.max(hv, nv) * 1.18;
+        const y = v => base - (v / top) * (base - top0);
+        const cx = (x0 + x1) / 2;
+        // rounded top (4 px), square bottom on the baseline
+        const bar = (x, v, fill) => {
+          const t = y(v);
+          const r = Math.min(4, bw / 2, base - t);
+          return <path d={`M${x},${base}V${t + r}Q${x},${t} ${x + r},${t}H${x + bw - r}Q${x + bw},${t} ${x + bw},${t + r}V${base}Z`} fill={fill} />;
+        };
+        const xh = cx - gap / 2 - bw;
+        const xn = cx + gap / 2;
+        return (
+          <g key={name}>
+            <text x={(x0 + x1) / 2} y={12} fontSize="10.5" fontWeight="600" fill={C.muted} textAnchor="middle">{name}</text>
+            <g fontSize="9.5" fill={C.muted}>
+              {ticks(0, top, 3).map(v => (
+                <g key={v}>
+                  <line x1={x0} x2={x1} y1={y(v)} y2={y(v)} stroke={C.grid} />
+                  <text x={x0 - 4} y={y(v) + 3} textAnchor="end">{v}</text>
+                </g>
+              ))}
+              <text x={(x0 + x1) / 2} y={H - 4} textAnchor="middle">kPa</text>
+            </g>
+            {bar(xh, hv, C.healthy)}
+            {bar(xn, nv, C.lv)}
+            <g fontSize="10" fill={C.muted} textAnchor="middle">
+              <text x={xh + bw / 2} y={y(hv) - 4}>{hv.toFixed(1)}</text>
+              <text x={xn + bw / 2} y={y(nv) - 4} fontWeight="600">{nv.toFixed(1)}</text>
+            </g>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 /**
  * props: type (FIGURES key), healthyBeat, nowBeat (samples of one beat),
  * period (s), healthy / now (beatNumbers), curveKey ('<condition>:<level>'
@@ -165,6 +221,8 @@ export default function ClinicalFigure({ type, healthyBeat, nowBeat, period, hea
     body = <Tracing healthy={healthyBeat} now={nowBeat} period={period} series={[{ key: 'p_rv', color: C.lv }, { key: 'p_pa', color: C.art }]} lines={[{ value: 20, label: 'mean >20 = PH' }]} />;
   } else if (type === 'pv-loop') {
     body = <PVLoopFigure healthy={healthyBeat} now={nowBeat} />;
+  } else if (type === 'wall-stress') {
+    body = <WallStressFigure healthyBeat={healthyBeat} nowBeat={nowBeat} />;
   } else if (type === 'starling') {
     body = <StarlingFigure curveKey={curveKey} healthyPt={healthy && { edv: healthy.edv, sv: healthy.sv }} nowPt={now && { edv: now.edv, sv: now.sv }} />;
   }

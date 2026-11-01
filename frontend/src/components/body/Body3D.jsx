@@ -10,6 +10,7 @@ import HeartCutaway from './HeartCutaway';
 import ProteinFilament from './ProteinFilament';
 import VesselScene from './VesselScene';
 import SarcomereScene from './SarcomereScene';
+import TissueScene from './TissueScene';
 
 // Real human anatomy (BodyParts3D) driven by the circulation model. Each
 // vessel group shows the pressure of the model compartment it belongs to:
@@ -189,11 +190,11 @@ function Anatomy({ getLatest, selected, onSelect, view, atlas, fit }) {
   );
 }
 
-export default function Body3D({ getLatest, selected, onSelect, view = 'body', atlas, fit, level = 'body', cut = true, filament, filamentMode = 'beat', compare = null, focus = null, vessel = null, valveOpen = null, ghost = null, plane = 'long', sarcomere = null }) {
+export default function Body3D({ getLatest, selected, onSelect, view = 'body', atlas, fit, level = 'body', cut = true, filament, filamentMode = 'beat', compare = null, focus = null, vessel = null, valveOpen = null, ghost = null, plane = 'long', sarcomere = null, tissue = null }) {
   return (
     <Canvas
       key={level}
-      camera={{ position: level === 'heart' ? [0, 0, 11] : level === 'proteins' ? [0, 0, 14] : level === 'vessel' ? [0, 0, 15.5] : level === 'sarcomere' ? [0, 0, 11] : [0, 1.0, 12], fov: 38, near: 0.01, far: 200 }}
+      camera={{ position: level === 'heart' ? [0, 0, 11] : level === 'proteins' ? [0, 0, 14] : level === 'vessel' ? [0, 0, 15.5] : level === 'sarcomere' ? [0, 0, 11] : level === 'tissue' ? [0, 0, 12] : [0, 1.0, 12], fov: 38, near: 0.01, far: 200 }}
       gl={{ localClippingEnabled: true }}
       dpr={[1, 2]}
       style={{ background: 'radial-gradient(ellipse at 50% 35%, #1d2a3a 0%, #0f1720 75%)', borderRadius: 10 }}
@@ -210,6 +211,8 @@ export default function Body3D({ getLatest, selected, onSelect, view = 'body', a
               <HeartCutaway atlas={atlas} fit={fit} getLatest={getLatest} cut={cut} slot={1} distance={plane === 'short' ? 19 : 27} valveOpen={valveOpen} ghost={ghost} plane={plane} />
             </>
           ) : <HeartCutaway atlas={atlas} fit={fit} getLatest={getLatest} cut={cut} focus={focus} valveOpen={valveOpen} ghost={ghost} plane={plane} distance={13} />)
+          : level === 'tissue'
+          ? tissue && <TissueScene getNow={getLatest} {...tissue} />
           : level === 'sarcomere'
           ? sarcomere && <SarcomereScene getNow={getLatest} {...sarcomere} />
           : level === 'vessel'

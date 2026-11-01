@@ -89,6 +89,22 @@ const SOURCES = {
     cite: 'Gordon AM, Huxley AF, Julian FJ. The variation in isometric tension with sarcomere length in vertebrate muscle fibres. J Physiol 1966;184:170–192.',
     doi: '10.1113/jphysiol.1966.sp007909',
   },
+  gerdes1992: {
+    cite: 'Gerdes AM et al. Structural remodeling of cardiac myocytes in patients with ischemic cardiomyopathy. Circulation 1992;86:426–430.',
+    doi: '10.1161/01.cir.86.2.426',
+  },
+  vanheerebeek2006: {
+    cite: 'van Heerebeek L et al. Myocardial structure and function differ in systolic and diastolic heart failure. Circulation 2006;113:1966–1973.',
+    doi: '10.1161/circulationaha.105.587519',
+  },
+  hein2003: {
+    cite: 'Hein S et al. Progression from compensated hypertrophy to failure in the pressure-overloaded human heart: structural deterioration and compensatory mechanisms. Circulation 2003;107:984–991.',
+    doi: '10.1161/01.cir.0000051865.66123.b7',
+  },
+  grossman1975: {
+    cite: 'Grossman W, Jones D, McLaurin LP. Wall stress and patterns of hypertrophy in the human left ventricle. J Clin Invest 1975;56:56–64.',
+    doi: '10.1172/JCI108079',
+  },
   openstaxMuscleTension: {
     cite: 'Betts JG et al. Anatomy and Physiology 2e, §10.4 Nervous System Control of Muscle Tension. OpenStax (CC BY-NC-SA).',
     url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/10-4-nervous-system-control-of-muscle-tension',

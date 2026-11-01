@@ -17,6 +17,8 @@ import TourPanel from '../components/body/TourPanel';
 import { RAMPS } from '../lib/body/ramps';
 import { lastBeat } from '../lib/body/clinical';
 import { sarcomereLength } from '../lib/body/sarcomere';
+import { tissueFor, shortName } from '../lib/body/tissue';
+import SOURCES, { sourceHref } from '../lib/body/sources';
 import TrendCharts from '../components/body/TrendCharts';
 import Vitals from '../components/body/Vitals';
 import { PressureTraces, PVLoop } from '../components/body/Charts';
@@ -39,6 +41,7 @@ function viewProps(view) {
     case 'heart-compare': return { level: 'heart', compareHeart: true };
     case 'heart-short': return { level: 'heart', plane: 'short' };
     case 'heart-short-compare': return { level: 'heart', plane: 'short', compareHeart: true };
+    case 'tissue': return { level: 'tissue' };
     case 'sarcomere': return { level: 'sarcomere' };
     case 'valve-aortic': return { level: 'heart', focus: 'aortic' };
     case 'valve-mitral': return { level: 'heart', focus: 'mitral' };
@@ -52,7 +55,7 @@ function viewProps(view) {
 const FREE_VIEWS = [
   ['body', 'Body'], ['chest', 'Chest'], ['heart', 'Inside the heart'], ['heart-compare', 'Healthy vs now'],
   ['heart-short', 'Short axis'], ['heart-short-compare', 'Short axis vs healthy'],
-  ['valve-aortic', 'Aortic valve'], ['valve-mitral', 'Mitral valve'], ['artery', 'Small artery'], ['lung-artery', 'Lung small artery'], ['sarcomere', 'Sarcomeres'], ['proteins', 'Proteins'],
+  ['valve-aortic', 'Aortic valve'], ['valve-mitral', 'Mitral valve'], ['artery', 'Small artery'], ['lung-artery', 'Lung small artery'], ['tissue', 'Heart wall tissue'], ['sarcomere', 'Sarcomeres'], ['proteins', 'Proteins'],
 ];
 
 const label = { background: 'rgba(15,23,32,0.82)', border: '1px solid #2b3b4d', borderRadius: 999, padding: '3px 12px', color: '#e8eef5', fontSize: 13, fontWeight: 600 };
@@ -73,7 +76,7 @@ function ProteinLabel({ sample, filament }) {
 }
 
 // Small print under the viewer: where what you see comes from.
-function Credits({ level }) {
+function Credits({ level, profile }) {
   const a = { color: 'var(--color-accent)' };
   const link = (href, text) => <a href={href} target="_blank" rel="noopener noreferrer" style={a}>{text}</a>;
   return (
@@ -82,6 +85,16 @@ function Credits({ level }) {
       {(level === 'body' || level === 'heart') && <>Ventricles: UK Biobank atlas of 630 healthy hearts ({link('https://doi.org/10.1186/s12968-019-0551-6', 'Mauger 2019')}), fitted to the model’s volumes; atria are static. </>}
       {level === 'heart' && <>Valves open while blood flows (green rings); a narrowed valve’s opening area is scaled by the Gorlin relation from the model’s valve resistance (approximate). Arrows: jets, length ∝ flow. </>}
       {level === 'vessel' && <>Healthy lumen 30 µm (arterioles average ≤30 µm, OpenStax §20.1); narrowed by Poiseuille from the model’s resistance. Red cells: Evans–Fung shape, 7.8 µm. Wall thickness illustrative; flow slowed down. </>}
+      {level === 'tissue' && (
+        <>
+          The lower block shows remodelling measured in patient studies (not computed by the model, and not scaled by severity); only the beating comes from the model, by the same one-fibre stretch as the sarcomeres. Capillary and collagen placement is illustrative.{' '}
+          {profile.facts.map((f, i) => (
+            <span key={i}>
+              {f.text} ({f.measured ? 'measured' : 'illustrative'}{f.source && <>, {link(sourceHref(SOURCES[f.source]), shortName(SOURCES[f.source]))}</>}){' '}
+            </span>
+          ))}
+        </>
+      )}
       {level === 'sarcomere' && <>Sarcomere length from the model’s left-ventricle volume by a one-fibre model of the wall ({link('https://doi.org/10.1016/S0006-3495(91)82201-9', 'Arts 1991')}); 2.2 µm assumed at healthy end-diastole (first version). Filament lengths rounded from {link('https://doi.org/10.1113/jphysiol.1966.sp007909', 'Gordon 1966')}; thickness and spacing exaggerated. </>}
       {level === 'proteins' && <>Cryo-EM structures PDB 6KN7 / 6KN8 ({link('https://doi.org/10.1038/s41467-019-14008-1', 'Yamada 2020')}); actin is rabbit skeletal. The switch follows the model’s timing only. </>}
       Model: Smith et al. 2004, running live in your browser.
@@ -150,6 +163,8 @@ function SarcomereLabel({ title, n, vRef, style }) {
   );
 }
 
+const tissueLabel = (name, p) => `${name} · cells ${p.cellLengthUm.toFixed(0)} × ${p.cellWidthUm.toFixed(0)} µm${p.fibrosis !== 1 ? ` · fibrosis ×${p.fibrosis}` : ''}`;
+
 export default function BodyModel() {
   const sim = useSimulation();
   const [selected, setSelected] = useState(null);
@@ -207,6 +222,7 @@ export default function BodyModel() {
   // the healthy heart outlined on the current one, whenever a condition is shown
   const ghost = condition.id !== 'heartbeat' && healthyFit ? { fit: healthyFit, getLatest: getHealthy } : null;
   const healthyEdv = normal?.beat.lv_edv_ml;
+  const tissue = useMemo(() => (healthyEdv ? { getHealthy, vRef: () => healthyEdv, profile: tissueFor(condition.id) } : null), [getHealthy, healthyEdv, condition.id]);
   const sarcomere = useMemo(() => (healthyEdv ? { getHealthy, vRef: () => healthyEdv } : null), [getHealthy, healthyEdv]);
   // data for the clinician's figure of the current step
   const figureData = useMemo(() => (normal && period && samples.length ? {
@@ -310,6 +326,12 @@ export default function BodyModel() {
                   </>
                 )}
                 {level === 'proteins' && <ProteinLabel sample={sim.view.latest} filament={filament} />}
+                {level === 'tissue' && tissue && (
+                  <>
+                    <span style={{ ...label, position: 'absolute', top: 12, left: 12, zIndex: 1 }}>{tissueLabel('Healthy', tissueFor('healthy'))}</span>
+                    <span style={{ ...label, position: 'absolute', bottom: 34, left: 12, zIndex: 1 }}>{tissueLabel(tissue.profile.label, tissue.profile)}</span>
+                  </>
+                )}
                 {level === 'sarcomere' && normal?.numbers && nowNumbers && (
                   <>
                     <SarcomereLabel style={{ top: 12 }} title="Healthy" n={normal.numbers} vRef={healthyEdv} />
@@ -321,7 +343,7 @@ export default function BodyModel() {
                 </div>
                 <Suspense fallback={<div style={{ height: '100%', borderRadius: 10, background: '#0f1720' }} />}>
                   <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={vp.camera || 'body'} atlas={heart.atlas} fit={heart.fit}
-                    level={level} cut filament={filament.set} filamentMode="beat" compare={compare} focus={vp.focus || null} vessel={vessel} valveOpen={valveOpen} ghost={ghost} plane={vp.plane || 'long'} sarcomere={sarcomere} />
+                    level={level} cut filament={filament.set} filamentMode="beat" compare={compare} focus={vp.focus || null} vessel={vessel} valveOpen={valveOpen} ghost={ghost} plane={vp.plane || 'long'} sarcomere={sarcomere} tissue={tissue} />
                 </Suspense>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 }}>
@@ -340,7 +362,7 @@ export default function BodyModel() {
                   <p style={{ margin: '0.3rem 0 0', fontSize: 14, lineHeight: 1.55 }}>{PARTS[selected].text}</p>
                 </div>
               )}
-              <Credits level={level} />
+              <Credits level={level} profile={tissueFor(condition.id)} />
             </div>
 
             <TourPanel

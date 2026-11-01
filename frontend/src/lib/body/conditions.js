@@ -28,6 +28,7 @@ export const VIEWS = {
   'valve-mitral': 'The mitral valve, close up',
   artery: 'Inside a small artery of the body',
   'lung-artery': 'Inside a small artery of the lungs',
+  tissue: 'Heart wall tissue (years of remodelling)',
   sarcomere: 'Inside a heart muscle cell: sarcomeres',
   proteins: 'Heart muscle proteins',
 };
@@ -104,6 +105,12 @@ const CONDITIONS = [
         text: 'Arterioles, the smallest arteries, average 30 micrometres or less across and cause a substantial drop in blood pressure [@openstaxVessels]. Red blood cells are biconcave discs about 7–8 µm wide [@openstaxRbc], drawn here with their measured shape [@evansFung1972].',
       },
       {
+        title: 'The heart wall',
+        view: 'tissue',
+        speed: 0.5,
+        text: 'Zoom into the left ventricle’s wall: long muscle cells (cardiomyocytes) joined end to end, with capillaries running between them and a fine mesh of collagen holding them together. Healthy cells are about 141 µm long and seven to eight times longer than they are wide [@gerdes1992]. Watch them shorten and thicken with every beat.',
+      },
+      {
         title: 'Inside a muscle cell',
         view: 'sarcomere',
         speed: 0.25,
@@ -164,6 +171,13 @@ const CONDITIONS = [
         key: ['lvPeak', 'sv'],
       },
       {
+        title: 'Years later: a thicker wall',
+        view: 'tissue',
+        speed: 1,
+        figure: 'wall-stress',
+        text: 'Each beat now loads the wall harder: peak wall stress (chart) is higher. Over years, a ventricle under pressure overload thickens its wall, which brings wall stress back toward normal [@grossman1975]; its muscle cells enlarge and scar tissue (fibrosis) increases [@hein2003]. The lower block shows that remodelled tissue, from patient studies rather than from this model.',
+      },
+      {
         title: 'What is missing',
         view: 'chest',
         speed: 1,
@@ -212,6 +226,13 @@ const CONDITIONS = [
         speed: 0.5,
         text: 'Down at the sarcomeres: the weak heart’s are stretched more while filling (the ventricle is fuller) but shorten much less while ejecting. Sarcomere length follows each heart’s volume through a one-fibre model of the wall [@arts1991].',
         key: ['ef'],
+      },
+      {
+        title: 'Years later: longer cells, more scar',
+        view: 'tissue',
+        speed: 1,
+        figure: 'wall-stress',
+        text: 'In dilated failing hearts the muscle cells grow longer (197 vs 141 µm) but not wider [@gerdes1992], so the chamber enlarges and its wall thins relative to its size; collagen increases and the cells hold fewer myofibrils [@vanheerebeek2006]. An enlarged ventricle bears more stress at the end of filling (chart) [@grossman1975].',
       },
       {
         title: 'The loop shifts right',
@@ -287,6 +308,13 @@ const CONDITIONS = [
         key: ['sv'],
       },
       {
+        title: 'Years later: thick, stiff tissue',
+        view: 'tissue',
+        speed: 1,
+        figure: 'wall-stress',
+        text: 'In heart failure with preserved ejection fraction the muscle cells are thicker than in the reduced-EF form (20.3 vs 15.1 µm), collagen is just as raised, and the cells themselves are stiffer [@vanheerebeek2006]: tissue that resists filling.',
+      },
+      {
         title: 'A steep filling curve',
         view: 'heart',
         speed: 1,
@@ -355,6 +383,13 @@ const CONDITIONS = [
         key: ['lvPeak', 'sv'],
       },
       {
+        title: 'Years later: a thicker wall',
+        view: 'tissue',
+        speed: 1,
+        figure: 'wall-stress',
+        text: 'The narrowed valve loads the wall with high pressure on every beat (chart). Over years the wall thickens until wall stress is back toward normal [@grossman1975], and fibrosis rises to more than twice normal [@hein2003]. The lower block shows that remodelled tissue, from patient studies rather than from this model.',
+      },
+      {
         title: 'Less reaches the body',
         view: 'body',
         speed: 1,
@@ -408,6 +443,12 @@ const CONDITIONS = [
         figure: 'pv-loop',
         text: 'With less blood getting in, the left ventricle fills less (smaller than the white healthy outline) and so pumps less: its loop shifts left and narrows.',
         key: ['edv', 'sv'],
+      },
+      {
+        title: 'The ventricle’s muscle stays normal',
+        view: 'tissue',
+        speed: 1,
+        text: 'The narrowed valve sits upstream of the left ventricle, so its muscle is spared: a biopsy study used patients with mitral stenosis and a normal left ventricle as its normal controls [@hein2003]. Both blocks look the same.',
       },
       {
         title: 'Pressure backs up into the lungs',

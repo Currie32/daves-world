@@ -29,6 +29,11 @@ export const FIGURES = {
     caption: 'Each beat traces a loop: filling along the bottom, squeezing up the right, ejecting across the top, relaxing down the left. Its width (brackets) is the stroke volume.',
     legend: [{ label: 'Healthy', color: C.healthy, dashed: true }, { label: 'Now', color: C.lv }],
   },
+  'wall-stress': {
+    title: 'Stress in the heart wall (model)',
+    caption: 'Fibre stress in the left-ventricle wall at peak contraction and at the end of filling (one-fibre model). Raised stress is what drives the wall to remodel over years: pressure overload thickens it, an enlarged ventricle stretches it.',
+    legend: [{ label: 'Healthy', fill: C.healthy }, { label: 'Now', fill: C.lv }],
+  },
   starling: {
     title: 'Frank–Starling curve',
     caption: 'More filling, more stroke volume: “within physiological limits, the force of heart contraction is directly proportional to the initial length of the muscle fiber” (OpenStax A&P 2e §19.4). Curves come from the model at different blood volumes; dots mark where each heart sits now.',
