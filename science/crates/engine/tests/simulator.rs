@@ -184,3 +184,66 @@ fn stiff_aorta_widens_pulse_pressure() {
     assert!(s.systolic_mmhg > h.systolic_mmhg, "systolic {} vs {}", s.systolic_mmhg, h.systolic_mmhg);
     assert!(s.diastolic_mmhg < h.diastolic_mmhg, "diastolic {} vs {}", s.diastolic_mmhg, h.diastolic_mmhg);
 }
+
+#[test]
+fn heart_rate_control_changes_the_beat_length() {
+    let mut sim = Simulator::new();
+    sim.set_control(ControlId::HeartRate, 75.0).unwrap();
+    sim.advance(30.0).unwrap();
+    let b = sim.last_beat().unwrap();
+    assert!((b.heart_rate_bpm - 75.0).abs() < 1e-6, "rate {}", b.heart_rate_bpm);
+    let co = b.heart_rate_bpm * b.stroke_volume_ml / 1000.0;
+    // CO is the sampled mean aortic flow, SV the LV volume swing; they differ by
+    // ~1e-4 L/min (2 ms sampling, valve closing flow), at 60/min too.
+    assert!((b.cardiac_output_l_min - co).abs() < 1e-3, "{} vs {}", b.cardiac_output_l_min, co);
+}
+
+#[test]
+fn faster_heart_fills_less_but_pumps_more_per_minute() {
+    let mut sim = Simulator::new();
+    sim.advance(100.0).unwrap();
+    let slow = sim.last_beat().unwrap();
+    sim.set_control(ControlId::HeartRate, 75.0).unwrap();
+    sim.advance(100.0).unwrap();
+    let fast = sim.last_beat().unwrap();
+    assert!(fast.stroke_volume_ml < slow.stroke_volume_ml, "SV {} vs {}", fast.stroke_volume_ml, slow.stroke_volume_ml);
+    assert!(fast.cardiac_output_l_min > slow.cardiac_output_l_min, "CO {} vs {}", fast.cardiac_output_l_min, slow.cardiac_output_l_min);
+}
+
+#[test]
+fn rate_change_waits_for_the_next_beat() {
+    let mut a = Simulator::new();
+    let mut b = Simulator::new();
+    a.advance(5.3).unwrap();
+    b.advance(5.3).unwrap();
+    b.set_control(ControlId::HeartRate, 80.0).unwrap();
+    let sa = a.advance(0.7).unwrap();
+    let sb = b.advance(0.7).unwrap();
+    assert_eq!(sa.len(), sb.len());
+    for (x, y) in sa.iter().zip(&sb) {
+        assert!((x.t - y.t).abs() < 1e-12 && (x.activation - y.activation).abs() < 1e-12, "t {}", x.t);
+    }
+    // the rest of that beat is unchanged, then the next beat is 0.75 s long
+    assert!((b.last_beat().unwrap().heart_rate_bpm - 60.0).abs() < 1e-6);
+    b.advance(0.75).unwrap();
+    assert!((b.last_beat().unwrap().heart_rate_bpm - 80.0).abs() < 1e-6);
+    assert!((b.period() - 0.75).abs() < 1e-12);
+}
+
+#[test]
+fn activation_has_ended_by_the_published_beat_length() {
+    // The published activation is a Gaussian centred at C = 0.375 s, so it is
+    // NOT negligible at 0.4 s (e = 0.95); it has ended (< 1e-3) only by 0.75 s,
+    // the published beat length. Beats shorter than that (above 80/min) cut the
+    // contraction off at the start of the next beat.
+    let model = Smith2004::new(Params::published());
+    assert!(model.activation(0.75 - 1e-9) < 1e-3, "e(0.75 s) = {}", model.activation(0.75 - 1e-9));
+    assert!(model.activation(0.4) > 0.9);
+}
+
+#[test]
+fn heart_rate_cannot_exceed_the_published_rate() {
+    let mut sim = Simulator::new();
+    assert!(matches!(sim.set_control(ControlId::HeartRate, 81.0), Err(engine::ControlError::OutOfRange { .. })));
+    sim.set_control(ControlId::HeartRate, 80.0).unwrap();
+}

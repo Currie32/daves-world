@@ -176,6 +176,10 @@ pub struct Pressures {
 
 pub struct Smith2004 {
     pub params: Params,
+    /// Start time of the current beat. `None` (the published model): beats
+    /// follow t mod period. `Some(t0)`: τ = t − t0, used by the interactive
+    /// engine, which changes the beat length only at beat boundaries.
+    pub beat_start: Option<f64>,
     network: Network,
 }
 
@@ -193,14 +197,17 @@ impl Smith2004 {
                 Element::Resistor { from: PA, to: PU, r: p.r_pul },
             ],
         };
-        Smith2004 { params, network }
+        Smith2004 { params, beat_start: None, network }
     }
 
     /// Activation e(t): time within the beat τ ∈ [0, period).
     pub fn activation(&self, t: f64) -> f64 {
         let p = &self.params;
         let period = p.period.in_s();
-        let tau = t - period * (t / period).floor();
+        let tau = match self.beat_start {
+            Some(t0) => t - t0,
+            None => t - period * (t / period).floor(),
+        };
         p.act_a * (-p.act_b * (tau - p.act_c.in_s()).powi(2)).exp()
     }
 
