@@ -15,7 +15,7 @@ import PriceTracker from './pages/PriceTracker';
 import BetterSpotify from './pages/BetterSpotify';
 import SitesAndBites from './pages/SitesAndBites';
 import Science from './pages/Science';
-import BodyModel from './pages/BodyModel';
+import BodyAtlas from './pages/BodyAtlas';
 import Layout from './components/Layout';
 import UpdatePrompt from './components/UpdatePrompt';
 
@@ -46,7 +46,7 @@ export default function App() {
           <Route path="/sites-and-bites" element={<SitesAndBites />} />
           <Route path="/science" element={<Science />} />
           <Route path="/science/:conceptId" element={<Science />} />
-          <Route path="/body-model" element={<BodyModel />} />
+          <Route path="/body-model" element={<BodyAtlas />} />
         </Routes>
       </Layout>
     </BrowserRouter>

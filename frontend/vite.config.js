@@ -33,6 +33,8 @@ export default defineConfig({
         // yet), so it exceeds Workbox's default 2 MiB precache cap.
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: '/index.html',
+        // static pages served in iframes must load as themselves
+        navigateFallbackDenylist: [/^\/body-atlas\//],
         runtimeCaching: [
           {
             urlPattern: ({ url }) =>
