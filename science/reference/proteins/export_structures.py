@@ -5,6 +5,10 @@ residue for every polymer chain (a backbone trace), superposes the second
 state on the first using the actin C-alpha atoms (Kabsch), and writes a
 compact JSON file with full provenance.
 
+Single-structure sets (a drug bound to its target) also keep the heavy atoms of
+the named ligands and drop fusion partners / toxins / other small molecules,
+listing everything dropped under "removed".
+
 Usage:  python3 export_structures.py  (writes frontend/public/science/models/proteins/)
 """
 import gzip, hashlib, json, pathlib, shlex, urllib.request
@@ -22,6 +26,42 @@ SETS = {
         },
         'states': [('low-calcium', '6KN7'), ('high-calcium', '6KN8')],
         'align_on': 'actin',
+    },
+    'at1r-olmesartan': {
+        'single': '4ZUD',
+        'title': 'Human angiotensin II type 1 receptor (AT1R) bound to the blocker olmesartan',
+        'reference': {
+            'cite': 'Zhang H, Unal H, Desnoyer R, et al. Structural basis for ligand recognition and functional selectivity at angiotensin receptor. J Biol Chem 2015;290:29127-29139.',
+            'doi': '10.1074/jbc.M115.689000',
+        },
+        'keep_ligands': ['OLM'],
+        # the crystallised chain is a chimera: soluble cytochrome b562 (BRIL, UniProt P0ABE7) fused to the receptor
+        'drop_refs': {'P0ABE7': 'Soluble cytochrome b562 (BRIL) fusion domain'},
+        'keep_uniprot': 'P30556',
+        'chain_organism': ['Homo sapiens'],  # the E. coli BRIL partner is removed
+        'chain_name': 'Type-1 angiotensin II receptor',  # RCSB entity name is the whole chimera
+        'kinds': [('angiotensin ii receptor', 'at1-receptor')],
+    },
+    'ace-lisinopril': {
+        'single': '1O86',
+        'title': 'Human angiotensin-converting enzyme (ACE) bound to the inhibitor lisinopril',
+        'reference': {
+            'cite': 'Natesh R, Schwager SLU, Sturrock ED, Acharya KR. Crystal structure of the human angiotensin-converting enzyme-lisinopril complex. Nature 2003;421:551.',
+            'doi': '10.1038/nature01370',
+        },
+        'keep_ligands': ['LPR', 'ZN'],
+        'kinds': [('angiotensin converting enzyme', 'ace')],
+    },
+    'cav12-amlodipine': {
+        'single': '8WE8',
+        'title': 'Human L-type calcium channel Cav1.2 bound to the blocker amlodipine',
+        'reference': {
+            'cite': 'Gao S, Yao X, Chen J, et al. Structural basis for human Cav1.2 inhibition by multiple drugs and the neurotoxin calciseptine. Cell 2023;186:5363-5374.',
+            'doi': '10.1016/j.cell.2023.10.007',
+        },
+        'keep_ligands': ['6UB'],
+        'drop_entities': ['Calciseptin'],
+        'kinds': [('alpha-1c', 'cav-alpha1'), ('beta', 'cav-beta'), ('alpha-2/delta', 'cav-alpha2delta')],
     },
 }
 
@@ -139,9 +179,106 @@ def matched(a, b, kind_):
     return np.array(P), np.array(Q)
 
 
+def nonpolymer_names(pdb_id):
+    """comp_id -> chemical name for every non-polymer entity (RCSB REST API)."""
+    out = {}
+    for e in range(1, 60):
+        try:
+            with urllib.request.urlopen(f'https://data.rcsb.org/rest/v1/core/nonpolymer_entity/{pdb_id}/{e}') as r:
+                d = json.load(r)
+        except Exception:
+            continue  # polymer / branched entity numbers are skipped
+        out[d['pdbx_entity_nonpoly']['comp_id']] = d['pdbx_entity_nonpoly']['name']
+    return out
+
+
+def export_single(name, spec):
+    pid = spec['single']
+    text, sha = fetch(pid)
+    ents = entities(pid)
+    names = nonpolymer_names(pid)
+    drop_names = set(spec.get('drop_entities', []))
+    # residue ranges (author numbering) of fusion partners to drop, per chain
+    drop_res = {}
+    for r in loop(text, '_struct_ref_seq'):
+        if r['pdbx_db_accession'] in spec.get('drop_refs', {}):
+            drop_res.setdefault(r['pdbx_strand_id'], []).append(
+                (int(r['pdbx_auth_seq_align_beg']), int(r['pdbx_auth_seq_align_end']), r['pdbx_db_accession']))
+    by_chain, ligs, removed = {}, {}, []
+    dropped_ca = {}
+    other = {}
+    for a in loop(text, '_atom_site'):
+        if a.get('label_alt_id', '.') not in ('.', 'A'):
+            continue
+        xyz = [float(a['Cartn_x']), float(a['Cartn_y']), float(a['Cartn_z'])]
+        if a['group_PDB'] == 'ATOM':
+            if a['label_atom_id'] != 'CA':
+                continue
+            ent = ents[a['label_entity_id']]
+            if ent['name'] in drop_names:
+                dropped_ca.setdefault(('entity', a['label_entity_id']), set()).add(a['auth_asym_id'])
+                continue
+            res = int(a['auth_seq_id'])
+            hit = [x for x in drop_res.get(a['auth_asym_id'], []) if x[0] <= res <= x[1]]
+            if hit:
+                k = ('ref', hit[0][2], a['auth_asym_id'], hit[0][0], hit[0][1])
+                dropped_ca[k] = dropped_ca.get(k, 0) + 1
+                continue
+            c = by_chain.setdefault(a['auth_asym_id'], {'entity': a['label_entity_id'], 'res': [], 'xyz': []})
+            c['res'].append(res)
+            c['xyz'].append(xyz)
+        elif a['group_PDB'] == 'HETATM':
+            comp = a['label_comp_id']
+            if comp == 'HOH' or a['type_symbol'] in ('H', 'D'):
+                continue
+            if comp in spec['keep_ligands']:
+                ligs.setdefault(comp, []).append({'el': a['type_symbol'].capitalize(), 'xyz': xyz})
+            else:
+                other[comp] = other.get(comp, 0) + 1
+    for k, v in dropped_ca.items():
+        if k[0] == 'entity':
+            removed.append({'type': 'polymer', 'entity': k[1], 'name': ents[k[1]]['name'], 'chains': sorted(v),
+                            'why': 'not part of the drug target'})
+        else:
+            removed.append({'type': 'fusion domain', 'name': spec['drop_refs'][k[1]], 'uniprot': k[1], 'chain': k[2],
+                            'residues': f'{k[3]}-{k[4]}', 'c_alpha_atoms': v,
+                            'why': 'engineered crystallisation partner, not part of the receptor'})
+    for comp, n in other.items():
+        removed.append({'type': 'ligand', 'comp_id': comp, 'name': names.get(comp, comp), 'heavy_atoms': n,
+                        'why': 'not the drug under study'})
+    missing = [c for c in spec['keep_ligands'] if c not in ligs]
+    assert not missing, missing
+    centre = np.concatenate([np.array(c['xyz']) for c in by_chain.values()]).mean(0)
+    rd = lambda arr: [round(float(v), 1) for v in (np.array(arr) - centre).ravel()]
+    chains_out = []
+    for cid, c in by_chain.items():
+        e = ents[c['entity']]
+        kd = next((k for sub, k in spec['kinds'] if sub in e['name'].lower()), 'other')
+        uni = [u for u in e['uniprot'] if u == spec.get('keep_uniprot', u)]
+        chains_out.append({'chain': cid, 'entity': c['entity'], 'name': spec.get('chain_name', e['name']), 'organism': spec.get('chain_organism', e['organism']),
+                           'uniprot': uni, 'kind': kd, 'res': c['res'], 'xyz': rd(c['xyz'])})
+    ligands = [{'comp_id': comp, 'name': names[comp],
+                'atoms': [{'el': a['el'], 'xyz': rd(a['xyz'])} for a in atoms]} for comp, atoms in ligs.items()]
+    doc = {
+        'title': spec['title'], 'reference': spec['reference'],
+        'source': 'RCSB Protein Data Bank (files.rcsb.org); C-alpha atoms and bound-ligand heavy atoms, coordinates in Å, centred on the kept protein',
+        'generated_by': 'science/reference/proteins/export_structures.py',
+        'id': pid, 'method': value(text, '_exptl.method'),
+        'resolution_A': float(value(text, '_em_3d_reconstruction.resolution') or value(text, '_refine.ls_d_res_high') or 'nan'),
+        'sha256_cif_gz': sha,
+        'chains': chains_out, 'ligands': ligands, 'removed': removed,
+    }
+    (OUT / f'{name}.json').write_text(json.dumps(doc, separators=(',', ':')))
+    print(name, pid, doc['resolution_A'], [(c['chain'], c['name'], len(c['res'])) for c in chains_out],
+          [(l['comp_id'], len(l['atoms'])) for l in ligands], removed)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, spec in SETS.items():
+        if 'single' in spec:
+            export_single(name, spec)
+            continue
         loaded = [(label, *chains(pid)) for label, pid in spec['states']]
         ref = loaded[0][2]
         # common centre: the reference state's centroid

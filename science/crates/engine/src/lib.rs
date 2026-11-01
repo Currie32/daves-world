@@ -24,6 +24,7 @@ pub enum ControlId {
     MitralValveResistance,
     ThoracicPressure,
     BloodVolumeChange,
+    AorticStiffness,
 }
 
 #[derive(Debug, Clone)]
@@ -54,7 +55,7 @@ pub struct Control {
 const SMITH: &str = "Smith, Chase, Nokes, Shaw & Wake 2004, Med Eng Phys 26:131–139, doi:10.1016/j.medengphy.2003.10.001 (values from the curated Physiome CellML model)";
 const NOT_CHECKED: &str = "The model reproduces the published baseline and normal adult LV volumes, but its response to this change has not yet been compared with independent human measurements.";
 
-static CONTROLS: [Control; 8] = [
+static CONTROLS: [Control; 9] = [
     Control {
         id: ControlId::SystemicResistance,
         key: "systemic_resistance",
@@ -171,6 +172,22 @@ static CONTROLS: [Control; 8] = [
         source: "Modelling choice for this simulator (proportional removal); baseline stressed volume of 1500 mL from Smith et al. 2004.",
         validation: Validation::NotValidated {
             reason: "The model has no baroreflex, so it leaves out the heart-rate and vascular responses that dominate real blood loss.",
+        },
+    },
+    Control {
+        id: ControlId::AorticStiffness,
+        key: "aortic_stiffness",
+        label: "Stiff large arteries (aorta)",
+        condition: "Arterial stiffening (ageing, isolated systolic hypertension)",
+        unit: "× normal",
+        min: 0.5,
+        max: 4.0,
+        default: 1.0,
+        step: 0.1,
+        description: "Elastance of the aorta (Ees,ao, normally 0.6913 mmHg/mL): a stiffer aorta means each beat raises the pressure more and it falls further between beats, so the pulse pressure widens.",
+        source: SMITH,
+        validation: Validation::NotValidated {
+            reason: "The model has no reflexes, and the response to aortic stiffness has not been compared with patient data.",
         },
     },
 ];
@@ -316,6 +333,7 @@ impl Simulator {
         p.p0_lvf = Pressure::mmhg(base.p0_lvf.in_mmhg() * v(ControlId::LvStiffness));
         p.r_av = Resistance::mmhg_s_per_ml(base.r_av.in_mmhg_s_per_ml() * v(ControlId::AorticValveResistance));
         p.r_mt = Resistance::mmhg_s_per_ml(base.r_mt.in_mmhg_s_per_ml() * v(ControlId::MitralValveResistance));
+        p.e_es_ao = Elastance::mmhg_per_ml(base.e_es_ao.in_mmhg_per_ml() * v(ControlId::AorticStiffness));
         p.p_th = Pressure::mmhg(v(ControlId::ThoracicPressure));
         p
     }

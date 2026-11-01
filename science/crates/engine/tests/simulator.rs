@@ -169,3 +169,18 @@ fn the_page_model_beats_at_60_per_minute() {
     let beat = sim.last_beat().unwrap();
     assert!((beat.heart_rate_bpm - 60.0).abs() < 1e-9, "heart rate {}", beat.heart_rate_bpm);
 }
+
+#[test]
+fn stiff_aorta_widens_pulse_pressure() {
+    let mut healthy = Simulator::new();
+    healthy.advance(100.0).unwrap();
+    let h = healthy.last_beat().unwrap();
+
+    let mut stiff = Simulator::new();
+    stiff.set_control(ControlId::AorticStiffness, 3.0).unwrap();
+    stiff.advance(100.0).unwrap();
+    let s = stiff.last_beat().unwrap();
+
+    assert!(s.systolic_mmhg > h.systolic_mmhg, "systolic {} vs {}", s.systolic_mmhg, h.systolic_mmhg);
+    assert!(s.diastolic_mmhg < h.diastolic_mmhg, "diastolic {} vs {}", s.diastolic_mmhg, h.diastolic_mmhg);
+}
