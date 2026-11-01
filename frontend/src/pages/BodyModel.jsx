@@ -23,11 +23,9 @@ import { PressureTraces, PVLoop } from '../components/body/Charts';
 const Body3D = lazy(() => import('../components/body/Body3D'));
 
 const SPEEDS = [0.25, 1, 5, 20];
-// Moving to a condition: simulated seconds for the change, at this playback speed.
-const DEVELOP_S = 40;
-const DEVELOP_SPEED = 5;
-const HEALTHY_S = 20;
-const HEALTHY_SPEED = 10;
+// Moving to a condition: simulated seconds computed ahead at once so the
+// body is settled almost immediately (see useSimulation().jumpTo).
+const SETTLE_S = 30;
 const DEFAULT_LEVEL = 2; // severe: the clearest differences
 
 // What each tour view asks of the 3D component.
@@ -211,11 +209,11 @@ export default function BodyModel() {
     if (need === applied.current) { sim.setSpeed(speed, { afterChange: true }); return; }
     applied.current = need;
     if (need === 'healthy') {
-      sim.rampTo(defaults(), HEALTHY_S, { mark: 'Healthy', speed: HEALTHY_SPEED, thenSpeed: speed });
+      sim.jumpTo(defaults(), SETTLE_S, { mark: 'Healthy', speed });
     } else {
       const t = defaults();
       t[cond.control] = cond.levels[lvl].value;
-      sim.rampTo(t, DEVELOP_S, { mark: `${cond.name}, ${cond.levels[lvl].label.toLowerCase()}`, speed: DEVELOP_SPEED, thenSpeed: speed });
+      sim.jumpTo(t, SETTLE_S, { mark: `${cond.name}, ${cond.levels[lvl].label.toLowerCase()}`, speed });
     }
   };
   const goStep = i => { setStep(i); setFreeView(null); applyStep(condition, i, levelIndex); };

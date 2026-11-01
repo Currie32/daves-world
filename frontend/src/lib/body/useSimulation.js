@@ -194,6 +194,33 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
     }
   }, []);
 
+  /**
+   * Set controls to `targets` at once and compute `settleS` simulated seconds
+   * ahead in one call, so the body is (nearly) settled immediately: 30 s gets
+   * every condition within ~1 mmHg / 1.5 mL of its steady state.
+   */
+  const jumpTo = useCallback((targets, settleS, { mark, speed } = {}) => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    rampRef.current = null;
+    for (const c of engine.metadata.controls) {
+      if (c.key in targets) engine.setControl(c.key, Math.min(c.max, Math.max(c.min, targets[c.key])));
+    }
+    const fresh = engine.advance(settleS);
+    const t = engine.time();
+    historyRef.current = fresh.filter(x => x.t > t - HISTORY_S);
+    const beat = engine.lastBeat();
+    if (beat) {
+      trendRef.current.push({ t, n: beatNumbers(historyRef.current, beat), mark: mark || null, k: null });
+      lastTrendT.current = t;
+    }
+    setValues(readValues(engine));
+    if (speed != null) {
+      speedRef.current = speed;
+      setSpeedState(speed);
+    }
+  }, []);
+
   /** Label the next trend point (e.g. "Severe aortic stenosis"). */
   const markTrend = useCallback(label => { pendingMark.current = label; }, []);
 
@@ -239,5 +266,5 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
   }, []);
   const getHistory = useCallback(() => historyRef.current, []);
 
-  return { status, error, metadata, values, normal, view, running, speed, setControl, rampTo, markTrend, resetControls, resetAll, setRunning, setSpeed, getLatest, getHistory };
+  return { status, error, metadata, values, normal, view, running, speed, setControl, rampTo, jumpTo, markTrend, resetControls, resetAll, setRunning, setSpeed, getLatest, getHistory };
 }

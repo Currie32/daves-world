@@ -110,7 +110,7 @@ const CONDITIONS = [
         view: 'artery',
         do: 'disease',
         speed: 1,
-        text: 'Watch the lower artery narrow. Resistance to flow rises with the fourth power of narrowing: halve the radius and resistance goes up 16 times [@openstaxFlow]. Here the radius shrinks by under a fifth, which is enough to more than double the resistance: compare the two openings end-on. Cells squeeze through a smaller opening.',
+        text: 'The lower artery has narrowed (the dashed lines show its healthy width). Resistance to flow rises with the fourth power of narrowing: halve the radius and resistance goes up 16 times [@openstaxFlow]. Here the radius shrinks by under a fifth, which is enough to more than double the resistance: compare the two openings end-on. Cells squeeze through a smaller opening.',
         key: ['bp'],
       },
       {
@@ -160,7 +160,7 @@ const CONDITIONS = [
         view: 'heart-compare',
         do: 'disease',
         speed: 1,
-        text: 'Watch the right-hand heart as its muscle weakens. A weaker contraction ejects less blood and leaves more behind [@openstaxPhysiology], so the ventricle gets bigger and moves less.',
+        text: 'The right-hand heart’s muscle is weakened. A weaker contraction ejects less blood and leaves more behind [@openstaxPhysiology], so the ventricle is bigger and moves less: compare it with the white outline of the healthy heart.',
         key: ['ef', 'edv'],
       },
       {
@@ -210,7 +210,7 @@ const CONDITIONS = [
         view: 'heart-compare',
         do: 'disease',
         speed: 1,
-        text: 'Watch the right-hand heart as its wall stiffens. It needs more pressure to fill, so it fills less and stays smaller. It still squeezes out the same share of what it holds.',
+        text: 'The right-hand heart’s wall is stiffer. It needs more pressure to fill, so it fills less and stays smaller. It still squeezes out the same share of what it holds.',
         key: ['edv', 'ef'],
       },
       {
@@ -254,7 +254,7 @@ const CONDITIONS = [
         view: 'valve-aortic',
         do: 'disease',
         speed: 0.25,
-        text: 'Watch the jet as the valve narrows. Forcing the same blood through a smaller opening makes it faster, and a large pressure drop builds across the valve. The jet speed comes from the pressure drop (ΔP = 4v²) [@baumgartner2017].',
+        text: 'The valve has narrowed (the white ring shows how wide a healthy one opens). Forcing the same blood through a smaller opening makes it faster, and a large pressure drop builds across the valve. The jet speed comes from the pressure drop (ΔP = 4v²) [@baumgartner2017].',
         key: ['avJet', 'avGrad'],
       },
       {
@@ -299,7 +299,7 @@ const CONDITIONS = [
         view: 'valve-mitral',
         do: 'disease',
         speed: 0.25,
-        text: 'Watch the inflow jet as the valve narrows. Blood needs a bigger pressure difference to get through.',
+        text: 'The valve has narrowed (the white ring shows how wide a healthy one opens). Blood needs a bigger pressure difference to get through.',
         key: ['mvGrad', 'pPu'],
       },
       {
@@ -343,7 +343,7 @@ const CONDITIONS = [
         view: 'lung-artery',
         do: 'disease',
         speed: 1,
-        text: 'Watch the lower artery narrow. As in the body, resistance rises with the fourth power of narrowing [@openstaxFlow], so a modest narrowing raises lung resistance a lot.',
+        text: 'The lower artery has narrowed (dashed lines: healthy width). As in the body, resistance rises with the fourth power of narrowing [@openstaxFlow], so a modest narrowing raises lung resistance a lot.',
         key: ['mPAP', 'pvr'],
       },
       {
@@ -379,7 +379,7 @@ const CONDITIONS = [
         view: 'body',
         do: 'disease',
         speed: 1,
-        text: 'Blood is removed from the circulation. Watch the veins: with less blood in them, their pressure drops.',
+        text: 'Blood has been removed (how much is set by the severity below). With less blood in them the veins’ pressure drops: see the colour key.',
         key: ['pVc', 'bp'],
       },
       {
