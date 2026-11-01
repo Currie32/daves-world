@@ -5,6 +5,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import CONDITIONS, { TREND_KEYS, VIEWS } from './conditions';
+import { FIGURES } from './figures';
 import SOURCES from './sources';
 import { loadEngine } from './engine';
 import { beatNumbers } from './measures';
@@ -37,6 +38,7 @@ describe('conditions', () => {
       for (const st of c.tour) {
         expect(VIEWS, `${c.id}: ${st.title}`).toHaveProperty(st.view);
         if (st.do) expect(['healthy', 'disease']).toContain(st.do);
+        if (st.figure) expect(FIGURES, `${c.id}: ${st.title}`).toHaveProperty(st.figure);
         if (st.do === 'disease') expect(c.levels, c.id).toBeDefined();
         for (const k of st.key || []) expect(TREND_KEYS, `${c.id}: ${k}`).toHaveProperty(k);
         cite(st.text);

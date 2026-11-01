@@ -26,11 +26,14 @@ function regionIndex(atlas, names) {
 // slot: −1 / 0 / +1 places the heart left / centre / right on screen (for a
 // side-by-side comparison); distance: camera distance.
 // focus: null for the whole heart, or a valve name to look at it close up.
+// plane: 'long' (four-chamber cut along the heart's length) or 'short' (cut
+// across the ventricles halfway from base to apex, seen from the base, as in
+// an echo short-axis view).
 // valveOpen: opening area relative to healthy per valve (e.g. { aortic: 0.3 }).
 // ghost: { fit, getLatest } of a healthy heart: its chambers are outlined in
 // white on the cut face, beating in step; in a valve close-up its opening is
 // drawn as a thin white ring on the current valve.
-export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot = 0, distance = 11, focus = null, valveOpen = null, ghost = null }) {
+export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot = 0, distance = 11, focus = null, valveOpen = null, ghost = null, plane: planeKind = 'long' }) {
   // Frame: centre and cutting plane from the mean end-diastolic shape.
   const frame = useMemo(() => {
     const mu = meanShape(atlas);
@@ -51,7 +54,7 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
     const longAxis = base.clone().sub(apex).normalize();
     const lvToRv = new THREE.Vector3(...valves.tricuspid.center).sub(new THREE.Vector3(...valves.mitral.center));
     const normal = new THREE.Vector3().crossVectors(longAxis, lvToRv).normalize();
-    return { centre, normal, longAxis, valves };
+    return { centre, normal, longAxis, valves, base, apex };
   }, [atlas]);
 
   const shared = useMemo(() => new THREE.BufferAttribute(new Float32Array(NODES * 3), 3), []);
@@ -73,8 +76,21 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
   // (as for the body: (x, y, z) → (x, z, −y)). Clipping planes live in world
   // space, so rotate the plane's normal the same way.
   const worldNormal = useMemo(() => new THREE.Vector3(frame.normal.x, frame.normal.z, -frame.normal.y), [frame]);
-  // the plane passes through this heart's centre (offsets are in-plane)
-  const plane = useMemo(() => new THREE.Plane(worldNormal.clone(), 0), [worldNormal]);
+  // The cut: normal n (atlas frame; three.js keeps the half n points into) and
+  // a point on it (mm, relative to the frame centre). The cut face is seen
+  // from the −n side.
+  const cutPlane = useMemo(() => {
+    const toW = v => new THREE.Vector3(v.x, v.z, -v.y);
+    if (planeKind === 'short') {
+      const mid = frame.apex.clone().lerp(frame.base, 0.5).sub(new THREE.Vector3(...frame.centre));
+      const n = frame.longAxis.clone().negate(); // keep the apical half
+      return { n, p: mid, nW: toW(n), pW: toW(mid).multiplyScalar(SCALE), upW: worldNormal.clone() };
+    }
+    const a = frame.longAxis;
+    return { n: frame.normal.clone(), p: new THREE.Vector3(), nW: worldNormal.clone(), pW: new THREE.Vector3(), upW: toW(a) };
+  }, [frame, worldNormal, planeKind]);
+  // offsets are in-plane, so the plane passes through every slot's heart
+  const plane = useMemo(() => new THREE.Plane(cutPlane.nW.clone(), -cutPlane.nW.dot(cutPlane.pW)), [cutPlane]);
   const clip = cut ? [plane] : [];
 
   // Look at the cut face: three.js keeps the half the plane's normal points
@@ -88,18 +104,20 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
     // group's rotation (x, y, z) → (x, z, −y))
     const toWorld = v => new THREE.Vector3(v[0], v[2], -v[1]);
     const longW = toWorld([a.x, a.y, a.z]);
-    let target = new THREE.Vector3(0, 0, 0);
-    let dir = worldNormal.clone().negate(); // look at the cut face
+    let target = cutPlane.pW.clone();
+    let dir = cutPlane.nW.clone().negate(); // look at the cut face
     let dist = distance;
+    let upHint = cutPlane.upW;
     if (focus && frame.valves[focus]) {
       const v = frame.valves[focus];
       target = toWorld(v.center.map((x, k) => (x - frame.centre[k]) * SCALE));
       // from outside the heart, down the valve's axis, tilted ~35° toward the cut face
       dir = toWorld(v.normal).multiplyScalar(0.82).add(worldNormal.clone().multiplyScalar(-0.57)).normalize();
       dist = 6;
+      upHint = longW;
     }
-    // keep the heart's long axis as "up" where possible
-    const up = longW.clone().addScaledVector(dir, -longW.dot(dir));
+    // keep the hinted direction as "up" where possible
+    const up = upHint.clone().addScaledVector(dir, -upHint.dot(dir));
     camera.up.copy(up.lengthSq() > 1e-6 ? up.normalize() : worldNormal);
     camera.position.copy(target.clone().addScaledVector(dir, dist));
     camera.lookAt(target);
@@ -107,19 +125,22 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
       controls.target.copy(target);
       controls.update();
     }
-  }, [camera, controls, worldNormal, frame, distance, focus]);
+  }, [camera, controls, worldNormal, frame, distance, focus, cutPlane]);
 
-  // screen-right direction for the camera above: forward × up
+  // screen-right direction for the whole-heart camera above: forward × up
   const offset = useMemo(() => {
-    const a = frame.longAxis;
-    const right = new THREE.Vector3().crossVectors(worldNormal, new THREE.Vector3(a.x, a.z, -a.y)).normalize();
+    const f = cutPlane.nW;
+    const up = cutPlane.upW.clone().addScaledVector(f, -cutPlane.upW.dot(f)).normalize();
+    const right = new THREE.Vector3().crossVectors(f, up).normalize();
     return right.multiplyScalar(slot * 4.4).toArray();
-  }, [worldNormal, frame, slot]);
+  }, [cutPlane, slot]);
 
   const openRef = useRef(valveOpen);
   useEffect(() => { openRef.current = valveOpen; }, [valveOpen]);
   const focusRef = useRef(focus);
   useEffect(() => { focusRef.current = focus; }, [focus]);
+  const cutPlaneRef = useRef(cutPlane);
+  useEffect(() => { cutPlaneRef.current = cutPlane; }, [cutPlane]);
   const ghostRef = useRef(ghost);
   useEffect(() => { ghostRef.current = ghost; }, [ghost]);
   const ghostWork = useRef(new Float64Array(NODES * 3));
@@ -158,12 +179,14 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
     if (outline && hs && cut && !focusRef.current) {
       const GP = beatPositions(atlas, gh.fit, hs.v_lv, ghostWork.current);
       const buf = contourBuf.current;
-      const nrm = frame.normal.toArray();
-      let cnt = planeContour(GP, atlas.groups.lv, nrm, frame.centre, buf);
-      cnt += planeContour(GP, atlas.groups.rv, nrm, frame.centre, buf.subarray(cnt));
+      const cp = cutPlaneRef.current;
+      const nrm = cp.n.toArray();
+      const at = cp.p.toArray().map((x, k) => x + frame.centre[k]);
+      let cnt = planeContour(GP, atlas.groups.lv, nrm, at, buf);
+      cnt += planeContour(GP, atlas.groups.rv, nrm, at, buf.subarray(cnt));
       const out = outline.geometry.attributes.position.array;
-      // a little toward the viewer (the cut face is seen from −normal)
-      const off = nrm.map(x => -x * 0.4);
+      // back to frame-centre coordinates, a little toward the viewer (−n)
+      const off = nrm.map((x, k) => -x * 0.4 + cp.p.getComponent(k));
       for (let i = 0; i < cnt; i += 3) {
         out[i] = (buf[i] + off[0]) * SCALE;
         out[i + 1] = (buf[i + 1] + off[1]) * SCALE;
@@ -246,6 +269,8 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
       <mesh ref={m => { meshes.current.rv = m; }} geometry={geoms.rv}>
         <meshStandardMaterial color="#3d6fb0" roughness={0.45} side={THREE.DoubleSide} clippingPlanes={clip} />
       </mesh>
+      {/* valves sit on the base, which the short-axis cut removes */}
+      <group visible={planeKind === 'long'}>
       {Object.keys(VALVE_FLOW).map(name => (
         <group key={name}>
           <mesh ref={m => { valveRefs.current[name] = { ...(valveRefs.current[name] || {}), ring: m }; }}>
@@ -277,6 +302,7 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
           </group>
         </group>
       ))}
+      </group>
     </group>
     </group>
   );

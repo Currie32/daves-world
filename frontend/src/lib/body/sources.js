@@ -81,6 +81,18 @@ const SOURCES = {
     cite: 'Evans E, Fung YC. Improved measurements of the erythrocyte geometry. Microvasc Res 1972;4:335–347.',
     doi: '10.1016/0026-2862(72)90069-6',
   },
+  arts1991: {
+    cite: 'Arts T, Bovendeerd PHM, Prinzen FW, Reneman RS. Relation between left ventricular cavity pressure and volume and systolic fiber stress and strain in the wall. Biophys J 1991;59:93–102.',
+    doi: '10.1016/S0006-3495(91)82201-9',
+  },
+  gordon1966: {
+    cite: 'Gordon AM, Huxley AF, Julian FJ. The variation in isometric tension with sarcomere length in vertebrate muscle fibres. J Physiol 1966;184:170–192.',
+    doi: '10.1113/jphysiol.1966.sp007909',
+  },
+  openstaxMuscleTension: {
+    cite: 'Betts JG et al. Anatomy and Physiology 2e, §10.4 Nervous System Control of Muscle Tension. OpenStax (CC BY-NC-SA).',
+    url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/10-4-nervous-system-control-of-muscle-tension',
+  },
 };
 
 export default SOURCES;

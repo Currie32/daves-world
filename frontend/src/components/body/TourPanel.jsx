@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { TREND_KEYS, VIEWS } from '../../lib/body/conditions';
 import SOURCES, { sourceHref } from '../../lib/body/sources';
 import LessonText from './LessonText';
+import ClinicalFigure from './ClinicalFigure';
 
 // The guided walkthrough for one condition: one idea per step, the 3D view
 // set by the step, and at most two "healthy → now" numbers.
@@ -51,7 +52,7 @@ const pill = (active, primary) => ({
  * props: condition, step, onStep(i), levelIndex, onLevel(i),
  * healthy / now (beatNumbers), ramp ({k} while changing).
  */
-export default function TourPanel({ condition, step, onStep, levelIndex, onLevel, healthy, now, ramp }) {
+export default function TourPanel({ condition, step, onStep, levelIndex, onLevel, healthy, now, ramp, figureData }) {
   const s = condition.tour[step];
   const n = condition.tour.length;
   const last = step === n - 1;
@@ -89,6 +90,8 @@ export default function TourPanel({ condition, step, onStep, levelIndex, onLevel
           {s.key.map(k => <KeyNumber key={k} k={k} healthy={healthy} now={now} />)}
         </div>
       )}
+
+      {s.figure && figureData && <ClinicalFigure type={s.figure} {...figureData} healthy={healthy} now={now} />}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14 }}>
         <button disabled={step === 0} onClick={() => onStep(step - 1)} style={{ ...pill(false), opacity: step === 0 ? 0.4 : 1 }}>← Back</button>
