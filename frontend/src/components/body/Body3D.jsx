@@ -188,7 +188,7 @@ function Anatomy({ getLatest, selected, onSelect, view, atlas, fit }) {
   );
 }
 
-export default function Body3D({ getLatest, selected, onSelect, view = 'body', atlas, fit, level = 'body', cut = true, filament, filamentMode = 'beat', compare = null, focus = null, vessel = null, valveOpen = null }) {
+export default function Body3D({ getLatest, selected, onSelect, view = 'body', atlas, fit, level = 'body', cut = true, filament, filamentMode = 'beat', compare = null, focus = null, vessel = null, valveOpen = null, ghost = null }) {
   return (
     <Canvas
       key={level}
@@ -206,9 +206,9 @@ export default function Body3D({ getLatest, selected, onSelect, view = 'body', a
           ? atlas && fit && (compare ? (
             <>
               <HeartCutaway atlas={atlas} fit={compare.fit} getLatest={compare.getLatest} cut={cut} slot={-1} distance={27} />
-              <HeartCutaway atlas={atlas} fit={fit} getLatest={getLatest} cut={cut} slot={1} distance={27} valveOpen={valveOpen} />
+              <HeartCutaway atlas={atlas} fit={fit} getLatest={getLatest} cut={cut} slot={1} distance={27} valveOpen={valveOpen} ghost={ghost} />
             </>
-          ) : <HeartCutaway atlas={atlas} fit={fit} getLatest={getLatest} cut={cut} focus={focus} valveOpen={valveOpen} />)
+          ) : <HeartCutaway atlas={atlas} fit={fit} getLatest={getLatest} cut={cut} focus={focus} valveOpen={valveOpen} ghost={ghost} />)
           : level === 'vessel'
           ? vessel && <VesselScene getNow={getLatest} {...vessel} />
           : level === 'proteins'

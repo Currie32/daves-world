@@ -14,6 +14,7 @@ import { computeMeasures, beatNumbers } from '../lib/body/measures';
 import CONDITIONS from '../lib/body/conditions';
 import { poiseuilleRadiusRatio, valveAreaRatio } from '../lib/body/hemodynamics';
 import TourPanel from '../components/body/TourPanel';
+import { RAMPS } from '../lib/body/ramps';
 import TrendCharts from '../components/body/TrendCharts';
 import Vitals from '../components/body/Vitals';
 import { PressureTraces, PVLoop } from '../components/body/Charts';
@@ -83,6 +84,56 @@ function Credits({ level }) {
   );
 }
 
+// Per-heart label in the side-by-side view: how full it gets and how much it pumps out.
+function HeartLabel({ title, n, ref0, rv = false }) {
+  if (!n) return <span style={label}>{title}</span>;
+  const changed = k => ref0 && Math.abs(n[k] - ref0[k]) / ref0[k] > 0.05;
+  const hi = { color: '#ffb199' };
+  return (
+    <span style={{ ...label, fontWeight: 400, textAlign: 'center', lineHeight: 1.45, borderRadius: 10, padding: '5px 12px' }}>
+      <strong>{title}</strong><br />
+      left ventricle fills to <span style={changed('edv') ? hi : null}>{n.edv.toFixed(0)} mL</span> · pumps out <span style={changed('ef') ? hi : null}>{n.ef.toFixed(0)}%</span><br />
+      peak pressure <span style={changed('lvPeak') ? hi : null}>{n.lvPeak.toFixed(0)} mmHg</span>
+      {rv && <><br />right ventricle peak <span style={changed('rvPeak') ? hi : null}>{n.rvPeak.toFixed(0)} mmHg</span></>}
+    </span>
+  );
+}
+
+const css = (ramp, p) => {
+  const k = Math.min(1, Math.max(0, (p - ramp.lo) / (ramp.hi - ramp.lo)));
+  const a = parseInt(ramp.from.slice(1), 16);
+  const b = parseInt(ramp.to.slice(1), 16);
+  const ch = sh => Math.round(((a >> sh) & 255) + k * (((b >> sh) & 255) - ((a >> sh) & 255)));
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+};
+
+// Body view: what each vessel colour means, healthy vs now (mean pressures).
+function PressureKey({ healthy, now }) {
+  const rows = [
+    ['Arteries', 'arterial', 'map'],
+    ['Veins', 'venous', 'pVc'],
+    ['Lung arteries', 'pulmonaryArterial', 'mPAP'],
+    ['Lung veins', 'pulmonaryVenous', 'pPu'],
+  ];
+  return (
+    <div style={{ position: 'absolute', top: 12, left: 12, zIndex: 1, background: 'rgba(15,23,32,0.85)', border: '1px solid #2b3b4d', borderRadius: 10, padding: '6px 10px', color: '#e8eef5', fontSize: 12, pointerEvents: 'none' }}>
+      <div style={{ fontWeight: 600, marginBottom: 3 }}>Vessel colour = pressure (mean)</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'auto auto auto', gap: '2px 10px', alignItems: 'center' }}>
+        <span /><span style={{ color: '#9fb2c6' }}>healthy</span><span style={{ color: '#9fb2c6' }}>now</span>
+        {rows.map(([name, ramp, k]) => {
+          const changed = Math.abs(now[k] - healthy[k]) / Math.max(1, Math.abs(healthy[k])) > 0.1;
+          const chip = p => <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 10, borderRadius: 3, background: css(RAMPS[ramp], p), display: 'inline-block' }} />{p.toFixed(0)}</span>;
+          return [
+            <span key={name + 'n'} style={{ fontWeight: changed ? 700 : 400 }}>{name}{changed ? ' ●' : ''}</span>,
+            <span key={name + 'h'}>{chip(healthy[k])}</span>,
+            <span key={name + 'c'} style={{ fontWeight: changed ? 700 : 400 }}>{chip(now[k])}</span>,
+          ];
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function BodyModel() {
   const sim = useSimulation();
   const [selected, setSelected] = useState(null);
@@ -137,6 +188,8 @@ export default function BodyModel() {
   const aorticR = sim.values.aortic_valve_resistance ?? 1;
   const mitralR = sim.values.mitral_valve_resistance ?? 1;
   const valveOpen = useMemo(() => ({ aortic: valveAreaRatio(aorticR), mitral: valveAreaRatio(mitralR) }), [aorticR, mitralR]);
+  // the healthy heart outlined on the current one, whenever a condition is shown
+  const ghost = condition.id !== 'heartbeat' && healthyFit ? { fit: healthyFit, getLatest: getHealthy } : null;
   const compare = vp.compareHeart && healthyFit ? { fit: healthyFit, getLatest: getHealthy } : null;
   const vessel = vp.vessel && normal ? {
     ratio: poiseuilleRadiusRatio(sim.values[vp.vessel.control] ?? 1),
@@ -215,9 +268,16 @@ export default function BodyModel() {
               <div style={{ height: 'min(72vh, 680px)', minHeight: 420, position: 'relative' }}>
                 {compare && (
                   <div style={{ position: 'absolute', left: 0, right: 0, bottom: 34, zIndex: 1, display: 'flex', justifyContent: 'space-around', pointerEvents: 'none' }}>
-                    <span style={label}>Healthy</span><span style={label}>{condition.id === 'heartbeat' ? 'Now' : condition.name}</span>
+                    <HeartLabel title="Healthy" n={normal?.numbers} rv={condition.id === 'pulmonary-hypertension'} />
+                    <HeartLabel title={condition.id === 'heartbeat' ? 'Now' : condition.name} n={nowNumbers} ref0={normal?.numbers} rv={condition.id === 'pulmonary-hypertension'} />
                   </div>
                 )}
+                {ghost && level === 'heart' && (
+                  <span style={{ ...label, fontWeight: 400, position: 'absolute', top: 12, left: 12, zIndex: 1 }}>
+                    {vp.focus ? 'White ring = how wide the healthy valve opens' : 'White outline = the healthy heart, beating in step'}
+                  </span>
+                )}
+                {level === 'body' && condition.id !== 'heartbeat' && normal?.numbers && nowNumbers && <PressureKey healthy={normal.numbers} now={nowNumbers} />}
                 {level === 'vessel' && vessel && (
                   <>
                     <span style={{ ...label, position: 'absolute', top: 12, left: 12, zIndex: 1 }}>Healthy · 30 µm across</span>
@@ -230,7 +290,7 @@ export default function BodyModel() {
                 </div>
                 <Suspense fallback={<div style={{ height: '100%', borderRadius: 10, background: '#0f1720' }} />}>
                   <Body3D getLatest={sim.getLatest} selected={selected} onSelect={id => setSelected(id)} view={vp.camera || 'body'} atlas={heart.atlas} fit={heart.fit}
-                    level={level} cut filament={filament.set} filamentMode="beat" compare={compare} focus={vp.focus || null} vessel={vessel} valveOpen={valveOpen} />
+                    level={level} cut filament={filament.set} filamentMode="beat" compare={compare} focus={vp.focus || null} vessel={vessel} valveOpen={valveOpen} ghost={ghost} />
                 </Suspense>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 }}>

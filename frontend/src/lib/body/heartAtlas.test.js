@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { parseAtlas, meanShape, volumes, fitToVolumes, beatPositions, valveGeometry } from './heartAtlas';
+import { parseAtlas, meanShape, volumes, fitToVolumes, beatPositions, valveGeometry, planeContour } from './heartAtlas';
 
 const dir = fileURLToPath(new URL('../../../public/science/models/', import.meta.url));
 let atlas;
@@ -91,5 +91,42 @@ describe('valveGeometry', () => {
     }
     // the atlas cap areas at ED (mm) from the HDF5: mitral 34.9 mm, aortic 16.6 mm equivalent diameter
     expect(valves.mitral.radius * 2).toBeGreaterThan(valves.aortic.radius * 2);
+  });
+});
+
+describe('planeContour', () => {
+  const fit = () => fitToVolumes(atlas, { lv_edv: 111.7, rv_edv: 114.0, lv_esv: 45.7, rv_esv: 50.0 });
+  const plane = P => {
+    // a long-axis plane through the heart's centre (any unit normal works here)
+    const c = [0, 0, 0];
+    for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) c[k] += P[i + k] / (P.length / 3);
+    return { normal: [Math.SQRT1_2, Math.SQRT1_2, 0], centre: c };
+  };
+  const extent = (seg, n) => {
+    let max = 0;
+    for (let i = 0; i < n; i += 3) for (let j = i + 3; j < n; j += 3) max = Math.max(max, Math.hypot(seg[i] - seg[j], seg[i + 1] - seg[j + 1], seg[i + 2] - seg[j + 2]));
+    return max;
+  };
+
+  it('returns segments lying on the plane', () => {
+    const P = beatPositions(atlas, fit(), 111.7);
+    const { normal, centre } = plane(P);
+    const out = new Float32Array(20000);
+    const n = planeContour(P, atlas.groups.lv, normal, centre, out);
+    expect(n).toBeGreaterThan(30);
+    expect(n % 6).toBe(0);
+    for (let i = 0; i < n; i += 3) expect(Math.abs(out[i] * normal[0] + out[i + 1] * normal[1] + out[i + 2] * normal[2])).toBeLessThan(1e-3);
+  });
+
+  it('outlines a larger left ventricle when full than when emptied', () => {
+    const f = fit();
+    const full = beatPositions(atlas, f, 111.7);
+    const empty = beatPositions(atlas, f, 45.7);
+    const { normal, centre } = plane(full);
+    const a = new Float32Array(20000);
+    const b = new Float32Array(20000);
+    const na = planeContour(full, atlas.groups.lv, normal, centre, a);
+    const nb = planeContour(empty, atlas.groups.lv, normal, centre, b);
+    expect(extent(a, na)).toBeGreaterThan(extent(b, nb));
   });
 });

@@ -165,9 +165,9 @@ const CONDITIONS = [
       },
       {
         title: 'A weaker jet',
-        view: 'valve-aortic',
+        view: 'heart-compare',
         speed: 0.25,
-        text: 'At the aortic valve the outflow jet is smaller and shorter: less blood leaves with each beat, so less reaches the body.',
+        text: 'Slowed down, compare the white outflow jets leaving each heart through the aortic valve (arrow length ∝ flow). The weak heart’s jet is shorter: less blood leaves with each beat, so less reaches the body.',
         key: ['sv', 'co'],
       },
       {
@@ -215,9 +215,9 @@ const CONDITIONS = [
       },
       {
         title: 'Filling is harder',
-        view: 'valve-mitral',
-        speed: 0.25,
-        text: 'Blood still flows in through the mitral valve, but against a stiffer ventricle. Pressure behind it, in the lung veins, rises: the raised filling pressure the guidelines look for [@esc2021hf].',
+        view: 'chest',
+        speed: 1,
+        text: 'Blood still flows in through the mitral valve, but against a stiffer ventricle. Pressure behind it, in the lung veins, rises (see the colour key): the raised filling pressure the guidelines look for [@esc2021hf].',
         key: ['pPu'],
       },
       {

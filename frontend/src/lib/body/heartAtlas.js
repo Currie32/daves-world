@@ -241,3 +241,39 @@ export function valveGeometry(atlas, P) {
   }
   return out;
 }
+
+/**
+ * Where a closed surface (triangle index list `tris` into positions P, mm)
+ * crosses the plane through `centre` with unit `normal`: line segments as
+ * [x0,y0,z0, x1,y1,z1, …], relative to `centre`. Written into `out` (grown
+ * as needed); returns the number of floats used.
+ */
+export function planeContour(P, tris, normal, centre, out) {
+  const [nx, ny, nz] = normal;
+  const [cx, cy, cz] = centre;
+  const d = i => (P[3 * i] - cx) * nx + (P[3 * i + 1] - cy) * ny + (P[3 * i + 2] - cz) * nz;
+  let n = 0;
+  const push = (i, j, di, dj) => {
+    const t = di / (di - dj);
+    out[n++] = P[3 * i] - cx + t * (P[3 * j] - P[3 * i]);
+    out[n++] = P[3 * i + 1] - cy + t * (P[3 * j + 1] - P[3 * i + 1]);
+    out[n++] = P[3 * i + 2] - cz + t * (P[3 * j + 2] - P[3 * i + 2]);
+  };
+  for (let f = 0; f < tris.length; f += 3) {
+    const a = tris[f];
+    const b = tris[f + 1];
+    const c = tris[f + 2];
+    const da = d(a);
+    const db = d(b);
+    const dc = d(c);
+    const sab = (da > 0) !== (db > 0);
+    const sbc = (db > 0) !== (dc > 0);
+    const sca = (dc > 0) !== (da > 0);
+    if (!(sab || sbc || sca)) continue;
+    if (n + 6 > out.length) return n;
+    if (sab) push(a, b, da, db);
+    if (sbc) push(b, c, db, dc);
+    if (sca) push(c, a, dc, da);
+  }
+  return n;
+}

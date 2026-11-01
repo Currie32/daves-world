@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { beatPositions, meanShape, valveGeometry } from '../../lib/body/heartAtlas';
+import { beatPositions, meanShape, planeContour, valveGeometry } from '../../lib/body/heartAtlas';
 
 // Inside the heart: the atlas ventricles cut open along their long axis (the
 // "four-chamber" plane through apex, LV and RV), cavity volumes driven by the
@@ -27,7 +27,10 @@ function regionIndex(atlas, names) {
 // side-by-side comparison); distance: camera distance.
 // focus: null for the whole heart, or a valve name to look at it close up.
 // valveOpen: opening area relative to healthy per valve (e.g. { aortic: 0.3 }).
-export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot = 0, distance = 11, focus = null, valveOpen = null }) {
+// ghost: { fit, getLatest } of a healthy heart: its chambers are outlined in
+// white on the cut face, beating in step; in a valve close-up its opening is
+// drawn as a thin white ring on the current valve.
+export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot = 0, distance = 11, focus = null, valveOpen = null, ghost = null }) {
   // Frame: centre and cutting plane from the mean end-diastolic shape.
   const frame = useMemo(() => {
     const mu = meanShape(atlas);
@@ -117,6 +120,12 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
   useEffect(() => { openRef.current = valveOpen; }, [valveOpen]);
   const focusRef = useRef(focus);
   useEffect(() => { focusRef.current = focus; }, [focus]);
+  const ghostRef = useRef(ghost);
+  useEffect(() => { ghostRef.current = ghost; }, [ghost]);
+  const ghostWork = useRef(new Float64Array(NODES * 3));
+  const contourBuf = useRef(new Float32Array(30000));
+  const outlineArray = useMemo(() => new Float32Array(30000), []);
+  const outlineRef = useRef();
   const work = useRef(new Float64Array(NODES * 3));
   const meshes = useRef({});
   const valveRefs = useRef({});
@@ -141,6 +150,30 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
       if (!m) continue;
       m.geometry.computeVertexNormals();
       m.geometry.computeBoundingSphere();
+    }
+    // healthy outline on the cut face
+    const gh = ghostRef.current;
+    const hs = gh?.fit ? gh.getLatest() : null;
+    const outline = outlineRef.current;
+    if (outline && hs && cut && !focusRef.current) {
+      const GP = beatPositions(atlas, gh.fit, hs.v_lv, ghostWork.current);
+      const buf = contourBuf.current;
+      const nrm = frame.normal.toArray();
+      let cnt = planeContour(GP, atlas.groups.lv, nrm, frame.centre, buf);
+      cnt += planeContour(GP, atlas.groups.rv, nrm, frame.centre, buf.subarray(cnt));
+      const out = outline.geometry.attributes.position.array;
+      // a little toward the viewer (the cut face is seen from −normal)
+      const off = nrm.map(x => -x * 0.4);
+      for (let i = 0; i < cnt; i += 3) {
+        out[i] = (buf[i] + off[0]) * SCALE;
+        out[i + 1] = (buf[i + 1] + off[1]) * SCALE;
+        out[i + 2] = (buf[i + 2] + off[2]) * SCALE;
+      }
+      outline.geometry.attributes.position.needsUpdate = true;
+      outline.geometry.setDrawRange(0, cnt / 3);
+      outline.visible = true;
+    } else if (outline) {
+      outline.visible = false;
     }
     const valves = valveGeometry(atlas, P);
     for (const [name, v] of Object.entries(valves)) {
@@ -169,6 +202,16 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
         r.hole.quaternion.copy(r.ring.quaternion);
         r.hole.scale.setScalar(Math.max(hr, 1e-4));
       }
+      // healthy opening, in a valve close-up
+      const gc = r.ghostRing;
+      const showGhost = Boolean(hs) && focusRef.current === name;
+      const hq = hs ? Math.max(0, hs[VALVE_FLOW[name]]) : 0;
+      if (gc) gc.visible = showGhost && hq > 0.5;
+      if (gc?.visible) {
+        gc.position.copy(pos).addScaledVector(n, 0.004);
+        gc.quaternion.copy(r.ring.quaternion);
+        gc.scale.setScalar(v.radius * SCALE * 0.85 * Math.min(1, hq / 40));
+      }
       // jet: a cone starting at the valve, pointing along the flow direction
       const dir = INFLOW[name] ? n.clone().negate() : n;
       const len = Math.max(1e-3, q * JET_MM_PER_ML_S * SCALE);
@@ -188,6 +231,12 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
   return (
     <group position={offset}>
     <group rotation={[-Math.PI / 2, 0, 0]}>
+      <lineSegments ref={outlineRef} renderOrder={11} frustumCulled={false} visible={false}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[outlineArray, 3]} />
+        </bufferGeometry>
+        <lineBasicMaterial color="#ffffff" depthTest={false} transparent opacity={0.95} />
+      </lineSegments>
       <mesh ref={m => { meshes.current.muscle = m; }} geometry={geoms.muscle}>
         <meshStandardMaterial color="#b56a5c" roughness={0.6} side={THREE.DoubleSide} clippingPlanes={clip} />
       </mesh>
@@ -210,6 +259,10 @@ export default function HeartCutaway({ atlas, fit, getLatest, cut = true, slot =
           <mesh ref={m => { valveRefs.current[name] = { ...(valveRefs.current[name] || {}), hole: m }; }} renderOrder={5}>
             <circleGeometry args={[1, 48]} />
             <meshBasicMaterial color="#2a0807" side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-4} />
+          </mesh>
+          <mesh ref={m => { valveRefs.current[name] = { ...(valveRefs.current[name] || {}), ghostRing: m }; }} visible={false} renderOrder={12}>
+            <torusGeometry args={[1, 0.035, 8, 64]} />
+            <meshBasicMaterial color="#ffffff" transparent opacity={0.9} depthTest={false} />
           </mesh>
           {/* jet arrow, drawn on top of the anatomy so it is never hidden */}
           <group ref={m => { valveRefs.current[name] = { ...(valveRefs.current[name] || {}), jet: m }; }} visible={false}>
