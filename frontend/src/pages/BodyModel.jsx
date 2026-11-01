@@ -29,6 +29,7 @@ import { useMolecule } from '../lib/body/useMolecule';
 import { HEALTHY_LUMEN_UM, ML_UPPER_NORMAL, arterioleWalls } from '../lib/body/arteriole';
 import { CHROMOSOME_ORDER, GENES, geneBand } from '../lib/body/genes';
 import { AT_RISK, AT_RISK_KEYS } from '../lib/body/atRisk';
+import { TREATMENTS, treatmentTargets } from '../lib/body/treatments';
 
 // three.js is heavy; load the 3D body in its own chunk.
 const Body3D = lazy(() => import('../components/body/Body3D'));
@@ -256,13 +257,19 @@ export default function BodyModel() {
   const [levelIndex, setLevelIndex] = useState(DEFAULT_LEVEL);
   const [freeView, setFreeView] = useState(null);
   const [riskOrgan, setRiskOrgan] = useState(null);
+  // medicines picked in a treatment step (in the order toggled), and the untreated readout to compare with
+  const [treatIds, setTreatIds] = useState([]);
+  const [untreated, setUntreated] = useState(null);
   // which state the body has been sent to: 'healthy' or '<condition>:<level>'
   const applied = useRef('healthy');
 
   const condition = CONDITIONS.find(c => c.id === conditionId);
   const ladder = useMemo(() => ladderFor(condition), [condition]);
   const tourStep = condition.tour[step];
-  const view = freeView || tourStep.view;
+  // a treatment step shows where the latest medicine acts
+  const drug = TREATMENTS.find(t => t.id === treatIds[treatIds.length - 1]);
+  const view = freeView || (tourStep.view === 'treatment' ? (drug?.view ?? 'body') : tourStep.view);
+  const treatStep = !freeView && tourStep.do === 'treat';
   const vp = viewProps(view);
   const level = vp.level;
 
@@ -330,11 +337,12 @@ export default function BodyModel() {
 
   // Move the body to the state a tour step needs: the last 'do' at or before it.
   const defaults = () => Object.fromEntries(sim.metadata.controls.map(c => [c.key, c.default]));
-  const applyStep = (cond, i, lvl) => {
+  const applyStep = (cond, i, lvl, drugs = treatIds) => {
     let need = 'healthy';
     for (let k = 0; k <= i; k++) {
       if (cond.tour[k].do === 'healthy') need = 'healthy';
       if (cond.tour[k].do === 'disease') need = `${cond.id}:${lvl}`;
+      if (cond.tour[k].do === 'treat') need = `${cond.id}:${lvl}:treat:${[...drugs].sort().join('+')}`;
       if (cond.tour[k].do?.startsWith('variant:')) need = `${cond.id}:${cond.tour[k].do}`;
     }
     const speed = cond.tour[i].speed ?? 1;
@@ -343,6 +351,16 @@ export default function BodyModel() {
     applied.current = need;
     if (need === 'healthy') {
       sim.jumpTo(defaults(), SETTLE_S, { mark: 'Healthy', speed });
+    } else if (need.startsWith(`${cond.id}:${lvl}:treat:`)) {
+      // the untreated state first (its numbers are what the drugs are compared with), then the drugs
+      const untreatedTargets = { ...defaults(), [cond.control]: cond.levels[lvl].value };
+      const name = `${cond.name}, ${cond.levels[lvl].label.toLowerCase()}`;
+      const plain = sim.jumpTo(untreatedTargets, SETTLE_S, { mark: name, speed });
+      if (plain) setUntreated(plain);
+      if (drugs.length) {
+        const names = drugs.map(id => TREATMENTS.find(t => t.id === id).short.toLowerCase()).join(' + ');
+        sim.jumpTo(treatmentTargets(untreatedTargets, drugs, sim.metadata.controls), SETTLE_S, { mark: `${name}, treated: ${names}`, speed });
+      }
     } else if (need.startsWith(`${cond.id}:variant:`)) {
       const variant = cond.variants[need.slice(`${cond.id}:variant:`.length)];
       sim.jumpTo({ ...defaults(), ...variant.set }, SETTLE_S, { mark: `${cond.name}, ${variant.label.toLowerCase()}`, speed });
@@ -353,6 +371,11 @@ export default function BodyModel() {
     }
   };
   const goStep = i => { setStep(i); setFreeView(null); applyStep(condition, i, levelIndex); };
+  const toggleDrug = id => {
+    const ids = treatIds.includes(id) ? treatIds.filter(x => x !== id) : [...treatIds, id];
+    setTreatIds(ids);
+    applyStep(condition, step, levelIndex, ids);
+  };
   const chooseCondition = id => {
     const c = CONDITIONS.find(x => x.id === id);
     setConditionId(id);
@@ -418,7 +441,7 @@ export default function BodyModel() {
                     <span style={{ ...label, position: 'absolute', bottom: 34, left: 12, zIndex: 1 }}>Now · {(30 * vessel.ratio).toFixed(0)} µm across{vessel.ratio < 0.999 ? ' · dashed = healthy width' : ''}</span>
                   </>
                 )}
-                <ScaleLadder ladder={ladder} current={freeView ? VIEW_LEVEL[freeView] : stepLevel(tourStep)} onJump={goStep} />
+                <ScaleLadder ladder={ladder} current={freeView ? VIEW_LEVEL[freeView] : treatStep && drug ? drug.levels[0] : tourStep.view === 'treatment' ? VIEW_LEVEL.body : stepLevel(tourStep)} onJump={goStep} trail={treatStep && drug ? drug.levels : []} />
                 {vp.atRisk && <RiskCards organ={riskOrgan} onPick={setRiskOrgan} />}
                 {level === 'smooth-muscle' && smoothMuscle && <SmoothMuscleLabels ratio={sysRatio} remodelled={!!vp.remodelled} />}
                 {level === 'molecule' && moleculeSpec && <MoleculeLabel spec={moleculeSpec} />}
@@ -474,6 +497,7 @@ export default function BodyModel() {
               now={nowNumbers}
               ramp={sim.view.ramp}
               figureData={figureData}
+              treat={{ ids: treatIds, onToggle: toggleDrug, untreated }}
             />
           </div>
 

@@ -12,6 +12,8 @@
 // speed (playback speed once the change has finished), key (TREND_KEYS),
 // figure (a clinician's chart, lib/body/figures.js), level (scale-ladder
 // level when it differs from the view's, lib/body/ladder.js).
+// `do: 'treat'` (with `view: 'treatment'`) applies the medicines picked in the
+// tour panel to the condition (lib/body/treatments.js).
 // `do` may also be 'variant:<name>': a second form of the condition, set by
 // the condition's `variants: { name: { label, set: { control: value } } }`.
 // `links: { <level>: text }` explains how a level leads to the next one.
@@ -42,6 +44,7 @@ export const VIEWS = {
   'molecule-ace': 'Angiotensin-converting enzyme (with a blocker)',
   'molecule-cav': 'The calcium channel (with a blocker)',
   gene: 'Genes behind the pathway',
+  treatment: 'Where the medicine acts',
 };
 
 const CONDITIONS = [
@@ -256,6 +259,14 @@ const CONDITIONS = [
         view: 'organs-at-risk',
         speed: 1,
         text: 'Untreated, years of high pressure end in heart attack or stroke, and can lead to aneurysm, peripheral arterial disease, chronic kidney disease or heart failure [@openstaxRegulation]. Tap an organ on the right.',
+      },
+      {
+        title: 'Treatment: five classes of medicine',
+        view: 'treatment',
+        do: 'treat',
+        speed: 1,
+        key: ['bp'],
+        text: 'Five classes of medicine lower blood pressure by a similar amount: about 9 mmHg systolic at standard dose, and their effects add up [@law2003]. Each acts at a different level of the body. Pick one (or combine them) to see where it acts and what the model’s blood pressure does.',
       },
       {
         title: 'What is missing',

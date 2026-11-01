@@ -133,6 +133,15 @@ const SOURCES = {
     cite: 'Gao S, Yao X, Chen J et al. Structural basis for human Cav1.2 inhibition by multiple drugs and the neurotoxin calciseptine. Cell 2023;186:5363–5374 (PDB 8WE8).',
     doi: '10.1016/j.cell.2023.10.007',
   },
+  law2003: {
+    cite: 'Law MR, Wald NJ, Morris JK, Jordan RE. Value of low dose combination treatment with blood pressure lowering drugs: analysis of 354 randomised trials. BMJ 2003;326:1427.',
+    doi: '10.1136/bmj.326.7404.1427',
+    verified: 'Placebo-adjusted average reduction 9.1/5.5 mmHg at standard dose, similar for thiazides, beta blockers, ACE inhibitors, angiotensin II receptor antagonists and calcium channel blockers; effects of different categories additive (abstract).',
+  },
+  openstaxKidneyHormones: {
+    cite: 'Betts JG et al. Anatomy and Physiology 2e, §25.8 Endocrine Regulation of Kidney Function. OpenStax (CC BY-NC-SA).',
+    url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/25-8-endocrine-regulation-of-kidney-function',
+  },
 };
 
 export default SOURCES;

@@ -44,10 +44,10 @@ describe('conditions', () => {
         if (st.do) {
           const m = /^variant:(.+)$/.exec(st.do);
           if (m) expect(c.variants, `${c.id}: ${st.title}`).toHaveProperty(m[1]);
-          else expect(['healthy', 'disease']).toContain(st.do);
+          else expect(['healthy', 'disease', 'treat']).toContain(st.do);
         }
         if (st.figure) expect(FIGURES, `${c.id}: ${st.title}`).toHaveProperty(st.figure);
-        if (st.do === 'disease') expect(c.levels, c.id).toBeDefined();
+        if (st.do === 'disease' || st.do === 'treat') expect(c.levels, c.id).toBeDefined();
         for (const k of st.key || []) expect(TREND_KEYS, `${c.id}: ${k}`).toHaveProperty(k);
         cite(st.text);
       }

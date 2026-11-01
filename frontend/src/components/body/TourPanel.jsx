@@ -4,6 +4,7 @@ import SOURCES, { sourceHref } from '../../lib/body/sources';
 import LessonText from './LessonText';
 import ClinicalFigure from './ClinicalFigure';
 import { ladderFor, stepLevel } from '../../lib/body/ladder';
+import { TREATMENTS, TRIAL_AVERAGE } from '../../lib/body/treatments';
 
 // The guided walkthrough for one condition: one idea per step, the 3D view
 // set by the step, and at most two "healthy → now" numbers.
@@ -49,11 +50,47 @@ const pill = (active, primary) => ({
   fontFamily: 'var(--font-body)',
 });
 
+// The medicines card of a 'treat' step: toggle chips, how the latest one works,
+// and the model's fall in blood pressure against the trial average.
+function Medicines({ treat, now, numbers }) {
+  const { ids, onToggle, untreated } = treat;
+  const last = TREATMENTS.find(t => t.id === ids[ids.length - 1]);
+  const drop = untreated && now ? { sys: untreated.sys - now.sys, dia: untreated.dia - now.dia } : null;
+  return (
+    <div style={{ marginTop: 12, padding: '0.55rem 0.65rem', borderRadius: 8, background: 'var(--color-bg)', border: '1px solid var(--color-border)', borderLeft: '3px solid var(--color-accent)' }}>
+      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-accent)', marginBottom: 6 }}>Medicines (pick one or combine)</div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        {TREATMENTS.map(t => {
+          const on = ids.includes(t.id);
+          return (
+            <button key={t.id} type="button" onClick={() => onToggle(t.id)} aria-pressed={on}
+              style={{ ...pill(on), borderRadius: 10, padding: '0.3rem 0.6rem', textAlign: 'left', lineHeight: 1.25 }}>
+              <span style={{ display: 'block', fontWeight: 600 }}>{on ? '✓ ' : ''}{t.name}</span>
+              <span style={{ display: 'block', fontSize: 11, opacity: 0.85 }}>acts on {t.target}</span>
+            </button>
+          );
+        })}
+      </div>
+      {last && (
+        <p style={{ margin: '8px 0 0', fontSize: 13.5, lineHeight: 1.5 }}>
+          <strong>{last.name}.</strong> <LessonText text={last.mechanism} numbers={numbers} />
+        </p>
+      )}
+      {drop && ids.length > 0 && (
+        <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.5, fontVariantNumeric: 'tabular-nums' }}>
+          Model: <strong>−{drop.sys.toFixed(0)}/−{drop.dia.toFixed(0)} mmHg</strong> · trial average for one drug at standard dose: −{TRIAL_AVERAGE.sys}/−{TRIAL_AVERAGE.dia} mmHg <LessonText text={`[@${TRIAL_AVERAGE.source}]`} numbers={numbers} />
+        </p>
+      )}
+    </div>
+  );
+}
+
 /**
  * props: condition, step, onStep(i), levelIndex, onLevel(i),
- * healthy / now (beatNumbers), ramp ({k} while changing).
+ * healthy / now (beatNumbers), ramp ({k} while changing),
+ * treat ({ ids, onToggle(id), untreated (beatNumbers) }) for 'treat' steps.
  */
-export default function TourPanel({ condition, step, onStep, levelIndex, onLevel, healthy, now, ramp, figureData }) {
+export default function TourPanel({ condition, step, onStep, levelIndex, onLevel, healthy, now, ramp, figureData, treat }) {
   const s = condition.tour[step];
   const n = condition.tour.length;
   const last = step === n - 1;
@@ -61,7 +98,8 @@ export default function TourPanel({ condition, step, onStep, levelIndex, onLevel
   const numbers = useMemo(() => {
     const out = {};
     let i = 1;
-    for (const text of [...condition.tour.map(x => x.text), ...Object.values(condition.links || {}), condition.note || '']) for (const m of text.matchAll(/\[@([^\]]+)\]/g)) if (!out[m[1]]) out[m[1]] = i++;
+    const drugs = condition.tour.some(x => x.do === 'treat') ? TREATMENTS.map(t => t.mechanism) : [];
+    for (const text of [...condition.tour.map(x => x.text), ...Object.values(condition.links || {}), condition.note || '', ...drugs]) for (const m of text.matchAll(/\[@([^\]]+)\]/g)) if (!out[m[1]]) out[m[1]] = i++;
     return out;
   }, [condition]);
 
@@ -93,6 +131,8 @@ export default function TourPanel({ condition, step, onStep, levelIndex, onLevel
           </div>
         </div>
       )}
+
+      {s.do === 'treat' && treat && <Medicines treat={treat} now={now} numbers={numbers} />}
 
       {s.key?.length > 0 && (
         <div style={{ display: 'grid', gap: 6, marginTop: 12 }}>

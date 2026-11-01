@@ -197,11 +197,12 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
   /**
    * Set controls to `targets` at once and compute `settleS` simulated seconds
    * ahead in one call, so the body is (nearly) settled immediately: 30 s gets
-   * every condition within ~1 mmHg / 1.5 mL of its steady state.
+   * every condition within ~1 mmHg / 1.5 mL of its steady state. Returns the
+   * settled beat's numbers (beatNumbers), or null.
    */
   const jumpTo = useCallback((targets, settleS, { mark, speed } = {}) => {
     const engine = engineRef.current;
-    if (!engine) return;
+    if (!engine) return null;
     rampRef.current = null;
     for (const c of engine.metadata.controls) {
       if (c.key in targets) engine.setControl(c.key, Math.min(c.max, Math.max(c.min, targets[c.key])));
@@ -219,6 +220,7 @@ export function useSimulation(wasmUrl = '/engine/engine.wasm') {
       speedRef.current = speed;
       setSpeedState(speed);
     }
+    return beat ? beatNumbers(historyRef.current, beat) : null;
   }, []);
 
   /** Label the next trend point (e.g. "Severe aortic stenosis"). */

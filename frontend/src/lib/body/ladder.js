@@ -34,6 +34,7 @@ export const VIEW_LEVEL = {
   'molecule-ace': 'molecule',
   'molecule-cav': 'molecule',
   gene: 'gene',
+  treatment: 'molecule', // fallback; the page uses the chosen medicine's first level
 };
 
 export const stepLevel = step => step.level ?? VIEW_LEVEL[step.view];
