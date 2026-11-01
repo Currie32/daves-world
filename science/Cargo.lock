@@ -3,6 +3,14 @@
 version = 3
 
 [[package]]
+name = "cellml-models"
+version = "0.1.0"
+dependencies = [
+ "circulation",
+ "solver",
+]
+
+[[package]]
 name = "circulation"
 version = "0.1.0"
 dependencies = [

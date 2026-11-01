@@ -29,6 +29,8 @@ move to its own site later.
 crates/units        physical quantities (mmHg, mL, s) with dimension-checked arithmetic
 crates/solver       ODE integrators (RK4, adaptive Dormand–Prince 5(4) with dense output)
 crates/circulation  cardiovascular network components + Smith et al. 2004 model
+crates/cellml-models  models compiled from CellML files (generated Rust, do not edit)
+tools/              CellML -> Rust compiler (`cellml_to_rust.py`, package `cellml/`, tests)
 reference/cellml    official model files (Physiome Model Repository)
 reference/julia     independent reference solutions (CellMLToolkit.jl + OrdinaryDiffEq.jl)
 reference/data      reference trajectories written by the Julia scripts
@@ -41,7 +43,26 @@ reference/proteins  PDB structure export for the Proteins view (see its README)
 ```sh
 cargo test --workspace                       # needs the Xcode Command Line Tools on macOS
 julia reference/julia/smith2004_cellml.jl    # regenerate reference/data/smith2004_cellml.csv
+sh tools/generate_all.sh                     # regenerate crates/cellml-models/src/*.rs from the CellML files
+(cd tools && python3 -m unittest discover -s tests)   # compiler tests (Python 3 standard library only)
 ```
+
+### CellML -> Rust compiler
+
+`tools/cellml_to_rust.py <model.cellml> <module> [--hints <json>] --out crates/cellml-models/src/<module>.rs`
+turns a CellML 1.0/1.1 file into a self-contained Rust module whose `Model` implements
+`solver::OdeSystem`. Equations are parsed to expression trees (no string matching), connected
+variables are merged and named `component__variable`, assignments are ordered topologically
+(cycles are errors), and constants become a parameter array (`Model::parameters`, defaults from the
+file) so later work can perturb them. Implicit equations (`0 = ...`) that can be solved one scalar
+unknown at a time are solved in the generated code by damped Newton, falling back to bisection; the
+starting guess and bracket come from `<model>.hints.json` next to the model. A failed solve makes
+every derivative NaN (the solver then reports `NonFinite`), never a panic. Unit conversion across
+connections, `<import>`, higher-order derivatives and coupled implicit systems are not supported yet
+and raise clear errors. Generated files are committed; a Python test fails if one is stale.
+`crates/cellml-models/tests/smith2004.rs` proves the compiler on Smith 2004: derivatives equal the
+hand-written model's, and the trajectory matches the Julia reference solution.
+
 
 ## Models
 

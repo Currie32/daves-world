@@ -1,0 +1,12 @@
+[package]
+name = "cellml-models"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "Physiology models compiled from CellML files by tools/cellml_to_rust.py"
+
+[dependencies]
+solver = { path = "../solver" }
+
+[dev-dependencies]
+circulation = { path = "../circulation" }

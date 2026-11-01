@@ -1,0 +1,9 @@
+{
+  "comment": "Starting guess and bracket for the one implicit equation (septal force balance). They reproduce what the hand-written model (crates/circulation/src/smith2004.rs, solve_septum) does: a bracket that starts at [-50, 50] and is widened until the residual changes sign, then a solve from its midpoint, 0. The residual is strictly increasing in the septal volume, so the root is unique.",
+  "algebraic": {
+    "septum__V_spt": {
+      "guess": 0.0,
+      "bracket": [-50.0, 50.0]
+    }
+  }
+}
