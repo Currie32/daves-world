@@ -151,6 +151,7 @@ button.chip:hover, a.chip:hover { border-color: var(--venous); }
 .key { display: inline-flex; align-items: center; gap: 6px; }
 .key i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--muted); }
 .key i.loop { border-top-style: dashed; border-color: var(--accent); }
+.key i.brake { border-top-style: dotted; border-color: var(--ok); }
 .key .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
 .workspace { display: block; }
@@ -161,8 +162,10 @@ button.chip:hover, a.chip:hover { border-color: var(--venous); }
 .lane-label { fill: var(--muted); font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 .axis text { fill: var(--muted); font-size: 11px; font-family: var(--font-data); }
 .axis line { stroke: var(--line); }
-.edge { fill: none; stroke: var(--muted); stroke-width: 1.4; opacity: 0.55; transition: opacity .2s; }
-.edge.loop { stroke: var(--accent); stroke-dasharray: 5 4; opacity: 0.6; }
+.edge { fill: none; stroke: var(--muted); stroke-width: 1.3; opacity: 0.34; transition: opacity .2s; }
+.edge.loop { stroke: var(--accent); stroke-dasharray: 5 4; opacity: 0.45; }
+.edge.brake { stroke: var(--ok); stroke-dasharray: 2 3; opacity: 0.6; }
+.edge.brake.hi, .map.hovering .edge.brake.hov { stroke: var(--ok); }
 .edge-hit { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
 .node { cursor: pointer; }
 .node rect { fill: var(--surface); stroke: var(--accent); stroke-width: 1.4; transition: fill .15s; }
@@ -359,21 +362,58 @@ const FACTORS = [
   { id: 'inactive', label: 'Physical inactivity', text: 'Regular exercise keeps the inner lining of arteries producing relaxing signals such as nitric oxide.', scene: 'arteriole' },
   { id: 'alcohol', label: 'Alcohol', text: 'Regular heavy drinking raises blood pressure.', scene: 'wave' },
   { id: 'ageing', label: 'Ageing', text: 'Over decades the elastic fibres in large arteries wear out and are replaced by stiffer collagen.', scene: 'aorta' },
+  { id: 'apnoea', label: 'Sleep apnoea', text: 'Breathing stops again and again during sleep. Each drop in oxygen sets off a burst of sympathetic nerve activity, and the effect carries on into the day.', scene: 'nerve' },
+  { id: 'stress', label: 'Chronic stress', text: 'Long-lasting stress keeps the sympathetic nerves and stress hormones more active.', scene: 'nerve' },
+  { id: 'diabetes', label: 'Diabetes, insulin resistance', text: 'High blood sugar harms the artery lining, and high insulin levels make the kidneys keep more sodium.', scene: 'arteriole' },
+  { id: 'potassium', label: 'Low-potassium diet', text: 'Few fruits and vegetables means little potassium. With less potassium, the kidneys keep more sodium.', scene: 'kidney' },
+  { id: 'pregnancy', label: 'Pregnancy (pre-eclampsia)', text: 'In pre-eclampsia, a poorly supplied placenta releases factors that damage the mother\'s artery lining. Pressure usually falls after birth, but lifelong risk stays higher.', scene: 'arteriole' },
   { id: 'inherited', label: 'Inherited variants', text: 'Blood pressure runs in families. Hundreds of gene variants each nudge it a little.', scene: 'dna' },
 ];
 
 // Events: level, characteristic time (s), optional vertical nudge within the lane
 const NODES = [
   // gene
-  { id: 'genes', level: 'gene', span: true, label: 'Hundreds of small variants tune the system (present from birth)', scene: 'dna',
-    summary: 'No single gene causes common high blood pressure. Many small variants, in genes for the renin–angiotensin system, kidney salt handling and blood vessel tone, each shift pressure slightly.',
+  { id: 'genes', level: 'gene', span: true, seg: [0, 4], label: 'Renin–angiotensin genes (AGT, ACE, AGTR1)', scene: 'dna',
+    summary: 'No single gene causes common high blood pressure. Common variants in the genes that build the renin–angiotensin system each shift pressure slightly.',
     healthy: 'Variants are present but balanced by other factors.', disease: 'A heavier load of pressure-raising variants makes the other factors matter more.',
     inapp: 'Links to the genes on their chromosomes and to the proteins they make.' },
+  { id: 'saltgenes', level: 'gene', span: true, seg: [1, 4], label: 'Salt-handling genes (sodium channels, pumps)', scene: 'dna',
+    summary: 'Genes for the kidney\'s sodium channels, pumps and their controllers set how much salt the kidneys keep.',
+    healthy: 'Salt kept matches salt eaten.', disease: 'Variants tilt the kidneys towards keeping salt.',
+    inapp: 'Gene variants as settings of the nephron model.' },
+  { id: 'tonegenes', level: 'gene', span: true, seg: [2, 4], label: 'Vessel-tone genes (e.g. NOS3)', scene: 'dna',
+    summary: 'Genes such as NOS3, which makes the nitric oxide enzyme in the artery lining, affect how relaxed small arteries are.',
+    healthy: 'Plenty of nitric oxide.', disease: 'Variants that lower nitric oxide a little.',
+    inapp: 'Gene variants as settings of the vessel model.' },
+  { id: 'rare', level: 'gene', span: true, seg: [3, 4], label: 'Rare single-gene forms (e.g. Liddle syndrome)', scene: 'dna',
+    summary: 'A few families carry one faulty gene that alone causes high blood pressure, often from childhood. In Liddle syndrome, a kidney sodium channel stays switched on.',
+    healthy: 'Sodium channels switch off when not needed.', disease: 'Channels stay on; salt is kept.',
+    inapp: 'Single-gene forms as extreme settings of the same models.' },
   // molecule
   { id: 'renin', level: 'molecule', t: 5 * MIN, dy: -12, label: 'Renin released', scene: 'molecule',
     summary: 'Kidney cells release the enzyme renin when they sense low pressure or salt, or when sympathetic nerves signal. Renin starts the chain that makes angiotensin II.',
     healthy: 'Renin rises only when pressure falls.', disease: 'Inappropriate renin activity keeps the chain running.',
     inapp: 'Simulated renin–angiotensin system: renin, angiotensin I and II levels over minutes to hours.' },
+  { id: 'ace', level: 'molecule', t: 12 * MIN, label: 'ACE makes angiotensin II', scene: 'molecule',
+    summary: 'Renin cuts angiotensinogen into angiotensin I. Angiotensin-converting enzyme (ACE), mostly on the lining of lung blood vessels, trims it to the active angiotensin II.',
+    healthy: 'Conversion follows renin.', disease: 'More renin activity means more angiotensin II.',
+    inapp: 'Enzyme step in the renin–angiotensin model.' },
+  { id: 'adh', level: 'molecule', t: 40 * MIN, label: 'Vasopressin (ADH) and thirst', scene: 'kidney',
+    summary: 'Angiotensin II acts on the brain: it makes you thirsty and releases vasopressin (antidiuretic hormone), which tells the kidneys to keep water.',
+    healthy: 'Water kept matches water lost.', disease: 'More water kept adds to blood volume.',
+    inapp: 'Water balance in the kidney model.' },
+  { id: 'anp', level: 'molecule', t: 2 * HOUR, label: 'Natriuretic peptides (brake)', scene: 'heart',
+    summary: 'When the heart\'s chambers are stretched by extra blood, they release natriuretic peptides (ANP, BNP). These make the kidneys excrete salt and relax arteries: a built-in brake.',
+    healthy: 'The brake matches the stretch.', disease: 'The brake is too weak to offset the pressure-raising signals.',
+    inapp: 'Hormone level from heart stretch in the circulation model.' },
+  { id: 'et1', level: 'molecule', t: 2.5 * YEAR, label: 'Endothelin rises', scene: 'arteriole',
+    summary: 'A damaged artery lining makes more endothelin-1, one of the strongest artery-tightening signals known. It also drives wall growth.',
+    healthy: 'Little endothelin, balanced by nitric oxide.', disease: 'More endothelin, less nitric oxide.',
+    inapp: 'Endothelin as an input to the smooth muscle model.' },
+  { id: 'ros', level: 'molecule', t: YEAR, label: 'Oxidative stress', scene: 'arteriole',
+    summary: 'Angiotensin II switches on enzymes (NADPH oxidases) that make free radicals. Superoxide reacts with nitric oxide and destroys it.',
+    healthy: 'Free radicals mopped up.', disease: 'Free radicals destroy nitric oxide.',
+    inapp: 'Radical production in the vessel model.' },
   { id: 'angii', level: 'molecule', t: 25 * MIN, dy: 12, label: 'Angiotensin II rises', scene: 'molecule',
     summary: 'Angiotensin II is a powerful vasoconstrictor. It docks on receptors on smooth muscle cells and tells the adrenal glands to release aldosterone.',
     healthy: 'Brief rises restore pressure after a fall.', disease: 'Persistently high levels tighten arteries and hold salt.',
@@ -408,7 +448,11 @@ const NODES = [
     summary: 'Heart muscle cells cannot divide. To handle a higher load they add contractile fibres side by side and get thicker.',
     healthy: 'Cells ~140 µm long, ~19 µm wide.', disease: 'Cells wider, wall thicker.',
     inapp: 'Cell size from a growth model; force from the heart muscle cell model.' },
-  { id: 'endo', level: 'cell', t: 8 * YEAR, dy: 0, label: 'Artery lining damaged', scene: 'arteriole',
+  { id: 'immune', level: 'cell', t: YEAR, label: 'Immune cells move in', scene: 'arteriole',
+    summary: 'T cells and macrophages gather in the kidneys and artery walls. Their signals help the kidneys keep salt and stiffen vessels.',
+    healthy: 'Few immune cells in the wall.', disease: 'Inflammation in kidney and vessel walls.',
+    inapp: 'Inflammation as a slow input to the kidney and vessel models.' },
+  { id: 'endo', level: 'cell', t: 1.5 * YEAR, dy: 0, label: 'Artery lining damaged', scene: 'arteriole',
     summary: 'The thin layer of cells lining arteries is worn by high pressure and inactivity; it makes fewer relaxing signals and lets fat in.',
     healthy: 'Smooth lining, plenty of nitric oxide.', disease: 'Leaky lining, less nitric oxide.',
     inapp: 'Lining state as an input to plaque and tone models.' },
@@ -425,6 +469,22 @@ const NODES = [
     summary: 'Collagen builds up between heart muscle cells, stiffening the wall so it fills less easily.',
     healthy: 'Little collagen between cells.', disease: 'Fibrosis more than doubles.',
     inapp: 'Collagen fraction from patient studies, later from a model.' },
+  { id: 'plaque', level: 'tissue', t: 15 * YEAR, label: 'Fatty plaque in arteries', scene: 'arteriole',
+    summary: 'Cholesterol-carrying particles slip through a damaged lining and build up as plaque (atherosclerosis). High pressure speeds this up, especially where arteries branch.',
+    healthy: 'Smooth lining, little plaque.', disease: 'Plaques narrow arteries and can rupture.',
+    inapp: 'Plaque growth model linked to lining damage.' },
+  { id: 'glom', level: 'tissue', t: 14 * YEAR, label: 'Kidney filters scarred', scene: 'kidney',
+    summary: 'Each kidney has about a million tiny filters (glomeruli). High pressure reaching them damages and scars them, and protein leaks into the urine.',
+    healthy: 'Filters intact, no protein in urine.', disease: 'Scarred filters, protein in urine.',
+    inapp: 'Filtration model with filter loss over years.' },
+  { id: 'svd', level: 'tissue', t: 16 * YEAR, label: 'Small brain vessels damaged', scene: 'damage',
+    summary: 'Small arteries deep in the brain thicken and narrow. Patches of white matter lose their blood supply, seen on scans as bright spots.',
+    healthy: 'Clear white matter.', disease: 'White-matter spots and tiny strokes.',
+    inapp: 'Links to the brain explorer.' },
+  { id: 'retvessels', level: 'tissue', t: 10 * YEAR, label: 'Retinal vessels narrow', scene: 'damage',
+    summary: 'The arteries at the back of the eye narrow and their walls thicken. Doctors can see this directly through the pupil.',
+    healthy: 'Even, smooth vessels.', disease: 'Narrowed arteries, nicking where they cross veins.',
+    inapp: 'Retina photo view.' },
   { id: 'aortawall', level: 'tissue', t: 25 * YEAR, dy: 0, label: 'Aortic wall stiffens', scene: 'aorta',
     summary: 'Elastic fibres in the aorta fragment and collagen replaces them. The aorta stops stretching with each beat.',
     healthy: 'Aorta stretches and recoils every beat.', disease: 'Aorta barely stretches.',
@@ -434,6 +494,10 @@ const NODES = [
     summary: 'Every beat the left ventricle must build up more pressure to open the aortic valve and push blood out.',
     healthy: 'Peak pressure ~110 mmHg.', disease: 'Peak pressure ~170 mmHg.',
     inapp: 'Simulated pressure–volume loop, healthy beside now.' },
+  { id: 'rate', level: 'organ', t: 30 * MIN, label: 'Heart beats faster and harder', scene: 'heart',
+    summary: 'Sympathetic nerves speed the heart and strengthen each beat.',
+    healthy: 'Resting rate ~60–80 beats a minute.', disease: 'Faster, stronger beats at rest.',
+    inapp: 'Heart rate and contractility from the reflex model.' },
   { id: 'kidney', level: 'organ', t: 2 * DAY, dy: 0, label: 'Kidneys hold salt and water', scene: 'kidney',
     summary: 'The kidneys normally excrete extra salt by letting pressure push it out. In hypertension they need a higher pressure to excrete the same salt.',
     healthy: 'Salt balance at normal pressure.', disease: 'Salt balance only at high pressure.',
@@ -442,6 +506,10 @@ const NODES = [
     summary: 'The heart wall thickens to cope with the load. At first this helps; later the thick, stiff wall fills poorly.',
     healthy: 'Wall ~0.8 cm.', disease: 'Wall up to ~1.5 cm.',
     inapp: 'Heart shape from a growth model; side-by-side with healthy.' },
+  { id: 'la', level: 'organ', t: 12 * YEAR, label: 'Left atrium enlarges', scene: 'heart',
+    summary: 'A thick, stiff left ventricle fills poorly, so the left atrium above it works harder and stretches.',
+    healthy: 'Atrium ~4 cm across.', disease: 'Atrium enlarged and stretched.',
+    inapp: 'Atrial size from the heart model.' },
   { id: 'stiffaorta', level: 'organ', t: 35 * YEAR, dy: 0, label: 'Stiff aorta', scene: 'aorta',
     summary: 'A stiff aorta cannot cushion each beat: the top number climbs while the bottom one stays low.',
     healthy: 'Pulse pressure ~45 mmHg.', disease: 'Pulse pressure ~95 mmHg.',
@@ -451,6 +519,10 @@ const NODES = [
     summary: 'The "fight or flight" nerves tighten small arteries, speed the heart and tell the kidneys to release renin.',
     healthy: 'Activity matches the moment.', disease: 'Background activity stays high.',
     inapp: 'Nerve activity from the reflex model.' },
+  { id: 'output', level: 'system', t: 2 * HOUR, label: 'Heart pumps more blood', scene: 'wave',
+    summary: 'Pressure is flow times resistance. A faster, stronger heart pumps more blood per minute (cardiac output), raising pressure.',
+    healthy: '~5 litres per minute at rest.', disease: 'Output raised, mostly early in the disease.',
+    inapp: 'Cardiac output from the circulation model.' },
   { id: 'resist', level: 'system', t: 90, dy: 12, label: 'Resistance to flow rises', scene: 'wave',
     summary: 'With small arteries narrower, the whole circulation resists flow more. Most pressure is lost crossing these vessels.',
     healthy: 'Normal resistance.', disease: 'Resistance up to twice normal.',
@@ -472,15 +544,33 @@ const NODES = [
     summary: 'High blood pressure is usually silent, which is why it is measured rather than felt.',
     healthy: '—', disease: 'Feels normal while damage builds.',
     inapp: 'Timeline of risk as years pass.' },
-  { id: 'stroke', level: 'body', t: 18 * YEAR, dy: -12, label: 'Stroke', type: 'outcome', scene: 'damage',
-    summary: 'High pressure damages brain arteries: they can block or burst.',
+  { id: 'crisis', level: 'body', t: 5 * YEAR, label: 'Hypertensive emergency', type: 'outcome', scene: 'damage',
+    summary: 'Very high pressure (often above 180/120 mmHg) with fresh organ damage: headache, confusion, chest pain or loss of vision. It needs urgent care.',
+    healthy: '—', disease: 'Rare, but dangerous.', inapp: 'Organ damage view.' },
+  { id: 'stroke', level: 'body', t: 28 * YEAR, dy: -12, label: 'Stroke', type: 'outcome', scene: 'damage',
+    summary: 'High pressure damages brain arteries: they can block or burst. Clots from a fibrillating atrium can also lodge in the brain.',
     healthy: '—', disease: 'Risk rises with every step up in pressure.', inapp: 'Organ damage view.' },
-  { id: 'mi', level: 'body', t: 22 * YEAR, dy: 12, label: 'Heart attack', type: 'outcome', scene: 'damage',
-    summary: 'High pressure speeds the build-up of plaque in the heart\'s own arteries.',
+  { id: 'mi', level: 'body', t: 24 * YEAR, dy: 12, label: 'Heart attack', type: 'outcome', scene: 'damage',
+    summary: 'A plaque in one of the heart\'s own arteries ruptures and a clot blocks it. The heart muscle beyond it dies.',
     healthy: '—', disease: 'More plaque, more blockages.', inapp: 'Links to the heart attack map.' },
   { id: 'ckd', level: 'body', t: 28 * YEAR, dy: -12, label: 'Kidney disease', type: 'outcome', scene: 'damage',
     summary: 'The kidney\'s tiny filters are damaged by pressure. Damaged kidneys keep even more salt, raising pressure further.',
     healthy: '—', disease: 'Filtering falls year by year.', inapp: 'Kidney function over years.' },
+  { id: 'af', level: 'body', t: 20 * YEAR, label: 'Atrial fibrillation', type: 'outcome', scene: 'heart',
+    summary: 'The stretched atrium beats chaotically. Blood pools there and can clot.',
+    healthy: '—', disease: 'Irregular pulse, higher stroke risk.', inapp: 'Links to the atrial fibrillation map.' },
+  { id: 'retinopathy', level: 'body', t: 22 * YEAR, label: 'Sight damage (retinopathy)', type: 'outcome', scene: 'damage',
+    summary: 'Damaged retinal vessels bleed and leak. Severe cases blur vision.',
+    healthy: '—', disease: 'Bleeds and leaks in the retina.', inapp: 'Retina photo view.' },
+  { id: 'pad', level: 'body', t: 30 * YEAR, label: 'Narrowed leg arteries', type: 'outcome', scene: 'damage',
+    summary: 'Plaque narrows the leg arteries (peripheral artery disease). Calves ache when walking and ease with rest.',
+    healthy: '—', disease: 'Leg pain on walking.', inapp: 'Links to the atherosclerosis map.' },
+  { id: 'dementia', level: 'body', t: 34 * YEAR, label: 'Vascular dementia', type: 'outcome', scene: 'damage',
+    summary: 'Years of small-vessel damage and small strokes slowly impair thinking. High blood pressure in mid-life also raises the risk of Alzheimer\'s disease.',
+    healthy: '—', disease: 'Slower thinking, memory problems.', inapp: 'Links to the brain explorer and the dementia map.' },
+  { id: 'aneurysm', level: 'body', t: 38 * YEAR, label: 'Aortic aneurysm or tear', type: 'outcome', scene: 'aorta',
+    summary: 'A weakened aortic wall can bulge (aneurysm) or its inner layer can tear (dissection), which is an emergency.',
+    healthy: '—', disease: 'Bulge or tear in the aorta.', inapp: 'Aorta wall stress view.' },
   { id: 'hf', level: 'body', t: 40 * YEAR, dy: 12, label: 'Heart failure', type: 'outcome', scene: 'heart',
     summary: 'The thick, stiff heart fills poorly and eventually fails to pump enough blood.',
     healthy: '—', disease: 'Breathlessness, swelling.', inapp: 'Links to the heart failure map.' },
@@ -496,11 +586,40 @@ const EDGES = [
   ['alcohol', 'bp', 'raises pressure'],
   ['ageing', 'aortawall', 'elastin wears, collagen builds'],
   ['inherited', 'genes', 'variants passed down'],
+  ['inherited', 'rare', 'one faulty gene passed down'],
   ['genes', 'renin', 'tune the renin system'],
-  ['genes', 'na', 'tune salt handling'],
+  ['genes', 'ace', 'ACE gene variants'],
+  ['saltgenes', 'na', 'tune salt handling'],
+  ['rare', 'na', 'sodium channel stays on'],
+  ['tonegenes', 'no', 'less nitric oxide made'],
+  ['apnoea', 'symp', 'oxygen dips trigger nerves'],
+  ['stress', 'symp', 'nerves and stress hormones'],
+  ['diabetes', 'endo', 'high sugar harms the lining'],
+  ['diabetes', 'na', 'insulin: kidneys keep sodium'],
+  ['potassium', 'na', 'low potassium: more sodium kept'],
+  ['pregnancy', 'endo', 'placental factors damage the lining'],
   ['symp', 'renin', 'nerves trigger renin release'],
   ['symp', 'smc', 'nerves tighten arteries'],
-  ['renin', 'angii', 'renin starts angiotensin II production'],
+  ['renin', 'ace', 'renin makes angiotensin I'],
+  ['ace', 'angii', 'ACE converts it to angiotensin II'],
+  ['angii', 'adh', 'thirst and vasopressin'],
+  ['adh', 'volume', 'water kept'],
+  ['angii', 'symp', 'boosts nerve activity', true],
+  ['angii', 'ros', 'switches on radical-making enzymes'],
+  ['ros', 'no', 'free radicals destroy nitric oxide'],
+  ['angii', 'immune', 'draws in immune cells'],
+  ['immune', 'remodel', 'inflamed vessel walls'],
+  ['immune', 'glom', 'inflamed kidneys'],
+  ['angii', 'smcgrow', 'growth signal'],
+  ['angii', 'fibrosis', 'scar signal'],
+  ['aldo', 'fibrosis', 'scar signal'],
+  ['endo', 'et1', 'damaged lining makes endothelin'],
+  ['et1', 'remodel', 'tightens and thickens walls'],
+  ['symp', 'rate', 'nerves speed the heart'],
+  ['rate', 'output', 'more blood per minute'],
+  ['output', 'bp', 'flow × resistance'],
+  ['volume', 'anp', 'stretched heart releases peptides', 'brake'],
+  ['anp', 'kidney', 'excrete more salt (too weak a brake)', 'brake'],
   ['angii', 'ca', 'docks on its receptor; calcium enters'],
   ['angii', 'aldo', 'adrenal glands release aldosterone'],
   ['aldo', 'na', 'more sodium channels and pumps'],
@@ -528,11 +647,27 @@ const EDGES = [
   ['stiffaorta', 'bp', 'top number climbs', true],
   ['bp', 'endo', 'pressure wears the lining', true],
   ['bp', 'silent', 'no symptoms'],
-  ['bp', 'stroke', 'brain arteries damaged'],
-  ['bp', 'mi', 'faster plaque build-up'],
-  ['bp', 'ckd', 'kidney filters damaged'],
+  ['bp', 'stroke', 'brain arteries burst or block'],
+  ['bp', 'crisis', 'very high spikes'],
+  ['endo', 'plaque', 'fat enters a leaky lining'],
+  ['bp', 'plaque', 'pressure strains artery walls'],
+  ['plaque', 'mi', 'plaque ruptures, clot forms'],
+  ['plaque', 'stroke', 'neck and brain arteries'],
+  ['plaque', 'pad', 'leg arteries narrow'],
+  ['bp', 'glom', 'high pressure reaches the filters'],
+  ['glom', 'ckd', 'filters lost'],
+  ['bp', 'svd', 'small brain arteries thicken'],
+  ['svd', 'stroke', 'tiny strokes'],
+  ['svd', 'dementia', 'white matter damaged'],
+  ['bp', 'retvessels', 'retinal arteries narrow'],
+  ['retvessels', 'retinopathy', 'bleeds and leaks'],
+  ['lvh', 'la', 'stiff ventricle, atrium stretches'],
+  ['la', 'af', 'atrium beats chaotically'],
+  ['af', 'stroke', 'clots travel to the brain'],
+  ['aortawall', 'aneurysm', 'weakened wall bulges or tears'],
+  ['bp', 'aneurysm', 'pressure strains the aorta'],
   ['ckd', 'kidney', 'damaged kidneys keep more salt', true],
-].map(([from, to, label, loop]) => ({ from, to, label, loop: !!loop }));
+].map(([from, to, label, kind]) => ({ from, to, label, loop: kind === true, brake: kind === 'brake' }));
 
 const STORY = [
   { node: 'bp', text: 'Start with what a doctor measures: blood pressure that stays at 140/90 mmHg or more. Everything else on this map explains how it gets there and what it does.' },
@@ -552,6 +687,8 @@ const STORY = [
   { node: 'remodel', text: 'Small arteries remodel too, locking the high resistance in: a vicious cycle.' },
   { node: 'stiffaorta', text: 'Separately, ageing stiffens the aorta: the top number climbs while the bottom one stays low.' },
   { node: 'ckd', text: 'The damage lands in organs: kidneys, brain, heart. Damaged kidneys keep more salt, closing another loop.' },
+  { node: 'plaque', text: 'High pressure and a damaged lining speed up fatty plaque, the cause of most heart attacks.' },
+  { node: 'af', text: 'A stiff ventricle stretches the atrium above it, which can start beating chaotically and form clots that cause strokes.' },
   { node: 'hf', text: 'After decades, the thick stiff heart can fail.' },
 ];
 
@@ -1141,37 +1278,58 @@ function xOf(t) {
   return G.gutter + 20 + ((Math.log10(t) - a) / (b - a)) * (G.W - G.gutter - 20 - G.right - 60);
 }
 const inRange = t => { const { t0, t1 } = RANGES[state.range]; return t >= t0 * 0.999 && t <= t1 * 1.001; };
-const laneY = level => G.top + LEVELS.findIndex(l => l.id === level) * G.lane + G.lane / 2;
 const textW = s => 16 + s.length * 6.1;
 
-function positions() {
-  const pos = {};
-  FACTORS.forEach((f, i) => { pos[f.id] = { x: 16, y: G.top + 26 + i * ((LEVELS.length * G.lane - 44) / (FACTORS.length - 1)), w: G.gutter - 34, factor: true }; });
+// Each lane gets as many rows as its events need (at least 3), so lanes differ in height.
+function layout() {
+  const pos = {}, lanes = [];
   const right = G.W - G.right - 6;
+  let y = G.top;
   for (const lv of LEVELS) {
     const lane = NODES.filter(n => n.level === lv.id);
-    for (const n of lane.filter(n => n.span)) pos[n.id] = { x: G.gutter + 20, y: laneY(lv.id), w: right - G.gutter - 20, span: true };
-    // events: place left to right; each lane has three rows; take the first row with room, else the row needing the smallest shift
-    const rows = [[], [], []];          // occupied [x0, x1] per row
-    const rowY = [0, -G.rowGap, G.rowGap];
     const items = lane.filter(n => !n.span && inRange(n.t)).map(n => ({ n, w: textW(n.label), cx: xOf(n.t) })).sort((a, b) => a.cx - b.cx);
-    for (const it of items) {
-      let best = null;
-      rows.forEach((occ, r) => {
-        let x = Math.max(G.gutter + 22, Math.min(it.cx - it.w / 2, right - it.w));
-        for (const [a, b] of occ) if (x < b + 6 && x + it.w > a - 6) x = b + 6;
-        const shift = Math.abs(x + it.w / 2 - it.cx);
-        if (!best || shift < best.shift - 0.5) best = { r, x, shift };
-      });
-      rows[best.r].push([best.x, best.x + it.w]);
-      pos[it.n.id] = { x: best.x, y: laneY(lv.id) + rowY[best.r], w: it.w };
+    let R = 3, placed;
+    for (; R <= 7; R++) {
+      const rows = Array.from({ length: R }, () => []);
+      placed = []; let worst = 0;
+      for (const it of items) {
+        let best = null;
+        rows.forEach((occ, r) => {
+          // try the ideal spot, then just after or just before each event already in the row
+          const left = G.gutter + 22, ideal = Math.max(left, Math.min(it.cx - it.w / 2, right - it.w));
+          const cands = [ideal, ...occ.flatMap(([a, b]) => [b + 6, a - 6 - it.w])]
+            .filter(x => x >= left && x + it.w <= right && occ.every(([a, b]) => x >= b + 6 || x + it.w <= a - 6));
+          for (const x of cands) {
+            const shift = Math.abs(x + it.w / 2 - it.cx);
+            if (!best || shift < best.shift - 0.5) best = { r, x, shift };
+          }
+        });
+        if (!best) best = { r: 0, x: right - it.w, shift: Infinity };
+        rows[best.r].push([best.x, best.x + it.w]);
+        placed.push({ it, ...best });
+        worst = Math.max(worst, best.shift);
+      }
+      if (worst < 70) break;
     }
+    R = Math.min(R, 7);
+    const h = Math.max(G.lane, 2 * Math.ceil((R - 1) / 2) * G.rowGap + G.nodeH + 16), mid = y + h / 2;
+    // row 0 in the middle, then alternate above and below
+    const off = r => (r % 2 ? -1 : 1) * Math.ceil(r / 2) * G.rowGap;
+    for (const p of placed) pos[p.it.n.id] = { x: p.x, y: mid + off(p.r), w: p.it.w };
+    for (const n of lane.filter(n => n.span)) {
+      const [k, m] = n.seg || [0, 1], segW = (right - G.gutter - 20) / m;
+      pos[n.id] = { x: G.gutter + 20 + k * segW, y: mid, w: segW - 8, span: true };
+    }
+    lanes.push({ ...lv, y, h });
+    y += h;
   }
-  return pos;
+  FACTORS.forEach((f, i) => { pos[f.id] = { x: 16, y: G.top + 26 + i * ((y - G.top - 44) / (FACTORS.length - 1)), w: G.gutter - 34, factor: true }; });
+  return { pos, lanes, bottom: y };
 }
+const positions = () => layout().pos;
 
 function edgeGeom(a, b) {
-  if (a.span) { const x = b.x + b.w / 2; return { d: `M${x} ${a.y - 12} C${x} ${a.y - 40} ${x} ${b.y + 40} ${x} ${b.y + 12}`, lx: x + 6, ly: (a.y + b.y) / 2 }; }
+  if (a.span) { const tx = b.x + b.w / 2, sx = Math.max(a.x + 14, Math.min(tx, a.x + a.w - 14)); return { d: `M${sx} ${a.y - 12} C${sx} ${a.y - 60} ${tx} ${b.y + 60} ${tx} ${b.y + 12}`, lx: (sx + tx) / 2 + 6, ly: (a.y + b.y) / 2 }; }
   const ax = a.x + a.w, ay = a.y, bx = b.x, by = b.y;
   if (bx > ax + 10) { const mx = (ax + bx) / 2; return { d: `M${ax} ${ay} C${mx} ${ay} ${mx} ${by} ${bx} ${by}`, lx: mx, ly: (ay + by) / 2 - 4 }; }
   const sx = a.x + a.w / 2, tx = b.x + b.w / 2, lift = 34 + Math.abs(sx - tx) * 0.06, top = Math.min(ay, by) - lift;
@@ -1195,16 +1353,16 @@ function edgePath(a, b, e) {
 }
 
 function mapSVG() {
-  const pos = positions();
-  const H = G.top + LEVELS.length * G.lane + 34;
+  const { pos, lanes, bottom } = layout();
+  const H = bottom + 34;
   const { t0, t1 } = RANGES[state.range];
   let out = `<svg class="map" viewBox="0 0 ${G.W} ${H}" role="img" aria-label="Map of how high blood pressure develops, by time and body level">
   <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--muted)"/></marker>
+  <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--ok)"/></marker>
   <marker id="arrL" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--accent)"/></marker></defs>`;
-  LEVELS.forEach((l, i) => {
-    const y = G.top + i * G.lane;
-    if (i % 2 === 0) out += `<rect class="lane-bg" x="${G.gutter}" y="${y}" width="${G.W - G.gutter}" height="${G.lane}"/>`;
-    out += `<text class="lane-label" x="${G.W - G.right + 12}" y="${y + G.lane / 2 + 4}">${l.name}</text>`;
+  lanes.forEach((l, i) => {
+    if (i % 2 === 0) out += `<rect class="lane-bg" x="${G.gutter}" y="${l.y}" width="${G.W - G.gutter}" height="${l.h}"/>`;
+    out += `<text class="lane-label" x="${G.W - G.right + 12}" y="${l.y + l.h / 2 + 4}">${l.name}</text>`;
   });
   out += `<text class="lane-label" x="16" y="${G.top - 14}">Outside factors</text>`;
   out += `<g class="axis">`;
@@ -1229,7 +1387,7 @@ function mapSVG() {
     const g = edgeGeom(a, b);
     const d = g.d;
     if (hi) labels += `<text class="edge-label" x="${g.lx}" y="${g.ly}" text-anchor="middle">${e.label}</text>`;
-    out += `<path data-from="${e.from}" data-to="${e.to}" class="edge ${e.loop ? 'loop' : ''} ${hi ? 'hi' : ''} ${dim ? 'dim' : ''}" d="${d}" marker-end="url(#${e.loop ? 'arrL' : 'arr'})"/>`;
+    out += `<path data-from="${e.from}" data-to="${e.to}" class="edge ${e.loop ? 'loop' : ''} ${e.brake ? 'brake' : ''} ${hi ? 'hi' : ''} ${dim ? 'dim' : ''}" d="${d}" marker-end="url(#${e.loop ? 'arrL' : e.brake ? 'arrB' : 'arr'})"/>`;
     out += `<path class="edge-hit" d="${d}" data-edge="${i}"><title>${BY_ID[e.from].label} → ${BY_ID[e.to].label}: ${e.label}</title></path>`;
   });
   for (const [id, p] of Object.entries(pos)) {
@@ -1251,7 +1409,7 @@ function modalHTML() {
   if (state.edge !== null) {
     const e = EDGES[state.edge], a = BY_ID[e.from], b = BY_ID[e.to];
     return `<div class="modal-scene">
-        <div class="scene-bar"><span class="eyebrow">${e.loop ? 'Feedback loop' : 'Cause and effect'}</span></div>
+        <div class="scene-bar"><span class="eyebrow">${e.loop ? 'Feedback loop' : e.brake ? 'Brake: works against the rise' : 'Cause and effect'}</span></div>
         <div class="stage">${scene(b.scene, true)}</div>
         <span class="live">Animated preview · live model in the app</span>
       </div>
@@ -1273,7 +1431,7 @@ function modalHTML() {
   const outs = EDGES.map((e, i) => ({ e, i })).filter(({ e }) => e.from === n.id);
   const row = ({ e }, dir) => {
     const o = BY_ID[dir === 'in' ? e.from : e.to];
-    return `<button class="linkrow" data-go="${o.id}"><span class="arrow">${dir === 'in' ? '←' : '→'}</span><b>${o.label}</b><span>${e.label}${e.loop ? ' · feedback' : ''}</span></button>`;
+    return `<button class="linkrow" data-go="${o.id}"><span class="arrow">${dir === 'in' ? '←' : '→'}</span><b>${o.label}</b><span>${e.label}${e.loop ? ' · feedback' : e.brake ? ' · brake' : ''}</span></button>`;
   };
   const tags = n.factor ? `<span class="tag" style="color:var(--factor)">Outside factor</span>` :
     `<span class="tag lvl">${LEVEL[n.level].name}</span>${n.span ? '<span class="tag t">lifelong</span>' : `<span class="tag t">~${fmtTime(n.t)}</span>`}${n.type === 'outcome' ? '<span class="tag" style="color:var(--outcome)">Outcome</span>' : ''}`;
@@ -1325,6 +1483,7 @@ function renderDisease(sub) {
       <span class="key"><span class="dot" style="background:color-mix(in srgb, var(--outcome) 20%, transparent);border:1.5px solid var(--outcome)"></span>Outcome</span>
       <span class="key"><i></i>Causes</span>
       <span class="key"><i class="loop"></i>Feedback loop</span>
+      <span class="key"><i class="brake"></i>Brake</span>
     </div>
     <div class="workspace">
       <div class="mapwrap">${mapSVG()}</div>
