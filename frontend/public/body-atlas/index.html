@@ -362,7 +362,7 @@ const fmtTime = t => t < MIN ? `${+(t).toFixed(1)} s` : t < HOUR ? `${Math.round
 // Outside factors live in the left gutter (they act throughout life)
 const FACTORS = [
   { id: 'salt', label: 'High-salt diet', text: 'Most salt in a typical diet comes from processed food. The kidneys must excrete it, and some people hold on to more water to do so.', scene: 'kidney' },
-  { id: 'weight', label: 'Excess weight', text: 'When more energy is eaten than used, the surplus is stored as fat. Fat from food, and fat the liver makes from extra sugar, travels in the blood in fat-protein particles; after meals insulin tells fat tissue to store it. An enzyme on capillary walls (lipoprotein lipase) frees fatty acids, and fat cells pack them into one large droplet. In adults the number of fat cells stays fairly stable (about a tenth are replaced each year), so extra fat mostly makes existing cells bigger, up to several times their volume. Big cells outgrow their blood supply: oxygen runs short, some die, and immune cells crowd in. Swollen, inflamed fat then raises blood pressure three ways: leptin drives the sympathetic nerves, fat around the kidneys makes them keep salt, and fat tissue releases angiotensinogen and inflammatory signals.', scene: 'nerve' },
+  { id: 'weight', label: 'Excess weight', text: 'When more energy is eaten than used, the surplus is stored as fat. Fat from food, and fat the liver makes from extra sugar, travels in the blood in fat-protein particles; after meals, insulin makes fat tissue take that fat in and stop releasing the fat it already holds. An enzyme on capillary walls (lipoprotein lipase) frees fatty acids, and fat cells pack them into one large droplet. In adults the number of fat cells stays fairly stable (about a tenth are replaced each year), so extra fat mostly makes existing cells bigger, up to several times their volume. Big cells outgrow their blood supply: oxygen runs short, some die, and immune cells crowd in. Swollen, inflamed fat then raises blood pressure three ways: leptin drives the sympathetic nerves, fat around the kidneys makes them keep salt, and fat tissue releases angiotensinogen and inflammatory signals.', scene: 'nerve' },
   { id: 'inactive', label: 'Physical inactivity', text: 'Regular exercise keeps the inner lining of arteries producing relaxing signals such as nitric oxide.', scene: 'arteriole' },
   { id: 'alcohol', label: 'Alcohol', text: 'Regular heavy drinking raises blood pressure.', scene: 'wave' },
   { id: 'ageing', label: 'Ageing', text: 'Over decades the elastic fibres in large arteries wear out and are replaced by stiffer collagen.', scene: 'aorta' },
@@ -1980,7 +1980,7 @@ Object.assign(NODE_SCENES, {
       ${vesselH(130, 74, 100, 44)}${[[144, 86], [178, 104], [210, 88]].map(([x, y]) => rbcE(x, y)).join('')}
       ${[[160, 92], [196, 82], [222, 106], [150, 108]].map(([x, y]) => lipo(x, y)).join('')}
       ${[[188, 98], [208, 104]].map(([x, y]) => `<path transform="translate(${x} ${y})" d="M0 -3 L2.6 -1.5 L2.6 1.5 L0 3 L-2.6 1.5 L-2.6 -1.5Z" fill="#4c6ef5"/>`).join('')}
-      ${L(130, 132, ['fat particles (yellow)', 'carry the surplus;', 'insulin (blue) says store'])}`;
+      ${L(130, 130, ['fat particles (yellow)', 'carry the surplus;', 'insulin (blue) makes', 'fat cells take it in'])}`;
     const s3 = `${panel(244, 22, 112, 150)}${num(256, 34, 3)}
       ${vesselH(250, 46, 100, 30)}${rbcE(270, 61)}${lipo(300, 60)}${lipo(330, 58)}
       <path d="M262 76 l4 -6 l4 6z M300 76 l4 -6 l4 6z M332 76 l4 -6 l4 6z" fill="#2f4f93"/>
