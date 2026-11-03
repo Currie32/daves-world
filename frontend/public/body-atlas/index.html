@@ -501,8 +501,8 @@ const NODES = [
     healthy: 'Resting rate ~60–80 beats a minute.', disease: 'Faster, stronger beats at rest.',
     inapp: 'Heart rate and contractility from the reflex model.' },
   { id: 'kidney', level: 'organ', t: 2 * DAY, dy: 0, label: 'Kidneys hold salt and water', scene: 'kidney',
-    summary: 'The kidneys normally excrete extra salt by letting pressure push it out. In hypertension they need a higher pressure to excrete the same salt.',
-    healthy: 'Salt balance at normal pressure.', disease: 'Salt balance only at high pressure.',
+    summary: 'The kidneys do not store salt: they decide how much leaves in the urine. When they let out less than you eat, the extra salt stays in the fluid outside cells, in the blood plasma and the fluid between cells, and water follows it. Over time a higher pressure is needed to push the extra salt out.',
+    healthy: 'Salt out in urine matches salt eaten.', disease: 'Less salt out: salt and water build up outside cells.',
     inapp: 'Kidney model: pressure–natriuresis curve.' },
   { id: 'lvh', level: 'organ', t: 6 * YEAR, dy: 0, label: 'Left ventricle thickens', scene: 'heart',
     summary: 'The heart wall thickens to cope with the load. At first this helps; later the thick, stiff wall fills poorly.',
@@ -1444,23 +1444,38 @@ const NODE_SCENES = {
   },
 
   kidney: d => {
-    const u = uid('kn'), k = `${u}k`;
-    const X = p => 270 + (p - 60) * 2.6, Y = s => 250 - s * 1.7;   // pressure 60–140 mmHg vs salt out (% of intake)
-    const curve = shift => Array.from({ length: 41 }, (_, i) => { const p = 60 + i * 2; const s = 100 / (1 + Math.exp(-(p - (95 + shift)) / 5)) * 2; return `${X(p).toFixed(1)},${Y(Math.min(s, 125)).toFixed(1)}`; }).join(' ');
-    const cross = 95 + (d ? 28 : 0);
-    return V(`<defs><radialGradient id="${k}" cx=".35" cy=".3"><stop offset="0" stop-color="#c46a5c"/><stop offset="1" stop-color="#7e2f2a"/></radialGradient></defs>
-      <path d="M120 40 c-70 0 -96 70 -78 132 c18 62 90 76 106 34 c-26 -24 -26 -64 0 -88 c-6 -48 -16 -78 -28 -78z" fill="url(#${k})"/>
-      ${[0, 1, 2, 3].map(i => `<path d="M${92 - i * 4} ${78 + i * 28} l-24 10 l24 10z" fill="#9a4038"/>`).join('')}
-      <path d="M150 120 C176 120 200 118 230 116" stroke="#c0392b" stroke-width="8"/><path d="M150 140 C176 142 200 144 230 146" stroke="#3d5a99" stroke-width="9"/>
-      <path d="M140 170 C150 210 150 240 160 270" stroke="#e8c86a" stroke-width="6" fill="none"/>${T(166, 266, 'urine')}
-      ${T(20, 26, 'kidney (cut open)')}
-      <line x1="${X(60)}" y1="${Y(0)}" x2="${X(140)}" y2="${Y(0)}" stroke="#5d4650"/><line x1="${X(60)}" y1="${Y(0)}" x2="${X(60)}" y2="${Y(125)}" stroke="#5d4650"/>
-      <line x1="${X(60)}" y1="${Y(100)}" x2="${X(140)}" y2="${Y(100)}" stroke="#b7791f" stroke-dasharray="4 3"/>${T(X(140), Y(100) - 5, 'salt eaten', 'end')}
-      ${d ? `<polyline points="${curve(0)}" fill="none" stroke="#7b8794" stroke-dasharray="4 3" stroke-width="1.5"/>` : ''}
-      <polyline points="${curve(d ? 28 : 0)}" fill="none" stroke="${d ? '#c0392b' : '#3d5a99'}" stroke-width="2.6"/>
-      <circle cx="${X(cross)}" cy="${Y(100)}" r="5" fill="${d ? '#c0392b' : '#3d5a99'}"/><path d="M${X(cross)} ${Y(100)} V${Y(0)}" stroke="${d ? '#c0392b' : '#3d5a99'}" stroke-dasharray="3 3"/>
-      ${T(X(cross), Y(0) + 16, `${cross} mmHg`, 'middle')}${T(X(100), Y(0) + 32, 'mean blood pressure →', 'middle')}${T(X(60) - 6, Y(125) - 6, 'salt excreted')}
-      ${CAP(d ? 'the curve shifts right: salt balance needs a higher pressure' : 'salt out matches salt in at a normal pressure')}`, 'Kidney and its pressure–salt curve');
+    // Salt is not stored in the kidney: less leaves in the urine, so it stays in the fluid outside cells (blood plasma and the fluid between cells), and water follows it.
+    const u = uid('kn'), k = `${u}k`, rbc = `${u}r`, cel = `${u}c`, clip = `${u}w`;
+    const na = (x, y, cls = '', delay = 0) => `<g transform="translate(${x} ${y})"><g class="${cls}" style="animation-delay:-${delay}s"><circle r="4.2" fill="#f0b429" stroke="#9a6a10"/></g></g>`;
+    const capH = d ? 46 : 36, capY = 46, gap = d ? 26 : 12;   // a fuller capillary and wider spaces between cells when salt and water are kept
+    let flow = '', plasma = '', cells = '', tissue = '', urine = '';
+    for (let i = 0; i < 8; i++) flow += `<g class="flowL" style="animation-delay:-${(i * .4).toFixed(1)}s"><ellipse cx="170" cy="${capY + capH / 2 + ((i * 7) % 3 - 1) * capH * .22}" rx="9" ry="4" fill="url(#${rbc})"/></g>`;
+    for (let i = 0; i < (d ? 9 : 4); i++) plasma += na(200 + ((i * 53) % 250), capY + 8 + (i % 3) * (capH - 16) / 2);
+    const cw = 58, ch = 44;
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+      const x = 196 + c * (cw + gap) + (r % 2) * (cw + gap) / 2 - (d ? 30 : 0), y = capY + capH + 14 + r * (ch + gap * .7);
+      cells += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="16" fill="url(#${cel})" stroke="#c98a8a"/><circle cx="${x + cw / 2}" cy="${y + ch / 2}" r="7" fill="#7a5a9a"/>`;
+    }
+    for (let i = 0; i < (d ? 16 : 6); i++) tissue += na(200 + ((i * 47) % 250), capY + capH + 10 + ((i * 29) % 150), 'blink', (i * .2).toFixed(1));
+    for (let i = 0; i < (d ? 2 : 6); i++) urine += na(64 + (i % 3) * 10, 232 + Math.floor(i / 3) * 10, 'release', (i * .3).toFixed(1));
+    return V(`<defs><radialGradient id="${k}" cx=".35" cy=".3"><stop offset="0" stop-color="#c46a5c"/><stop offset="1" stop-color="#7e2f2a"/></radialGradient>${RBC(rbc)}
+        <linearGradient id="${cel}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7d2"/><stop offset="1" stop-color="#eebdb6"/></linearGradient>
+        <clipPath id="${clip}"><rect x="186" y="30" width="286" height="238" rx="14"/></clipPath></defs>
+      <path d="M70 40 c-44 0 -60 44 -48 82 c12 38 56 46 66 20 c-16 -14 -16 -40 0 -54 c-4 -28 -10 -48 -18 -48z" fill="url(#${k})"/>
+      ${[0, 1, 2].map(i => `<path d="M${52 - i * 3} ${66 + i * 22} l-16 7 l16 7z" fill="#9a4038"/>`).join('')}
+      <path d="M82 120 C88 160 76 190 76 214" stroke="#e8c86a" stroke-width="5" fill="none"/>
+      <path d="M50 214 h52 v26 a14 14 0 0 1 -14 14 h-24 a14 14 0 0 1 -14 -14z" fill="#fbf0c4" stroke="#c9a56f"/>${urine}
+      ${T(14, 28, 'kidney')}${T(14, 272, d ? 'urine: less salt out' : 'urine: salt out = salt eaten')}
+      ${d ? arrow(110, 100, 180, 100, '#c0392b', 2) + T(112, 92, 'kept') : ''}
+      <rect x="186" y="30" width="286" height="238" rx="14" fill="${d ? '#dde9f5' : '#eef3f8'}"/>
+      <g clip-path="url(#${clip})">
+        <rect x="186" y="${capY}" width="290" height="${capH}" fill="#fbe1dc" stroke="#e7a0a0" stroke-width="3"/>${flow}${plasma}
+        ${cells}${tissue}
+      </g>
+      <rect x="186" y="30" width="286" height="238" rx="14" fill="none" stroke="#9fb3c8"/>
+      ${T(196, 24, 'magnified: any tissue in the body')}
+      ${T(466, capY - 4, 'blood plasma', 'end')}${T(466, 262, d ? 'more fluid between cells (blue)' : 'fluid between cells (blue)', 'end')}
+      ${CAP(d ? 'salt (gold) stays outside cells, in the blood and the fluid around them; water follows it' : 'salt (gold) and water are kept in balance in the fluid outside cells')}`, 'Where kept salt and water go');
   },
 
   heartload: d => {
