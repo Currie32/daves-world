@@ -1838,6 +1838,27 @@ Object.assign(NODE_SCENES, {
       ${CAP('a weakened, high-pressure aorta can bulge or tear')}`, 'Aortic aneurysm and dissection'),
 });
 
+
+// Seeded random numbers, so a drawing looks the same every time.
+const lcg = seed => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+// Voronoi cells of `sites` inside box [x0, y0, x1, y1], by clipping the box with each bisector (fine for a few hundred sites).
+function voronoi(sites, [x0, y0, x1, y1]) {
+  return sites.map(([sx, sy], i) => {
+    let poly = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    sites.forEach(([tx, ty], j) => {
+      if (i === j || Math.abs(tx - sx) > 120 || Math.abs(ty - sy) > 120) return;
+      const mx = (sx + tx) / 2, my = (sy + ty) / 2, nx = tx - sx, ny = ty - sy, side = ([x, y]) => (x - mx) * nx + (y - my) * ny;
+      const out = [];
+      poly.forEach((p, k) => {
+        const q = poly[(k + 1) % poly.length], a = side(p), b = side(q);
+        if (a <= 0) out.push(p);
+        if ((a <= 0) !== (b <= 0)) { const t = a / (a - b); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+      });
+      poly = out;
+    });
+    return poly;
+  });
+}
 // Outside factors: the body, with a magnified view of the first change each one causes.
 function factorScene(px, py, inset, caption, body) {
   const u = uid('fx');
@@ -1856,32 +1877,64 @@ Object.assign(NODE_SCENES, {
       ${Array.from({ length: 12 }, (_, i) => `<g transform="translate(${258 + (i * 37) % 180} 80)"><g class="cross" style="animation-delay:-${(i * .3).toFixed(1)}s"><circle r="4" fill="#f0b429" stroke="#9a6a10"/></g></g>`).join('')}
       ${T(345, 72, 'gut lining absorbs salt (gold)', 'middle')}${T(345, 212, 'into the blood → kidneys', 'middle')}`, 'most salt comes from bread and processed food; the kidneys must excrete it'),
   weight: () => {
-    // Fat tissue, lean vs excess weight, then the three ways swollen fat raises pressure.
-    const u = uid('wt'), fat = `${u}f`, cap = `${u}c`;
-    const tissue = (x0, y0, w, h, r, crowd) => {
-      let out = `<clipPath id="${cap}${x0}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="10"/></clipPath><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="10" fill="#f6e3d6"/><g clip-path="url(#${cap}${x0})">`;
-      const step = r * 2 + 3;
-      for (let j = 0; j * step * .87 < h + r; j++) for (let i = 0; i * step < w + r; i++) {
-        const cx = x0 + i * step + (j % 2) * step / 2, cy = y0 + j * step * .87 + r * .4;
-        out += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${fat})" stroke="#e0b64e" stroke-width="1.2"/><ellipse cx="${cx + r * .62}" cy="${cy - r * .55}" rx="${Math.max(2.2, r * .16)}" ry="${Math.max(1.4, r * .09)}" transform="rotate(-40 ${cx + r * .62} ${cy - r * .55})" fill="#6d4a8a"/>`;
+    // Histology-style fat tissue (as on a stained slide), lean vs excess weight, then the three ways swollen fat raises pressure.
+    const u = uid('wt'), grain = `${u}g`, rbc = `${u}r`, kd = `${u}k`;
+    const tissue = (x0, y0, w, h, spacing, inflamed, seed) => {
+      const rnd = lcg(seed), sites = [];
+      for (let y = y0 - spacing / 2; y < y0 + h + spacing; y += spacing * .86) for (let x = x0 - spacing / 2; x < x0 + w + spacing; x += spacing)
+        sites.push([x + (rnd() - .5) * spacing * .7 + ((Math.round((y - y0) / (spacing * .86)) % 2) * spacing / 2), y + (rnd() - .5) * spacing * .6]);
+      const cells = voronoi(sites, [x0 - 4, y0 - 4, x0 + w + 4, y0 + h + 4]);
+      const id = `${u}c${seed}`;
+      let out = `<clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8"/></clipPath><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8" fill="#e9b3c8"/><g clip-path="url(#${id})">`;
+      const crowns = inflamed ? [Math.floor(cells.length * .35), Math.floor(cells.length * .7)] : [];
+      cells.forEach((poly, i) => {
+        if (poly.length < 3) return;
+        const shrink = poly.map(([x, y]) => { const [cx, cy] = sites[i]; return [cx + (x - cx) * .93, cy + (y - cy) * .93]; });
+        const d = 'M' + shrink.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L') + 'Z';
+        if (crowns.includes(i)) {   // a dying fat cell ringed by immune cells: a "crown"
+          out += `<path d="${d}" fill="#f4e7ef" stroke="#b9628d" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+          shrink.forEach(([x, y], k) => { const [nx, ny] = shrink[(k + 1) % shrink.length]; for (let t = .15; t < 1; t += .3) out += `<circle cx="${(x + (nx - x) * t + (rnd() - .5) * 3).toFixed(1)}" cy="${(y + (ny - y) * t + (rnd() - .5) * 3).toFixed(1)}" r="${(2 + rnd() * 1.2).toFixed(1)}" fill="#4a2370"/>`; });
+          return;
+        }
+        out += `<path d="${d}" fill="#fbf7f2" stroke="#c97a9e" stroke-width="${inflamed ? 1.1 : 1.4}"/>`;
+        // flattened nucleus pushed against the edge by the fat droplet
+        const k = Math.floor(rnd() * shrink.length), [ax, ay] = shrink[k], [bx, by] = shrink[(k + 1) % shrink.length];
+        const mx = (ax + bx) / 2, my = (ay + by) / 2, ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
+        if (rnd() < .55) out += `<ellipse cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" rx="${(spacing * .13).toFixed(1)}" ry="1.6" transform="rotate(${ang.toFixed(0)} ${mx.toFixed(1)} ${my.toFixed(1)})" fill="#5b2a6e"/>`;
+      });
+      // capillaries run in the thin walls between cells; with swollen fat there are fewer of them
+      const nCap = inflamed ? 3 : 9;
+      for (let c = 0; c < nCap; c++) {
+        const poly = cells[Math.floor(rnd() * cells.length)];
+        if (poly.length < 3) continue;
+        const k = Math.floor(rnd() * poly.length), [ax, ay] = poly[k], [bx, by] = poly[(k + 1) % poly.length];
+        out += `<path d="M${ax.toFixed(1)} ${ay.toFixed(1)} L${bx.toFixed(1)} ${by.toFixed(1)}" stroke="#d98a9c" stroke-width="4" stroke-linecap="round"/>`;
+        out += `<ellipse cx="${((ax + bx) / 2).toFixed(1)}" cy="${((ay + by) / 2).toFixed(1)}" rx="3" ry="2" transform="rotate(${(Math.atan2(by - ay, bx - ax) * 180 / Math.PI).toFixed(0)} ${((ax + bx) / 2).toFixed(1)} ${((ay + by) / 2).toFixed(1)})" fill="#b3262b"/>`;
       }
-      // small blood vessels between the cells; fewer when crowded
-      for (let i = 0; i < (crowd ? 1 : 3); i++) out += `<path d="M${x0} ${y0 + 20 + i * 40} C${x0 + w * .3} ${y0 + 10 + i * 40} ${x0 + w * .6} ${y0 + 34 + i * 40} ${x0 + w} ${y0 + 22 + i * 40}" stroke="#d04a50" stroke-width="2.2" fill="none"/>`;
-      if (crowd) for (const [a, b] of [[.3, .45], [.72, .3]]) {   // immune cells ringing a dying fat cell ("crown")
-        const cx = x0 + w * a, cy = y0 + h * b;
-        out += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#efe3c2" stroke="#b8a16a" stroke-dasharray="3 2"/>`;
-        for (let k = 0; k < 8; k++) { const t = k / 8 * 2 * Math.PI; out += `<circle cx="${(cx + (r + 4) * Math.cos(t)).toFixed(1)}" cy="${(cy + (r + 4) * Math.sin(t)).toFixed(1)}" r="5" fill="#c3cbf0" stroke="#5d6bb5"/>`; }
-      }
-      return out + '</g>';
+      return out + `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" filter="url(#${grain})" opacity=".18"/></g><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8" fill="none" stroke="#c9a3b5"/>`;
+    };
+    // fat lobules wrapped around a kidney, as seen in the abdomen
+    const kidneyFat = () => {
+      const rnd = lcg(7), sites = [];
+      for (let i = 0; i < 70; i++) { const t = rnd() * 2 * Math.PI, r = Math.sqrt(rnd()); sites.push([74 + 66 * r * Math.cos(t), 34 + 30 * r * Math.sin(t)]); }
+      const cells = voronoi(sites, [4, 0, 144, 70]);
+      return `<clipPath id="${u}kf"><ellipse cx="74" cy="34" rx="66" ry="31"/></clipPath><g clip-path="url(#${u}kf)"><rect x="0" y="0" width="148" height="70" fill="#e6c25e"/>
+        ${cells.filter(p => p.length > 2).map((poly, i) => `<path d="M${poly.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')}Z" fill="${['#f6dc8c', '#f2d27a', '#f9e4a4', '#eecb6b'][i % 4]}" stroke="#d7ae4c" stroke-width=".8"/>`).join('')}</g>
+        <path d="M84 10 c-26 0 -34 18 -29 34 c5 16 25 20 30 9 c-8 -7 -8 -19 0 -26 c-1 -10 -1 -17 -1 -17z" fill="url(#${kd})"/>
+        <path d="M86 32 C96 32 104 30 114 28" stroke="#b3262b" stroke-width="3"/><path d="M86 38 C96 40 104 42 114 44" stroke="#3d5a99" stroke-width="3.4"/>
+        <path d="M56 26 l6 -2 M54 36 l7 0 M56 46 l6 2" stroke="#e6c25e" stroke-width="3" opacity=".9"/>`;
     };
     const box = (x, title, art, line2) => `<g transform="translate(${x} 188)"><rect width="148" height="88" rx="10" fill="#fff" stroke="#e2d6cf"/>${art}${T(8, 72, title)}${T(8, 84, line2)}</g>`;
-    return V(`<defs><radialGradient id="${fat}" cx=".42" cy=".38"><stop offset="0" stop-color="#fff6cf"/><stop offset=".8" stop-color="#f7dd8a"/><stop offset="1" stop-color="#ecc764"/></radialGradient></defs>
-      ${tissue(12, 32, 128, 128, 12, false)}${tissue(160, 32, 308, 128, 27, true)}
-      ${T(12, 24, 'lean: small fat cells')}${T(160, 24, 'excess weight: fat cells swell several times larger')}
-      ${T(464, 152, 'immune cells (blue) ring dying fat cells', 'end')}
+    return V(`<defs><filter id="${grain}"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .2  0 0 0 0 .45  0 0 0 1.4 -.4"/></filter>
+        ${RBC(rbc)}<radialGradient id="${kd}" cx=".35" cy=".3"><stop offset="0" stop-color="#c8705f"/><stop offset=".7" stop-color="#8f3a30"/><stop offset="1" stop-color="#5e2019"/></radialGradient></defs>
+      ${tissue(12, 32, 128, 128, 20, false, 11)}${tissue(160, 32, 308, 128, 46, true, 5)}
+      ${T(12, 24, 'lean: small fat cells')}${T(160, 24, 'excess weight: fat cells several times larger')}
+      ${T(464, 152, 'immune cells (purple) ring dying fat cells', 'end')}
       ${box(12, 'leptin (green) → brain', `${brainImg(46, 2, 52)}${[0, 1, 2].map(k => `<circle cx="${22 + k * 9}" cy="${40 - k * 6}" r="3.4" fill="#3f9d6b"/>`).join('')}`, '→ sympathetic nerves')}
-      ${box(166, 'fat squeezes the kidney', `<ellipse cx="74" cy="34" rx="46" ry="28" fill="#f7dd8a" stroke="#e0b64e"/><path d="M78 14 c-18 0 -24 14 -20 26 c4 12 18 14 22 6 c-6 -6 -6 -14 0 -20 c-1 -8 -2 -12 -2 -12z" fill="#a8473c"/>`, '→ keeps more salt')}
-      ${box(320, 'signals into the blood', `<rect x="10" y="20" width="128" height="26" rx="13" fill="#f3c9c4"/>${[0, 1, 2, 3, 4].map(k => `<circle cx="${26 + k * 24}" cy="33" r="4" fill="${k % 2 ? '#c0392b' : '#5d6bb5'}"/>`).join('')}`, 'hormones, inflammation')}
+      ${box(166, 'fat squeezes the kidney', kidneyFat(), '→ keeps more salt')}
+      ${box(320, 'signals into the blood', `<rect x="8" y="16" width="132" height="34" rx="17" fill="#f6d4cf" stroke="#d98a8a" stroke-width="2"/>
+          ${[[24, 30], [52, 38], [82, 28], [112, 37]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="5" fill="url(#${rbc})"/>`).join('')}
+          ${[[38, 26], [68, 40], [98, 24], [126, 30]].map(([x, y], k) => k % 2 ? `<circle cx="${x}" cy="${y}" r="3" fill="#5d6bb5"/>` : `<path transform="translate(${x} ${y})" d="M0 -3.5 L3.5 0 L0 3.5 L-3.5 0Z" fill="#3f9d6b"/>`).join('')}`, 'hormones, inflammation')}
       ${CAP('swollen, inflamed fat tissue raises pressure through nerves, kidneys and hormones')}`, 'Excess weight in fat tissue');
   },
   inactive: () => factorScene(...B(180, 320), `<rect x="233" y="40" width="224" height="200" fill="#e9a0a6"/>${Array.from({ length: 9 }, (_, i) => `<path d="M233 ${50 + i * 22} H457" stroke="#c4626a" stroke-width="2"/>`).join('')}
