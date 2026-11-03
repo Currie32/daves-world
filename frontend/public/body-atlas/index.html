@@ -398,17 +398,29 @@ const NODES = [
     healthy: 'Sodium channels switch off when not needed.', disease: 'Channels stay on; salt is kept.',
     inapp: 'Single-gene forms as extreme settings of the same models.' },
   // molecule
+  { id: 'macula', level: 'cell', t: 4 * YEAR, label: 'Salt sensor triggers renin', scene: 'kidney',
+    summary: 'Where each tubule passes its own small artery, a patch of tightly packed cells (the macula densa) checks how much salt is arriving. Too little reads as "blood pressure or salt is low", so neighbouring cells in the artery wall [[renin|release renin]].',
+    healthy: 'Plenty of salt arrives: no alarm.', disease: 'Little salt arrives: renin is released.',
+    inapp: 'Tubuloglomerular feedback in the nephron model.' },
   { id: 'renin', level: 'molecule', t: 5 * MIN, dy: -12, label: 'Renin released', scene: 'molecule',
-    summary: 'Kidney cells release the enzyme renin when they sense low pressure or salt, or when sympathetic nerves signal. Renin starts the chain that makes angiotensin II.',
+    summary: 'Cells in the wall of the small artery entering each kidney filter store renin in granules. They release it when pressure in that artery falls, when [[macula|the salt sensor]] reports little salt, or when [[symp|sympathetic nerves]] signal. In the blood, renin [[angi|makes angiotensin I]].',
     healthy: 'Renin rises only when pressure falls.', disease: 'Inappropriate renin activity keeps the chain running.',
     inapp: 'Simulated renin–angiotensin system: renin, angiotensin I and II levels over minutes to hours.' },
+  { id: 'angi', level: 'molecule', t: 8 * MIN, label: 'Renin makes angiotensin I', scene: 'molecule',
+    summary: 'Angiotensinogen, a long protein made by the liver (and by [[adipokines|fat tissue]]), circulates all the time. Renin cuts off its first ten amino acids: angiotensin I. It does little by itself until [[ace|ACE converts it]].',
+    healthy: 'Made only when renin is released.', disease: 'More renin: more angiotensin I.',
+    inapp: 'Enzyme step in the renin–angiotensin model.' },
   { id: 'ace', level: 'molecule', t: 12 * MIN, label: 'ACE makes angiotensin II', scene: 'molecule',
     summary: 'Renin cuts angiotensinogen into angiotensin I. Angiotensin-converting enzyme (ACE), mostly on the lining of lung blood vessels, trims it to the active angiotensin II.',
     healthy: 'Conversion follows renin.', disease: 'More renin activity means more angiotensin II.',
     inapp: 'Enzyme step in the renin–angiotensin model.' },
   { id: 'adh', level: 'molecule', t: 40 * MIN, label: 'Vasopressin (ADH) and thirst', scene: 'kidney',
-    summary: 'Angiotensin II acts on the brain: it makes you thirsty and releases vasopressin (antidiuretic hormone), which tells the kidneys to keep water.',
+    summary: 'Angiotensin II acts on the brain: it makes you thirsty, and the pituitary gland releases vasopressin (antidiuretic hormone) into the blood, which tells the kidneys to [[water|keep more water]].',
     healthy: 'Water kept matches water lost.', disease: 'More water kept adds to blood volume.',
+    inapp: 'Water balance in the kidney model.' },
+  { id: 'water', level: 'cell', t: HOUR, label: 'Kidneys keep more water', scene: 'kidney',
+    summary: 'Vasopressin makes the cells lining the kidney\'s collecting ducts insert water channels (aquaporins) into their surface. Water moves out of the urine and back into the blood, adding to [[volume|blood volume]].',
+    healthy: 'Water channels inserted only as needed.', disease: 'More channels: more water kept.',
     inapp: 'Water balance in the kidney model.' },
   { id: 'anp', level: 'molecule', t: 2 * HOUR, label: 'Natriuretic peptides (brake)', scene: 'heart',
     summary: 'When the heart\'s chambers are stretched by extra blood, they release natriuretic peptides (ANP, BNP). These make the kidneys excrete salt and relax arteries: a built-in brake.',
@@ -435,7 +447,7 @@ const NODES = [
     healthy: 'Brief rises restore pressure after a fall.', disease: 'Persistently high levels tighten arteries and hold salt.',
     inapp: 'The receptor shown with angiotensin II docking; level set by the renin–angiotensin model.' },
   { id: 'aldo', level: 'molecule', t: 4 * HOUR, dy: -10, label: 'Aldosterone rises', scene: 'kidney',
-    summary: 'Aldosterone tells kidney tubule cells to take back more sodium, and water follows the sodium.',
+    summary: 'Angiotensin II tells the outer layer of the adrenal glands, which sit on top of the kidneys, to release the hormone aldosterone. It travels in the blood to the kidneys, where [[na|tubule cells keep more sodium]].',
     healthy: 'Matches salt intake.', disease: 'Too much sodium is kept.',
     inapp: 'Hormone level from the kidney model.' },
   { id: 'no', level: 'molecule', t: 3 * YEAR, dy: 0, label: 'Less nitric oxide', scene: 'arteriole',
@@ -448,9 +460,13 @@ const NODES = [
     healthy: 'Fat stored after meals is used between them.', disease: 'More is stored than used, day after day.',
     inapp: 'Fat flows in and out from an energy-balance model.' },
   { id: 'ca', level: 'organelle', t: 1, dy: -10, label: 'Calcium rises in smooth muscle', scene: 'smc',
-    summary: 'Calcium entering a smooth muscle cell binds calmodulin, which switches on myosin light-chain kinase so myosin can pull on actin.',
+    summary: 'When a smooth muscle cell is told to contract (by [[angii|angiotensin II]], noradrenaline or stretch), channels in its membrane open and calcium floods in, and its internal store releases more. The calcium [[mlck|switches on the motor]].',
     healthy: 'Calcium rises and falls with demand.', disease: 'Calcium stays higher for longer.',
     inapp: 'Live calcium trace from a smooth muscle cell model.' },
+  { id: 'mlck', level: 'molecule', t: 2, label: 'Calcium switches on the motor', scene: 'smc',
+    summary: 'Calcium binds the protein calmodulin, which switches on an enzyme (myosin light-chain kinase). It adds a phosphate to the heads of myosin, which then grab actin filaments and pull: [[smc|the cell shortens]].',
+    healthy: 'Heads switch on and off with calcium.', disease: 'More heads stay switched on.',
+    inapp: 'Cross-bridge model of smooth muscle.' },
   { id: 'na', level: 'organelle', t: 8 * HOUR, dy: 10, label: 'Tubule cells keep more sodium', scene: 'kidney',
     summary: 'Channels and pumps in kidney tubule cells move sodium from the forming urine back into the blood.',
     healthy: 'Sodium out equals sodium in.', disease: 'More sodium is reabsorbed than the body needs.',
@@ -527,17 +543,25 @@ const NODES = [
     healthy: 'Resting rate ~60–80 beats a minute.', disease: 'Faster, stronger beats at rest.',
     inapp: 'Heart rate and contractility from the reflex model.' },
   { id: 'kidney', level: 'organ', t: 2 * DAY, dy: 0, label: 'Kidneys hold salt and water', scene: 'kidney',
-    summary: 'The kidneys do not store salt: they decide how much leaves in the urine. When they let out less than you eat, the extra salt stays in the fluid outside cells, in the blood plasma and the fluid between cells, and water follows it. Over time a higher pressure is needed to push the extra salt out.',
+    summary: 'The kidneys do not store salt: they decide how much leaves in the urine. When they let out less than you eat, the extra salt stays in the fluid outside cells, in the blood plasma and the fluid between cells, and water follows it. Over time [[setpoint|a higher pressure is needed to push the extra salt out]].',
     healthy: 'Salt out in urine matches salt eaten.', disease: 'Less salt out: salt and water build up outside cells.',
     inapp: 'Kidney model: pressure–natriuresis curve.' },
   { id: 'lvh', level: 'organ', t: 6 * YEAR, dy: 0, label: 'Left ventricle thickens', scene: 'heart',
     summary: 'The heart wall thickens to cope with the load. At first this helps; later the thick, stiff wall fills poorly.',
     healthy: 'Wall ~0.8 cm.', disease: 'Wall up to ~1.5 cm.',
     inapp: 'Heart shape from a growth model; side-by-side with healthy.' },
-  { id: 'compress', level: 'organ', t: 3 * YEAR, label: 'Fat compresses the kidneys', scene: 'kidney', single: true,
-    summary: 'Fat builds up around each kidney and inside it, where its vessels enter, and belly fat raises pressure in the abdomen. The kidney sits in a tight capsule, so pressure inside it rises. This squeezes its thin tubules: fluid flows through them more slowly, so the cells take back more sodium. Less sodium reaches the salt sensor (macula densa), which reads this as too little salt and triggers renin. The kidney then needs a higher pressure to excrete each day\'s salt.',
-    healthy: 'Little fat; tubules open; salt balance at normal pressure.', disease: 'Fat presses in; slow tubular flow; more sodium kept; renin up.',
-    inapp: 'Kidney model with tissue pressure as an input. Evidence mostly from animal studies; in people, kidney fat is linked with higher pressure.' },
+  { id: 'compress', level: 'organ', t: 3 * YEAR, label: 'Fat compresses the kidneys', scene: 'kidney',
+    summary: 'Fat builds up around each kidney and inside it, where its vessels enter, and belly fat raises pressure in the abdomen. The kidney sits in a tight capsule, so the pressure inside it rises and [[tubeflow|its tubules are squeezed]].',
+    healthy: 'A thin layer of fat around the kidney.', disease: 'Thick fat presses on the capsule from outside and inside.',
+    inapp: 'Kidney tissue pressure as a model input. Evidence mostly from animal studies; in people, kidney fat is linked with higher pressure.' },
+  { id: 'tubeflow', level: 'tissue', t: 3.5 * YEAR, label: 'Kidney tubules squeezed', scene: 'kidney',
+    summary: 'Raised pressure inside the kidney squeezes its thin-walled tubules. Fluid moves through them more slowly, so the lining cells have longer to [[na|take back sodium]], and [[macula|less salt reaches the salt sensor]] at the end of the tubule.',
+    healthy: 'Open tubule, fluid flows quickly.', disease: 'Squeezed tubule, slow flow, more sodium taken back.',
+    inapp: 'Tubular flow and reabsorption in the nephron model.' },
+  { id: 'setpoint', level: 'organ', t: 2 * MONTH, label: 'Kidneys need a higher pressure', scene: 'kidney',
+    summary: 'Higher pressure in the kidney\'s arteries makes it excrete more salt and water (pressure natriuresis). This is how the kidneys set long-term blood pressure: pressure settles where salt out equals salt in. When the kidneys keep salt, that balance is only reached at a higher pressure, so [[bp|blood pressure stays high]].',
+    healthy: 'Salt balance at about 95 mmHg (average pressure).', disease: 'Salt balance only at about 120 mmHg.',
+    inapp: 'Kidney model: pressure–natriuresis curve.' },
   { id: 'la', level: 'organ', t: 12 * YEAR, label: 'Left atrium enlarges', scene: 'heart',
     summary: 'A thick, stiff left ventricle fills poorly, so the left atrium above it works harder and stretches.',
     healthy: 'Atrium ~4 cm across.', disease: 'Atrium enlarged and stretched.',
@@ -621,8 +645,10 @@ const EDGES = [
   ['adipokines', 'angii', 'more angiotensinogen to make it from'],
   ['adipokines', 'immune', 'inflammatory signals'],
   ['weight', 'compress', 'fat builds around and inside the kidneys'],
-  ['compress', 'kidney', 'slow tubular flow: more sodium kept'],
-  ['compress', 'renin', 'salt sensor reads low salt'],
+  ['compress', 'tubeflow', 'pressure inside the kidney rises'],
+  ['tubeflow', 'na', 'slow flow: more sodium taken back'],
+  ['tubeflow', 'macula', 'less salt reaches the sensor'],
+  ['macula', 'renin', 'sensor cells signal'],
   ['inactive', 'endo', 'lining makes fewer relaxing signals'],
   ['alcohol', 'bp', 'raises pressure'],
   ['ageing', 'aortawall', 'elastin wears, collagen builds'],
@@ -641,10 +667,12 @@ const EDGES = [
   ['pregnancy', 'endo', 'placental factors damage the lining'],
   ['symp', 'renin', 'nerves trigger renin release'],
   ['symp', 'smc', 'nerves tighten arteries'],
-  ['renin', 'ace', 'renin makes angiotensin I'],
+  ['renin', 'angi', 'cuts angiotensinogen'],
+  ['angi', 'ace', 'angiotensin I'],
   ['ace', 'angii', 'ACE converts it to angiotensin II'],
   ['angii', 'adh', 'thirst and vasopressin'],
-  ['adh', 'volume', 'water kept'],
+  ['adh', 'water', 'water channels inserted'],
+  ['water', 'volume', 'water kept'],
   ['angii', 'symp', 'boosts nerve activity', true],
   ['angii', 'ros', 'switches on radical-making enzymes'],
   ['ros', 'no', 'free radicals destroy nitric oxide'],
@@ -666,8 +694,11 @@ const EDGES = [
   ['aldo', 'na', 'more sodium channels and pumps'],
   ['na', 'kidney', 'sodium and water kept'],
   ['kidney', 'volume', 'extra salt and water'],
+  ['kidney', 'setpoint', 'salt balance needs higher pressure'],
+  ['setpoint', 'bp', 'pressure settles higher'],
   ['volume', 'bp', 'heart fills and pumps more'],
-  ['ca', 'smc', 'calmodulin switches myosin on'],
+  ['ca', 'mlck', 'calcium binds calmodulin'],
+  ['mlck', 'smc', 'myosin heads pull'],
   ['smc', 'narrow', 'the ring squeezes smaller'],
   ['endo', 'no', 'less nitric oxide made'],
   ['no', 'narrow', 'less relaxing signal'],
@@ -2031,6 +2062,215 @@ Object.assign(NODE_SCENES, {
       ${CAP('')}`, 'Fat releasing hormones and inflammatory signals');
   },
 });
+
+// ── kidney and muscle pieces for the split chains
+const KID_DEFS = u => `<radialGradient id="${u}k" cx=".35" cy=".3"><stop offset="0" stop-color="#c8705f"/><stop offset=".7" stop-color="#8f3a30"/><stop offset="1" stop-color="#5e2019"/></radialGradient>
+  <radialGradient id="${u}n" cx=".4" cy=".35"><stop offset="0" stop-color="#9a7cc0"/><stop offset="1" stop-color="#5b3a78"/></radialGradient>
+  <linearGradient id="${u}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d6c8"/><stop offset="1" stop-color="#e7b3a2"/></linearGradient>${RBC(`${u}r`)}`;
+// a kidney cut open, centred on (cx, cy), about 130 × 176 at scale 1
+const bigKidney = (u, cx, cy, sc = 1) => `<g transform="translate(${cx} ${cy}) scale(${4 * sc}) translate(-70 -32)">
+  <path d="M84 10 c-26 0 -34 18 -29 34 c5 16 25 20 30 9 c-8 -7 -8 -19 0 -26 c-1 -10 -1 -17 -1 -17z" fill="url(#${u}k)" stroke="#f4e9e6" stroke-width=".6"/>
+  <path d="M80 14 c-20 0 -26 15 -22 29 c4 13 20 16 24 7" fill="none" stroke="#b0564a" stroke-width="1.6" opacity=".7"/>
+  ${[0, 1, 2, 3].map(i => `<path d="M${69 - i * .6} ${20 + i * 7} l-7 2.6 l7 2.6z" fill="#6e2a24"/>`).join('')}
+  <path d="M84 30 C90 30 94 29 100 28" stroke="#b3262b" stroke-width="2"/><path d="M84 34 C90 35 94 36 100 37" stroke="#3d5a99" stroke-width="2.2"/>
+  <path d="M80 40 C84 48 86 54 88 60" stroke="#e8c86a" stroke-width="1.6" fill="none"/></g>`;
+const fatLobules = (cx, cy, rx, ry, n, seed) => {
+  const rnd = lcg(seed), sites = [];
+  for (let i = 0; i < n; i++) { const t = rnd() * 2 * Math.PI, r = Math.sqrt(rnd()); sites.push([cx + rx * r * Math.cos(t), cy + ry * r * Math.sin(t)]); }
+  return voronoi(sites, [cx - rx, cy - ry, cx + rx, cy + ry]).filter(p => p.length > 2).map((poly, i) => `<path d="M${poly.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')}Z" fill="${['#f6dc8c', '#f2d27a', '#f9e4a4', '#eecb6b'][i % 4]}" stroke="#d7ae4c" stroke-width=".8"/>`).join('');
+};
+// a kidney filter: capillary loops in a cup, with its small artery coming in
+const glomerulus = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f6efcf" stroke="#c9a56f" stroke-width="3"/>
+  ${Array.from({ length: 7 }, (_, i) => { const t = i / 7 * 2 * Math.PI; return `<circle cx="${(cx + r * .42 * Math.cos(t)).toFixed(1)}" cy="${(cy + r * .42 * Math.sin(t)).toFixed(1)}" r="${(r * .3).toFixed(1)}" fill="#e9787c" stroke="#a3303a" stroke-width="2"/>`; }).join('')}`;
+const naDot = (x, y, cls = '', delay = 0, dur = '') => `<g transform="translate(${x} ${y})"><g class="${cls}" style="animation-delay:-${delay}s;${dur ? ` animation-duration:${dur}` : ''}"><circle r="4.6" fill="#f0b429" stroke="#9a6a10"/></g></g>`;
+
+Object.assign(NODE_SCENES, {
+  // 1. Fat presses on the kidney.
+  compress: d => {
+    const u = uid('cq');
+    return V(`<defs>${KID_DEFS(u)}<clipPath id="${u}c"><ellipse cx="220" cy="150" rx="${d ? 190 : 118}" ry="${d ? 126 : 104}"/></clipPath></defs>
+      <g clip-path="url(#${u}c)"><rect x="0" y="0" width="480" height="300" fill="#e6c25e"/>${fatLobules(220, 150, d ? 190 : 118, d ? 126 : 104, d ? 150 : 60, 21)}</g>
+      ${bigKidney(u, 220, 150)}
+      ${d ? `<path d="M262 132 q16 18 0 38" fill="#f2d27a" stroke="#d7ae4c" stroke-width="1.4"/>${[[40, 150, 128, 150], [220, 20, 220, 58], [220, 282, 220, 244], [400, 150, 300, 150]].map(([a, b, c, e]) => arrow(a, b, c, e, '#c0392b', 3)).join('')}` : ''}
+      ${T(420, 40, 'kidney in its tight capsule', 'end')}${T(420, 58, d ? 'thick fat around and inside it' : 'a thin layer of fat', 'end')}
+      ${goLink('tubeflow', 470, 262, 'inside: tubules squeezed', 'end')}
+      ${CAP(d ? 'fat presses on the kidney from outside, and fills the space where its vessels enter' : 'each kidney sits in a little fat, inside a tight capsule')}`, 'Fat around the kidney');
+  },
+
+  // 2. A tubule, open or squeezed.
+  tubeflow: d => {
+    const u = uid('tf'), h = d ? 34 : 70, cy = 130;
+    let cells = '', flow = '', out = '';
+    for (let i = 0; i < 8; i++) {
+      const x = 20 + i * 56;
+      cells += `<rect x="${x}" y="${cy - h / 2 - 40}" width="52" height="40" rx="8" fill="url(#${u}e)" stroke="#b77b6a"/><circle cx="${x + 26}" cy="${cy - h / 2 - 20}" r="8" fill="url(#${u}n)"/>
+        <rect x="${x}" y="${cy + h / 2}" width="52" height="40" rx="8" fill="url(#${u}e)" stroke="#b77b6a"/><circle cx="${x + 26}" cy="${cy + h / 2 + 20}" r="8" fill="url(#${u}n)"/>`;
+    }
+    for (let i = 0; i < 8; i++) flow += naDot(-10, cy + ((i % 3) - 1) * h * .25, 'flowL', (i * (d ? .75 : .4)).toFixed(2), d ? '6s' : '2.4s');
+    for (let i = 0; i < (d ? 6 : 2); i++) out += arrow(60 + i * 64, cy + h / 2 + 44, 60 + i * 64, 236, '#d99a2b', 2.4);
+    return V(`<defs>${KID_DEFS(u)}<clipPath id="${u}c"><rect x="20" y="${cy - h / 2}" width="448" height="${h}"/></clipPath></defs>
+      <rect x="20" y="${cy - h / 2}" width="448" height="${h}" fill="#f6efcf"/><g clip-path="url(#${u}c)"><g transform="translate(20 0)">${flow}</g></g>${cells}
+      <rect x="20" y="240" width="448" height="22" rx="11" fill="#f3c9c4" stroke="#e7a0a0"/>
+      ${d ? [60, 180, 300, 420].map(x => arrow(x, 30, x, cy - h / 2 - 44, '#c0392b', 2.4)).join('') : ''}
+      ${T(24, 20, d ? 'squeezed from outside: fluid creeps along' : 'open tubule: fluid flows quickly')}${T(470, 276, 'blood capillary', 'end')}
+      ${goLink(d ? 'macula' : 'na', 24, 280, d ? 'less salt reaches the sensor' : 'tubule cells take back sodium')}
+      ${CAP(d ? 'slower flow gives the cells longer to take back sodium (gold arrows)' : 'the lining cells take back some sodium as fluid passes')}`, 'A kidney tubule');
+  },
+
+  // 3. The salt sensor next to its filter.
+  macula: d => {
+    const u = uid('md');
+    let salt = '', ren = '';
+    for (let i = 0; i < (d ? 1 : 6); i++) salt += naDot(70 + i * 22, 214);
+    for (let i = 0; i < (d ? 7 : 0); i++) ren += `<g transform="translate(${236 + (i % 4) * 12} ${96 + Math.floor(i / 4) * 12})"><g class="release" style="animation-delay:-${(i * .25).toFixed(2)}s"><path d="M0 0 L7 -4.5 A8 8 0 1 0 7 4.5Z" fill="#3f9d6b"/></g></g>`;
+    return V(`<defs>${KID_DEFS(u)}</defs>
+      ${glomerulus(370, 150, 86)}
+      <path d="M150 20 C210 40 250 70 300 110" stroke="#c4626a" stroke-width="30" fill="none" stroke-linecap="round"/>
+      ${[0, 1, 2, 3].map(k => `<g transform="translate(${196 + k * 26} ${52 + k * 17})"><circle r="9" fill="url(#${u}e)" stroke="#b77b6a"/>${[0, 1, 2].map(j => `<circle cx="${-4 + j * 4}" cy="${(j % 2) * 3 - 1}" r="1.8" fill="#7a4fb3"/>`).join('')}</g>`).join('')}
+      <path d="M20 214 H240 C270 214 280 200 284 180" stroke="#f0c4b4" stroke-width="40" fill="none"/><path d="M20 214 H240 C270 214 280 200 284 180" stroke="#f6efcf" stroke-width="26" fill="none"/>
+      ${Array.from({ length: 9 }, (_, k) => `<ellipse cx="${190 + k * 7}" cy="190" rx="2.6" ry="6" fill="#5b2a6e"/>`).join('')}
+      ${salt}${ren}
+      ${T(20, 250, 'end of the tubule')}${T(150, 172, 'salt sensor (macula densa)')}${T(110, 30, 'small artery into the filter')}${T(410, 262, 'filter', 'middle')}
+      ${d ? goLink('renin', 470, 24, 'renin released', 'end') : ''}
+      ${CAP(d ? 'little salt arrives: wall cells release renin (green)' : 'plenty of salt arrives: no alarm')}`, 'The kidney\'s salt sensor');
+  },
+
+  // 4. The pressure the kidneys need to excrete a day's salt.
+  setpoint: d => {
+    const u = uid('sp');
+    const X = q => 230 + (q - 60) * 2.9, Y = v => 250 - v * 1.4;
+    const curve = shift => Array.from({ length: 41 }, (_, i) => { const q = 60 + i * 2, v = 100 / (1 + Math.exp(-(q - (95 + shift)) / 5)) * 2; return `${X(q).toFixed(1)},${Y(Math.min(v, 150)).toFixed(1)}`; }).join(' ');
+    const cross = d ? 120 : 95, col = d ? '#c0392b' : '#3d5a99';
+    return V(`<defs>${KID_DEFS(u)}</defs>${bigKidney(u, 100, 140, .8)}
+      <path d="M120 200 C126 230 126 250 128 270" stroke="#e8c86a" stroke-width="6" fill="none"/>${T(136, 270, 'salt out in urine')}
+      <line x1="${X(60)}" y1="${Y(0)}" x2="${X(140)}" y2="${Y(0)}" stroke="#5d4650"/><line x1="${X(60)}" y1="${Y(0)}" x2="${X(60)}" y2="${Y(150)}" stroke="#5d4650"/>
+      <line x1="${X(60)}" y1="${Y(100)}" x2="${X(140)}" y2="${Y(100)}" stroke="#b7791f" stroke-dasharray="5 4"/>${T(X(140), Y(100) - 6, 'salt eaten', 'end')}
+      ${d ? `<polyline points="${curve(0)}" fill="none" stroke="#7b8794" stroke-dasharray="4 3" stroke-width="1.6"/>` : ''}
+      <polyline points="${curve(d ? 25 : 0)}" fill="none" stroke="${col}" stroke-width="3"/>
+      <circle cx="${X(cross)}" cy="${Y(100)}" r="6" fill="${col}"/><path d="M${X(cross)} ${Y(100)} V${Y(0)}" stroke="${col}" stroke-dasharray="3 3"/>
+      ${T(X(cross), Y(0) + 16, `${cross} mmHg`, 'middle')}${T(X(100), Y(0) + 32, 'average blood pressure →', 'middle')}${T(X(60) + 6, Y(150) + 4, 'salt excreted')}
+      ${goLink('bp', 470, 20, 'blood pressure stays high', 'end')}
+      ${CAP(d ? 'the curve has shifted: salt out only matches salt in at a higher pressure' : 'pressure settles where salt out equals salt in')}`, 'The pressure the kidneys need');
+  },
+
+  // Calcium floods one smooth muscle cell.
+  ca: d => {
+    const u = uid('cc'), L = 200, W = 56;
+    const body = `M${240 - L} 150 C${240 - L * .5} ${150 - W} ${240 + L * .5} ${150 - W} ${240 + L} 150 C${240 + L * .5} ${150 + W} ${240 - L * .5} ${150 + W} ${240 - L} 150 Z`;
+    let ca = '';
+    for (let i = 0; i < (d ? 30 : 10); i++) ca += `<circle cx="${90 + ((i * 53) % 300)}" cy="${128 + ((i * 17) % 44)}" r="4" fill="#f0b429" class="blink" style="animation-delay:-${((i * .21) % 1.4).toFixed(2)}s"/>`;
+    return V(`<defs><linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2bcbc"/><stop offset=".5" stop-color="#e59a9c"/><stop offset="1" stop-color="#c9727a"/></linearGradient>${NUC(`${u}n`)}<clipPath id="${u}c"><path d="${body}"/></clipPath></defs>
+      <path d="${body}" fill="url(#${u}g)" stroke="#a64d55" stroke-width="2"/>
+      <g clip-path="url(#${u}c)">${Array.from({ length: 24 }, (_, i) => `<path d="M${50 + i * 17} 94 l30 112 M${80 + i * 17} 94 l-30 112" stroke="#a9545c" stroke-width=".8" opacity=".35"/>`).join('')}</g>
+      <ellipse cx="240" cy="150" rx="60" ry="13" fill="url(#${u}n)"/>
+      <path d="M150 116 C130 106 120 124 134 134 C150 142 166 128 150 116Z" fill="#e7c3ef" stroke="#a374b0"/>
+      ${[160, 300].map(x => `<rect x="${x}" y="${150 - W * .78 - 8}" width="18" height="14" rx="3" fill="#d99a2b" stroke="#8a5a12"/>`).join('')}
+      ${[160, 300].map(x => arrow(x + 9, 48, x + 9, 150 - W * .78 - 10, '#d99a2b', 2)).join('')}
+      ${ca}
+      ${T(150, 40, 'channels open: calcium (gold) floods in')}${T(70, 100, 'internal store')}${T(240, 182, 'nucleus', 'middle')}
+      ${goLink('mlck', 470, 262, 'calcium switches on the motor', 'end')}
+      ${CAP(d ? 'calcium stays high, so the cell stays contracted' : 'calcium rises with each signal, then is pumped away')}`, 'Calcium flooding a smooth muscle cell');
+  },
+
+  // The motor: calmodulin–calcium → enzyme → myosin heads pull on actin.
+  mlck: d => {
+    const u = uid('ml');
+    let heads = '';
+    for (let i = 0; i < 12; i++) {
+      const on = d ? i % 6 !== 5 : i % 3 === 0, x = 110 + i * 22, up = i % 2 === 0;
+      heads += `<g transform="translate(${x} ${up ? 136 : 164})"><path d="M0 0 q${on ? 10 : 4} ${up ? -18 : 18} ${on ? 16 : 2} ${up ? -22 : 22}" stroke="#a64d55" stroke-width="6" stroke-linecap="round" fill="none"/>${on ? `<circle cx="${on ? 6 : 2}" cy="${up ? -8 : 8}" r="4.4" fill="#4c6ef5"/><text x="${on ? 6 : 2}" y="${up ? -5.5 : 10.5}" text-anchor="middle" font-size="6" fill="#fff">P</text>` : ''}</g>`;
+    }
+    return V(`<defs><radialGradient id="${u}c" cx=".35" cy=".3"><stop offset="0" stop-color="#9fd7b4"/><stop offset="1" stop-color="#3f9d6b"/></radialGradient></defs>
+      <rect x="0" y="0" width="480" height="300" fill="#f8e2e2"/>
+      <path d="M20 108 H460 M20 192 H460" stroke="#3d5a99" stroke-width="7"/>
+      <rect x="100" y="140" width="280" height="20" rx="10" fill="#a64d55"/>${heads}
+      <g transform="translate(80 50)"><ellipse cx="-16" cy="0" rx="15" ry="11" fill="url(#${u}c)"/><ellipse cx="16" cy="0" rx="15" ry="11" fill="url(#${u}c)"/>${[-22, -9, 9, 22].map(dx => `<circle cx="${dx}" cy="-12" r="3.8" fill="#f0b429" stroke="#9a6a10"/>`).join('')}</g>
+      ${arrow(112, 50, 160, 50)}<ellipse cx="200" cy="50" rx="36" ry="18" fill="#7d9be0" stroke="#2f4f93"/>${arrow(238, 52, 262, 82, '#2f4f93')}
+      ${T(40, 22, 'calmodulin + calcium')}${T(200, 22, 'enzyme (MLCK)', 'middle')}${T(270, 82, 'adds phosphate (P) to myosin heads')}
+      ${T(470, 104, 'actin', 'end')}${T(470, 214, 'actin', 'end')}${T(240, 238, 'myosin', 'middle')}
+      ${goLink('smc', 470, 268, 'the cell shortens', 'end')}
+      ${CAP(d ? 'most heads switched on: the filaments are pulled together hard' : 'switched-on heads (blue P) grab actin and pull')}`, 'Myosin switched on by calcium');
+  },
+
+  // Renin released into the blood from the wall of the kidney filter's artery.
+  renin: d => {
+    const u = uid('rr');
+    let ren = '', flow = '';
+    for (let i = 0; i < (d ? 9 : 2); i++) ren += `<g transform="translate(${120 + i * 26} 118)"><g class="release" style="animation-delay:-${(i * .22).toFixed(2)}s"><path d="M0 0 L8 -5 A9 9 0 1 0 8 5Z" fill="#3f9d6b"/></g></g>`;
+    for (let i = 0; i < 6; i++) flow += `<g class="flowL" style="animation-delay:-${(i * .5).toFixed(1)}s"><ellipse cx="20" cy="${150 + (i % 3 - 1) * 8}" rx="9" ry="4" fill="url(#${u}r)"/></g>`;
+    return V(`<defs>${KID_DEFS(u)}<clipPath id="${u}c"><rect x="20" y="130" width="330" height="40"/></clipPath></defs>
+      ${glomerulus(400, 150, 70)}
+      <rect x="20" y="70" width="330" height="60" fill="#e3a2a2"/><rect x="20" y="170" width="330" height="40" fill="#e3a2a2"/>
+      ${Array.from({ length: 6 }, (_, k) => `<g transform="translate(${60 + k * 50} 96)"><rect x="-20" y="-22" width="40" height="44" rx="10" fill="url(#${u}e)" stroke="#b77b6a"/>${Array.from({ length: d ? 3 : 7 }, (_, j) => `<circle cx="${-10 + (j % 3) * 10}" cy="${-12 + Math.floor(j / 3) * 10}" r="3.4" fill="#7a4fb3"/>`).join('')}<circle cx="8" cy="12" r="5" fill="url(#${u}n)"/></g>`).join('')}
+      <rect x="20" y="130" width="330" height="40" fill="#fbe1dc"/><g clip-path="url(#${u}c)">${flow}</g>${ren}
+      ${T(20, 60, 'wall cells of the small artery into a kidney filter store renin (purple granules)')}${T(400, 240, 'filter', 'middle')}${T(20, 230, 'blood flowing to the filter')}
+      ${goLink('angi', 470, 272, 'renin makes angiotensin I', 'end')}
+      ${CAP(d ? 'granules empty: much more renin (green) enters the blood' : 'a little renin is released when pressure or salt dips')}`, 'Renin release');
+  },
+
+  // Renin cuts angiotensinogen into angiotensin I.
+  angi: d => V(`${Array.from({ length: d ? 2 : 1 }, (_, k) => `<g transform="translate(40 ${90 + k * 60})">${bead(14, 0, 0, ['#9aa7c7', '#b4bfd9'], 10)}${bead(10, 0, 0, ['#c0392b', '#d35445'], 10)}</g>`).join('')}
+      <g transform="translate(150 ${d ? 110 : 80})"><path d="M0 0 L12 -8 A14 14 0 1 0 12 8Z" fill="#3f9d6b"/></g>
+      <path d="M134 58 v${d ? 120 : 60}" stroke="#3f9d6b" stroke-width="2" stroke-dasharray="4 3"/>
+      ${Array.from({ length: d ? 3 : 1 }, (_, k) => `<g transform="translate(${250 + k * 4} ${200 + k * 22})">${bead(10, 0, 0, ['#c0392b', '#d35445'], 10)}</g>`).join('')}
+      ${arrow(170, 150, 240, 196)}
+      ${T(40, 40, 'angiotensinogen, from the liver (red: the first 10 amino acids)')}${T(170, 84, 'renin (green) cuts here')}${T(250, 186, 'angiotensin I (10 amino acids)')}
+      ${goLink('ace', 470, 272, 'ACE makes angiotensin II', 'end')}
+      ${CAP(d ? 'more renin: more angiotensin I' : 'renin cuts off the first ten amino acids')}`, 'Renin making angiotensin I'),
+
+  // The adrenal gland releases aldosterone into the blood.
+  aldo: d => {
+    const u = uid('ag');
+    let h = '';
+    for (let i = 0; i < (d ? 10 : 3); i++) h += `<g transform="translate(${300 + (i % 5) * 30} ${130 + Math.floor(i / 5) * 22})"><g class="flowL" style="animation-delay:-${(i * .3).toFixed(1)}s; animation-duration:5s"><path d="M0 -6 L5.2 -3 L5.2 3 L0 6 L-5.2 3 L-5.2 -3Z" fill="#f08c2e" stroke="#9a4f0f"/></g></g>`;
+    return V(`<defs>${KID_DEFS(u)}<clipPath id="${u}c"><rect x="280" y="110" width="190" height="60" rx="30"/></clipPath></defs>
+      ${bigKidney(u, 140, 190, .62)}
+      <path d="M76 86 C90 30 190 24 206 84 C190 100 96 104 76 86Z" fill="#e8b04a" stroke="#a06d10" stroke-width="1.6"/>
+      <path d="M90 84 C104 46 180 42 194 82" fill="none" stroke="#c98a24" stroke-width="7" opacity=".6"/>
+      <rect x="280" y="110" width="190" height="60" rx="30" fill="#f3c9c4" stroke="#e7a0a0"/><g clip-path="url(#${u}c)">${h}</g>
+      ${arrow(206, 84, 286, 128, '#f08c2e', 2.4)}
+      ${T(40, 24, 'adrenal gland, on top of the kidney')}${T(40, 40, 'its outer layer (darker) makes aldosterone')}${T(290, 100, 'aldosterone (orange) in the blood')}
+      ${goLink('na', 470, 272, 'tubule cells keep more sodium', 'end')}
+      ${CAP(d ? 'angiotensin II drives much more aldosterone' : 'aldosterone is released when angiotensin II rises')}`, 'Aldosterone from the adrenal gland');
+  },
+
+  // The pituitary releases vasopressin; thirst rises.
+  adh: d => {
+    let v = '';
+    for (let i = 0; i < (d ? 9 : 3); i++) v += `<g transform="translate(${300 + (i % 5) * 30} ${200 + Math.floor(i / 5) * 20})"><circle r="4" fill="#7a4fb3"/></g>`;
+    return V(`${brainImg(40, 0, 220)}<circle cx="${40 + 214 * .55}" cy="${271 * .55 - 10}" r="12" fill="none" stroke="#3f9d6b" stroke-width="2.4"/>
+      <circle cx="${40 + 196 * .55}" cy="${271 * .55 + 22}" r="9" fill="#d98aa0" stroke="#a3586e"/>
+      <rect x="280" y="180" width="190" height="56" rx="28" fill="#f3c9c4" stroke="#e7a0a0"/>${v}
+      ${arrow(160, 186, 286, 206, '#7a4fb3', 2)}
+      ${T(170, 132, 'thirst centre (ring)')}${T(150, 220, 'pituitary gland')}${T(290, 172, 'vasopressin (purple) in the blood')}
+      ${goLink('water', 470, 272, 'kidneys keep more water', 'end')}
+      ${CAP(d ? 'angiotensin II: more thirst and more vasopressin' : 'thirst and vasopressin rise when the body is short of water')}`, 'Vasopressin from the pituitary');
+  },
+
+  // Collecting duct cells insert water channels.
+  water: d => {
+    const u = uid('wa');
+    let cells = '', drops = '';
+    for (let i = 0; i < 5; i++) { const x = 30 + i * 86; cells += `<rect x="${x}" y="100" width="82" height="100" rx="10" fill="url(#${u}e)" stroke="#b77b6a"/><circle cx="${x + 41}" cy="165" r="13" fill="url(#${u}n)"/>${Array.from({ length: d ? 4 : 1 }, (_, j) => `<rect x="${x + 10 + j * 18}" y="93" width="9" height="16" rx="3" fill="#6aa5d8" stroke="#2f6aa0"/>`).join('')}`; }
+    for (let i = 0; i < (d ? 12 : 3); i++) drops += `<g transform="translate(${50 + ((i * 47) % 400)} 70)"><g class="cross slow" style="animation-delay:-${((i * .6) % 3.4).toFixed(1)}s"><path d="M0 -6 C4 -1 5 2 5 4 A5 5 0 0 1 -5 4 C-5 2 -4 -1 0 -6Z" fill="#6aa5d8"/></g></g>`;
+    return V(`<defs>${KID_DEFS(u)}</defs><rect x="20" y="40" width="440" height="56" fill="#f6efcf"/>${cells}<rect x="20" y="206" width="440" height="40" rx="18" fill="#f3c9c4"/>${drops}
+      ${T(24, 34, 'urine in a collecting duct')}${T(24, 262, 'blood')}${T(470, 34, 'water channels (blue)', 'end')}
+      ${goLink('volume', 470, 280, 'blood volume rises', 'end')}
+      ${CAP(d ? 'more water channels: more water returns to the blood' : 'a few water channels: water kept as needed')}`, 'Water channels in the kidney');
+  },
+
+  // Stretched heart chambers release natriuretic peptides.
+  anp: d => {
+    let pep = '';
+    for (let i = 0; i < (d ? 12 : 4); i++) pep += `<g transform="translate(${190 + (i % 4) * 8} ${78 + (i % 2) * 8})"><g class="flowL" style="animation-delay:-${(i * .27).toFixed(2)}s; animation-duration:3.4s"><circle r="4.4" fill="#3f9d6b"/></g></g>`;
+    return V(`${chambers({ la: d ? 46 : 32, wall: 12, stretch: d })}
+      <rect x="180" y="66" width="290" height="28" rx="14" fill="#f3c9c4" opacity=".75"/><g>${pep}</g>
+      ${T(300, 56, 'natriuretic peptides (green) in the blood')}${T(300, 130, d ? 'atria stretched by extra blood' : 'atria gently filled')}
+      ${goLink('kidney', 470, 272, 'kidneys excrete more salt', 'end')}
+      ${CAP(d ? 'more stretch, more peptides, but too weak to undo the rise' : 'the heart\'s own brake on pressure')}`, 'Natriuretic peptides from the heart');
+  },
+});
+
 // Outside factors: the body, with a magnified view of the first change each one causes.
 function factorScene(px, py, inset, caption, body) {
   const u = uid('fx');
@@ -2048,48 +2288,6 @@ Object.assign(NODE_SCENES, {
       <rect x="233" y="170" width="224" height="40" fill="#f3c9c4"/>
       ${Array.from({ length: 12 }, (_, i) => `<g transform="translate(${258 + (i * 37) % 180} 80)"><g class="cross" style="animation-delay:-${(i * .3).toFixed(1)}s"><circle r="4" fill="#f0b429" stroke="#9a6a10"/></g></g>`).join('')}
       ${T(345, 72, 'gut lining absorbs salt (gold)', 'middle')}${T(345, 212, 'into the blood → kidneys', 'middle')}`, 'most salt comes from bread and processed food; the kidneys must excrete it'),
-  compress: d => {
-    // Four steps: fat presses on the kidney → tubules squeezed, slow flow → salt sensor reads low salt → higher pressure needed.
-    const u = uid('cp'), kd = `${u}k`, rbc = `${u}r`;
-    const panel = (x, y, n, title, art) => `<g transform="translate(${x} ${y})"><rect width="230" height="128" rx="10" fill="#fff" stroke="#e2d6cf"/>
-      <circle cx="16" cy="16" r="10" fill="${d ? '#c0392b' : '#3d5a99'}"/><text x="16" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${n}</text>${T(32, 20, title)}${art}</g>`;
-    const rnd = lcg(21), sites = [];
-    for (let i = 0; i < (d ? 90 : 40); i++) { const t = rnd() * 2 * Math.PI, r = .72 + rnd() * .28; sites.push([110 + 96 * r * Math.cos(t), 74 + 50 * r * Math.sin(t)]); }
-    const fat = voronoi(sites, [0, 22, 230, 128]).filter(p => p.length > 2).map((poly, i) => `<path d="M${poly.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')}Z" fill="${['#f6dc8c', '#f2d27a', '#f9e4a4', '#eecb6b'][i % 4]}" stroke="#d7ae4c" stroke-width=".8"/>`).join('');
-    const fatR = d ? 1 : .8;
-    const p1 = `<clipPath id="${u}f"><ellipse cx="110" cy="74" rx="${96 * fatR}" ry="${50 * fatR}"/></clipPath>
-      <g clip-path="url(#${u}f)"><rect x="0" y="22" width="230" height="106" fill="#e6c25e"/>${fat}</g>
-      <path d="M118 36 c-38 0 -48 26 -42 50 c6 24 36 28 44 13 c-11 -10 -11 -28 0 -38 c-1 -14 -2 -25 -2 -25z" fill="url(#${kd})" stroke="#f4e9e6" stroke-width="2.4"/>
-      ${d ? `<path d="M124 62 q10 10 0 24" fill="#f2d27a" stroke="#d7ae4c"/>${[[60, 74, 76, 74], [110, 30, 112, 40], [110, 118, 112, 106], [170, 74, 150, 74]].map(([a, b, c, e]) => arrow(a, b, c, e, '#c0392b', 2)).join('')}` : ''}
-      ${d ? `<ellipse cx="110" cy="74" rx="62" ry="34" fill="none" stroke="#3d5a99" stroke-dasharray="3 3"/>` : ''}${T(222, 120, d ? 'fat presses in (dashed: healthy fat)' : 'a thin layer of fat', 'end')}`;
-    let flow = '';
-    for (let i = 0; i < 6; i++) flow += `<g class="flowL ${d ? '' : 'fast'}" style="animation-delay:-${(i * .5).toFixed(1)}s; animation-duration:${d ? 6 : 2}s"><circle cx="-10" cy="${76 + (i % 3 - 1) * 5}" r="3.4" fill="#f0b429" stroke="#9a6a10"/></g>`;
-    const tubeH = d ? 16 : 30;
-    const p2 = `<clipPath id="${u}t"><rect x="14" y="${76 - tubeH / 2}" width="200" height="${tubeH}"/></clipPath>
-      <rect x="14" y="${76 - tubeH / 2 - 10}" width="200" height="10" fill="#f0c4b4"/><rect x="14" y="${76 + tubeH / 2}" width="200" height="10" fill="#f0c4b4"/>
-      <rect x="14" y="${76 - tubeH / 2}" width="200" height="${tubeH}" fill="#f6efcf"/><g clip-path="url(#${u}t)"><g transform="translate(14 0)">${flow}</g></g>
-      <rect x="14" y="110" width="200" height="12" rx="6" fill="#f3c9c4"/>
-      ${Array.from({ length: d ? 5 : 2 }, (_, i) => arrow(40 + i * 36, 76 + tubeH / 2 + 4, 40 + i * 36, 108, '#d99a2b', 1.6)).join('')}
-      ${d ? arrow(214, 34, 214, 76 - tubeH / 2 - 12, '#c0392b', 2) : ''}
-      ${T(14, 44, d ? 'squeezed: slow flow,' : 'open tubule: fluid flows fast')}${d ? T(14, 56, 'more sodium (gold) taken back') : ''}`;
-    let gran = '';
-    for (let i = 0; i < (d ? 5 : 1); i++) gran += `<g transform="translate(${150 + (i % 3) * 12} 56)"><g class="release" style="animation-delay:-${(i * .3).toFixed(1)}s"><path d="M0 0 L6 -4 A7 7 0 1 0 6 4Z" fill="#3f9d6b"/></g></g>`;
-    const p3 = `<rect x="12" y="84" width="140" height="26" rx="6" fill="#f6efcf" stroke="#f0c4b4" stroke-width="5"/>
-      ${[0, 1, 2, 3, 4, 5].map(k => `<ellipse cx="${100 + k * 8}" cy="80" rx="3.4" ry="5" fill="#5b2a6e"/>`).join('')}
-      ${Array.from({ length: d ? 1 : 5 }, (_, i) => `<circle cx="${30 + i * 18}" cy="97" r="4" fill="#f0b429" stroke="#9a6a10"/>`).join('')}
-      <rect x="140" y="36" width="80" height="16" rx="8" fill="#e3a2a2"/>
-      ${gran}${T(12, 122, d ? 'little salt arrives → renin (green)' : 'salt arrives: no alarm')}${T(98, 70, 'sensor cells')}`;
-    const X = q => 22 + (q - 60) * 2.4, Y = v => 116 - v * .62;
-    const curve = shift => Array.from({ length: 41 }, (_, i) => { const q = 60 + i * 2, v = 100 / (1 + Math.exp(-(q - (95 + shift)) / 5)) * 2; return `${X(q).toFixed(1)},${Y(Math.min(v, 140)).toFixed(1)}`; }).join(' ');
-    const p4 = `<line x1="${X(60)}" y1="${Y(0)}" x2="${X(140)}" y2="${Y(0)}" stroke="#5d4650"/><line x1="${X(60)}" y1="${Y(0)}" x2="${X(60)}" y2="${Y(140)}" stroke="#5d4650"/>
-      <line x1="${X(60)}" y1="${Y(100)}" x2="${X(140)}" y2="${Y(100)}" stroke="#b7791f" stroke-dasharray="4 3"/>${T(X(140), Y(100) - 4, 'salt eaten', 'end')}
-      ${d ? `<polyline points="${curve(0)}" fill="none" stroke="#7b8794" stroke-dasharray="4 3"/>` : ''}<polyline points="${curve(d ? 25 : 0)}" fill="none" stroke="${d ? '#c0392b' : '#3d5a99'}" stroke-width="2.4"/>
-      <circle cx="${X(d ? 120 : 95)}" cy="${Y(100)}" r="4" fill="${d ? '#c0392b' : '#3d5a99'}"/>${T(X(d ? 120 : 95), Y(0) + 12, `${d ? 120 : 95} mmHg`, 'middle')}${T(X(60) + 4, Y(140) + 10, 'salt out')}`;
-    return V(`<defs><radialGradient id="${kd}" cx=".35" cy=".3"><stop offset="0" stop-color="#c8705f"/><stop offset=".7" stop-color="#8f3a30"/><stop offset="1" stop-color="#5e2019"/></radialGradient>${RBC(rbc)}</defs>
-      ${panel(8, 6, 1, 'fat around and inside the kidney', p1)}${panel(244, 6, 2, 'inside: a tubule', p2)}
-      ${panel(8, 142, 3, 'the salt sensor (macula densa)', p3)}${panel(244, 142, 4, 'pressure needed to excrete salt', p4)}
-      ${CAP(d ? 'squeezed tubules keep salt and trigger renin, so a higher pressure is needed' : 'tubules open; salt out matches salt in at a normal pressure')}`, 'How fat around the kidneys makes them keep salt');
-  },
   inactive: () => factorScene(...B(180, 320), `<rect x="233" y="40" width="224" height="200" fill="#e9a0a6"/>${Array.from({ length: 9 }, (_, i) => `<path d="M233 ${50 + i * 22} H457" stroke="#c4626a" stroke-width="2"/>`).join('')}
       <rect x="233" y="110" width="224" height="50" fill="#fcefeb" stroke="#f7e4e2" stroke-width="6"/>
       ${[0, 1].map(k => `<circle cx="${290 + k * 90}" cy="106" r="3" fill="#3f9d6b"/>`).join('')}
