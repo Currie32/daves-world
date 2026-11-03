@@ -207,6 +207,10 @@ button.chip:hover, a.chip:hover { border-color: var(--venous); }
 .modal-body { overflow-y: auto; min-height: 0; padding: 22px 24px; display: grid; gap: 14px; align-content: start; }
 .modal-body h2 { font-size: 1.9rem; }
 .modal-body > p { font-size: 15.5px; max-width: 60ch; }
+.inlink { all: unset; color: var(--venous); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.inlink:hover, .inlink:focus-visible { color: var(--accent); }
+svg [data-go] { cursor: pointer; }
+svg [data-go]:hover text, svg [data-go]:focus text { fill: var(--accent); }
 @keyframes fadein { from { opacity: 0; } }
 @keyframes popin { from { opacity: 0; transform: translateY(10px) scale(.985); } }
 .drawer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -362,7 +366,7 @@ const fmtTime = t => t < MIN ? `${+(t).toFixed(1)} s` : t < HOUR ? `${Math.round
 // Outside factors live in the left gutter (they act throughout life)
 const FACTORS = [
   { id: 'salt', label: 'High-salt diet', text: 'Most salt in a typical diet comes from processed food. The kidneys must excrete it, and some people hold on to more water to do so.', scene: 'kidney' },
-  { id: 'weight', label: 'Excess weight', text: 'When more energy is eaten than used, the surplus is stored as fat. Fat from food, and fat the liver makes from extra sugar, travels in the blood in fat-protein particles; after meals, insulin makes fat tissue take that fat in and stop releasing the fat it already holds. An enzyme on capillary walls (lipoprotein lipase) frees fatty acids, and fat cells pack them into one large droplet. In adults the number of fat cells stays fairly stable (about a tenth are replaced each year), so extra fat mostly makes existing cells bigger, up to several times their volume. Big cells outgrow their blood supply: oxygen runs short, some die, and immune cells crowd in. Swollen, inflamed fat then raises blood pressure three ways: leptin drives the sympathetic nerves, fat around the kidneys makes them keep salt, and fat tissue releases angiotensinogen and inflammatory signals.', scene: 'nerve' },
+  { id: 'weight', label: 'Excess weight', text: 'Extra body fat is stored under the skin and deep in the belly, around the organs. Deep (visceral) fat is the most closely linked to high blood pressure. After meals, [[fatstore|fat cells take up more fat than they release]], so [[fatgrow|fat cells swell]] and [[fatinflame|the tissue becomes inflamed]]. Swollen fat raises pressure through [[leptin|leptin]], through [[adipokines|hormones and inflammatory signals]], and by [[compress|pressing on the kidneys]].', oldtext: 'When more energy is eaten than used, the surplus is stored as fat. Fat from food, and fat the liver makes from extra sugar, travels in the blood in fat-protein particles; after meals, insulin makes fat tissue take that fat in and stop releasing the fat it already holds. An enzyme on capillary walls (lipoprotein lipase) frees fatty acids, and fat cells pack them into one large droplet. In adults the number of fat cells stays fairly stable (about a tenth are replaced each year), so extra fat mostly makes existing cells bigger, up to several times their volume. Big cells outgrow their blood supply: oxygen runs short, some die, and immune cells crowd in. Swollen, inflamed fat then raises blood pressure three ways: leptin drives the sympathetic nerves, fat around the kidneys makes them keep salt, and fat tissue releases angiotensinogen and inflammatory signals.', scene: 'nerve' },
   { id: 'inactive', label: 'Physical inactivity', text: 'Regular exercise keeps the inner lining of arteries producing relaxing signals such as nitric oxide.', scene: 'arteriole' },
   { id: 'alcohol', label: 'Alcohol', text: 'Regular heavy drinking raises blood pressure.', scene: 'wave' },
   { id: 'ageing', label: 'Ageing', text: 'Over decades the elastic fibres in large arteries wear out and are replaced by stiffer collagen.', scene: 'aorta' },
@@ -414,6 +418,14 @@ const NODES = [
     summary: 'A damaged artery lining makes more endothelin-1, one of the strongest artery-tightening signals known. It also drives wall growth.',
     healthy: 'Little endothelin, balanced by nitric oxide.', disease: 'More endothelin, less nitric oxide.',
     inapp: 'Endothelin as an input to the smooth muscle model.' },
+  { id: 'leptin', level: 'molecule', t: 1.5 * YEAR, label: 'Leptin rises', scene: 'leptin',
+    summary: 'Fat cells make the hormone leptin, more as they grow. Leptin acts on the hypothalamus in the brain. Besides curbing appetite, it raises [[symp|sympathetic nerve activity]] to the kidneys and blood vessels.',
+    healthy: 'Leptin matches a healthy fat store.', disease: 'Much more leptin: nerves more active.',
+    inapp: 'Hormone level from fat mass in an energy-balance model.' },
+  { id: 'adipokines', level: 'molecule', t: 3 * YEAR, label: 'Fat releases hormones and signals', scene: 'adipokines',
+    summary: 'Inflamed fat tissue releases angiotensinogen, the raw material from which [[angii|angiotensin II]] is made, and inflammatory signals such as TNF and IL-6, which help draw [[immune|immune cells]] into vessels and kidneys.',
+    healthy: 'Little released.', disease: 'More angiotensinogen and inflammatory signals in the blood.',
+    inapp: 'Release rates from the fat tissue model.' },
   { id: 'ros', level: 'molecule', t: YEAR, label: 'Oxidative stress', scene: 'arteriole',
     summary: 'Angiotensin II switches on enzymes (NADPH oxidases) that make free radicals. Superoxide reacts with nitric oxide and destroys it.',
     healthy: 'Free radicals mopped up.', disease: 'Free radicals destroy nitric oxide.',
@@ -431,6 +443,10 @@ const NODES = [
     healthy: 'Steady nitric oxide keeps small arteries relaxed.', disease: 'Less nitric oxide leaves arteries tighter.',
     inapp: 'Nitric oxide signalling as an input to the smooth muscle cell model.' },
   // inside the cell
+  { id: 'fatstore', level: 'organelle', t: 4 * HOUR, label: 'Fat cells take up fat', scene: 'fatstore',
+    summary: 'After a meal, fat from food, and fat the liver makes from extra sugar, travels in the blood in fat-protein particles. On the capillary walls in fat tissue an enzyme, lipoprotein lipase, frees their fatty acids, and fat cells take them in and store them in their droplet. Insulin, released after meals, switches this on and stops fat cells breaking down their store. Between meals the flow reverses and fat cells release fatty acids for energy. With more energy eaten than used, more goes in than comes out, so [[fatgrow|fat cells swell]].',
+    healthy: 'Fat stored after meals is used between them.', disease: 'More is stored than used, day after day.',
+    inapp: 'Fat flows in and out from an energy-balance model.' },
   { id: 'ca', level: 'organelle', t: 1, dy: -10, label: 'Calcium rises in smooth muscle', scene: 'smc',
     summary: 'Calcium entering a smooth muscle cell binds calmodulin, which switches on myosin light-chain kinase so myosin can pull on actin.',
     healthy: 'Calcium rises and falls with demand.', disease: 'Calcium stays higher for longer.',
@@ -444,6 +460,10 @@ const NODES = [
     summary: 'The spindle-shaped muscle cells ringing a small artery shorten, squeezing the ring smaller.',
     healthy: 'Cells relax and tighten to direct blood flow.', disease: 'Cells stay tighter.',
     inapp: 'Cell length set by the simulated calcium.' },
+  { id: 'fatgrow', level: 'cell', t: YEAR, label: 'Fat cells swell', scene: 'fatgrow',
+    summary: 'A fat cell is almost all one fat droplet, with a thin rim of cytoplasm and a flattened nucleus. In adults the number of fat cells stays fairly stable (about a tenth are replaced each year), so the extra fat [[fatstore|stored after meals]] mostly makes existing cells bigger. Big cells make more [[leptin|leptin]] and, once they outgrow their blood supply, [[fatinflame|the tissue becomes inflamed]].',
+    healthy: 'About 80 µm across.', disease: 'Up to about 150 µm: several times the volume.',
+    inapp: 'Fat cell size from an energy-balance model.' },
   { id: 'smcgrow', level: 'cell', t: 2 * YEAR, dy: -12, label: 'Smooth muscle cells rearrange', scene: 'smc',
     summary: 'Under years of high pressure, small-artery muscle cells grow and pack more tightly, thickening the wall.',
     healthy: 'Thin wall, wide opening.', disease: 'Thick wall, narrow opening.',
@@ -452,7 +472,7 @@ const NODES = [
     summary: 'Heart muscle cells cannot divide. To handle a higher load they add contractile fibres side by side and get thicker.',
     healthy: 'Cells ~140 µm long, ~19 µm wide.', disease: 'Cells wider, wall thicker.',
     inapp: 'Cell size from a growth model; force from the heart muscle cell model.' },
-  { id: 'immune', level: 'cell', t: YEAR, label: 'Immune cells move in', scene: 'arteriole',
+  { id: 'immune', level: 'cell', t: 4 * YEAR, label: 'Immune cells move in', scene: 'arteriole',
     summary: 'T cells and macrophages gather in the kidneys and artery walls. Their signals help the kidneys keep salt and stiffen vessels.',
     healthy: 'Few immune cells in the wall.', disease: 'Inflammation in kidney and vessel walls.',
     inapp: 'Inflammation as a slow input to the kidney and vessel models.' },
@@ -473,6 +493,10 @@ const NODES = [
     summary: 'Collagen builds up between heart muscle cells, stiffening the wall so it fills less easily.',
     healthy: 'Little collagen between cells.', disease: 'Fibrosis more than doubles.',
     inapp: 'Collagen fraction from patient studies, later from a model.' },
+  { id: 'fatinflame', level: 'tissue', t: 2 * YEAR, label: 'Fat tissue inflamed', scene: 'fatinflame',
+    summary: 'As [[fatgrow|fat cells swell]], new blood vessels do not keep up. Oxygen runs short, some fat cells die, and immune cells (macrophages) gather around them in rings. Inflamed fat releases [[adipokines|hormones and inflammatory signals]] into the blood.',
+    healthy: 'Small cells, many capillaries, few immune cells.', disease: 'Large cells, fewer capillaries, immune cells ring dying cells.',
+    inapp: 'Links to the immune system explorer.' },
   { id: 'plaque', level: 'tissue', t: 15 * YEAR, label: 'Fatty plaque in arteries', scene: 'arteriole',
     summary: 'Cholesterol-carrying particles slip through a damaged lining and build up as plaque (atherosclerosis). High pressure speeds this up, especially where arteries branch.',
     healthy: 'Smooth lining, little plaque.', disease: 'Plaques narrow arteries and can rupture.',
@@ -588,7 +612,14 @@ const BY_ID = Object.fromEntries([...NODES, ...FACTORS.map(f => ({ ...f, factor:
 // Cause and effect. loop: true marks a feedback edge (a vicious cycle).
 const EDGES = [
   ['salt', 'kidney', 'more salt to excrete'],
-  ['weight', 'symp', 'raises nerve activity'],
+  ['weight', 'fatstore', 'more energy eaten than used'],
+  ['fatstore', 'fatgrow', 'more stored than used'],
+  ['fatgrow', 'fatinflame', 'cells outgrow their blood supply'],
+  ['fatgrow', 'leptin', 'bigger cells make more leptin'],
+  ['leptin', 'symp', 'acts on the brain'],
+  ['fatinflame', 'adipokines', 'inflamed fat releases them'],
+  ['adipokines', 'angii', 'more angiotensinogen to make it from'],
+  ['adipokines', 'immune', 'inflammatory signals'],
   ['weight', 'compress', 'fat builds around and inside the kidneys'],
   ['compress', 'kidney', 'slow tubular flow: more sodium kept'],
   ['compress', 'renin', 'salt sensor reads low salt'],
@@ -1867,6 +1898,139 @@ function voronoi(sites, [x0, y0, x1, y1]) {
     return poly;
   });
 }
+
+// ── fat tissue: shared drawing pieces
+const FAT_DEFS = u => `<filter id="${u}g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .2  0 0 0 0 .45  0 0 0 1.4 -.4"/></filter>
+  <radialGradient id="${u}f" cx=".42" cy=".38"><stop offset="0" stop-color="#fffdf6"/><stop offset=".85" stop-color="#fbf1d8"/><stop offset="1" stop-color="#f1dfb4"/></radialGradient>
+  <radialGradient id="${u}l" cx=".35" cy=".3"><stop offset="0" stop-color="#fff2b8"/><stop offset="1" stop-color="#e0b443"/></radialGradient>
+  <linearGradient id="${u}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c3c0"/><stop offset=".5" stop-color="#fbe3df"/><stop offset="1" stop-color="#f3c3c0"/></linearGradient>${RBC(`${u}r`)}`;
+// one fat cell: a single droplet in a thin rim of cytoplasm, nucleus squashed to the edge
+const fatCell = (u, cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${u}f)" stroke="#c97a9e" stroke-width="${Math.max(1.4, r * .04)}"/>
+  <ellipse cx="${(cx + r * .72).toFixed(1)}" cy="${(cy - r * .5).toFixed(1)}" rx="${Math.max(2.4, r * .2).toFixed(1)}" ry="${Math.max(1.4, r * .07).toFixed(1)}" transform="rotate(-35 ${(cx + r * .72).toFixed(1)} ${(cy - r * .5).toFixed(1)})" fill="#5b2a6e"/>`;
+const lipo = (u, x, y, r = 6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${u}l)" stroke="#c99a2e" stroke-width=".8"/><circle cx="${(x - r * .45).toFixed(1)}" cy="${(y - r * .3).toFixed(1)}" r="1.2" fill="#5d6bb5"/>`;
+const capV = (u, x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="url(#${u}c)" stroke="#c4626a" stroke-width="1.6"/>`;
+const rbcE = (u, x, y, s = 1) => `<ellipse cx="${x}" cy="${y}" rx="${7 * s}" ry="${4 * s}" fill="url(#${u}r)"/>`;
+// fat tissue as on a stained slide: packed many-sided cells; inflamed = immune cells ring dying cells, fewer capillaries
+function fatTissue(u, x0, y0, w, h, spacing, inflamed, seed) {
+  const rnd = lcg(seed), sites = [];
+  for (let y = y0 - spacing / 2; y < y0 + h + spacing; y += spacing * .86) for (let x = x0 - spacing / 2; x < x0 + w + spacing; x += spacing)
+    sites.push([x + (rnd() - .5) * spacing * .7 + ((Math.round((y - y0) / (spacing * .86)) % 2) * spacing / 2), y + (rnd() - .5) * spacing * .6]);
+  const cells = voronoi(sites, [x0 - 4, y0 - 4, x0 + w + 4, y0 + h + 4]), id = `${u}t${seed}`;
+  let out = `<clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8"/></clipPath><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8" fill="#e9b3c8"/><g clip-path="url(#${id})">`;
+  const crowns = inflamed ? [Math.floor(cells.length * .38), Math.floor(cells.length * .66)] : [], centres = [];
+  cells.forEach((poly, i) => {
+    if (poly.length < 3) return;
+    const sh = poly.map(([x, y]) => { const [cx, cy] = sites[i]; return [cx + (x - cx) * .93, cy + (y - cy) * .93]; });
+    const d = 'M' + sh.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L') + 'Z';
+    if (crowns.includes(i)) {
+      centres.push(sites[i]);
+      out += `<path d="${d}" fill="#f4e7ef" stroke="#b9628d" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+      sh.forEach(([x, y], k) => { const [nx, ny] = sh[(k + 1) % sh.length]; for (let t = .15; t < 1; t += .25) out += `<circle cx="${(x + (nx - x) * t + (rnd() - .5) * 3).toFixed(1)}" cy="${(y + (ny - y) * t + (rnd() - .5) * 3).toFixed(1)}" r="${(2 + rnd() * 1.2).toFixed(1)}" fill="#4a2370"/>`; });
+      return;
+    }
+    out += `<path d="${d}" fill="#fbf7f2" stroke="#c97a9e" stroke-width="1.3"/>`;
+    const k = Math.floor(rnd() * sh.length), [ax, ay] = sh[k], [bx, by] = sh[(k + 1) % sh.length], mx = (ax + bx) / 2, my = (ay + by) / 2;
+    if (rnd() < .55) out += `<ellipse cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" rx="${(spacing * .13).toFixed(1)}" ry="1.7" transform="rotate(${(Math.atan2(by - ay, bx - ax) * 180 / Math.PI).toFixed(0)} ${mx.toFixed(1)} ${my.toFixed(1)})" fill="#5b2a6e"/>`;
+  });
+  let capAt = null;
+  for (let c = 0; c < (inflamed ? 3 : 10); c++) {
+    const poly = cells[Math.floor(rnd() * cells.length)];
+    if (poly.length < 3) continue;
+    const k = Math.floor(rnd() * poly.length), [ax, ay] = poly[k], [bx, by] = poly[(k + 1) % poly.length];
+    capAt = capAt || [(ax + bx) / 2, (ay + by) / 2];
+    out += `<path d="M${ax.toFixed(1)} ${ay.toFixed(1)} L${bx.toFixed(1)} ${by.toFixed(1)}" stroke="#d98a9c" stroke-width="4" stroke-linecap="round"/><ellipse cx="${((ax + bx) / 2).toFixed(1)}" cy="${((ay + by) / 2).toFixed(1)}" rx="3" ry="2" fill="#b3262b"/>`;
+  }
+  return { svg: out + `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" filter="url(#${u}g)" opacity=".16"/></g><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8" fill="none" stroke="#c9a3b5"/>`, crowns: centres, capAt };
+}
+// a label that opens another event
+const goLink = (id, x, y, text, anchor = 'start') => `<g data-go="${id}" tabindex="0" role="link"><text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12.5" fill="#2b5e9c" text-decoration="underline">${text} →</text></g>`;
+
+Object.assign(NODE_SCENES, {
+  // Where the extra fat sits; each consequence is its own event.
+  weight: () => {
+    const u = uid('wf'), k = .625;
+    return V(`<defs><radialGradient id="${u}b"><stop offset="0" stop-color="#f2c94c" stop-opacity=".75"/><stop offset="1" stop-color="#f2c94c" stop-opacity=".25"/></radialGradient></defs>
+      <image href="${IMG.body}" x="0" y="0" width="250" height="300"/>
+      <ellipse cx="${205 * k}" cy="${186 * k}" rx="36" ry="27" fill="url(#${u}b)" stroke="#d9a520" stroke-width="1.6"/>
+      <path d="M${205 * k + 36} ${186 * k} L262 116" stroke="#b7791f" stroke-width="1.2"/>
+      ${T(268, 104, 'deep belly fat, around the organs', 'start', 'font-style="normal" font-weight="600" fill="#8a5a12"')}
+      ${T(268, 120, 'most linked to high blood pressure')}
+      ${goLink('fatstore', 268, 160, 'fat cells take up more fat')}
+      ${goLink('fatgrow', 268, 184, 'fat cells swell')}
+      ${goLink('fatinflame', 268, 208, 'fat tissue becomes inflamed')}
+      ${goLink('compress', 268, 232, 'fat presses on the kidneys')}
+      ${CAP('extra fat is stored under the skin and deep in the belly')}`, 'Where extra body fat is stored');
+  },
+
+  // In after meals, out between them; a surplus tips the balance.
+  fatstore: d => {
+    const u = uid('fs');
+    let fa = '';
+    for (let i = 0; i < (d ? 9 : 5); i++) fa += `<g transform="translate(${190 + (i % 3) * 22} 104)"><g class="release" style="animation-delay:-${(i * .27).toFixed(2)}s; animation-duration:1.8s"><path d="M0 0 l3 -3 l3 3 l3 -3 l3 3" stroke="#d9a520" stroke-width="2" fill="none"/></g></g>`;
+    return V(`<defs>${FAT_DEFS(u)}</defs>
+      ${capV(u, 20, 36, 440, 56)}${[[60, 56], [150, 72], [320, 54], [410, 70]].map(([x, y]) => rbcE(u, x, y)).join('')}
+      ${[[100, 62], [210, 58], [250, 72], [370, 64]].map(([x, y]) => lipo(u, x, y, 7)).join('')}
+      ${[200, 240].map(x => `<path d="M${x} 92 l6 -9 l6 9z" fill="#2f4f93"/>`).join('')}
+      ${fatCell(u, 240, 206, 84)}${fa}
+      ${arrow(170, 120, 196, 150, '#b7791f', d ? 4 : 2.4)}${arrow(312, 150, 338, 120, '#3f9d6b', d ? 1.4 : 2.4)}
+      ${T(30, 30, 'blood vessel: fat particles (yellow)')}${T(222, 110, '', 'start')}
+      ${T(28, 140, 'in after meals', 'start', `font-style="normal" font-weight="600" fill="#8a5a12"`)}${T(346, 140, 'out between meals', 'start', `font-style="normal" font-weight="600" fill="#2e7a4f"`)}
+      ${T(216, 290 - 10, 'fat droplet', 'middle')}${T(282, 98 + 12, 'enzyme (blue)', 'start')}
+      ${CAP(d ? 'more goes in than comes out, day after day' : 'what is stored after meals is used between them')}`, 'Fat moving in and out of a fat cell');
+  },
+
+  // One cell, drawn to scale.
+  fatgrow: d => {
+    const u = uid('fg'), r = d ? 112.5 : 60, px = 1.5;   // 1.5 px per µm
+    return V(`<defs>${FAT_DEFS(u)}</defs>
+      ${fatCell(u, 220, 150, r)}${d ? `<circle cx="220" cy="150" r="60" fill="none" stroke="#3d5a99" stroke-dasharray="4 3"/>${T(220, 150 - 64, 'healthy size', 'middle')}` : ''}
+      <path d="M${220 - r} ${150 + r + 14} H${220 + r}" stroke="#5d4650"/><path d="M${220 - r} ${150 + r + 9} v10 M${220 + r} ${150 + r + 9} v10" stroke="#5d4650"/>
+      ${T(220, 150 + r + 28 > 280 ? 280 : 150 + r + 28, `~${Math.round(2 * r / px)} µm`, 'middle')}
+      ${T(352, 60, 'nucleus, squashed to the edge')}<path d="M350 64 L${(220 + r * .72 + 8).toFixed(0)} ${(150 - r * .5).toFixed(0)}" stroke="#5d4650" stroke-width=".8"/>
+      ${T(352, 160, 'one fat droplet fills the cell')}
+      ${CAP(d ? 'the same cell, several times the volume; the number of cells barely changes' : 'a fat cell is almost all one droplet of fat')}`, 'A fat cell, to scale');
+  },
+
+  // The tissue: lean vs swollen and inflamed.
+  fatinflame: d => {
+    const u = uid('fi'), t = fatTissue(u, 10, 30, 460, 236, d ? 58 : 28, d, d ? 5 : 11);
+    const [cx, cy] = t.crowns[0] || [0, 0], [kx, ky] = t.capAt || [0, 0];
+    return V(`<defs>${FAT_DEFS(u)}</defs>${t.svg}
+      ${d ? `<path d="M${cx} ${cy} L${cx + 20} 18" stroke="#4a2370" stroke-width="1.2"/>${T(Math.min(cx + 24, 470), 20, 'immune cells ring a dying fat cell', cx > 260 ? 'end' : 'start')}` : ''}
+      <path d="M${kx} ${ky} L${Math.min(kx + 30, 440)} 18" stroke="#b3262b" stroke-width="1.2"/>${T(Math.min(kx + 34, 330), 20, 'capillary')}
+      ${CAP(d ? 'big cells outgrow their blood supply: fewer capillaries, oxygen runs short, cells die' : 'stained slice of fat tissue: small cells, capillaries between them')}`, 'Fat tissue under the microscope');
+  },
+
+  // Fat cells → leptin in the blood → the brain → nerves.
+  leptin: d => {
+    const u = uid('lp');
+    let lep = '';
+    for (let i = 0; i < (d ? 12 : 4); i++) lep += `<g transform="translate(${150 + (i % 4) * 6} ${144 + (i % 3) * 8})"><g class="flowL" style="animation-delay:-${(i * .27).toFixed(2)}s; animation-duration:3s"><circle r="4.5" fill="#3f9d6b" stroke="#24603f"/></g></g>`;
+    return V(`<defs>${FAT_DEFS(u)}</defs>
+      ${capV(u, 130, 132, 200, 40)}<clipPath id="${u}v"><rect x="132" y="134" width="196" height="36" rx="18"/></clipPath><g clip-path="url(#${u}v)">${rbcE(u, 170, 146)}${rbcE(u, 250, 160)}${lep}</g>
+      ${fatCell(u, 76, 152, d ? 68 : 46)}
+      ${brainImg(310, 20, 170)}<circle cx="398" cy="128" r="12" fill="none" stroke="#3f9d6b" stroke-width="2.6"/>
+      <path d="M400 142 C410 190 404 236 380 262" stroke="#c9ad74" stroke-width="4" fill="none"/>
+      ${T(20, 60, 'fat cell')}${T(140, 124, 'leptin (green) in the blood')}${T(330, 30, 'hypothalamus (ring)')}
+      ${goLink('symp', 256, 262, 'sympathetic nerves more active', 'end')}
+      ${CAP(d ? 'bigger fat cells make much more leptin' : 'leptin tells the brain how much fat is stored')}`, 'Leptin from fat cells acting on the brain');
+  },
+
+  // Inflamed fat releases angiotensinogen and inflammatory signals into the blood.
+  adipokines: d => {
+    const u = uid('ak'), t = fatTissue(u, 10, 40, 200, 220, d ? 52 : 26, d, 9);
+    let mol = '';
+    for (let i = 0; i < (d ? 6 : 2); i++) mol += `<g transform="translate(${250 + (i % 3) * 64} ${120 + Math.floor(i / 3) * 40})">${bead(5, 0, 0, ['#9b3d8f', '#b85aa8'], 6)}</g>`;
+    for (let i = 0; i < (d ? 7 : 2); i++) mol += `<g transform="translate(${262 + (i * 53) % 190} ${196 + (i % 2) * 14})"><circle r="4" fill="#7a4fb3"/><circle cx="5" cy="-3" r="3.4" fill="#7a4fb3"/><circle cx="5" cy="4" r="3.4" fill="#7a4fb3"/></g>`;
+    return V(`<defs>${FAT_DEFS(u)}</defs>${t.svg}
+      ${capV(u, 222, 96, 250, 140)}${[[250, 110], [330, 150], [420, 120], [380, 222], [290, 228]].map(([x, y]) => rbcE(u, x, y)).join('')}${mol}
+      ${arrow(206, 150, 236, 150, '#5d4650', 2)}
+      ${T(14, 32, d ? 'inflamed fat tissue' : 'lean fat tissue')}${T(226, 88, 'blood vessel')}
+      ${goLink('angii', 226, 262, 'angiotensinogen (pink chains) → angiotensin II')}
+      ${goLink('immune', 226, 280 - 2, 'inflammatory signals (purple) → immune cells')}
+      ${CAP('')}`, 'Fat releasing hormones and inflammatory signals');
+  },
+});
 // Outside factors: the body, with a magnified view of the first change each one causes.
 function factorScene(px, py, inset, caption, body) {
   const u = uid('fx');
@@ -1925,103 +2089,6 @@ Object.assign(NODE_SCENES, {
       ${panel(8, 6, 1, 'fat around and inside the kidney', p1)}${panel(244, 6, 2, 'inside: a tubule', p2)}
       ${panel(8, 142, 3, 'the salt sensor (macula densa)', p3)}${panel(244, 142, 4, 'pressure needed to excrete salt', p4)}
       ${CAP(d ? 'squeezed tubules keep salt and trigger renin, so a higher pressure is needed' : 'tubules open; salt out matches salt in at a normal pressure')}`, 'How fat around the kidneys makes them keep salt');
-  },
-  weight: () => {
-    // Top: why fat cells swell (energy surplus → fat in the blood → taken up → droplet grows → outgrows its blood supply).
-    // Bottom: the three ways swollen fat raises blood pressure. Taller frame: this picture carries two stories.
-    const u = uid('wt'), grain = `${u}g`, rbc = `${u}r`, kd = `${u}k`, lip = `${u}l`, fatg = `${u}f`, cap = `${u}c`;
-    const L = (x, y, lines, extra = '') => lines.map((t, i) => `<text x="${x}" y="${y + i * 11}" font-size="9.5" fill="#4a3a42" ${extra}>${t}</text>`).join('');
-    const num = (x, y, n) => `<circle cx="${x}" cy="${y}" r="7" fill="#b7791f"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${n}</text>`;
-    const panel = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#e6dcd4"/>`;
-    const vesselH = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="url(#${cap})" stroke="#c4626a" stroke-width="1.4"/>`;
-    const tissue = (x0, y0, w, h, spacing, inflamed, seed) => {
-      const rnd = lcg(seed), sites = [];
-      for (let y = y0 - spacing / 2; y < y0 + h + spacing; y += spacing * .86) for (let x = x0 - spacing / 2; x < x0 + w + spacing; x += spacing)
-        sites.push([x + (rnd() - .5) * spacing * .7 + ((Math.round((y - y0) / (spacing * .86)) % 2) * spacing / 2), y + (rnd() - .5) * spacing * .6]);
-      const cells = voronoi(sites, [x0 - 4, y0 - 4, x0 + w + 4, y0 + h + 4]);
-      const id = `${u}t${seed}`;
-      let out = `<clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8"/></clipPath><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8" fill="#e9b3c8"/><g clip-path="url(#${id})">`;
-      const crowns = inflamed ? [Math.floor(cells.length * .35), Math.floor(cells.length * .7)] : [];
-      cells.forEach((poly, i) => {
-        if (poly.length < 3) return;
-        const shrink = poly.map(([x, y]) => { const [cx, cy] = sites[i]; return [cx + (x - cx) * .93, cy + (y - cy) * .93]; });
-        const d = 'M' + shrink.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L') + 'Z';
-        if (crowns.includes(i)) {
-          out += `<path d="${d}" fill="#f4e7ef" stroke="#b9628d" stroke-width="1.2" stroke-dasharray="2 2"/>`;
-          shrink.forEach(([x, y], k) => { const [nx, ny] = shrink[(k + 1) % shrink.length]; for (let t = .15; t < 1; t += .3) out += `<circle cx="${(x + (nx - x) * t + (rnd() - .5) * 3).toFixed(1)}" cy="${(y + (ny - y) * t + (rnd() - .5) * 3).toFixed(1)}" r="${(1.8 + rnd()).toFixed(1)}" fill="#4a2370"/>`; });
-          return;
-        }
-        out += `<path d="${d}" fill="#fbf7f2" stroke="#c97a9e" stroke-width="${inflamed ? 1 : 1.3}"/>`;
-        const k = Math.floor(rnd() * shrink.length), [ax, ay] = shrink[k], [bx, by] = shrink[(k + 1) % shrink.length];
-        const mx = (ax + bx) / 2, my = (ay + by) / 2, ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
-        if (rnd() < .55) out += `<ellipse cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" rx="${(spacing * .13).toFixed(1)}" ry="1.5" transform="rotate(${ang.toFixed(0)} ${mx.toFixed(1)} ${my.toFixed(1)})" fill="#5b2a6e"/>`;
-      });
-      for (let c = 0; c < (inflamed ? 3 : 9); c++) {
-        const poly = cells[Math.floor(rnd() * cells.length)];
-        if (poly.length < 3) continue;
-        const k = Math.floor(rnd() * poly.length), [ax, ay] = poly[k], [bx, by] = poly[(k + 1) % poly.length];
-        out += `<path d="M${ax.toFixed(1)} ${ay.toFixed(1)} L${bx.toFixed(1)} ${by.toFixed(1)}" stroke="#d98a9c" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="${((ax + bx) / 2).toFixed(1)}" cy="${((ay + by) / 2).toFixed(1)}" rx="2.6" ry="1.8" fill="#b3262b"/>`;
-      }
-      return out + `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" filter="url(#${grain})" opacity=".16"/></g><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8" fill="none" stroke="#c9a3b5"/>`;
-    };
-    // one fat cell: thin rim of cytoplasm around a single droplet, nucleus squashed to one side
-    const fatCell = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${fatg})" stroke="#c97a9e" stroke-width="1.6"/><ellipse cx="${cx + r * .7}" cy="${cy - r * .5}" rx="${Math.max(2.4, r * .2)}" ry="${Math.max(1.4, r * .08)}" transform="rotate(-36 ${cx + r * .7} ${cy - r * .5})" fill="#5b2a6e"/>`;
-    const lipo = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${lip})" stroke="#c99a2e" stroke-width=".8"/><circle cx="${x - r * .45}" cy="${y - r * .3}" r="1" fill="#5d6bb5"/>`;
-    const fa = (x, y) => `<path d="M${x} ${y} l3 -3 l3 3 l3 -3 l3 3" stroke="#d9a520" stroke-width="1.6" fill="none"/>`;
-    const rbcE = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="3.4" fill="url(#${rbc})"/>`;
-
-    // ── why fat cells swell
-    const s1 = `${panel(4, 22, 112, 150)}${num(16, 34, 1)}
-      <rect x="22" y="62" width="30" height="88" rx="3" fill="#d9a520"/><rect x="22" y="62" width="30" height="12" rx="3" fill="#f2d27a" stroke="#b7791f" stroke-dasharray="2 2"/>
-      <rect x="66" y="74" width="30" height="76" rx="3" fill="#3f9d6b"/>
-      <text x="37" y="161" text-anchor="middle" font-size="9" fill="#4a3a42">eaten</text><text x="81" y="161" text-anchor="middle" font-size="9" fill="#4a3a42">used</text>
-      ${L(26, 37, ['energy per day'])}${L(20, 56, ['surplus ↓'], 'fill="#8a5a12"')}`;
-    const s2 = `${panel(124, 22, 112, 150)}${num(136, 34, 2)}
-      ${vesselH(130, 74, 100, 44)}${[[144, 86], [178, 104], [210, 88]].map(([x, y]) => rbcE(x, y)).join('')}
-      ${[[160, 92], [196, 82], [222, 106], [150, 108]].map(([x, y]) => lipo(x, y)).join('')}
-      ${[[188, 98], [208, 104]].map(([x, y]) => `<path transform="translate(${x} ${y})" d="M0 -3 L2.6 -1.5 L2.6 1.5 L0 3 L-2.6 1.5 L-2.6 -1.5Z" fill="#4c6ef5"/>`).join('')}
-      ${L(130, 130, ['fat particles (yellow)', 'carry the surplus;', 'insulin (blue) makes', 'fat cells take it in'])}`;
-    const s3 = `${panel(244, 22, 112, 150)}${num(256, 34, 3)}
-      ${vesselH(250, 46, 100, 30)}${rbcE(270, 61)}${lipo(300, 60)}${lipo(330, 58)}
-      <path d="M262 76 l4 -6 l4 6z M300 76 l4 -6 l4 6z M332 76 l4 -6 l4 6z" fill="#2f4f93"/>
-      ${fatCell(300, 112, 24)}${fa(290, 80)}${fa(306, 84)}
-      ${L(250, 150, ['enzyme (blue) frees fatty', 'acids; the cell stores'])}`;
-    const s3b = '';
-    const s4 = `${panel(364, 22, 112, 150)}${num(376, 34, 4)}
-      ${fatCell(386, 98, 10)}${fatCell(414, 96, 16)}${fatCell(448, 110, 24)}
-      ${arrow(395, 98, 397, 98)}${L(372, 146, ['the same cell grows;', 'cell numbers barely change'])}`;
-    const row2 = `${num(10, 196, 5)}${L(22, 199, ['big cells outgrow their blood supply: oxygen runs short, cells die, immune cells (purple) crowd in'])}
-      ${tissue(4, 206, 112, 96, 18, false, 11)}${tissue(124, 206, 352, 96, 42, true, 5)}
-      ${L(8, 314, ['lean'])}${L(128, 314, ['excess weight: same tissue, cells several times larger, fewer capillaries'])}`;
-
-    // ── how swollen fat raises blood pressure
-    const kidneyFat = () => {
-      const rnd = lcg(7), sites = [];
-      for (let i = 0; i < 80; i++) { const t = rnd() * 2 * Math.PI, r = Math.sqrt(rnd()); sites.push([236 + 70 * r * Math.cos(t), 388 + 40 * r * Math.sin(t)]); }
-      const cells = voronoi(sites, [160, 340, 312, 440]).filter(p => p.length > 2);
-      return `<clipPath id="${u}kf"><ellipse cx="236" cy="388" rx="70" ry="40"/></clipPath><g clip-path="url(#${u}kf)"><rect x="160" y="340" width="152" height="100" fill="#e6c25e"/>
-        ${cells.map((poly, i) => `<path d="M${poly.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')}Z" fill="${['#f6dc8c', '#f2d27a', '#f9e4a4', '#eecb6b'][i % 4]}" stroke="#d7ae4c" stroke-width=".7"/>`).join('')}</g>
-        <path d="M244 358 c-32 0 -42 22 -36 42 c6 20 30 24 38 11 c-10 -9 -10 -24 0 -33 c-1 -12 -2 -20 -2 -20z" fill="url(#${kd})" stroke="#f4e9e6" stroke-width="2"/>
-        ${[0, 1, 2].map(i => `<path d="M${226 - i * 2} ${374 + i * 12} l-9 4 l9 4z" fill="#6e2a24"/>`).join('')}
-        <path d="M250 384 q8 6 0 14" fill="#f2d27a" stroke="#d7ae4c"/>
-        ${[[176, 388, 194, 388], [296, 388, 280, 388], [236, 350, 236, 360]].map(([a, b, c, d]) => arrow(a, b, c, d, '#c0392b', 1.8)).join('')}`;
-    };
-    const effects = `${L(4, 336, ['how swollen fat raises blood pressure'], 'font-weight="700"')}
-      ${panel(4, 344, 152, 100)}${brainImg(70, 340, 70)}<circle cx="104" cy="380" r="4" fill="none" stroke="#3f9d6b" stroke-width="2"/>
-      ${fatCell(28, 374, 14)}${[0, 1, 2].map(k => `<circle cx="${46 + k * 9}" cy="${374 - k * 3}" r="2.6" fill="#3f9d6b"/>`).join('')}
-      <path d="M104 384 C110 400 100 412 84 420" stroke="#c9ad74" stroke-width="2.4" fill="none"/>
-      ${L(10, 412, ['leptin (green) from big fat cells', '→ brain → sympathetic', 'nerves more active'])}
-      ${panel(164, 344, 152, 100)}${kidneyFat()}${L(170, 432, ['fat around the kidney makes', 'it keep salt (see its event)'])}
-      ${panel(324, 344, 152, 100)}${fatCell(356, 386, 26)}${vesselH(388, 366, 82, 34)}${rbcE(410, 378)}${rbcE(444, 390)}
-      ${bead(5, 400, 390, ['#c0392b', '#d35445'], 6)}${[[430, 376], [456, 382], [424, 394]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#7a4fb3"/>`).join('')}
-      ${L(330, 418, ['angiotensinogen (red) and', 'inflammatory signals (purple)', 'released into the blood'])}`;
-    return svg(`<defs><filter id="${grain}"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .2  0 0 0 0 .45  0 0 0 1.4 -.4"/></filter>
-        ${RBC(rbc)}<radialGradient id="${kd}" cx=".35" cy=".3"><stop offset="0" stop-color="#c8705f"/><stop offset=".7" stop-color="#8f3a30"/><stop offset="1" stop-color="#5e2019"/></radialGradient>
-        <radialGradient id="${lip}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff2b8"/><stop offset="1" stop-color="#e0b443"/></radialGradient>
-        <radialGradient id="${fatg}" cx=".4" cy=".35"><stop offset="0" stop-color="#fffdf6"/><stop offset=".85" stop-color="#fbf1d8"/><stop offset="1" stop-color="#f1dfb4"/></radialGradient>
-        <linearGradient id="${cap}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c3c0"/><stop offset=".5" stop-color="#fbe3df"/><stop offset="1" stop-color="#f3c3c0"/></linearGradient></defs>
-      ${L(4, 14, ['why fat cells swell'], 'font-weight="700"')}
-      ${s1}${s2}${s3}${s3b}${s4}${row2}${effects}`, 'Why fat cells swell and how swollen fat raises blood pressure', '0 0 480 448');
   },
   inactive: () => factorScene(...B(180, 320), `<rect x="233" y="40" width="224" height="200" fill="#e9a0a6"/>${Array.from({ length: 9 }, (_, i) => `<path d="M233 ${50 + i * 22} H457" stroke="#c4626a" stroke-width="2"/>`).join('')}
       <rect x="233" y="110" width="224" height="50" fill="#fcefeb" stroke="#f7e4e2" stroke-width="6"/>
@@ -2267,6 +2334,8 @@ function mapSVG() {
   return out + '</svg>';
 }
 
+// "[[id|words]]" in event text becomes a link to that event.
+const linkify = t => t.replace(/\[\[(\w+)\|([^\]]+)\]\]/g, (_, id, w) => BY_ID[id] ? `<button class="inlink" data-go="${id}">${w}</button>` : w);
 function modalHTML() {
   const close = `<button class="close" data-close aria-label="Close">×</button>`;
   if (state.edge !== null) {
@@ -2310,7 +2379,7 @@ function modalHTML() {
     <div class="modal-body">
       <div class="drawer-top"><div class="meta">${tags}</div>${close}</div>
       <h2>${n.label}</h2>
-      <p>${n.summary || n.text}</p>
+      <p>${linkify(n.summary || n.text)}</p>
       ${ins.length ? `<h3>Caused by</h3><div class="links">${ins.map(x => row(x, 'in')).join('')}</div>` : ''}
       ${outs.length ? `<h3>Leads to</h3><div class="links">${outs.map(x => row(x, 'out')).join('')}</div>` : ''}
       ${n.level ? `<a class="chip" href="#/body/cardiovascular/${n.level}">See the healthy ${LEVEL[n.level].name.toLowerCase()} level in the body explorer →</a>` : ''}
