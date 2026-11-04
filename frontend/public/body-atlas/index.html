@@ -215,6 +215,7 @@ button.chip:hover, a.chip:hover { border-color: var(--venous); }
 .partchip { all: unset; cursor: pointer; font-size: 13.5px; padding: 3px 10px; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--venous) 55%, var(--line)); color: var(--venous); background: color-mix(in srgb, var(--venous) 6%, var(--surface)); }
 .partchip:hover, .partchip:focus-visible { border-style: solid; }
 .partrows { display: grid; gap: 6px; } .partrows > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+a.linkrow { text-decoration: none; color: inherit; }
 .backlink { all: unset; cursor: pointer; color: var(--venous); font-size: 14px; }
 .inlink.part { text-decoration-style: dotted; }
 .partpage { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -3152,6 +3153,29 @@ Object.assign(NODE_SCENES, {
   ad_isolation: () => { const u = uid('fi'); return factorScene(...HEAD(), `<defs>${NEURON_DEFS(u)}</defs><rect x="233" y="28" width="224" height="224" fill="#f6e3ea"/>${network(u, 345, 150, 16, .12, 7)}${lblS(345, 100, 'fewer connections used', 'middle')}`, 'social isolation is linked to higher risk, possibly through less cognitive reserve (uncertain)'); },
 });
 
+// The glymphatic route: CSF flows in around an artery, through the tissue (via aquaporin-4 on astrocyte endfeet),
+// and out around a vein towards the meningeal lymphatic vessels, carrying amyloid-β with it.
+function glymphaticScene() {
+  const u = uid('gy'), ax = 120, vx = 360, top = 70, bot = 270;
+  const sleeve = (x, col) => `<rect x="${x - 30}" y="${top}" width="60" height="${bot - top}" rx="8" fill="#d8ebf8"/>
+    ${Array.from({ length: 8 }, (_, k) => `<rect x="${x - 34}" y="${top + 4 + k * 25}" width="8" height="21" rx="3" fill="#8fb89a"/><rect x="${x + 26}" y="${top + 4 + k * 25}" width="8" height="21" rx="3" fill="#8fb89a"/>
+      <circle cx="${x - 30}" cy="${top + 14 + k * 25}" r="2" fill="#2f6aa0"/><circle cx="${x + 30}" cy="${top + 14 + k * 25}" r="2" fill="#2f6aa0"/>`).join('')}
+    <rect x="${x - 14}" y="${top - 10}" width="28" height="${bot - top + 10}" rx="12" fill="${col}"/>`;
+  const across = Array.from({ length: 4 }, (_, k) => { const y = 110 + k * 40; return `M${ax + 34} ${y} C${ax + 90} ${y + 12} ${vx - 90} ${y - 12} ${vx - 34} ${y}`; });
+  return V(`<rect x="0" y="0" width="480" height="20" fill="#e8e0d0"/>${lbl(470, 14, 'skull', 'end')}
+    <rect x="0" y="20" width="480" height="40" fill="#d8ebf8"/>${lbl(8, 44, 'cerebrospinal fluid (around the brain)')}
+    <path d="M300 36 H470" stroke="#7cc49a" stroke-width="8" stroke-linecap="round"/>${lbl(470, 32, 'meningeal lymphatic vessel', 'end')}
+    <rect x="0" y="60" width="480" height="${bot - 60 + 10}" fill="#f6e3ea"/>
+    ${[[200, 130], [260, 200], [230, 250], [290, 110]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="16" ry="12" fill="#e8b4cd" stroke="#b36692"/>`).join('')}
+    ${sleeve(ax, '#c0392b')}${sleeve(vx, '#3d5a99')}
+    ${across.map(d => `<path d="${d}" stroke="#6aa5d8" stroke-width="2.4" fill="none" class="dashmove"/>`).join('')}
+    ${across.map((d, k) => `<g class="ap" style="offset-path: path('${d}'); animation-duration: 4s; animation-delay:-${k}s">${bead(4, -9, 0, ABETA, 6)}</g>`).join('')}
+    ${arrow(ax, 52, ax, 82, '#2f6aa0', 2.4)}${arrow(vx, 84, vx, 52, '#2f6aa0', 2.4)}
+    ${lbl(ax, 282, 'artery: fluid flows in', 'middle')}${lbl(vx, 282, 'vein: fluid flows out', 'middle')}
+    ${goLinkP('astrocyte', 166, 300 - 2, 'astrocyte endfeet (green) with aquaporin-4 (blue)')}
+    ${goLinkP('m_abeta', 240, 136, 'amyloid-β carried away (red)', 'middle')}
+    ${lbl(240, 220, 'fluid between cells', 'middle')}${lbl(ax + 40, 74, 'perivascular space (light blue)')}`, 'The glymphatic system');
+}
 // ── body pages Alzheimer's needs
 Object.assign(BODY, {
   brain: { name: 'Brain', level: 'organ', kind: 'part', down: ['neocortex', 'hippocampus', 'entorhinal', 'ventricles'], pic: () => NODE_SCENES.ad_braak56(false),
@@ -3187,7 +3211,7 @@ Object.assign(BODY, {
   astrocyte: { name: 'Astrocyte', level: 'cell', kind: 'part', up: ['brain'], pic: () => NODE_SCENES.ad_astro(false),
     is: 'A star-shaped glial cell whose branches touch blood vessels and synapses.',
     does: 'Feeds and supports neurons, tidies up neurotransmitters, and forms part of the [[p:bbb|blood–brain barrier]].' },
-  glymphatic: { name: 'Glymphatic system', level: 'system', kind: 'part', up: ['brain'], made: ['astrocyte', 'm_abeta'], pic: () => NODE_SCENES.ad_sleep(false),
+  glymphatic: { name: 'Glymphatic system', level: 'system', kind: 'part', up: ['brain'], made: ['astrocyte', 'm_abeta'], pic: () => glymphaticScene(),
     is: 'A proposed waste-clearing route through the brain: cerebrospinal fluid flows in along the spaces around arteries, through the tissue, and out along veins, helped by water channels in [[p:astrocyte|astrocyte]] endfeet.',
     does: 'Washes out waste such as [[p:m_abeta|amyloid-β]], mostly during deep sleep. The evidence comes mainly from mice; in people it is supported but less certain.' },
   bbb: { name: 'Blood–brain barrier', level: 'tissue', kind: 'part', up: ['brain'], down: ['endothelium', 'astrocyte'], pic: () => NODE_SCENES.ad_bbb(false),
