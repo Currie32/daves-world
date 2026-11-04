@@ -216,10 +216,16 @@ button.chip:hover, a.chip:hover { border-color: var(--venous); }
 .partchip:hover, .partchip:focus-visible { border-style: solid; }
 .partrows { display: grid; gap: 6px; } .partrows > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 a.linkrow { text-decoration: none; color: inherit; }
+.evidence { font-size: 14px; background: color-mix(in srgb, var(--factor) 9%, var(--surface)); border-left: 3px solid var(--factor); padding: 8px 10px; border-radius: 6px; }
+.deeper { display: grid; gap: 6px; }
+.deeper details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--surface); }
+.deeper summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+.deeper details p { margin-top: 8px; font-size: 14.5px; }
 .backlink { all: unset; cursor: pointer; color: var(--venous); font-size: 14px; }
 .inlink.part { text-decoration-style: dotted; }
 .partpage { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .partpage .scene svg { width: 100%; height: auto; max-height: 72vh; }
+a.inlink { text-decoration: underline; }
 .inlink { all: unset; color: var(--venous); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .inlink:hover, .inlink:focus-visible { color: var(--accent); }
 svg [data-go] { cursor: pointer; }
@@ -2468,13 +2474,15 @@ function partBody(id, popup) {
     <h2>${b.name}</h2>
     <h3>What it is</h3><p>${linkify(b.is)}</p>
     <h3>What it does</h3><p>${linkify(b.does)}</p>
+    ${b.evidence ? `<p class="evidence"><b>Evidence:</b> ${linkify(b.evidence)}</p>` : ''}
     ${(b.up || []).length || (b.down || []).length || (b.made || []).length ? `<h3>Where it sits</h3><div class="partrows">
       ${(b.up || []).length ? `<div><span>Part of</span>${b.up.map(chip).join('')}</div>` : ''}
       ${(b.down || []).length ? `<div><span>Made of</span>${b.down.map(chip).join('')}</div>` : ''}
       ${(b.made || []).length ? `<div><span>Related</span>${b.made.map(chip).join('')}</div>` : ''}</div>` : ''}
     <h3>In diseases</h3>
     ${evs.length ? Object.keys(DZ).filter(dz => evs.some(x => x.dz === dz)).map(dz => `<div class="eyebrow" style="margin:6px 0 4px">${DZ[dz].name}</div><div class="links">${evs.filter(x => x.dz === dz).map(({ n }) => `<a class="linkrow" href="#/disease/${dz}/node/${n.id}"><span class="arrow">→</span><b>${n.label}</b><span>${n.factor ? 'Outside factor' : LEVEL[n.level].name}</span></a>`).join('')}</div>`).join('') : '<p class="inapp">No disease maps use this yet.</p>'}
-    <p class="inapp">More diseases will appear here as their maps are added.</p>`;
+    <p class="inapp">More diseases will appear here as their maps are added.</p>
+    ${(b.deeper || []).length ? `<h3>Go deeper</h3><div class="deeper">${b.deeper.map(([t, x]) => `<details><summary>${t}</summary><p>${linkify(x)}</p></details>`).join('')}</div>` : ''}`;
 }
 function partPicture(id) { PLAIN = true; try { return BODY[id].pic(); } finally { PLAIN = false; } }
 function partModalHTML() {
@@ -3155,7 +3163,7 @@ Object.assign(NODE_SCENES, {
 
 // The glymphatic route: CSF flows in around an artery, through the tissue (via aquaporin-4 on astrocyte endfeet),
 // and out around a vein towards the meningeal lymphatic vessels, carrying amyloid-β with it.
-function glymphaticScene() {
+function glymphaticScene(hl) {
   const u = uid('gy'), ax = 120, vx = 360, top = 70, bot = 270;
   const sleeve = (x, col) => `<rect x="${x - 30}" y="${top}" width="60" height="${bot - top}" rx="8" fill="#d8ebf8"/>
     ${Array.from({ length: 8 }, (_, k) => `<rect x="${x - 34}" y="${top + 4 + k * 25}" width="8" height="21" rx="3" fill="#8fb89a"/><rect x="${x + 26}" y="${top + 4 + k * 25}" width="8" height="21" rx="3" fill="#8fb89a"/>
@@ -3174,7 +3182,10 @@ function glymphaticScene() {
     ${lbl(ax, 282, 'artery: fluid flows in', 'middle')}${lbl(vx, 282, 'vein: fluid flows out', 'middle')}
     ${goLinkP('astrocyte', 166, 300 - 2, 'astrocyte endfeet (green) with aquaporin-4 (blue)')}
     ${goLinkP('m_abeta', 240, 136, 'amyloid-β carried away (red)', 'middle')}
-    ${lbl(240, 220, 'fluid between cells', 'middle')}${lbl(ax + 40, 74, 'perivascular space (light blue)')}`, 'The glymphatic system');
+    ${lbl(240, 220, 'fluid between cells', 'middle')}${lbl(ax + 40, 74, 'perivascular space (light blue)')}
+    ${hl === 'pvs' ? [ax, vx].map(x => `<rect x="${x - 32}" y="${top - 2}" width="64" height="${bot - top + 4}" rx="10" fill="none" stroke="#f0b429" stroke-width="3.5"/>`).join('') : ''}
+    ${hl === 'aqp4' ? [ax, vx].map(x => `<rect x="${x - 38}" y="${top}" width="76" height="${bot - top}" rx="6" fill="none" stroke="#f0b429" stroke-width="3" stroke-dasharray="6 4"/>`).join('') : ''}
+    ${hl === 'mlv' ? `<rect x="294" y="28" width="182" height="16" rx="8" fill="none" stroke="#f0b429" stroke-width="3.5"/>` : ''}`, 'The glymphatic system');
 }
 // ── body pages Alzheimer's needs
 Object.assign(BODY, {
@@ -3211,9 +3222,30 @@ Object.assign(BODY, {
   astrocyte: { name: 'Astrocyte', level: 'cell', kind: 'part', up: ['brain'], pic: () => NODE_SCENES.ad_astro(false),
     is: 'A star-shaped glial cell whose branches touch blood vessels and synapses.',
     does: 'Feeds and supports neurons, tidies up neurotransmitters, and forms part of the [[p:bbb|blood–brain barrier]].' },
-  glymphatic: { name: 'Glymphatic system', level: 'system', kind: 'part', up: ['brain'], made: ['astrocyte', 'm_abeta'], pic: () => glymphaticScene(),
-    is: 'A proposed waste-clearing route through the brain: cerebrospinal fluid flows in along the spaces around arteries, through the tissue, and out along veins, helped by water channels in [[p:astrocyte|astrocyte]] endfeet.',
-    does: 'Washes out waste such as [[p:m_abeta|amyloid-β]], mostly during deep sleep. The evidence comes mainly from mice; in people it is supported but less certain.' },
+  glymphatic: { name: 'Glymphatic system', level: 'system', kind: 'part', up: ['brain'], down: ['pvs', 'aqp4', 'mlv'], made: ['astrocyte', 'm_abeta'], pic: () => glymphaticScene(),
+    is: 'A proposed waste-clearing route through the brain: cerebrospinal fluid flows in along the [[p:pvs|perivascular spaces]] around arteries, through the tissue, and out around veins, helped by [[p:aqp4|aquaporin-4]] water channels on [[p:astrocyte|astrocyte]] endfeet.',
+    does: 'Washes waste such as [[p:m_abeta|amyloid-β]] and [[p:m_tau|tau]] out of the brain, which has no ordinary lymphatic vessels inside it. The fluid drains on towards the [[p:mlv|meningeal lymphatic vessels]].',
+    evidence: 'Shown mainly in mice. MRI studies in people support fluid moving along this route, but how it moves, and how much sleep matters, are debated.',
+    deeper: [
+      ['Why "glymphatic"?', 'The name joins "glia" (the [[p:astrocyte|astrocytes]] that line the route) and "lymphatic", because it does for the brain what lymphatic vessels do for other organs. It was proposed in 2012 from experiments in mice.'],
+      ['Why sleep matters', 'In sleeping or anaesthetised mice, the space between brain cells widened by about 60% and fluid moved through the tissue faster, clearing more amyloid-β. This is why [[ad_sleep|losing deep sleep]] is linked to amyloid-β build-up. A 2024 mouse study found the opposite: less clearance during sleep. The question is open.'],
+      ['How it changes with age', 'In older mice, aquaporin-4 moves away from the astrocyte endfeet and arteries pulse less, and clearance falls. This may be one reason [[ad_age|age]] is the biggest risk factor for Alzheimer\'s disease.'],
+      ['In disease', 'Slower clearance may let [[ad_abeta|amyloid-β build up]] in Alzheimer\'s disease. After a [[st_occlusion|stroke]], mouse studies suggest fluid floods in along this route within minutes and adds to [[st_oedema|brain swelling]]. Both links are uncertain in people.'],
+      ['How it is measured', 'In mice, fluorescent tracers are injected into the cerebrospinal fluid and followed under a microscope. In people, an MRI contrast agent injected into the spinal fluid is tracked through the brain over a day or two.'],
+      ['What is debated', 'Whether fluid really flows through the tissue or mostly spreads by diffusion; how important aquaporin-4 is (results with mice lacking it differ); and how far mouse results apply to people.'],
+    ] },
+  pvs: { name: 'Perivascular space', level: 'tissue', kind: 'part', up: ['glymphatic'], pic: () => glymphaticScene('pvs'),
+    is: 'The thin, fluid-filled sleeve around blood vessels as they dive into the brain, between the vessel wall and the [[p:astrocyte|astrocyte]] endfeet that wrap it.',
+    does: 'Carries cerebrospinal fluid into the brain around arteries and out around veins, as part of the [[p:glymphatic|glymphatic system]]. Each heartbeat\'s pulse in the artery wall helps push the fluid along.',
+    evidence: 'Well established anatomically. Enlarged perivascular spaces on MRI are common with age and [[svd|small vessel disease]].' },
+  aqp4: { name: 'Aquaporin-4', level: 'molecule', kind: 'molecule', made: ['astrocyte', 'glymphatic'], pic: () => glymphaticScene('aqp4'),
+    is: 'A water channel protein, packed densely into the [[p:astrocyte|astrocyte]] endfeet that line blood vessels in the brain.',
+    does: 'Lets water move quickly between the [[p:pvs|perivascular spaces]] and the tissue, which may speed glymphatic flow. It also lets water into cells in brain swelling.',
+    evidence: 'Its role in glymphatic flow is debated: mice lacking it cleared tracers more slowly in some studies but not others.' },
+  mlv: { name: 'Meningeal lymphatic vessels', level: 'tissue', kind: 'part', up: ['glymphatic'], pic: () => glymphaticScene('mlv'),
+    is: 'Lymphatic vessels in the dura, the tough outer covering of the brain, running alongside its large veins. They were described in 2015.',
+    does: 'Drain fluid, waste and immune cells from around the brain to the lymph nodes in the neck.',
+    evidence: 'Found in mice and confirmed by MRI in people; in mice, damaging them increases amyloid-β build-up.' },
   bbb: { name: 'Blood–brain barrier', level: 'tissue', kind: 'part', up: ['brain'], down: ['endothelium', 'astrocyte'], pic: () => NODE_SCENES.ad_bbb(false),
     is: 'The tightly sealed wall of the brain\'s capillaries: [[p:endothelium|endothelial cells]] joined by tight junctions, wrapped by pericytes and [[p:astrocyte|astrocyte]] endfeet.',
     does: 'Keeps most blood proteins, cells and toxins out of the brain, and carries nutrients in and waste, including amyloid-β, out.' },
@@ -4010,7 +4042,8 @@ function mapSVG() {
 
 // "[[id|words]]" in event text becomes a link to that event.
 const linkify = t => t.replace(/\[\[p:(\w+)\|([^\]]+)\]\]/g, (_, id, w) => BODY[id] ? `<button class="inlink part" data-part="${id}">${w}</button>` : w)
-  .replace(/\[\[(\w+)\|([^\]]+)\]\]/g, (_, id, w) => BY_ID[id] ? `<button class="inlink" data-go="${id}">${w}</button>` : w);
+  .replace(/\[\[(\w+)\|([^\]]+)\]\]/g, (_, id, w) => { if (BY_ID[id]) return `<button class="inlink" data-go="${id}">${w}</button>`;
+    const dz = Object.keys(DZ).find(k => DZ[k].byId[id]); return dz ? `<a class="inlink" href="#/disease/${dz}/node/${id}">${w}</a>` : w; });
 function modalHTML() {
   const close = `<button class="close" data-close aria-label="Close">×</button>`;
   if (state.edge !== null) {
