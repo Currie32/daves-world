@@ -372,15 +372,15 @@ const fmtTime = t => t < MIN ? `${+(t).toFixed(1)} s` : t < HOUR ? `${Math.round
 // Outside factors live in the left gutter (they act throughout life)
 const FACTORS = [
   { id: 'salt', label: 'High-salt diet', text: 'Most salt in a typical diet comes from processed food. The kidneys must excrete it, and some people hold on to more water to do so.', scene: 'kidney' },
-  { id: 'weight', label: 'Excess weight', text: 'Extra body fat is stored under the skin and deep in the belly, around the organs. Deep (visceral) fat is the most closely linked to high blood pressure. After meals, [[fatstore|fat cells take up more fat than they release]], so [[fatgrow|fat cells swell]] and [[fatinflame|the tissue becomes inflamed]]. Swollen fat raises pressure through [[leptin|leptin]], through [[adipokines|hormones and inflammatory signals]], and by [[compress|pressing on the kidneys]].', oldtext: 'When more energy is eaten than used, the surplus is stored as fat. Fat from food, and fat the liver makes from extra sugar, travels in the blood in fat-protein particles; after meals, insulin makes fat tissue take that fat in and stop releasing the fat it already holds. An enzyme on capillary walls (lipoprotein lipase) frees fatty acids, and fat cells pack them into one large droplet. In adults the number of fat cells stays fairly stable (about a tenth are replaced each year), so extra fat mostly makes existing cells bigger, up to several times their volume. Big cells outgrow their blood supply: oxygen runs short, some die, and immune cells crowd in. Swollen, inflamed fat then raises blood pressure three ways: leptin drives the sympathetic nerves, fat around the kidneys makes them keep salt, and fat tissue releases angiotensinogen and inflammatory signals.', scene: 'nerve' },
+  { id: 'weight', label: 'Excess weight', text: 'Extra body fat is stored under the skin and deep in the belly, around the organs. Deep (visceral) fat is the most closely linked to high blood pressure. After meals, [[fatstore|adipocytes take up more fat than they release]], so [[fatgrow|adipocytes swell]] and [[fatinflame|the tissue becomes inflamed]]. Swollen fat raises pressure through [[leptin|leptin]], through [[adipokines|hormones and inflammatory signals]], and by [[compress|pressing on the kidneys]].', oldtext: 'When more energy is eaten than used, the surplus is stored as fat. Fat from food, and fat the liver makes from extra sugar, travels in the blood in lipoproteins; after meals, insulin makes adipose tissue take that fat in and stop releasing the fat it already holds. An enzyme on capillary walls (lipoprotein lipase) frees fatty acids, and adipocytes pack them into one large droplet. In adults the number of adipocytes stays fairly stable (about a tenth are replaced each year), so extra fat mostly makes existing cells bigger, up to several times their volume. Big cells outgrow their blood supply: oxygen runs short, some die, and immune cells crowd in. Swollen, inflamed fat then raises blood pressure three ways: leptin drives the sympathetic nerves, fat around the kidneys makes them keep salt, and adipose tissue releases angiotensinogen and inflammatory signals.', scene: 'nerve' },
   { id: 'inactive', label: 'Physical inactivity', text: 'Regular exercise keeps the inner lining of arteries producing relaxing signals such as nitric oxide.', scene: 'arteriole' },
   { id: 'alcohol', label: 'Alcohol', text: 'Regular heavy drinking raises blood pressure.', scene: 'wave' },
   { id: 'ageing', label: 'Ageing', text: 'Over decades the elastic fibres in large arteries wear out and are replaced by stiffer collagen.', scene: 'aorta' },
   { id: 'apnoea', label: 'Sleep apnoea', text: 'Breathing stops again and again during sleep. Each drop in oxygen sets off a burst of sympathetic nerve activity, and the effect carries on into the day.', scene: 'nerve' },
   { id: 'stress', label: 'Chronic stress', text: 'Long-lasting stress keeps the sympathetic nerves and stress hormones more active.', scene: 'nerve' },
-  { id: 'diabetes', label: 'Diabetes, insulin resistance', text: 'High blood sugar harms the artery lining, and high insulin levels make the kidneys keep more sodium.', scene: 'arteriole' },
+  { id: 'diabetes', label: 'Diabetes, insulin resistance', text: 'High blood sugar harms the endothelium, and high insulin levels make the kidneys keep more sodium.', scene: 'arteriole' },
   { id: 'potassium', label: 'Low-potassium diet', text: 'Few fruits and vegetables means little potassium. With less potassium, the kidneys keep more sodium.', scene: 'kidney' },
-  { id: 'pregnancy', label: 'Pregnancy (pre-eclampsia)', text: 'In pre-eclampsia, a poorly supplied placenta releases factors that damage the mother\'s artery lining. Pressure usually falls after birth, but lifelong risk stays higher.', scene: 'arteriole' },
+  { id: 'pregnancy', label: 'Pregnancy (pre-eclampsia)', text: 'In pre-eclampsia, a poorly supplied placenta releases factors that damage the mother\'s endothelium. Pressure usually falls after birth, but lifelong risk stays higher.', scene: 'arteriole' },
   { id: 'inherited', label: 'Inherited variants', text: 'Blood pressure runs in families. Hundreds of gene variants each nudge it a little.', scene: 'dna' },
 ];
 
@@ -396,7 +396,7 @@ const NODES = [
     healthy: 'Salt kept matches salt eaten.', disease: 'Variants tilt the kidneys towards keeping salt.',
     inapp: 'Gene variants as settings of the nephron model.' },
   { id: 'tonegenes', level: 'gene', span: true, seg: [2, 4], label: 'Vessel-tone genes (e.g. NOS3)', scene: 'dna',
-    summary: 'Genes such as NOS3, which makes the nitric oxide enzyme in the artery lining, affect how relaxed small arteries are.',
+    summary: 'Genes such as NOS3, which makes the nitric oxide enzyme in the endothelium, affect how relaxed arterioles are.',
     healthy: 'Plenty of nitric oxide.', disease: 'Variants that lower nitric oxide a little.',
     inapp: 'Gene variants as settings of the vessel model.' },
   { id: 'rare', level: 'gene', span: true, seg: [3, 4], label: 'Rare single-gene forms (e.g. Liddle syndrome)', scene: 'dna',
@@ -404,16 +404,16 @@ const NODES = [
     healthy: 'Sodium channels switch off when not needed.', disease: 'Channels stay on; salt is kept.',
     inapp: 'Single-gene forms as extreme settings of the same models.' },
   // molecule
-  { id: 'macula', level: 'cell', t: 4 * YEAR, label: 'Salt sensor triggers renin', scene: 'kidney',
-    summary: 'Where each tubule passes its own small artery, a patch of tightly packed cells (the [[p:macula|macula densa]]) checks how much salt is arriving. Too little reads as "blood pressure or salt is low", so neighbouring cells in the artery wall [[renin|release renin]].',
+  { id: 'macula', level: 'cell', t: 4 * YEAR, label: 'Macula densa triggers renin release', scene: 'kidney',
+    summary: 'Where each tubule passes its own arteriole, a patch of tightly packed cells (the [[p:macula|macula densa]]) checks how much salt is arriving. Too little reads as "blood pressure or salt is low", so neighbouring cells in the artery wall [[renin|release renin]].',
     healthy: 'Plenty of salt arrives: no alarm.', disease: 'Little salt arrives: renin is released.',
     inapp: 'Tubuloglomerular feedback in the nephron model.' },
   { id: 'renin', level: 'molecule', t: 5 * MIN, dy: -12, label: 'Renin released', scene: 'molecule',
-    summary: 'Cells in the wall of the small artery entering each kidney filter store renin in granules. They release it when pressure in that artery falls, when [[macula|the salt sensor]] reports little salt, or when [[symp|sympathetic nerves]] signal. In the blood, renin [[angi|makes angiotensin I]].',
+    summary: 'Cells in the wall of the arteriole entering each kidney filter store renin in granules. They release it when pressure in that artery falls, when [[macula|the macula densa]] reports little salt, or when [[symp|sympathetic nerves]] signal. In the blood, renin [[angi|makes angiotensin I]].',
     healthy: 'Renin rises only when pressure falls.', disease: 'Inappropriate renin activity keeps the chain running.',
     inapp: 'Simulated renin–angiotensin system: renin, angiotensin I and II levels over minutes to hours.' },
   { id: 'angi', level: 'molecule', t: 8 * MIN, label: 'Renin makes angiotensin I', scene: 'molecule',
-    summary: 'Angiotensinogen, a long protein made by the liver (and by [[adipokines|fat tissue]]), circulates all the time. Renin cuts off its first ten amino acids: angiotensin I. It does little by itself until [[ace|ACE converts it]].',
+    summary: 'Angiotensinogen, a long protein made by the liver (and by [[adipokines|adipose tissue]]), circulates all the time. Renin cuts off its first ten amino acids: angiotensin I. It does little by itself until [[ace|ACE converts it]].',
     healthy: 'Made only when renin is released.', disease: 'More renin: more angiotensin I.',
     inapp: 'Enzyme step in the renin–angiotensin model.' },
   { id: 'ace', level: 'molecule', t: 12 * MIN, label: 'ACE makes angiotensin II', scene: 'molecule',
@@ -424,7 +424,7 @@ const NODES = [
     summary: 'Angiotensin II acts on the brain: it makes you thirsty, and the pituitary gland releases vasopressin (antidiuretic hormone) into the blood, which tells the kidneys to [[water|keep more water]].',
     healthy: 'Water kept matches water lost.', disease: 'More water kept adds to blood volume.',
     inapp: 'Water balance in the kidney model.' },
-  { id: 'water', level: 'cell', t: HOUR, label: 'Kidneys keep more water', scene: 'kidney',
+  { id: 'water', level: 'cell', t: HOUR, label: 'Collecting ducts keep more water', scene: 'kidney',
     summary: 'Vasopressin makes the cells lining the kidney\'s [[p:cduct|collecting ducts]] insert water channels (aquaporins) into their surface. Water moves out of the urine and back into the blood, adding to [[volume|blood volume]].',
     healthy: 'Water channels inserted only as needed.', disease: 'More channels: more water kept.',
     inapp: 'Water balance in the kidney model.' },
@@ -433,105 +433,105 @@ const NODES = [
     healthy: 'The brake matches the stretch.', disease: 'The brake is too weak to offset the pressure-raising signals.',
     inapp: 'Hormone level from heart stretch in the circulation model.' },
   { id: 'et1', level: 'molecule', t: 2.5 * YEAR, label: 'Endothelin rises', scene: 'arteriole',
-    summary: 'A damaged artery lining makes more endothelin-1, one of the strongest artery-tightening signals known. It also drives wall growth.',
+    summary: 'A damaged endothelium makes more endothelin-1, one of the strongest artery-tightening signals known. It also drives wall growth.',
     healthy: 'Little endothelin, balanced by nitric oxide.', disease: 'More endothelin, less nitric oxide.',
     inapp: 'Endothelin as an input to the smooth muscle model.' },
   { id: 'leptin', level: 'molecule', t: 1.5 * YEAR, label: 'Leptin rises', scene: 'leptin',
-    summary: 'Fat cells make the hormone [[p:m_leptin|leptin]], more as they grow. Leptin acts on the hypothalamus in the brain. Besides curbing appetite, it raises [[symp|sympathetic nerve activity]] to the kidneys and blood vessels.',
+    summary: 'Adipocytes make the hormone [[p:m_leptin|leptin]], more as they grow. Leptin acts on the hypothalamus in the brain. Besides curbing appetite, it raises [[symp|sympathetic nerve activity]] to the kidneys and blood vessels.',
     healthy: 'Leptin matches a healthy fat store.', disease: 'Much more leptin: nerves more active.',
     inapp: 'Hormone level from fat mass in an energy-balance model.' },
-  { id: 'adipokines', level: 'molecule', t: 3 * YEAR, label: 'Fat releases hormones and signals', scene: 'adipokines',
-    summary: 'Inflamed fat tissue releases angiotensinogen, the raw material from which [[angii|angiotensin II]] is made, and inflammatory signals such as TNF and IL-6, which help draw [[immune|immune cells]] into vessels and kidneys.',
+  { id: 'adipokines', level: 'molecule', t: 3 * YEAR, label: 'Adipose tissue releases adipokines', scene: 'adipokines',
+    summary: 'Inflamed adipose tissue releases angiotensinogen, the raw material from which [[angii|angiotensin II]] is made, and inflammatory signals such as TNF and IL-6, which help draw [[immune|immune cells]] into vessels and kidneys.',
     healthy: 'Little released.', disease: 'More angiotensinogen and inflammatory signals in the blood.',
-    inapp: 'Release rates from the fat tissue model.' },
+    inapp: 'Release rates from the adipose tissue model.' },
   { id: 'ros', level: 'molecule', t: YEAR, label: 'Oxidative stress', scene: 'arteriole',
     summary: 'Angiotensin II switches on enzymes (NADPH oxidases) that make free radicals. Superoxide reacts with nitric oxide and destroys it.',
     healthy: 'Free radicals mopped up.', disease: 'Free radicals destroy nitric oxide.',
     inapp: 'Radical production in the vessel model.' },
   { id: 'angii', level: 'molecule', t: 25 * MIN, dy: 12, label: 'Angiotensin II rises', scene: 'molecule',
-    summary: 'Angiotensin II is a powerful vasoconstrictor. It docks on receptors on smooth muscle cells and tells the adrenal glands to release aldosterone.',
+    summary: 'Angiotensin II is a powerful vasoconstrictor. It docks on receptors on vascular smooth muscle cells and tells the adrenal glands to release aldosterone.',
     healthy: 'Brief rises restore pressure after a fall.', disease: 'Persistently high levels tighten arteries and hold salt.',
     inapp: 'The receptor shown with angiotensin II docking; level set by the renin–angiotensin model.' },
   { id: 'aldo', level: 'molecule', t: 4 * HOUR, dy: -10, label: 'Aldosterone rises', scene: 'kidney',
-    summary: 'Angiotensin II tells the outer layer of the adrenal glands, which sit on top of the kidneys, to release the hormone aldosterone. It travels in the blood to the kidneys, where [[na|tubule cells keep more sodium]].',
+    summary: 'Angiotensin II tells the outer layer of the adrenal glands, which sit on top of the kidneys, to release the hormone aldosterone. It travels in the blood to the kidneys, where [[na|tubular epithelial cells keep more sodium]].',
     healthy: 'Matches salt intake.', disease: 'Too much sodium is kept.',
     inapp: 'Hormone level from the kidney model.' },
   { id: 'no', level: 'molecule', t: 3 * YEAR, dy: 0, label: 'Less nitric oxide', scene: 'arteriole',
     summary: 'The cells lining arteries make nitric oxide, which relaxes the smooth muscle around them. Damaged or inactive lining makes less.',
-    healthy: 'Steady nitric oxide keeps small arteries relaxed.', disease: 'Less nitric oxide leaves arteries tighter.',
+    healthy: 'Steady nitric oxide keeps arterioles relaxed.', disease: 'Less nitric oxide leaves arteries tighter.',
     inapp: 'Nitric oxide signalling as an input to the smooth muscle cell model.' },
   // inside the cell
-  { id: 'fatstore', level: 'organelle', t: 4 * HOUR, label: 'Fat cells take up fat', scene: 'fatstore',
-    summary: 'After a meal, fat from food, and fat the liver makes from extra sugar, travels in the blood in fat-protein particles. On the capillary walls in fat tissue an enzyme, lipoprotein lipase, frees their fatty acids, and fat cells take them in and store them in their droplet. Insulin, released after meals, switches this on and stops fat cells breaking down their store. Between meals the flow reverses and fat cells release fatty acids for energy. With more energy eaten than used, more goes in than comes out, so [[fatgrow|fat cells swell]].',
+  { id: 'fatstore', level: 'organelle', t: 4 * HOUR, label: 'Adipocytes take up fat', scene: 'fatstore',
+    summary: 'After a meal, fat from food, and fat the liver makes from extra sugar, travels in the blood in lipoproteins. On the capillary walls in adipose tissue an enzyme, lipoprotein lipase, frees their fatty acids, and adipocytes take them in and store them in their droplet. Insulin, released after meals, switches this on and stops adipocytes breaking down their store. Between meals the flow reverses and adipocytes release fatty acids for energy. With more energy eaten than used, more goes in than comes out, so [[fatgrow|adipocytes swell]].',
     healthy: 'Fat stored after meals is used between them.', disease: 'More is stored than used, day after day.',
     inapp: 'Fat flows in and out from an energy-balance model.' },
-  { id: 'ca', level: 'organelle', t: 1, dy: -10, label: 'Calcium rises in smooth muscle', scene: 'smc',
+  { id: 'ca', level: 'organelle', t: 1, dy: -10, label: 'Calcium rises in vascular smooth muscle', scene: 'smc',
     summary: 'When a smooth muscle cell is told to contract (by [[angii|angiotensin II]], noradrenaline or stretch), channels in its membrane open and calcium floods in, and its internal store releases more. The calcium [[mlck|switches on the motor]].',
     healthy: 'Calcium rises and falls with demand.', disease: 'Calcium stays higher for longer.',
     inapp: 'Live calcium trace from a smooth muscle cell model.' },
-  { id: 'mlck', level: 'molecule', t: 2, label: 'Calcium switches on the motor', scene: 'smc',
+  { id: 'mlck', level: 'molecule', t: 2, label: 'Calcium activates myosin', scene: 'smc',
     summary: 'Calcium binds the protein calmodulin, which switches on an enzyme (myosin light-chain kinase). It adds a phosphate to the heads of myosin, which then grab actin filaments and pull: [[smc|the cell shortens]].',
     healthy: 'Heads switch on and off with calcium.', disease: 'More heads stay switched on.',
     inapp: 'Cross-bridge model of smooth muscle.' },
-  { id: 'na', level: 'organelle', t: 8 * HOUR, dy: 10, label: 'Tubule cells keep more sodium', scene: 'kidney',
-    summary: 'Channels and pumps in kidney tubule cells move sodium from the forming urine back into the blood.',
+  { id: 'na', level: 'organelle', t: 8 * HOUR, dy: 10, label: 'Tubular epithelial cells keep more sodium', scene: 'kidney',
+    summary: 'Channels and pumps in kidney tubular epithelial cells move sodium from the forming urine back into the blood.',
     healthy: 'Sodium out equals sodium in.', disease: 'More sodium is reabsorbed than the body needs.',
     inapp: 'Sodium transport in a nephron model.' },
   // cell
-  { id: 'smc', level: 'cell', t: 4, dy: -12, label: 'Smooth muscle cells tighten', scene: 'smc',
-    summary: 'The spindle-shaped muscle cells ringing a small artery shorten, squeezing the ring smaller.',
+  { id: 'smc', level: 'cell', t: 4, dy: -12, label: 'Vascular smooth muscle contracts', scene: 'smc',
+    summary: 'The spindle-shaped muscle cells ringing a arteriole shorten, squeezing the ring smaller.',
     healthy: 'Cells relax and tighten to direct blood flow.', disease: 'Cells stay tighter.',
     inapp: 'Cell length set by the simulated calcium.' },
-  { id: 'fatgrow', level: 'cell', t: YEAR, label: 'Fat cells swell', scene: 'fatgrow',
-    summary: 'A [[p:fatcell|fat cell]] is almost all one fat droplet, with a thin rim of cytoplasm and a flattened nucleus. In adults the number of fat cells stays fairly stable (about a tenth are replaced each year), so the extra fat [[fatstore|stored after meals]] mostly makes existing cells bigger. Big cells make more [[leptin|leptin]] and, once they outgrow their blood supply, [[fatinflame|the tissue becomes inflamed]].',
+  { id: 'fatgrow', level: 'cell', t: YEAR, label: 'Adipocytes enlarge', scene: 'fatgrow',
+    summary: 'A [[p:fatcell|adipocyte]] is almost all one fat droplet, with a thin rim of cytoplasm and a flattened nucleus. In adults the number of adipocytes stays fairly stable (about a tenth are replaced each year), so the extra fat [[fatstore|stored after meals]] mostly makes existing cells bigger. Big cells make more [[leptin|leptin]] and, once they outgrow their blood supply, [[fatinflame|the tissue becomes inflamed]].',
     healthy: 'About 80 µm across.', disease: 'Up to about 150 µm: several times the volume.',
     inapp: 'Fat cell size from an energy-balance model.' },
-  { id: 'smcgrow', level: 'cell', t: 2 * YEAR, dy: -12, label: 'Smooth muscle cells rearrange', scene: 'smc',
-    summary: 'Under years of high pressure, small-artery muscle cells grow and pack more tightly, thickening the wall.',
+  { id: 'smcgrow', level: 'cell', t: 2 * YEAR, dy: -12, label: 'Vascular smooth muscle remodels', scene: 'smc',
+    summary: 'Under years of high pressure, arteriole muscle cells grow and pack more tightly, thickening the wall.',
     healthy: 'Thin wall, wide opening.', disease: 'Thick wall, narrow opening.',
     inapp: 'Growth model driven by wall stress.' },
-  { id: 'myo', level: 'cell', t: 4 * YEAR, dy: 12, label: 'Heart muscle cells enlarge', scene: 'heartcell',
-    summary: 'Heart muscle cells cannot divide. To handle a higher load they add contractile fibres side by side and get thicker.',
+  { id: 'myo', level: 'cell', t: 4 * YEAR, dy: 12, label: 'Cardiomyocytes enlarge', scene: 'heartcell',
+    summary: 'Cardiomyocytes cannot divide. To handle a higher load they add contractile fibres side by side and get thicker.',
     healthy: 'Cells ~140 µm long, ~19 µm wide.', disease: 'Cells wider, wall thicker.',
-    inapp: 'Cell size from a growth model; force from the heart muscle cell model.' },
-  { id: 'immune', level: 'cell', t: 4 * YEAR, label: 'Immune cells move in', scene: 'arteriole',
+    inapp: 'Cell size from a growth model; force from the cardiomyocyte model.' },
+  { id: 'immune', level: 'cell', t: 4 * YEAR, label: 'Macrophages and T cells move in', scene: 'arteriole',
     summary: 'T cells and macrophages gather in the kidneys and artery walls. Their signals help the kidneys keep salt and stiffen vessels.',
     healthy: 'Few immune cells in the wall.', disease: 'Inflammation in kidney and vessel walls.',
     inapp: 'Inflammation as a slow input to the kidney and vessel models.' },
-  { id: 'endo', level: 'cell', t: 1.5 * YEAR, dy: 0, label: 'Artery lining damaged', scene: 'arteriole',
+  { id: 'endo', level: 'cell', t: 1.5 * YEAR, dy: 0, label: 'Endothelium damaged', scene: 'arteriole',
     summary: 'The thin layer of cells lining arteries is worn by high pressure and inactivity; it makes fewer relaxing signals and lets fat in.',
     healthy: 'Smooth lining, plenty of nitric oxide.', disease: 'Leaky lining, less nitric oxide.',
     inapp: 'Lining state as an input to plaque and tone models.' },
   // tissue
-  { id: 'narrow', level: 'tissue', t: 12, dy: 0, label: 'Small arteries narrow', scene: 'arteriole',
+  { id: 'narrow', level: 'tissue', t: 12, dy: 0, label: 'Arterioles narrow', scene: 'arteriole',
     summary: 'A small narrowing has a big effect: resistance rises with the fourth power of narrowing. Halve the radius and resistance goes up 16 times.',
     healthy: 'Opening ~30 µm.', disease: 'Opening ~25 µm: resistance doubles.',
     inapp: 'Radius from the smooth muscle model; flow simulated.' },
-  { id: 'remodel', level: 'tissue', t: 6 * YEAR, dy: -12, label: 'Small-artery walls thicken', scene: 'arteriole',
+  { id: 'remodel', level: 'tissue', t: 6 * YEAR, dy: -12, label: 'Arteriole walls thicken', scene: 'arteriole',
     summary: 'The thickened wall narrows the opening for good, even when the muscle relaxes. This locks the high resistance in.',
     healthy: 'Wall-to-opening ratio below 0.11.', disease: 'Ratio above 0.11.',
     inapp: 'Wall thickness from a growth model.' },
-  { id: 'fibrosis', level: 'tissue', t: 12 * YEAR, dy: 12, label: 'Scar tissue in heart wall', scene: 'heartcell',
-    summary: 'Collagen builds up between heart muscle cells, stiffening the wall so it fills less easily.',
+  { id: 'fibrosis', level: 'tissue', t: 12 * YEAR, dy: 12, label: 'Myocardial fibrosis', scene: 'heartcell',
+    summary: 'Collagen builds up between cardiomyocytes, stiffening the wall so it fills less easily.',
     healthy: 'Little collagen between cells.', disease: 'Fibrosis more than doubles.',
     inapp: 'Collagen fraction from patient studies, later from a model.' },
-  { id: 'fatinflame', level: 'tissue', t: 2 * YEAR, label: 'Fat tissue inflamed', scene: 'fatinflame',
-    summary: 'As [[fatgrow|fat cells swell]], new blood vessels do not keep up. Oxygen runs short, some fat cells die, and immune cells (macrophages) gather around them in rings. Inflamed fat releases [[adipokines|hormones and inflammatory signals]] into the blood.',
+  { id: 'fatinflame', level: 'tissue', t: 2 * YEAR, label: 'Adipose tissue inflamed', scene: 'fatinflame',
+    summary: 'As [[fatgrow|adipocytes swell]], new blood vessels do not keep up. Oxygen runs short, some adipocytes die, and immune cells (macrophages) gather around them in rings. Inflamed fat releases [[adipokines|hormones and inflammatory signals]] into the blood.',
     healthy: 'Small cells, many capillaries, few immune cells.', disease: 'Large cells, fewer capillaries, immune cells ring dying cells.',
     inapp: 'Links to the immune system explorer.' },
-  { id: 'plaque', level: 'tissue', t: 15 * YEAR, label: 'Fatty plaque in arteries', scene: 'arteriole',
+  { id: 'plaque', level: 'tissue', t: 15 * YEAR, label: 'Atherosclerotic plaque', scene: 'arteriole',
     summary: 'Cholesterol-carrying particles slip through a damaged lining and build up as plaque (atherosclerosis). High pressure speeds this up, especially where arteries branch.',
     healthy: 'Smooth lining, little plaque.', disease: 'Plaques narrow arteries and can rupture.',
     inapp: 'Plaque growth model linked to lining damage.' },
-  { id: 'glom', level: 'tissue', t: 14 * YEAR, label: 'Kidney filters scarred', scene: 'kidney',
+  { id: 'glom', level: 'tissue', t: 14 * YEAR, label: 'Glomeruli scarred', scene: 'kidney',
     summary: 'Each kidney has about a million tiny filters (glomeruli). High pressure reaching them damages and scars them, and protein leaks into the urine.',
     healthy: 'Filters intact, no protein in urine.', disease: 'Scarred filters, protein in urine.',
     inapp: 'Filtration model with filter loss over years.' },
-  { id: 'svd', level: 'tissue', t: 16 * YEAR, label: 'Small brain vessels damaged', scene: 'damage',
-    summary: 'Small arteries deep in the brain thicken and narrow. Patches of white matter lose their blood supply, seen on scans as bright spots.',
+  { id: 'svd', level: 'tissue', t: 16 * YEAR, label: 'Cerebral small vessel disease', scene: 'damage',
+    summary: 'Arterioles deep in the brain thicken and narrow. Patches of white matter lose their blood supply, seen on scans as bright spots.',
     healthy: 'Clear white matter.', disease: 'White-matter spots and tiny strokes.',
     inapp: 'Links to the brain explorer.' },
-  { id: 'retvessels', level: 'tissue', t: 10 * YEAR, label: 'Retinal vessels narrow', scene: 'damage',
+  { id: 'retvessels', level: 'tissue', t: 10 * YEAR, label: 'Retinal arterioles narrow', scene: 'damage',
     summary: 'The arteries at the back of the eye narrow and their walls thicken. Doctors can see this directly through the pupil.',
     healthy: 'Even, smooth vessels.', disease: 'Narrowed arteries, nicking where they cross veins.',
     inapp: 'Retina photo view.' },
@@ -540,15 +540,15 @@ const NODES = [
     healthy: 'Aorta stretches and recoils every beat.', disease: 'Aorta barely stretches.',
     inapp: 'Aortic stiffness parameter in the circulation model.' },
   // organ
-  { id: 'heartload', level: 'organ', t: 1.2, dy: 0, label: 'Heart pushes harder', scene: 'heart',
+  { id: 'heartload', level: 'organ', t: 1.2, dy: 0, label: 'Left ventricular afterload rises', scene: 'heart',
     summary: 'Every beat the left ventricle must build up more pressure to open the aortic valve and push blood out.',
     healthy: 'Peak pressure ~120 mmHg.', disease: 'Peak pressure ~170 mmHg.',
     inapp: 'Simulated pressure–volume loop, healthy beside now.' },
-  { id: 'rate', level: 'organ', t: 30 * MIN, label: 'Heart beats faster and harder', scene: 'heart',
+  { id: 'rate', level: 'organ', t: 30 * MIN, label: 'Heart rate and contractility rise', scene: 'heart',
     summary: 'Sympathetic nerves speed the heart and strengthen each beat.',
     healthy: 'Resting rate ~60–80 beats a minute.', disease: 'Faster, stronger beats at rest.',
     inapp: 'Heart rate and contractility from the reflex model.' },
-  { id: 'kidney', level: 'organ', t: 2 * DAY, dy: 0, label: 'Kidneys hold salt and water', scene: 'kidney',
+  { id: 'kidney', level: 'organ', t: 2 * DAY, dy: 0, label: 'Kidneys retain salt and water', scene: 'kidney',
     summary: 'The kidneys do not store salt: they decide how much leaves in the urine. When they let out less than you eat, the extra salt stays in the fluid outside cells, in the blood plasma and the fluid between cells, and water follows it. Over time [[setpoint|a higher pressure is needed to push the extra salt out]].',
     healthy: 'Salt out in urine matches salt eaten.', disease: 'Less salt out: salt and water build up outside cells.',
     inapp: 'Kidney model: pressure–natriuresis curve.' },
@@ -556,15 +556,15 @@ const NODES = [
     summary: 'The heart wall thickens to cope with the load. At first this helps; later the thick, stiff wall fills poorly.',
     healthy: 'Wall ~0.8 cm.', disease: 'Wall up to ~1.5 cm.',
     inapp: 'Heart shape from a growth model; side-by-side with healthy.' },
-  { id: 'compress', level: 'organ', t: 3 * YEAR, label: 'Fat compresses the kidneys', scene: 'kidney', cols: true,
-    summary: 'Each [[p:kidney|kidney]] is wrapped in a tough outer skin, its capsule, which cannot stretch. With excess weight, fat builds up around the kidney and also grows into the space in its middle where the blood vessels enter (the renal sinus). Belly fat adds pressure in the abdomen. Squeezed from outside and from the middle, with nowhere to expand, the pressure inside the kidney rises and [[tubeflow|its tubules are squeezed]].',
-    healthy: 'A thin layer of fat surrounds the kidney. The pressure inside it is low.', disease: 'Fat surrounds the kidney and fills the space in its middle. Its tough outer skin cannot stretch, so the pressure inside rises.',
+  { id: 'compress', level: 'organ', t: 3 * YEAR, label: 'Perirenal fat compresses the kidneys', scene: 'kidney', cols: true,
+    summary: 'Each [[p:kidney|kidney]] is wrapped in the [[p:capsule|renal capsule]], which cannot stretch. With excess weight, [[p:perirenal|perirenal fat]] thickens around the kidney and grows into the [[p:sinus|renal sinus]], where its vessels enter. Abdominal fat adds pressure from outside. Squeezed from outside and from the middle, the pressure inside the kidney rises and [[tubeflow|its tubules are compressed]].',
+    healthy: 'A thin layer of perirenal fat. The pressure inside the kidney is low.', disease: 'Perirenal fat thickens and fills the renal sinus. The renal capsule cannot stretch, so the pressure inside rises.',
     inapp: 'Kidney tissue pressure as a model input. Evidence mostly from animal studies; in people, kidney fat is linked with higher pressure.' },
-  { id: 'tubeflow', level: 'tissue', t: 3.5 * YEAR, label: 'Kidney tubules squeezed', scene: 'kidney',
-    summary: 'Raised pressure inside the kidney squeezes its thin-walled [[p:tubule|tubules]]. Fluid moves through them more slowly, so the lining cells have longer to [[na|take back sodium]], and [[macula|less salt reaches the salt sensor]] at the end of the tubule.',
+  { id: 'tubeflow', level: 'tissue', t: 3.5 * YEAR, label: 'Renal tubules compressed', scene: 'kidney',
+    summary: 'Raised pressure inside the kidney squeezes its thin-walled [[p:tubule|tubules]]. Fluid moves through them more slowly, so the lining cells have longer to [[na|take back sodium]], and [[macula|less salt reaches the macula densa]] at the end of the tubule.',
     healthy: 'Open tubule, fluid flows quickly.', disease: 'Squeezed tubule, slow flow, more sodium taken back.',
     inapp: 'Tubular flow and reabsorption in the nephron model.' },
-  { id: 'setpoint', level: 'organ', t: 2 * MONTH, label: 'Kidneys need a higher pressure', scene: 'kidney',
+  { id: 'setpoint', level: 'organ', t: 2 * MONTH, label: 'Pressure natriuresis shifts', scene: 'kidney',
     summary: 'Higher pressure in the kidney\'s arteries makes it excrete more salt and water (pressure natriuresis). This is how the kidneys set long-term blood pressure: pressure settles where salt out equals salt in. When the kidneys keep salt, that balance is only reached at a higher pressure, so [[bp|blood pressure stays high]].',
     healthy: 'Salt balance at about 95 mmHg (average pressure).', disease: 'Salt balance only at about 120 mmHg.',
     inapp: 'Kidney model: pressure–natriuresis curve.' },
@@ -578,15 +578,15 @@ const NODES = [
     inapp: 'Pressure wave from the circulation model.' },
   // system
   { id: 'symp', level: 'system', t: 20 * MIN, dy: -12, label: 'Sympathetic nerves more active', scene: 'nerve',
-    summary: 'The "fight or flight" nerves tighten small arteries, speed the heart and tell the kidneys to release renin.',
+    summary: 'The "fight or flight" nerves tighten arterioles, speed the heart and tell the kidneys to release renin.',
     healthy: 'Activity matches the moment.', disease: 'Background activity stays high.',
     inapp: 'Nerve activity from the reflex model.' },
-  { id: 'output', level: 'system', t: 2 * HOUR, label: 'Heart pumps more blood', scene: 'wave',
+  { id: 'output', level: 'system', t: 2 * HOUR, label: 'Cardiac output rises', scene: 'wave',
     summary: 'Pressure is flow times resistance. A faster, stronger heart pumps more blood per minute (cardiac output), raising pressure.',
     healthy: '~5 litres per minute at rest.', disease: 'Output raised, mostly early in the disease.',
     inapp: 'Cardiac output from the circulation model.' },
-  { id: 'resist', level: 'system', t: 90, dy: 12, label: 'Resistance to flow rises', scene: 'wave',
-    summary: 'With small arteries narrower, the whole circulation resists flow more. Most pressure is lost crossing these vessels.',
+  { id: 'resist', level: 'system', t: 90, dy: 12, label: 'Peripheral resistance rises', scene: 'wave',
+    summary: 'With arterioles narrower, the whole circulation resists flow more. Most pressure is lost crossing these vessels.',
     healthy: 'Normal resistance.', disease: 'Resistance up to twice normal.',
     inapp: 'Circulation model: pressure along the vessels.' },
   { id: 'volume', level: 'system', t: 4 * DAY, dy: -12, label: 'Blood volume rises', scene: 'wave',
@@ -597,8 +597,8 @@ const NODES = [
     summary: 'Hypertension is a cuff reading of 140/90 mmHg or more on repeated measurements.',
     healthy: '~120/80 mmHg or lower.', disease: '≥140/90 mmHg.',
     inapp: 'Live blood pressure from the model, against guideline lines.' },
-  { id: 'reset', level: 'system', t: 3 * WEEK, dy: 12, label: 'Pressure sensors reset', scene: 'nerve',
-    summary: 'Pressure sensors in the neck and chest adapt to the higher level and stop pushing it back down.',
+  { id: 'reset', level: 'system', t: 3 * WEEK, dy: 12, label: 'Baroreceptors reset', scene: 'nerve',
+    summary: 'Baroreceptors in the neck and chest adapt to the higher level and stop pushing it back down.',
     healthy: 'Sensors defend ~normal pressure.', disease: 'Sensors defend the high pressure.',
     inapp: 'Baroreflex model with resetting.' },
   // body
@@ -615,22 +615,22 @@ const NODES = [
   { id: 'mi', level: 'body', t: 24 * YEAR, dy: 12, label: 'Heart attack', type: 'outcome', scene: 'damage',
     summary: 'A plaque in one of the heart\'s own arteries ruptures and a clot blocks it. The heart muscle beyond it dies.',
     healthy: '—', disease: 'More plaque, more blockages.', inapp: 'Links to the heart attack map.' },
-  { id: 'ckd', level: 'body', t: 28 * YEAR, dy: -12, label: 'Kidney disease', type: 'outcome', scene: 'damage',
-    summary: 'The kidney\'s tiny filters are damaged by pressure. Damaged kidneys keep even more salt, raising pressure further.',
+  { id: 'ckd', level: 'body', t: 28 * YEAR, dy: -12, label: 'Chronic kidney disease', type: 'outcome', scene: 'damage',
+    summary: 'The glomeruli are damaged by pressure. Damaged kidneys keep even more salt, raising pressure further.',
     healthy: '—', disease: 'Filtering falls year by year.', inapp: 'Kidney function over years.' },
   { id: 'af', level: 'body', t: 20 * YEAR, label: 'Atrial fibrillation', type: 'outcome', scene: 'heart',
     summary: 'The stretched atrium beats chaotically. Blood pools there and can clot.',
     healthy: '—', disease: 'Irregular pulse, higher stroke risk.', inapp: 'Links to the atrial fibrillation map.' },
-  { id: 'retinopathy', level: 'body', t: 22 * YEAR, label: 'Sight damage (retinopathy)', type: 'outcome', scene: 'damage',
+  { id: 'retinopathy', level: 'body', t: 22 * YEAR, label: 'Hypertensive retinopathy', type: 'outcome', scene: 'damage',
     summary: 'Damaged retinal vessels bleed and leak. Severe cases blur vision.',
     healthy: '—', disease: 'Bleeds and leaks in the retina.', inapp: 'Retina photo view.' },
-  { id: 'pad', level: 'body', t: 30 * YEAR, label: 'Narrowed leg arteries', type: 'outcome', scene: 'damage',
+  { id: 'pad', level: 'body', t: 30 * YEAR, label: 'Peripheral artery disease', type: 'outcome', scene: 'damage',
     summary: 'Plaque narrows the leg arteries (peripheral artery disease). Calves ache when walking and ease with rest.',
     healthy: '—', disease: 'Leg pain on walking.', inapp: 'Links to the atherosclerosis map.' },
   { id: 'dementia', level: 'body', t: 34 * YEAR, label: 'Vascular dementia', type: 'outcome', scene: 'damage',
     summary: 'Years of small-vessel damage and small strokes slowly impair thinking. High blood pressure in mid-life also raises the risk of Alzheimer\'s disease.',
     healthy: '—', disease: 'Slower thinking, memory problems.', inapp: 'Links to the brain explorer and the dementia map.' },
-  { id: 'aneurysm', level: 'body', t: 38 * YEAR, label: 'Aortic aneurysm or tear', type: 'outcome', scene: 'aorta',
+  { id: 'aneurysm', level: 'body', t: 38 * YEAR, label: 'Aortic aneurysm or dissection', type: 'outcome', scene: 'aorta',
     summary: 'A weakened aortic wall can bulge (aneurysm) or its inner layer can tear (dissection), which is an emergency.',
     healthy: '—', disease: 'Bulge or tear in the aorta.', inapp: 'Aorta wall stress view.' },
   { id: 'hf', level: 'body', t: 40 * YEAR, dy: 12, label: 'Heart failure', type: 'outcome', scene: 'heart',
@@ -753,19 +753,19 @@ const STORY = [
   { node: 'kidney', text: 'Kidneys that hold salt need a higher pressure to excrete the same amount: the set point moves up.' },
   { node: 'volume', text: 'The extra salt and water raise blood volume, so the heart fills and pumps a little more.' },
   { node: 'renin', text: 'A second route is hormonal. Renin from the kidney starts the chain that makes angiotensin II.' },
-  { node: 'angii', text: 'Angiotensin II docks on receptors on smooth muscle cells and also triggers aldosterone, which holds sodium.' },
+  { node: 'angii', text: 'Angiotensin II docks on receptors on vascular smooth muscle cells and also triggers aldosterone, which holds sodium.' },
   { node: 'ca', text: 'Inside the smooth muscle cell, calcium rises and switches on the contractile machinery.' },
-  { node: 'smc', text: 'The muscle cells ringing a small artery shorten.' },
+  { node: 'smc', text: 'The muscle cells ringing a arteriole shorten.' },
   { node: 'narrow', text: 'A small narrowing has a big effect: resistance rises with the fourth power of narrowing.' },
   { node: 'resist', text: 'Resistance across the whole circulation rises, and pressure rises upstream.' },
-  { node: 'reset', text: 'The pressure sensors adapt within weeks, so the body stops correcting the high pressure.' },
+  { node: 'reset', text: 'The baroreceptors adapt within weeks, so the body stops correcting the high pressure.' },
   { node: 'heartload', text: 'Every beat the heart now pushes against higher pressure.' },
-  { node: 'myo', text: 'Over years the heart muscle cells enlarge.' },
+  { node: 'myo', text: 'Over years the cardiomyocytes enlarge.' },
   { node: 'lvh', text: 'The left ventricle wall thickens.' },
-  { node: 'remodel', text: 'Small arteries remodel too, locking the high resistance in: a vicious cycle.' },
+  { node: 'remodel', text: 'Arterioles remodel too, locking the high resistance in: a vicious cycle.' },
   { node: 'stiffaorta', text: 'Separately, ageing stiffens the aorta: the top number climbs while the bottom one stays low.' },
   { node: 'ckd', text: 'The damage lands in organs: kidneys, brain, heart. Damaged kidneys keep more salt, closing another loop.' },
-  { node: 'plaque', text: 'High pressure and a damaged lining speed up fatty plaque, the cause of most heart attacks.' },
+  { node: 'plaque', text: 'High pressure and a damaged lining speed up atherosclerotic plaque, the cause of most heart attacks.' },
   { node: 'af', text: 'A stiff ventricle stretches the atrium above it, which can start beating chaotically and form clots that cause strokes.' },
   { node: 'hf', text: 'After decades, the thick stiff heart can fail.' },
 ];
@@ -874,7 +874,7 @@ const SCENES = {
       ${d ? `<circle cx="${X}" cy="${cy}" r="44" fill="none" stroke="#5d4650" stroke-width="1.2" stroke-dasharray="4 3"/><text x="${X}" y="${cy - 48}" text-anchor="middle" class="atl">healthy opening</text>` : ''}
       <path d="M${x0 + 10} 30 H${x0 + 110}" stroke="#3d5a99" stroke-width="2" class="dashmove"/><text x="${x0 + 118}" y="34" class="atl">blood flow</text>
       <circle cx="${x0 + 200}" cy="30" r="3" fill="#3f9d6b"/><text x="${x0 + 208}" y="34" class="atl">nitric oxide ${d ? '(scarce)' : '(relaxes muscle)'}</text>
-      ${[[50, cy + r + it / 2, 'lining'], [130, cy + r + it + m / 2, 'muscle layer'], [220, by - a / 2, 'outer coat']].map(([x, y, t]) => `<path d="M${x} ${y} V${by + 26}" stroke="#5d4650" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="2" fill="#5d4650"/><text x="${x}" y="${by + 40}" text-anchor="middle" class="atl">${t}</text>`).join('')}
+      ${[[50, cy + r + it / 2, 'tunica intima'], [140, cy + r + it + m / 2, 'tunica media'], [236, by - a / 2, 'tunica adventitia']].map(([x, y, t]) => `<path d="M${x} ${y} V${by + 26}" stroke="#5d4650" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="2" fill="#5d4650"/><text x="${x}" y="${by + 40}" text-anchor="middle" class="atl">${t}</text>`).join('')}
       <text x="${X}" y="${by + 40}" text-anchor="middle" class="atl">cross-section</text>`, d ? 'Narrowed small artery with a thick muscle wall' : 'Small artery with a thin wall and wide opening', '0 0 480 300');
   },
   smc: d => {
@@ -897,7 +897,7 @@ const SCENES = {
         <linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2bcbc"/><stop offset=".5" stop-color="#e59a9c"/><stop offset="1" stop-color="#c9727a"/></linearGradient>
         <radialGradient id="${nu}" cx=".4" cy=".35"><stop offset="0" stop-color="#9a7cc0"/><stop offset="1" stop-color="#5b3a78"/></radialGradient>
       </defs>${out}
-      <text x="20" y="282" class="atl">muscle cells with criss-cross filaments · calcium (gold) ${d ? 'stays high' : 'comes and goes'}</text>`, 'Smooth muscle cells contracting', '0 0 480 300');
+      <text x="20" y="282" class="atl">vascular smooth muscle cells · calcium (gold) ${d ? 'stays high' : 'comes and goes'}</text>`, 'Smooth muscle cells contracting', '0 0 480 300');
   },
   molecule: d => {
     const id = uid('mo'), hel = `${id}h`;
@@ -950,8 +950,8 @@ const SCENES = {
       <rect x="0" y="230" width="480" height="40" rx="18" fill="#f3c9c4"/>
       <g clip-path="url(#${id}cap)">${rbcs}</g>
       ${cells}${water}${ions}
-      <text x="12" y="58" class="atl">forming urine (inside the tubule)</text>
-      <text x="12" y="226" class="atl">tubule cells</text><text x="300" y="226" class="atl">blood capillary ↓</text><text x="12" y="290" class="atl">${d ? 'more channels: more sodium (gold) returns to the blood' : 'sodium (gold) returns to the blood; water (blue) follows'}</text>`, 'Kidney tubule cells returning sodium to the blood', '0 0 480 300');
+      <text x="12" y="58" class="atl">tubular fluid (forming urine)</text>
+      <text x="12" y="226" class="atl">tubular epithelial cells</text><text x="300" y="226" class="atl">peritubular capillary ↓</text><text x="12" y="290" class="atl">${d ? 'more channels: more sodium (gold) returns to the blood' : 'sodium (gold) returns to the blood; water (blue) follows'}</text>`, 'Kidney tubule cells returning sodium to the blood', '0 0 480 300');
   },
   wave: d => {
     const Y = p => 260 - (p - 40) * 1.6;
@@ -993,8 +993,8 @@ const SCENES = {
         <rect x="0" y="${top + 2 + mt}" width="480" height="${300 - 44 - top - mt}" fill="#f1dccb"/>
       </g>
       <text x="300" y="34" class="atl" stroke="#f8ddd7" stroke-width="4" paint-order="stroke">blood (inside the aorta)</text>
-      <text x="12" y="${top + 2 + mt + 22}" class="atl">outer coat</text>
-      <text x="12" y="290" class="atl">wall: elastic layers (gold) ${d ? 'broken up' : 'stretch with each beat and recoil'} · collagen (blue) ${d ? 'thick and stiff' : 'slack'}</text>`, d ? 'Stiff aortic wall with broken elastic layers' : 'Elastic aortic wall stretching with each beat', '0 0 480 300');
+      <text x="12" y="${top + 2 + mt + 22}" class="atl">tunica adventitia</text>
+      <text x="12" y="290" class="atl">tunica media: elastic lamellae (gold) ${d ? 'broken up' : 'stretch with each beat and recoil'} · collagen (blue) ${d ? 'thick and stiff' : 'slack'}</text>`, d ? 'Stiff aortic wall with broken elastic layers' : 'Elastic aortic wall stretching with each beat', '0 0 480 300');
   },
   dna: d => {
     const id = uid('dn'), cols = [['#e07a5f', '#3d9970'], ['#3d9970', '#e07a5f'], ['#4c6ef5', '#f2c14e'], ['#f2c14e', '#4c6ef5']];
@@ -1036,8 +1036,8 @@ const SCENES = {
     return svg(`<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2bcbc"/><stop offset="1" stop-color="#d58088"/></linearGradient></defs>
       <rect x="0" y="176" width="480" height="96" fill="#f6e1df"/>${muscle}
       <path d="${path}" fill="none" stroke="#c9ad74" stroke-width="7" stroke-linecap="round"/>${vari}${nt}${ap}
-      <text x="20" y="28" class="atl">sympathetic nerve fibre</text><text x="250" y="132" class="atl">swellings release noradrenaline (purple)</text>
-      <text x="12" y="292" class="atl">artery muscle tightens ${d ? '· signals (gold) arrive often' : '· signals (gold) arrive now and then'}</text>`, 'A sympathetic nerve releasing noradrenaline onto artery muscle', '0 0 480 300');
+      <text x="20" y="28" class="atl">sympathetic nerve fibre</text><text x="250" y="132" class="atl">varicosities release noradrenaline (purple)</text>
+      <text x="12" y="292" class="atl">tunica media contracts ${d ? '· signals (gold) arrive often' : '· signals (gold) arrive now and then'}</text>`, 'A sympathetic nerve releasing noradrenaline onto artery muscle', '0 0 480 300');
   },
   damage: d => {
     const id = uid('dm');
@@ -1223,7 +1223,7 @@ const ART = {
       <pattern id="${str}" width="5" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="10" fill="#e48aa5"/><rect width="1.6" height="10" fill="#c45f82"/></pattern>
     </defs>
     <rect width="400" height="480" fill="url(#${bg})"/>${fibres}
-    <text x="20" y="470" class="atl">${thick ? 'thickened fibres with scar collagen (gold) between them' : 'heart muscle fibres: striped, branching, joined by intercalated discs'}</text>`;
+    <text x="20" y="470" class="atl">${thick ? 'thickened fibres with scar collagen (gold) between them' : 'myocardium: striped, branching cardiomyocytes joined by intercalated discs'}</text>`;
   },
   myocyte() {
     const cell = uid('mc'), str = uid('ms');
@@ -1238,7 +1238,7 @@ const ART = {
     ${rows}
     <ellipse cx="200" cy="245" rx="34" ry="12" fill="#6c4aa0"/>
     <rect x="70" y="150" width="260" height="170" fill="#fff6a8" class="caflash"/>
-    <text x="20" y="420" class="atl">one heart muscle cell: myofibrils (striped) packed with mitochondria (orange)</text>`;
+    <text x="20" y="420" class="atl">one cardiomyocyte: myofibrils (striped) packed with mitochondria (orange)</text>`;
   },
   sarcomere() {
     let thin = '', thick = '';
@@ -1294,7 +1294,7 @@ const bead = (n, x, y, cols = ['#c0392b', '#d35445', '#b03a2e', '#e06b50'], gap 
 const arrow = (x1, y1, x2, y2, col = '#5d4650', w = 1.6) => { const a = Math.atan2(y2 - y1, x2 - x1), h = 7; return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${col}" stroke-width="${w}"/><path d="M${x2} ${y2} L${(x2 - h * Math.cos(a - .45)).toFixed(1)} ${(y2 - h * Math.sin(a - .45)).toFixed(1)} L${(x2 - h * Math.cos(a + .45)).toFixed(1)} ${(y2 - h * Math.sin(a + .45)).toFixed(1)}Z" fill="${col}"/>`; };
 
 // Small artery, lengthwise cut plus cross-section. `id` picks what the picture is about.
-function vessel(d, id) {
+function vessel(d, id, hl) {
   const u = uid('vs'), cy = 150, x0 = 20, x1 = 300, it = 4, a = 14;
   const thick = d && id === 'remodel', squeeze = d && id === 'narrow';
   const r = thick ? 30 : squeeze ? 32 : 44, m = thick ? 30 : squeeze ? 22 : 16;
@@ -1380,8 +1380,11 @@ function vessel(d, id) {
     <ellipse cx="${X - 8}" cy="${cy - 6}" rx="10" ry="5" fill="url(#${rbc})"/><ellipse cx="${X + 9}" cy="${cy + 9}" rx="10" ry="5" fill="url(#${rbc})"/>
     ${(thick || squeeze) ? `<circle cx="${X}" cy="${cy}" r="44" fill="none" stroke="#5d4650" stroke-width="1.2" stroke-dasharray="4 3"/>${T(X, cy - 48, 'healthy opening', 'middle')}` : ''}
     <path d="M${x0 + 10} 30 H${x0 + 90}" stroke="#3d5a99" stroke-width="2" class="dashmove"/>${T(x0 + 96, 34, 'blood flow')}${topLabel}
-    ${[[50, cy + r + it / 2, 'lining'], [130, cy + r + it + m / 2, 'muscle layer'], [220, by - a / 2, 'outer coat']].map(([x, y, t]) => `<path d="M${x} ${y} V${by + 26}" stroke="#5d4650" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="2" fill="#5d4650"/>${T(x, by + 40, t, 'middle')}`).join('')}
-    ${T(X, by + 40, 'cross-section', 'middle')}`, 'Small artery');
+    ${[[50, cy + r + it / 2, 'intima', 'tunica intima'], [140, cy + r + it + m / 2, 'media', 'tunica media'], [236, by - a / 2, 'adventitia', 'tunica adventitia']].map(([x, y, part, t]) => `<path d="M${x} ${y} V${by + 26}" stroke="#5d4650" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="2" fill="#5d4650"/><g data-part="${part}" tabindex="0" role="link"><text x="${x}" y="${by + 40}" text-anchor="middle" font-size="12" fill="#2b5e9c" text-decoration="underline" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text></g>`).join('')}
+    ${T(X, by + 40, 'cross-section', 'middle')}
+    ${hl ? (() => { const [k0, k1] = { intima: [r, r + it], media: [r + it, r + it + m], adventitia: [r + it + m, R] }[hl];
+      return [-1, 1].map(s => `<rect x="${x0}" y="${s < 0 ? cy - k1 : cy + k0}" width="${x1 - x0}" height="${k1 - k0}" fill="none" stroke="#f0b429" stroke-width="3"/>`).join('') +
+        `<circle cx="${X}" cy="${cy}" r="${(k0 + k1) / 2}" fill="none" stroke="#f0b429" stroke-width="${Math.max(3, k1 - k0)}" opacity=".55"/>`; })() : ''}`, 'Small artery');
 }
 
 const NODE_SCENES = {
@@ -1514,7 +1517,7 @@ const NODE_SCENES = {
       <path d="M260 20 C240 50 224 70 214 100" stroke="#c4626a" stroke-width="12" fill="none" stroke-linecap="round"/>
       ${loops}${prot}
       <path d="M300 210 C340 240 380 250 470 250" stroke="#f6efcf" stroke-width="26" fill="none"/>
-      ${T(96, 16, 'blood in')}${T(268, 16, 'blood out')}${T(330, 120, 'filter loops (glomerulus)')}${T(380, 240, 'to the tubule', 'middle')}
+      ${T(96, 16, 'afferent arteriole')}${T(268, 16, 'efferent arteriole')}${T(330, 120, 'glomerular capillaries')}${T(380, 240, 'to the proximal tubule', 'middle')}
       ${d ? `${T(330, 150, 'grey: scarred loops')}${T(330, 172, 'blue: protein leaking')}` : T(330, 150, 'blood cells and protein stay in')}
       ${CAP(d ? 'higher pressure in the filters scars them; protein leaks into the urine' : 'one of about a million filters in each kidney')}`, 'Kidney filter (glomerulus)');
   },
@@ -1550,7 +1553,7 @@ const NODE_SCENES = {
       </g>
       <rect x="186" y="30" width="286" height="238" rx="14" fill="none" stroke="#9fb3c8"/>
       ${T(196, 24, 'magnified: any tissue in the body')}
-      ${T(466, capY - 4, 'blood plasma', 'end')}${T(466, 262, d ? 'more fluid between cells (blue)' : 'fluid between cells (blue)', 'end')}
+      ${T(466, capY - 4, 'blood plasma', 'end')}${T(466, 262, d ? 'more interstitial fluid (blue)' : 'interstitial fluid (blue)', 'end')}
       ${CAP(d ? 'salt (gold) stays outside cells, in the blood and the fluid around them; water follows it' : 'salt (gold) and water are kept in balance in the fluid outside cells')}`, 'Where kept salt and water go');
   },
 
@@ -1614,7 +1617,7 @@ const NODE_SCENES = {
   },
 
   resist: d => {
-    const segs = ['aorta', 'arteries', 'small arteries', 'capillaries', 'veins'];
+    const segs = ['aorta', 'arteries', 'arterioles', 'capillaries', 'veins'];
     const h = [95, 92, 35, 18, 6], s = [118, 115, 38, 19, 6];
     const X = i => 20 + i * 92, Y = p => 268 - p * .82;
     const line = v => v.map((p, i) => `${X(i)},${Y(p)} ${X(i) + 80},${Y(v[i + 1] ?? p)}`).join(' ');
@@ -1650,8 +1653,8 @@ const NODE_SCENES = {
       <path d="M120 160 C120 130 150 100 170 60 L180 20" stroke="#c0392b" stroke-width="20" fill="none" stroke-linecap="round"/>
       <ellipse cx="112" cy="146" rx="22" ry="26" fill="#d04a50"/>
       ${[0, 1, 2, 3].map(k => `<circle cx="${100 + (k % 2) * 18}" cy="${136 + Math.floor(k / 2) * 18}" r="3" fill="#f0b429" class="blink" style="animation-delay:-${k * .3}s"/>`).join('')}
-      <path d="M96 146 C60 140 40 110 40 60" stroke="#c9ad74" stroke-width="4" fill="none"/>${T(20, 40, 'nerve to the brainstem')}
-      ${T(150, 160, 'pressure sensors (carotid sinus)')}${T(150, 260, 'neck arteries')}
+      <path d="M96 146 C60 140 40 110 40 60" stroke="#c9ad74" stroke-width="4" fill="none"/>${T(20, 40, 'carotid sinus nerve to the brainstem')}
+      ${goLinkP('baro', 150, 160, 'baroreceptors (carotid sinus)')}${T(150, 260, 'carotid arteries')}
       <path d="M316 190 A64 64 0 0 1 444 190" fill="none" stroke="#d8cfc8" stroke-width="12"/>
       ${[60, 90, 120, 150, 180].map(p => `<text x="${(380 + 84 * Math.cos(ang(p))).toFixed(1)}" y="${(194 - 84 * Math.sin(ang(p))).toFixed(1)}" font-size="11" text-anchor="middle" fill="#5d4650">${p}</text>`).join('')}
       <path d="M380 190 L${nx(set)} ${ny(set)}" stroke="${d ? '#c0392b' : '#3d5a99'}" stroke-width="4" stroke-linecap="round"/><circle cx="380" cy="190" r="6" fill="#5d4650"/>
@@ -1818,7 +1821,7 @@ Object.assign(NODE_SCENES, {
       <path d="M86 120 c8 -10 26 -8 30 4 c4 12 -8 22 -20 18 c-12 -2 -16 -14 -10 -22z" fill="#7a1418" opacity=".9"/>
       <path d="M140 70 C150 90 160 100 176 104" stroke="#c0392b" stroke-width="4" fill="none"/><circle cx="148" cy="84" r="5" fill="#3a0a0c"/>
       <ellipse cx="172" cy="112" rx="18" ry="12" fill="#8f8a8a" opacity=".55"/>
-      ${T(20, 20, 'bleed (dark red) · blocked artery and dead tissue (grey)')}
+      ${T(20, 20, 'haemorrhage (dark red) · blocked artery and infarct (grey)')}
       ${person(360, 150, 1.05, ['face', 'larm'])}
       ${T(300, 254, 'face droops, arm weak,')}${T(300, 270, 'speech slurred: call for help')}
       ${CAP('high pressure makes brain arteries burst or block')}`, 'Stroke'),
@@ -1829,7 +1832,7 @@ Object.assign(NODE_SCENES, {
     return V(`${brainImg(0, 0, 220)}${d ? `<circle cx="112" cy="140" r="26" fill="#fff" opacity=".35"/>` : ''}
       <ellipse cx="360" cy="140" rx="74" ry="92" fill="#3a3a3a"/><ellipse cx="360" cy="140" rx="66" ry="84" fill="#6f6f6f"/>
       <path d="M352 112 C340 120 336 150 346 168 M368 112 C380 120 384 150 374 168" stroke="#1e1e1e" stroke-width="10" fill="none" stroke-linecap="round"/>${spots}
-      ${T(300, 250, 'brain scan, seen from above')}${T(20, 20, 'small arteries deep in the brain')}
+      ${T(300, 250, 'brain scan, seen from above')}${T(20, 20, 'cerebral small vessels, deep in the white matter')}
       ${CAP(d ? 'bright spots: white matter that lost its blood supply. Often no symptoms at first' : 'clear white matter')}`, 'Small brain vessel damage');
   },
 
@@ -1848,7 +1851,7 @@ Object.assign(NODE_SCENES, {
   mi: () => V(`${heartImg(-10, 0, 240)}
       <circle cx="126" cy="150" r="7" fill="#3a0a0c" stroke="#fff" stroke-width="1.5"/>
       <path d="M128 168 C150 190 170 220 160 240 C140 250 120 230 118 200Z" fill="#6e6a6a" opacity=".6"/>
-      ${T(20, 20, 'clot blocks a heart artery (dark) · muscle beyond it dies (grey)')}
+      ${T(20, 20, 'thrombus blocks a coronary artery (dark) · infarct (grey)')}
       ${person(370, 150, 1.05, ['chest', 'larm'])}
       ${T(300, 254, 'crushing chest pain, spreading')}${T(300, 270, 'to the arm or jaw; sweating')}
       ${CAP('a plaque in a coronary artery ruptures and a clot forms on it')}`, 'Heart attack'),
@@ -1870,7 +1873,7 @@ Object.assign(NODE_SCENES, {
       <g transform="translate(330 70)"><rect width="130" height="130" rx="10" fill="#e9824a"/>
         <path d="M10 ${d ? 70 : 60} C50 ${d ? 66 : 60} 80 ${d ? 50 : 60} 120 ${d ? 46 : 60}" stroke="#d44a3a" stroke-width="${d ? 3 : 6}" fill="none"/>
         <path d="M60 10 C60 40 ${d ? 66 : 60} ${d ? 52 : 50} 60 66 M60 ${d ? 74 : 70} C60 90 60 110 60 125" stroke="#8e1f22" stroke-width="8" fill="none"/>
-        ${T(65, 148, d ? 'artery pinches the vein' : 'artery crosses a vein', 'middle')}</g>
+        ${T(65, 148, d ? 'arteriovenous nicking' : 'arteriole crosses a venule', 'middle')}</g>
       ${CAP(d ? 'narrow, straight arteries; veins nicked where arteries cross' : 'the back of the eye, seen through the pupil')}`, 'Retinal vessels'),
 
   retinopathy: () => {
@@ -1880,7 +1883,7 @@ Object.assign(NODE_SCENES, {
       <g transform="translate(330 70)"><rect width="130" height="130" rx="10" fill="#fff" stroke="#d8cfc8"/>
         <g filter="url(#${u})"><text x="65" y="48" text-anchor="middle" font-size="30" font-weight="700" fill="#1d2b36">E</text><text x="65" y="80" text-anchor="middle" font-size="18" font-weight="700" fill="#1d2b36">F P</text><text x="65" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#1d2b36">T O Z</text></g>
         ${T(65, 148, 'vision blurs', 'middle')}</g>
-      ${T(20, 20, 'bleeds (dark), fluffy spots, yellow leaks')}
+      ${T(20, 20, 'haemorrhages (dark), cotton-wool spots, hard exudates (yellow)')}
       ${CAP('damaged retinal vessels bleed and leak; severe cases threaten sight')}`, 'Retinopathy');
   },
 
@@ -1889,7 +1892,7 @@ Object.assign(NODE_SCENES, {
       <path d="M200 24 V50 M200 50 L180 70 L172 150 L168 220 L166 268 M200 50 L220 70 L228 150 L232 220 L234 268" stroke="#c0392b" stroke-width="4" fill="none"/>
       <path d="M176 112 L174 140" stroke="#f2d27a" stroke-width="7" stroke-linecap="round"/>
       <ellipse cx="170" cy="222" rx="16" ry="26" fill="#e2453c" opacity=".35" class="blink"/>
-      ${T(20, 120, 'plaque narrows the')}${T(20, 136, 'thigh artery (yellow)')}${T(20, 222, 'calf aches on walking')}
+      ${T(20, 120, 'plaque narrows the')}${T(20, 136, 'femoral artery (yellow)')}${T(20, 222, 'calf aches on walking')}
       ${T(280, 120, 'walk → pain → rest → eases')}${T(280, 142, '(intermittent claudication)')}
       ${CAP('the same plaque that causes heart attacks narrows leg arteries')}`, 'Narrowed leg arteries'),
 
@@ -1979,6 +1982,8 @@ function fatTissue(u, x0, y0, w, h, spacing, inflamed, seed) {
   }
   return { svg: out + `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" filter="url(#${u}g)" opacity=".16"/></g><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8" fill="none" stroke="#c9a3b5"/>`, crowns: centres, capAt };
 }
+// a label that opens a body page
+const goLinkP = (part, x, y, text, anchor = 'start') => `<g data-part="${part}" tabindex="0" role="link"><text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12" fill="#2b5e9c" text-decoration="underline" stroke="#fff" stroke-width="3" paint-order="stroke">${text}</text></g>`;
 // a label that opens another event
 const goLink = (id, x, y, text, anchor = 'start') => PLAIN ? '' : `<g data-go="${id}" tabindex="0" role="link"><text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12.5" fill="#2b5e9c" text-decoration="underline">${text} →</text></g>`;
 
@@ -1990,12 +1995,12 @@ Object.assign(NODE_SCENES, {
       <image href="${IMG.body}" x="0" y="0" width="250" height="300"/>
       <ellipse cx="${205 * k}" cy="${186 * k}" rx="36" ry="27" fill="url(#${u}b)" stroke="#d9a520" stroke-width="1.6"/>
       <path d="M${205 * k + 36} ${186 * k} L262 116" stroke="#b7791f" stroke-width="1.2"/>
-      ${T(268, 104, 'deep belly fat, around the organs', 'start', 'font-style="normal" font-weight="600" fill="#8a5a12"')}
+      ${T(268, 104, 'visceral fat, around the organs', 'start', 'font-style="normal" font-weight="600" fill="#8a5a12"')}
       ${T(268, 120, 'most linked to high blood pressure')}
-      ${goLink('fatstore', 268, 160, 'fat cells take up more fat')}
-      ${goLink('fatgrow', 268, 184, 'fat cells swell')}
-      ${goLink('fatinflame', 268, 208, 'fat tissue becomes inflamed')}
-      ${goLink('compress', 268, 232, 'fat presses on the kidneys')}
+      ${goLink('fatstore', 268, 160, 'adipocytes take up more fat')}
+      ${goLink('fatgrow', 268, 184, 'adipocytes enlarge')}
+      ${goLink('fatinflame', 268, 208, 'adipose tissue becomes inflamed')}
+      ${goLink('compress', 268, 232, 'perirenal fat compresses the kidneys')}
       ${CAP('extra fat is stored under the skin and deep in the belly')}`, 'Where extra body fat is stored');
   },
 
@@ -2010,9 +2015,9 @@ Object.assign(NODE_SCENES, {
       ${[200, 240].map(x => `<path d="M${x} 92 l6 -9 l6 9z" fill="#2f4f93"/>`).join('')}
       ${fatCell(u, 240, 206, 84)}${fa}
       ${arrow(170, 120, 196, 150, '#b7791f', d ? 4 : 2.4)}${arrow(312, 150, 338, 120, '#3f9d6b', d ? 1.4 : 2.4)}
-      ${T(30, 30, 'blood vessel: fat particles (yellow)')}${T(222, 110, '', 'start')}
+      ${T(30, 30, 'capillary:')}${goLinkP('m_lipo', 96, 30, 'lipoproteins (yellow)')}${T(222, 110, '', 'start')}
       ${T(28, 140, 'in after meals', 'start', `font-style="normal" font-weight="600" fill="#8a5a12"`)}${T(346, 140, 'out between meals', 'start', `font-style="normal" font-weight="600" fill="#2e7a4f"`)}
-      ${T(216, 290 - 10, 'fat droplet', 'middle')}${T(282, 98 + 12, 'enzyme (blue)', 'start')}
+      ${T(216, 290 - 10, 'lipid droplet', 'middle')}${goLinkP('m_lpl', 282, 110, 'lipoprotein lipase (blue)')}
       ${CAP(d ? 'more goes in than comes out, day after day' : 'what is stored after meals is used between them')}`, 'Fat moving in and out of a fat cell');
   },
 
@@ -2024,8 +2029,8 @@ Object.assign(NODE_SCENES, {
       <path d="M${220 - r} ${150 + r + 14} H${220 + r}" stroke="#5d4650"/><path d="M${220 - r} ${150 + r + 9} v10 M${220 + r} ${150 + r + 9} v10" stroke="#5d4650"/>
       ${T(220, 150 + r + 28 > 280 ? 280 : 150 + r + 28, `~${Math.round(2 * r / px)} µm`, 'middle')}
       ${T(352, 60, 'nucleus, squashed to the edge')}<path d="M350 64 L${(220 + r * .72 + 8).toFixed(0)} ${(150 - r * .5).toFixed(0)}" stroke="#5d4650" stroke-width=".8"/>
-      ${T(352, 160, 'one fat droplet fills the cell')}
-      ${CAP(d ? 'the same cell, several times the volume; the number of cells barely changes' : 'a fat cell is almost all one droplet of fat')}`, 'A fat cell, to scale');
+      ${T(352, 160, 'one lipid droplet fills the cell')}
+      ${CAP(d ? 'the same cell, several times the volume; the number of cells barely changes' : 'an adipocyte is almost all one lipid droplet')}`, 'A fat cell, to scale');
   },
 
   // The tissue: lean vs swollen and inflamed.
@@ -2033,9 +2038,9 @@ Object.assign(NODE_SCENES, {
     const u = uid('fi'), t = fatTissue(u, 10, 30, 460, 236, d ? 58 : 28, d, d ? 5 : 11);
     const [cx, cy] = t.crowns[0] || [0, 0], [kx, ky] = t.capAt || [0, 0];
     return V(`<defs>${FAT_DEFS(u)}</defs>${t.svg}
-      ${d ? `<path d="M${cx} ${cy} L${cx + 20} 18" stroke="#4a2370" stroke-width="1.2"/>${T(Math.min(cx + 24, 470), 20, 'immune cells ring a dying fat cell', cx > 260 ? 'end' : 'start')}` : ''}
+      ${d ? `<path d="M${cx} ${cy} L${cx + 20} 18" stroke="#4a2370" stroke-width="1.2"/>${goLinkP('macrophage', Math.min(cx + 24, 470), 20, 'macrophages ring a dying adipocyte', cx > 260 ? 'end' : 'start')}` : ''}
       <path d="M${kx} ${ky} L${Math.min(kx + 30, 440)} 18" stroke="#b3262b" stroke-width="1.2"/>${T(Math.min(kx + 34, 330), 20, 'capillary')}
-      ${CAP(d ? 'big cells outgrow their blood supply: fewer capillaries, oxygen runs short, cells die' : 'stained slice of fat tissue: small cells, capillaries between them')}`, 'Fat tissue under the microscope');
+      ${CAP(d ? 'big cells outgrow their blood supply: fewer capillaries, oxygen runs short, cells die' : 'stained slice of adipose tissue: small adipocytes, capillaries between them')}`, 'Fat tissue under the microscope');
   },
 
   // Fat cells → leptin in the blood → the brain → nerves.
@@ -2048,7 +2053,7 @@ Object.assign(NODE_SCENES, {
       ${fatCell(u, 76, 152, d ? 68 : 46)}
       ${brainImg(310, 20, 170)}<circle cx="398" cy="128" r="12" fill="none" stroke="#3f9d6b" stroke-width="2.6"/>
       <path d="M400 142 C410 190 404 236 380 262" stroke="#c9ad74" stroke-width="4" fill="none"/>
-      ${T(20, 60, 'fat cell')}${T(140, 124, 'leptin (green) in the blood')}${T(330, 30, 'hypothalamus (ring)')}
+      ${goLinkP('fatcell', 20, 60, 'adipocyte')}${T(140, 124, 'leptin (green) in the blood')}${T(330, 30, 'hypothalamus (ring)')}
       ${goLink('symp', 256, 262, 'sympathetic nerves more active', 'end')}
       ${CAP(d ? 'bigger fat cells make much more leptin' : 'leptin tells the brain how much fat is stored')}`, 'Leptin from fat cells acting on the brain');
   },
@@ -2062,9 +2067,9 @@ Object.assign(NODE_SCENES, {
     return V(`<defs>${FAT_DEFS(u)}</defs>${t.svg}
       ${capV(u, 222, 96, 250, 140)}${[[250, 110], [330, 150], [420, 120], [380, 222], [290, 228]].map(([x, y]) => rbcE(u, x, y)).join('')}${mol}
       ${arrow(206, 150, 236, 150, '#5d4650', 2)}
-      ${T(14, 32, d ? 'inflamed fat tissue' : 'lean fat tissue')}${T(226, 88, 'blood vessel')}
+      ${goLinkP('fattissue', 14, 32, d ? 'inflamed adipose tissue' : 'lean adipose tissue')}${T(226, 88, 'blood vessel')}
       ${goLink('angii', 226, 262, 'angiotensinogen (pink chains) → angiotensin II')}
-      ${goLink('immune', 226, 280 - 2, 'inflammatory signals (purple) → immune cells')}
+      ${goLink('immune', 226, 280 - 2, 'cytokines: TNF, IL-6 (purple) → immune cells')}
       ${CAP('')}`, 'Fat releasing hormones and inflammatory signals');
   },
 });
@@ -2102,7 +2107,7 @@ Object.assign(NODE_SCENES, {
     const gx = 302, gy = 64, ang = Math.PI * (1 - (d ? .78 : .22));
     const B = (x, y, t, a = 'start', x2 = '') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="15" fill="#3b2a32" ${x2}>${t}</text>`;
     const mark = ([x, y], n) => `<circle cx="${x}" cy="${y}" r="10" fill="#1d2b36" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${n}</text>`;
-    const key = (y, n, a, b) => `<circle cx="16" cy="${y - 5}" r="10" fill="#1d2b36"/><text x="16" y="${y - 0.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${n}</text>${B(34, y, a)}${b ? B(34, y + 18, b) : ''}`;
+    const key = (y, n, a, part) => `<circle cx="16" cy="${y - 5}" r="10" fill="#1d2b36"/><text x="16" y="${y - 0.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${n}</text><g data-part="${part}" tabindex="0" role="link">${B(34, y, a, 'start', 'fill="#2b5e9c" text-decoration="underline"')}</g>`;
     return svg(`<image href="${d ? K.img.kidD : K.img.kidH}" x="${X0}" y="0" width="${W}" height="${H}"/>
       ${d ? [[X0 + 2, p.c[1], X0 + 30, p.c[1]], [p.c[0], 2, p.c[0], 28], [p.c[0], H - 2, p.c[0], H - 28], [X0 + W - 2, p.c[1] + 24, X0 + W - 30, p.c[1] + 24]].map(([a, b, c, e]) => arrow(a, b, c, e, '#c0392b', 3)).join('') : ''}
       ${mark([p.fat[0] + (d ? 8 : 4), p.fat[1]], 1)}${mark(p.sinus, 2)}${mark(p.capsule, 3)}
@@ -2110,9 +2115,9 @@ Object.assign(NODE_SCENES, {
       <path d="M${gx - 34} ${gy} A34 34 0 0 1 ${gx + 34} ${gy}" fill="none" stroke="${d ? '#c0392b' : '#3d5a99'}" stroke-width="10" stroke-dasharray="${(d ? .78 : .22) * 107} 200"/>
       <path d="M${gx} ${gy} L${(gx + 28 * Math.cos(ang)).toFixed(1)} ${(gy - 28 * Math.sin(ang)).toFixed(1)}" stroke="#1d2b36" stroke-width="3" stroke-linecap="round"/><circle cx="${gx}" cy="${gy}" r="4" fill="#1d2b36"/>
       ${B(gx, gy + 24, 'pressure', 'middle')}${B(gx, gy + 42, 'inside', 'middle')}${B(gx, gy + 64, d ? 'HIGH' : 'low', 'middle', `font-weight="700" fill="${d ? '#c0392b' : '#3d5a99'}"`)}
-      ${key(362, 1, d ? 'thick fat around the kidney' : 'a thin layer of fat around it')}
-      ${key(388, 2, d ? 'fat fills the middle, where the' : 'the middle, where the blood')}${B(34, 406, d ? 'blood vessels enter' : 'vessels enter: little fat')}
-      ${key(432, 3, 'the kidney\'s tough outer skin,')}${B(34, 450, 'which cannot stretch')}
+      ${key(362, 1, d ? 'perirenal fat: thick' : 'perirenal fat: a thin layer', 'perirenal')}
+      ${key(388, 2, d ? 'renal sinus: filled with fat' : 'renal sinus: little fat', 'sinus')}${B(34, 406, 'where the blood vessels enter')}
+      ${key(432, 3, 'renal capsule', 'capsule')}${B(34, 450, 'tough; cannot stretch')}
       ${goLink('tubeflow', 354, 476, 'next: tubules squeezed', 'end')}`, 'How fat compresses the kidney', '0 0 360 484');
   },
 
@@ -2131,9 +2136,9 @@ Object.assign(NODE_SCENES, {
       <rect x="20" y="${cy - h / 2}" width="448" height="${h}" fill="#f6efcf"/><g clip-path="url(#${u}c)"><g transform="translate(20 0)">${flow}</g></g>${cells}
       <rect x="20" y="240" width="448" height="22" rx="11" fill="#f3c9c4" stroke="#e7a0a0"/>
       ${d ? [60, 180, 300, 420].map(x => arrow(x, 30, x, cy - h / 2 - 44, '#c0392b', 2.4)).join('') : ''}
-      ${T(24, 20, d ? 'squeezed from outside: fluid creeps along' : 'open tubule: fluid flows quickly')}${T(470, 276, 'blood capillary', 'end')}
+      ${T(24, 20, d ? 'compressed renal tubule: fluid creeps along' : 'renal tubule: fluid flows quickly')}${T(470, 276, 'peritubular capillary', 'end')}
       ${goLink(d ? 'macula' : 'na', 24, 280, d ? 'less salt reaches the sensor' : 'tubule cells take back sodium')}
-      ${CAP(d ? 'slower flow gives the cells longer to take back sodium (gold arrows)' : 'the lining cells take back some sodium as fluid passes')}`, 'A kidney tubule');
+      ${CAP(d ? 'slower flow gives the tubular epithelial cells longer to take back sodium' : 'tubular epithelial cells take back sodium as fluid passes')}`, 'A kidney tubule');
   },
 
   // 3. The salt sensor next to its filter.
@@ -2149,9 +2154,9 @@ Object.assign(NODE_SCENES, {
       <path d="M20 214 H240 C270 214 280 200 284 180" stroke="#f0c4b4" stroke-width="40" fill="none"/><path d="M20 214 H240 C270 214 280 200 284 180" stroke="#f6efcf" stroke-width="26" fill="none"/>
       ${Array.from({ length: 9 }, (_, k) => `<ellipse cx="${190 + k * 7}" cy="190" rx="2.6" ry="6" fill="#5b2a6e"/>`).join('')}
       ${salt}${ren}
-      ${T(20, 250, 'end of the tubule')}${T(150, 172, 'salt sensor (macula densa)')}${T(110, 30, 'small artery into the filter')}${T(410, 262, 'filter', 'middle')}
+      ${T(20, 250, 'distal tubule')}${goLinkP('macula', 150, 172, 'macula densa')}${goLinkP('afferent', 110, 30, 'afferent arteriole')}${goLinkP('jgcells', 300, 160, 'juxtaglomerular cells', 'end')}${goLinkP('glomerulus', 410, 262, 'glomerulus', 'middle')}
       ${d ? goLink('renin', 470, 24, 'renin released', 'end') : ''}
-      ${CAP(d ? 'little salt arrives: wall cells release renin (green)' : 'plenty of salt arrives: no alarm')}`, 'The kidney\'s salt sensor');
+      ${CAP(d ? 'little salt arrives: juxtaglomerular cells release renin (green)' : 'plenty of salt arrives: no alarm')}`, 'The kidney\'s salt sensor');
   },
 
   // 4. The pressure the kidneys need to excrete a day's salt.
@@ -2186,7 +2191,7 @@ Object.assign(NODE_SCENES, {
       ${[160, 300].map(x => `<rect x="${x}" y="${150 - W * .78 - 8}" width="18" height="14" rx="3" fill="#d99a2b" stroke="#8a5a12"/>`).join('')}
       ${[160, 300].map(x => arrow(x + 9, 48, x + 9, 150 - W * .78 - 10, '#d99a2b', 2)).join('')}
       ${ca}
-      ${T(150, 40, 'channels open: calcium (gold) floods in')}${T(70, 100, 'internal store')}${T(240, 182, 'nucleus', 'middle')}
+      ${T(150, 40, 'calcium channels open: calcium (gold) floods in')}${goLinkP('sr', 70, 100, 'sarcoplasmic reticulum')}${T(240, 182, 'nucleus', 'middle')}
       ${goLink('mlck', 470, 262, 'calcium switches on the motor', 'end')}
       ${CAP(d ? 'calcium stays high, so the cell stays contracted' : 'calcium rises with each signal, then is pumped away')}`, 'Calcium flooding a smooth muscle cell');
   },
@@ -2222,7 +2227,7 @@ Object.assign(NODE_SCENES, {
       <rect x="20" y="70" width="330" height="60" fill="#e3a2a2"/><rect x="20" y="170" width="330" height="40" fill="#e3a2a2"/>
       ${Array.from({ length: 6 }, (_, k) => `<g transform="translate(${60 + k * 50} 96)"><rect x="-20" y="-22" width="40" height="44" rx="10" fill="url(#${u}e)" stroke="#b77b6a"/>${Array.from({ length: d ? 3 : 7 }, (_, j) => `<circle cx="${-10 + (j % 3) * 10}" cy="${-12 + Math.floor(j / 3) * 10}" r="3.4" fill="#7a4fb3"/>`).join('')}<circle cx="8" cy="12" r="5" fill="url(#${u}n)"/></g>`).join('')}
       <rect x="20" y="130" width="330" height="40" fill="#fbe1dc"/><g clip-path="url(#${u}c)">${flow}</g>${ren}
-      ${T(20, 60, 'wall cells of the small artery into a kidney filter store renin (purple granules)')}${T(400, 240, 'filter', 'middle')}${T(20, 230, 'blood flowing to the filter')}
+      ${goLinkP('jgcells', 20, 60, 'juxtaglomerular cells')}${T(178, 60, 'store renin (purple granules)')}${goLinkP('glomerulus', 400, 240, 'glomerulus', 'middle')}${goLinkP('afferent', 20, 230, 'afferent arteriole')}
       ${goLink('angi', 470, 272, 'renin makes angiotensin I', 'end')}
       ${CAP(d ? 'granules empty: much more renin (green) enters the blood' : 'a little renin is released when pressure or salt dips')}`, 'Renin release');
   },
@@ -2248,7 +2253,7 @@ Object.assign(NODE_SCENES, {
       <path d="M90 84 C104 46 180 42 194 82" fill="none" stroke="#c98a24" stroke-width="7" opacity=".6"/>
       <rect x="280" y="110" width="190" height="60" rx="30" fill="#f3c9c4" stroke="#e7a0a0"/><g clip-path="url(#${u}c)">${h}</g>
       ${arrow(206, 84, 286, 128, '#f08c2e', 2.4)}
-      ${T(40, 24, 'adrenal gland, on top of the kidney')}${T(40, 40, 'its outer layer (darker) makes aldosterone')}${T(290, 100, 'aldosterone (orange) in the blood')}
+      ${T(40, 24, 'adrenal gland, on top of the kidney')}${T(40, 40, 'adrenal cortex (darker) makes aldosterone')}${T(290, 100, 'aldosterone (orange) in the blood')}
       ${goLink('na', 470, 272, 'tubule cells keep more sodium', 'end')}
       ${CAP(d ? 'angiotensin II drives much more aldosterone' : 'aldosterone is released when angiotensin II rises')}`, 'Aldosterone from the adrenal gland');
   },
@@ -2261,7 +2266,7 @@ Object.assign(NODE_SCENES, {
       <circle cx="${40 + 196 * .55}" cy="${271 * .55 + 22}" r="9" fill="#d98aa0" stroke="#a3586e"/>
       <rect x="280" y="180" width="190" height="56" rx="28" fill="#f3c9c4" stroke="#e7a0a0"/>${v}
       ${arrow(160, 186, 286, 206, '#7a4fb3', 2)}
-      ${T(170, 132, 'thirst centre (ring)')}${T(150, 220, 'pituitary gland')}${T(290, 172, 'vasopressin (purple) in the blood')}
+      ${T(170, 132, 'hypothalamus (ring): thirst')}${T(150, 220, 'posterior pituitary')}${T(290, 172, 'vasopressin (purple) in the blood')}
       ${goLink('water', 470, 272, 'kidneys keep more water', 'end')}
       ${CAP(d ? 'angiotensin II: more thirst and more vasopressin' : 'thirst and vasopressin rise when the body is short of water')}`, 'Vasopressin from the pituitary');
   },
@@ -2273,7 +2278,7 @@ Object.assign(NODE_SCENES, {
     for (let i = 0; i < 5; i++) { const x = 30 + i * 86; cells += `<rect x="${x}" y="100" width="82" height="100" rx="10" fill="url(#${u}e)" stroke="#b77b6a"/><circle cx="${x + 41}" cy="165" r="13" fill="url(#${u}n)"/>${Array.from({ length: d ? 4 : 1 }, (_, j) => `<rect x="${x + 10 + j * 18}" y="93" width="9" height="16" rx="3" fill="#6aa5d8" stroke="#2f6aa0"/>`).join('')}`; }
     for (let i = 0; i < (d ? 12 : 3); i++) drops += `<g transform="translate(${50 + ((i * 47) % 400)} 70)"><g class="cross slow" style="animation-delay:-${((i * .6) % 3.4).toFixed(1)}s"><path d="M0 -6 C4 -1 5 2 5 4 A5 5 0 0 1 -5 4 C-5 2 -4 -1 0 -6Z" fill="#6aa5d8"/></g></g>`;
     return V(`<defs>${KID_DEFS(u)}</defs><rect x="20" y="40" width="440" height="56" fill="#f6efcf"/>${cells}<rect x="20" y="206" width="440" height="40" rx="18" fill="#f3c9c4"/>${drops}
-      ${T(24, 34, 'urine in a collecting duct')}${T(24, 262, 'blood')}${T(470, 34, 'water channels (blue)', 'end')}
+      ${T(24, 34, 'collecting duct: urine')}${T(24, 262, 'peritubular capillary')}${goLinkP('m_aqp2', 470, 34, 'aquaporin-2 water channels (blue)', 'end')}
       ${goLink('volume', 470, 280, 'blood volume rises', 'end')}
       ${CAP(d ? 'more water channels: more water returns to the blood' : 'a few water channels: water kept as needed')}`, 'Water channels in the kidney');
   },
@@ -2295,35 +2300,83 @@ Object.assign(NODE_SCENES, {
 // Each page: healthy picture, what it is, what it does, where it sits (up/down the levels), and "In diseases",
 // built from every event that names it in EVENT_PARTS. kind: 'part' or 'molecule'.
 const BODY = {
-  kidney: { name: 'Kidney', level: 'organ', kind: 'part', down: ['nephron'], pic: () => NODE_SCENES.compress(false),
-    is: 'One of two bean-shaped organs at the back of the belly, each about 11 cm long, wrapped in a tough outer skin (its capsule). Blood vessels enter at the middle of its inner side.',
+  kidney: { name: 'Kidney', level: 'organ', kind: 'part', down: ['nephron', 'capsule', 'sinus', 'perirenal', 'cortex', 'medulla'], pic: () => NODE_SCENES.compress(false),
+    is: 'One of two bean-shaped organs at the back of the abdomen, each about 11 cm long, wrapped in the [[p:capsule|renal capsule]] and surrounded by [[p:perirenal|perirenal fat]]. Its vessels enter through the [[p:sinus|renal sinus]]. Inside are the [[p:cortex|renal cortex]] and [[p:medulla|renal medulla]].',
     does: 'Every day the kidneys filter about 180 litres of blood plasma and return all but 1–2 litres, keeping salt, water and waste in balance. By setting how much salt and water leave, they set long-term blood pressure.' },
   nephron: { name: 'Nephron', level: 'tissue', kind: 'part', up: ['kidney'], down: ['glomerulus', 'tubule', 'macula', 'cduct'], pic: () => nephronScene(),
-    is: 'The kidney\'s working unit; each kidney has about a million. A nephron is a filter (the glomerulus) joined to a long, folded tube (the tubule) that drains into a collecting duct.',
+    is: 'The kidney\'s working unit; each kidney has about a million. A nephron is a filter, the [[p:glomerulus|glomerulus]], joined to a long folded tube, the [[p:tubule|renal tubule]], that drains into a [[p:cduct|collecting duct]].',
     does: 'The filter lets water, salt and small molecules out of the blood. As that fluid flows along the tubule, its lining takes back what the body needs; what is left becomes urine.' },
-  glomerulus: { name: 'Glomerulus (kidney filter)', level: 'tissue', kind: 'part', up: ['nephron'], pic: () => NODE_SCENES.glom(false),
-    is: 'A tuft of capillary loops sitting in a cup, at the start of each nephron.',
+  glomerulus: { name: 'Glomerulus', level: 'tissue', kind: 'part', up: ['nephron'], pic: () => NODE_SCENES.glom(false),
+    is: 'A tuft of capillary loops sitting in a cup (Bowman\'s capsule) at the start of each nephron, fed by an [[p:afferent|afferent arteriole]].',
     does: 'Blood pressure pushes water, salt and small molecules through the capillary walls into the cup. Blood cells and large proteins stay in the blood.' },
-  tubule: { name: 'Kidney tubule', level: 'tissue', kind: 'part', up: ['nephron'], down: ['tubulecell'], pic: () => NODE_SCENES.tubeflow(false),
-    is: 'The long, thin, folded tube of each nephron, lined by a single layer of cells. It runs from the filter, dips into the inner kidney and back (the loop of Henle), and drains into a collecting duct.',
+  tubule: { name: 'Renal tubule', level: 'tissue', kind: 'part', up: ['nephron'], down: ['tubulecell', 'henle'], pic: () => NODE_SCENES.tubeflow(false),
+    is: 'The long, thin, folded tube of each nephron, lined by a single layer of cells. It runs from the glomerulus (proximal tubule), dips into the [[p:medulla|renal medulla]] and back (the [[p:henle|loop of Henle]]), returns past its own glomerulus (distal tubule) and drains into a collecting duct.',
     does: 'As filtered fluid flows along it, the lining cells take back most of the sodium and water, and all the sugar, into the blood.' },
-  tubulecell: { name: 'Tubule lining cell', level: 'cell', kind: 'part', up: ['tubule'], pic: () => SCENES.kidney(false),
+  tubulecell: { name: 'Tubular epithelial cell', level: 'cell', kind: 'part', up: ['tubule'], pic: () => SCENES.kidney(false),
     is: 'One of the cells lining the tubule. The side facing the fluid carries channels that let sodium in; the side facing the blood carries pumps that push it out into the blood.',
     does: 'Moves sodium from the forming urine back into the blood; water follows the sodium. Hormones such as aldosterone set how many channels and pumps it uses.' },
-  macula: { name: 'Salt sensor (macula densa)', level: 'cell', kind: 'part', up: ['nephron'], pic: () => NODE_SCENES.macula(false),
-    is: 'A patch of tightly packed cells in the tubule wall, at the point where the tubule passes the small artery feeding its own filter.',
-    does: 'Senses how much salt is arriving. Too little reads as "pressure or salt is low": it signals nearby cells in the artery wall to release renin and widens the inflow to the filter.' },
+  macula: { name: 'Macula densa', level: 'cell', kind: 'part', up: ['nephron'], pic: () => NODE_SCENES.macula(false),
+    is: 'A patch of tightly packed cells in the wall of the distal tubule, where it passes the [[p:afferent|afferent arteriole]] of its own glomerulus.',
+    does: 'Senses how much salt is arriving. Too little reads as "pressure or salt is low": it signals the [[p:jgcells|juxtaglomerular cells]] to release renin and widens the afferent arteriole.' },
   cduct: { name: 'Collecting duct', level: 'tissue', kind: 'part', up: ['nephron'], pic: () => NODE_SCENES.water(false),
     is: 'The last stretch of the kidney\'s tube system, where many nephrons drain before the urine leaves the kidney.',
     does: 'Fine-tunes how much water is kept: vasopressin makes its cells insert water channels, so more water returns to the blood.' },
-  smallartery: { name: 'Small artery', level: 'tissue', kind: 'part', down: ['endothelium', 'smc'], pic: () => vessel(false, 'narrow'),
-    is: 'Arteries less than about 0.3 mm across, including the smallest (arterioles). Each has a lining, a muscle layer and an outer coat.',
+  intima: { name: 'Tunica intima', level: 'tissue', kind: 'part', up: ['smallartery'], down: ['endothelium'], pic: () => vessel(false, 'no', 'intima'),
+    is: 'The innermost layer of a blood vessel wall (Latin for "inner coat"): the lining cells (endothelium) on a thin sheet of connective tissue, with an elastic sheet beneath it in arteries.',
+    does: 'Its lining cells touch the blood: they keep it flowing smoothly and release signals, such as nitric oxide, that tell the muscle layer to relax or tighten.' },
+  media: { name: 'Tunica media', level: 'tissue', kind: 'part', up: ['smallartery'], down: ['smc'], pic: () => vessel(false, 'narrow', 'media'),
+    is: 'The middle layer of an artery wall ("middle coat"): rings of smooth muscle cells, with elastic fibres between them.',
+    does: 'Narrows or widens the artery as its muscle contracts or relaxes. It is the thickest layer in arteries, and it thickens in high blood pressure.' },
+  adventitia: { name: 'Tunica adventitia', level: 'tissue', kind: 'part', up: ['smallartery'], pic: () => vessel(false, 'narrow', 'adventitia'),
+    is: 'The outer layer of a blood vessel wall: tough collagen fibres, with the nerves that control the vessel and, in larger vessels, its own tiny blood vessels.',
+    does: 'Anchors the vessel to the tissue around it and stops it overstretching.' },
+  capsule: { name: 'Renal capsule', level: 'organ', kind: 'part', up: ['kidney'], pic: () => NODE_SCENES.compress(false),
+    is: 'The thin, tough layer of collagen wrapped tightly around each kidney, like the skin of a grape.',
+    does: 'Protects the kidney and holds its shape. Because it cannot stretch, anything pressing on the kidney raises the pressure inside it.' },
+  sinus: { name: 'Renal sinus', level: 'organ', kind: 'part', up: ['kidney'], pic: () => NODE_SCENES.compress(false),
+    is: 'The space in the middle of each kidney\'s inner side, entered through a slit (the hilum). It holds the renal artery and vein, the start of the ureter, and some fat.',
+    does: 'Carries blood to and from the kidney and urine out of it. Fat here can grow and press into the kidney.' },
+  perirenal: { name: 'Perirenal fat', level: 'organ', kind: 'part', up: ['kidney'], down: ['fattissue'], pic: () => NODE_SCENES.compress(false),
+    is: 'The layer of [[p:fattissue|adipose tissue]] around each kidney, inside a thin sheet of connective tissue (the renal fascia).',
+    does: 'Cushions and insulates the kidney. With excess weight it thickens and presses on the kidney.' },
+  cortex: { name: 'Renal cortex', level: 'organ', kind: 'part', up: ['kidney'], pic: () => nephronScene(),
+    is: 'The outer layer of the kidney, just under the renal capsule.',
+    does: 'Holds the glomeruli and most of each tubule, where the blood is filtered and most salt and water are taken back.' },
+  medulla: { name: 'Renal medulla', level: 'organ', kind: 'part', up: ['kidney'], pic: () => nephronScene(),
+    is: 'The inner part of the kidney, arranged in cone-shaped pyramids that drain urine into the renal sinus.',
+    does: 'Its salty fluid lets the [[p:henle|loops of Henle]] and [[p:cduct|collecting ducts]] concentrate urine and save water.' },
+  henle: { name: 'Loop of Henle', level: 'tissue', kind: 'part', up: ['tubule'], pic: () => nephronScene(),
+    is: 'The hairpin section of the renal tubule that dips from the cortex into the medulla and back.',
+    does: 'Takes back salt and water and builds up the salty medulla that lets the kidney concentrate urine.' },
+  afferent: { name: 'Afferent arteriole', level: 'tissue', kind: 'part', up: ['nephron'], down: ['jgcells'], pic: () => NODE_SCENES.macula(false),
+    is: 'The small artery that carries blood into each glomerulus. (The efferent arteriole carries it out.)',
+    does: 'Widens or narrows to set the pressure inside the glomerulus; its wall holds the renin-making juxtaglomerular cells.' },
+  jgcells: { name: 'Juxtaglomerular cells', level: 'cell', kind: 'part', up: ['afferent'], pic: () => NODE_SCENES.renin(false),
+    is: 'Modified smooth muscle cells in the wall of the afferent arteriole, right next to the glomerulus ("juxta-glomerular").',
+    does: 'Store [[p:m_renin|renin]] in granules and release it when pressure in the arteriole falls, when the [[p:macula|macula densa]] signals low salt, or when sympathetic nerves fire.' },
+  macrophage: { name: 'Macrophage', level: 'cell', kind: 'part', pic: () => NODE_SCENES.fatinflame(true),
+    is: 'A large immune cell that lives in tissues, "big eater" in Greek.',
+    does: 'Engulfs dead cells and debris and releases inflammatory signals. In swollen adipose tissue, macrophages ring dying adipocytes ("crown-like structures").' },
+  m_lipo: { name: 'Lipoproteins', level: 'molecule', kind: 'molecule', made: ['fatcell'], pic: () => NODE_SCENES.fatstore(false),
+    is: 'Particles of fat wrapped in a shell of protein and phospholipid, which carry fat in the blood: chylomicrons from the gut, VLDL from the liver.',
+    does: 'Deliver fat to tissues, where [[p:m_lpl|lipoprotein lipase]] frees their fatty acids.' },
+  m_lpl: { name: 'Lipoprotein lipase', level: 'molecule', kind: 'molecule', made: ['fattissue'], pic: () => NODE_SCENES.fatstore(false),
+    is: 'An enzyme on the inner surface of capillaries in adipose tissue and muscle.',
+    does: 'Frees fatty acids from passing [[p:m_lipo|lipoproteins]] so nearby cells can take them up. Insulin increases it in adipose tissue.' },
+  m_aqp2: { name: 'Aquaporin-2', level: 'molecule', kind: 'molecule', made: ['cduct', 'm_adh'], pic: () => NODE_SCENES.water(false),
+    is: 'A water channel protein in collecting-duct cells.',
+    does: 'When [[p:m_adh|vasopressin]] arrives, the cells insert it into their surface, letting water flow out of the urine back into the blood.' },
+  sr: { name: 'Sarcoplasmic reticulum', level: 'organelle', kind: 'part', up: ['smc'], pic: () => NODE_SCENES.ca(false),
+    is: 'A network of internal membrane sacs inside muscle cells that stores calcium.',
+    does: 'Releases calcium when the cell is told to contract and pumps it back when it relaxes.' },
+  smallartery: { name: 'Arteriole', level: 'tissue', kind: 'part', down: ['intima', 'media', 'adventitia'], pic: () => vessel(false, 'narrow'),
+    is: 'The smallest arteries, together with the small arteries just upstream (under about 0.3 mm across). Their wall has three layers: the [[p:intima|tunica intima]], [[p:media|tunica media]] and [[p:adventitia|tunica adventitia]].',
     does: 'By narrowing or widening, they decide how much blood each tissue gets. Together they make most of the resistance to blood flow, so they help set blood pressure.' },
-  endothelium: { name: 'Artery lining (endothelium)', level: 'cell', kind: 'part', up: ['smallartery'], pic: () => vessel(false, 'no'),
-    is: 'A single layer of flat cells lining every blood vessel.',
+  endothelium: { name: 'Endothelium', level: 'cell', kind: 'part', up: ['intima'], pic: () => vessel(false, 'no'),
+    is: 'The single layer of flat cells lining every blood vessel, part of the [[p:intima|tunica intima]].',
     does: 'Releases nitric oxide and other signals that relax or tighten the muscle around it, and keeps the blood from clotting on the vessel wall.' },
-  smc: { name: 'Smooth muscle cell', level: 'cell', kind: 'part', up: ['smallartery'], pic: () => SCENES.smc(false),
-    is: 'A spindle-shaped muscle cell that wraps around an artery, in its muscle layer.',
+  smc: { name: 'Vascular smooth muscle cell', level: 'cell', kind: 'part', up: ['media'], down: ['sr'], pic: () => SCENES.smc(false),
+    is: 'A spindle-shaped muscle cell that wraps around an artery, in its [[p:media|tunica media]].',
     does: 'When it contracts the artery narrows; when it relaxes the artery widens. Unlike heart muscle, it can stay contracted for long periods.' },
   aorta: { name: 'Aorta', level: 'organ', kind: 'part', pic: () => NODE_SCENES.stiffaorta(false),
     is: 'The body\'s largest artery, about 2.5 cm across, leaving the left ventricle and arching down through the chest and belly.',
@@ -2331,14 +2384,14 @@ const BODY = {
   lv: { name: 'Left ventricle', level: 'organ', kind: 'part', down: ['myocyte'], pic: () => SCENES.heart(false),
     is: 'The heart\'s main pumping chamber, with a muscular wall about 1 cm thick.',
     does: 'Pumps blood into the aorta for the whole body: about 70 ml per beat at rest.' },
-  myocyte: { name: 'Heart muscle cell', level: 'cell', kind: 'part', up: ['lv'], pic: () => NODE_SCENES.myo(false),
+  myocyte: { name: 'Cardiomyocyte', level: 'cell', kind: 'part', up: ['lv'], pic: () => NODE_SCENES.myo(false),
     is: 'A striped muscle cell about 100–150 µm long, joined end to end with its neighbours and packed with contractile fibres and mitochondria.',
     does: 'Contracts with every heartbeat. These cells cannot divide, so when the heart has to work harder they grow bigger instead.' },
-  fattissue: { name: 'Fat tissue', level: 'tissue', kind: 'part', down: ['fatcell'], pic: () => NODE_SCENES.fatinflame(false),
-    is: 'Packed fat cells with small blood vessels between them, found under the skin and deep in the belly around the organs.',
+  fattissue: { name: 'Adipose tissue', level: 'tissue', kind: 'part', down: ['fatcell'], pic: () => NODE_SCENES.fatinflame(false),
+    is: 'Packed [[p:fatcell|adipocytes]] (fat cells) with capillaries between them, found under the skin and deep in the belly around the organs.',
     does: 'Stores energy and releases it between meals, and releases hormones such as leptin.' },
-  fatcell: { name: 'Fat cell', level: 'cell', kind: 'part', up: ['fattissue'], pic: () => NODE_SCENES.fatgrow(false),
-    is: 'A cell that is almost all one fat droplet, typically about 50–150 µm across, with a thin rim of cytoplasm and a flattened nucleus.',
+  fatcell: { name: 'Adipocyte', level: 'cell', kind: 'part', up: ['fattissue'], pic: () => NODE_SCENES.fatgrow(false),
+    is: 'A fat cell: almost all one lipid droplet, typically about 50–150 µm across, with a thin rim of cytoplasm and a flattened nucleus.',
     does: 'Takes up fat after meals and releases it between them. Adults keep a fairly stable number of fat cells, so stored fat mostly changes their size.' },
   adrenal: { name: 'Adrenal gland', level: 'organ', kind: 'part', pic: () => NODE_SCENES.aldo(false),
     is: 'A small gland on top of each kidney. Its outer layer (cortex) and its centre (medulla) make different hormones.',
@@ -2346,8 +2399,8 @@ const BODY = {
   pituitary: { name: 'Hypothalamus and pituitary', level: 'organ', kind: 'part', pic: () => NODE_SCENES.adh(false),
     is: 'The hypothalamus is a small region at the base of the brain; the pea-sized pituitary gland hangs just below it.',
     does: 'The hypothalamus controls thirst, hunger and body temperature and many hormones; the pituitary releases hormones into the blood, including vasopressin.' },
-  baro: { name: 'Pressure sensors (baroreceptors)', level: 'tissue', kind: 'part', pic: () => NODE_SCENES.reset(false),
-    is: 'Stretch-sensing nerve endings in the walls of the neck arteries (the carotid sinus) and the arch of the aorta.',
+  baro: { name: 'Baroreceptors', level: 'tissue', kind: 'part', pic: () => NODE_SCENES.reset(false),
+    is: 'Stretch-sensing nerve endings in the walls of the carotid sinus (where each carotid artery divides) and the aortic arch.',
     does: 'Report blood pressure to the brainstem with every beat. If pressure rises, the brainstem slows the heart and relaxes arteries; if it falls, the opposite.' },
   // molecules
   m_renin: { name: 'Renin', level: 'molecule', kind: 'molecule', made: ['macula', 'smallartery'], pic: () => NODE_SCENES.renin(false),
@@ -2374,13 +2427,13 @@ const BODY = {
 };
 // which body parts and molecules each event involves (drives "What is…" links and each page's "In diseases")
 const EVENT_PARTS = {
-  compress: ['kidney'], tubeflow: ['tubule', 'nephron'], macula: ['macula', 'm_renin'], setpoint: ['kidney'], kidney: ['kidney', 'tubulecell'],
-  na: ['tubulecell', 'm_aldo'], water: ['cduct', 'm_adh'], adh: ['pituitary', 'm_adh'], aldo: ['adrenal', 'm_aldo'], renin: ['m_renin'], angi: ['m_renin'],
-  ace: ['m_angii'], angii: ['m_angii', 'smc'], glom: ['glomerulus'], ckd: ['kidney', 'nephron'], narrow: ['smallartery', 'smc'], remodel: ['smallartery'],
-  smcgrow: ['smc'], smc: ['smc'], ca: ['smc'], mlck: ['smc'], no: ['m_no', 'endothelium'], endo: ['endothelium'], et1: ['endothelium'], ros: ['m_no'],
-  plaque: ['endothelium'], immune: ['smallartery'], resist: ['smallartery'], heartload: ['lv'], lvh: ['lv'], myo: ['myocyte'], fibrosis: ['myocyte'],
+  compress: ['perirenal', 'capsule', 'sinus'], tubeflow: ['tubule', 'nephron', 'capsule'], macula: ['macula', 'jgcells', 'afferent'], setpoint: ['kidney'], kidney: ['kidney', 'tubulecell'],
+  na: ['tubulecell', 'm_aldo'], water: ['cduct', 'm_aqp2', 'm_adh'], adh: ['pituitary', 'm_adh'], aldo: ['adrenal', 'm_aldo'], renin: ['m_renin', 'jgcells'], angi: ['m_renin'],
+  ace: ['m_angii'], angii: ['m_angii', 'smc'], glom: ['glomerulus'], ckd: ['kidney', 'nephron'], narrow: ['smallartery', 'media', 'smc'], remodel: ['smallartery', 'media'],
+  smcgrow: ['smc'], smc: ['smc'], ca: ['smc', 'sr'], mlck: ['smc'], no: ['m_no', 'endothelium'], endo: ['endothelium', 'intima'], et1: ['endothelium'], ros: ['m_no'],
+  plaque: ['endothelium'], immune: ['macrophage', 'smallartery', 'adventitia'], resist: ['smallartery'], heartload: ['lv'], lvh: ['lv'], myo: ['myocyte'], fibrosis: ['myocyte'],
   hf: ['lv'], la: ['lv'], anp: ['m_np'], aortawall: ['aorta'], stiffaorta: ['aorta'], aneurysm: ['aorta'], reset: ['baro'], symp: ['smallartery'],
-  fatstore: ['fatcell'], fatgrow: ['fatcell'], fatinflame: ['fattissue'], leptin: ['m_leptin', 'fattissue'], adipokines: ['fattissue'], weight: ['fattissue'],
+  fatstore: ['fatcell', 'm_lipo', 'm_lpl'], fatgrow: ['fatcell'], fatinflame: ['fattissue', 'macrophage'], leptin: ['m_leptin', 'fattissue'], adipokines: ['fattissue'], weight: ['fattissue', 'perirenal'],
 };
 const DISEASE_NAME = { hypertension: 'High blood pressure' };
 for (const [id, b] of Object.entries(BODY)) {   // down-links imply up-links and vice versa
@@ -2398,8 +2451,8 @@ function partBody(id, popup) {
       ${popup ? `<button class="close" data-close aria-label="Close">×</button>` : ''}</div>
     ${popup && state.sel ? `<button class="backlink" data-unpart>← Back to ${BY_ID[state.sel].label}</button>` : ''}
     <h2>${b.name}</h2>
-    <h3>What it is</h3><p>${b.is}</p>
-    <h3>What it does</h3><p>${b.does}</p>
+    <h3>What it is</h3><p>${linkify(b.is)}</p>
+    <h3>What it does</h3><p>${linkify(b.does)}</p>
     ${(b.up || []).length || (b.down || []).length || (b.made || []).length ? `<h3>Where it sits</h3><div class="partrows">
       ${(b.up || []).length ? `<div><span>Part of</span>${b.up.map(chip).join('')}</div>` : ''}
       ${(b.down || []).length ? `<div><span>Made of</span>${b.down.map(chip).join('')}</div>` : ''}
@@ -2428,13 +2481,13 @@ function nephronScene() {
   const lab = (part, x, y, t, a = 'start') => `<g data-part="${part}" tabindex="0" role="link"><text x="${x}" y="${y}" text-anchor="${a}" font-size="11.5" fill="#2b5e9c" text-decoration="underline" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text></g>`;
   return V(`<rect x="0" y="20" width="480" height="110" fill="#f3d6cf"/><rect x="0" y="130" width="480" height="150" fill="#e9bfb6"/>
     ${Array.from({ length: 24 }, (_, i) => `<path d="M${10 + i * 20} 134 L${10 + i * 20} 278" stroke="#dca59a" stroke-width="2"/>`).join('')}
-    ${T(470, 40, 'outer kidney (cortex)', 'end')}${T(12, 272, 'inner kidney (medulla)')}
+    ${lab('cortex', 470, 40, 'renal cortex', 'end')}${lab('medulla', 12, 272, 'renal medulla')}
     ${glomerulus(132, 100, 26)}<path d="M80 60 C100 70 112 80 120 88" stroke="#c4626a" stroke-width="7" fill="none"/>
     <path d="${tube}" fill="none" stroke="#f0c4b4" stroke-width="14" stroke-linecap="round"/><path d="${tube}" fill="none" stroke="#f6efcf" stroke-width="7" stroke-linecap="round"/>
     <path d="M160 110 C150 100 170 86 196 96 C260 118 330 96 360 96 L360 270" fill="none" stroke="#f0c4b4" stroke-width="16" stroke-linecap="round"/><path d="M160 110 C150 100 170 86 196 96 C260 118 330 96 360 96 L360 270" fill="none" stroke="#f6efcf" stroke-width="8"/>
     <circle cx="160" cy="112" r="6.5" fill="#5b2a6e"/>
-    ${lab('glomerulus', 20, 60, 'filter (glomerulus)')}${lab('tubule', 170, 40, 'tubule')}${lab('tubule', 250, 210, 'loop of Henle', 'end')}
-    ${lab('macula', 120, 150, 'salt sensor, touching')}${T(120, 164, 'its own filter\'s artery')}${lab('cduct', 372, 200, 'collecting duct')}
+    ${lab('glomerulus', 20, 60, 'glomerulus')}${lab('tubule', 170, 40, 'proximal tubule')}${lab('henle', 250, 210, 'loop of Henle', 'end')}${lab('afferent', 20, 36, 'afferent arteriole')}
+    ${lab('macula', 120, 150, 'macula densa')}${T(120, 164, 'on the distal tubule')}${lab('cduct', 372, 200, 'collecting duct')}
     ${CAP('one of about a million in each kidney; urine flows on down the collecting duct')}`, 'A nephron');
 }
 
@@ -2454,7 +2507,7 @@ Object.assign(NODE_SCENES, {
       ${Array.from({ length: 7 }, (_, i) => `<path d="M${250 + i * 30} 170 v-60 a12 12 0 0 1 24 0 v60z" fill="#f1b9a8" stroke="#c98774"/>`).join('')}
       <rect x="233" y="170" width="224" height="40" fill="#f3c9c4"/>
       ${Array.from({ length: 12 }, (_, i) => `<g transform="translate(${258 + (i * 37) % 180} 80)"><g class="cross" style="animation-delay:-${(i * .3).toFixed(1)}s"><circle r="4" fill="#f0b429" stroke="#9a6a10"/></g></g>`).join('')}
-      ${T(345, 72, 'gut lining absorbs salt (gold)', 'middle')}${T(345, 212, 'into the blood → kidneys', 'middle')}`, 'most salt comes from bread and processed food; the kidneys must excrete it'),
+      ${T(345, 72, 'intestinal lining absorbs sodium', 'middle')}${T(345, 212, 'into the blood → kidneys', 'middle')}`, 'most salt comes from bread and processed food; the kidneys must excrete it'),
   inactive: () => factorScene(...B(180, 320), `<rect x="233" y="40" width="224" height="200" fill="#e9a0a6"/>${Array.from({ length: 9 }, (_, i) => `<path d="M233 ${50 + i * 22} H457" stroke="#c4626a" stroke-width="2"/>`).join('')}
       <rect x="233" y="110" width="224" height="50" fill="#fcefeb" stroke="#f7e4e2" stroke-width="6"/>
       ${[0, 1].map(k => `<circle cx="${290 + k * 90}" cy="106" r="3" fill="#3f9d6b"/>`).join('')}
@@ -2466,11 +2519,11 @@ Object.assign(NODE_SCENES, {
       const y = 50 + k * 62;
       return `<rect x="245" y="${y}" width="200" height="40" fill="#f1c2bd"/>${Array.from({ length: 4 }, (_, i) => `<polyline points="${Array.from({ length: 21 }, (_, j) => `${245 + j * 10},${(y + 7 + i * 9 + Math.sin(j * .9 + i) * (3 - k)).toFixed(1)}`).join(' ')}" fill="none" stroke="#e2b23c" stroke-width="2" ${k ? `stroke-dasharray="${24 - k * 8} ${k * 8}"` : ''}/>`).join('')}
         ${Array.from({ length: k * 4 }, (_, i) => `<path d="M${250 + (i * 47) % 180} ${y + 10 + (i % 3) * 10} q10 -5 20 0" stroke="#6f8fbf" stroke-width="3" fill="none"/>`).join('')}${T(240, y + 26, `${age}`, 'end')}`;
-    }).join('') + T(345, 212, 'aorta wall: elastic (gold) → collagen (blue)', 'middle'), 'over decades elastic fibres in the aorta fray and stiff collagen replaces them'),
+    }).join('') + T(345, 212, 'aortic wall: elastin (gold) → collagen (blue)', 'middle'), 'over decades elastic fibres in the aorta fray and stiff collagen replaces them'),
   apnoea: () => factorScene(...B(200, 78), `<path d="M240 40 C300 30 380 40 420 80 L430 240 L240 240Z" fill="#f2d2c1"/>
       <path d="M300 80 C300 130 330 160 340 240" stroke="#f6e7df" stroke-width="22" fill="none"/>
       <path d="M262 110 C300 100 336 120 330 150 C324 176 290 170 270 150Z" fill="#d98a92"/>
-      ${T(345, 72, 'in sleep the tongue falls back', 'middle')}
+      ${T(345, 72, 'the tongue blocks the pharynx', 'middle')}
       <polyline points="${Array.from({ length: 24 }, (_, i) => `${250 + i * 8},${(176 + (i % 6 < 3 ? 0 : 18) * (i % 6 === 4 ? 1 : .6)).toFixed(1)}`).join(' ')}" fill="none" stroke="#3d5a99" stroke-width="2.4"/>
       ${T(345, 216, 'oxygen dips, again and again', 'middle')}`, 'each pause in breathing drops oxygen and fires the sympathetic nerves'),
   stress: () => factorScene(...B(214, 180), `<path d="M300 130 c-40 0 -52 40 -42 76 c10 36 50 42 58 18 c-14 -14 -14 -34 0 -48 c-2 -26 -8 -46 -16 -46z" fill="#a8473c"/>
