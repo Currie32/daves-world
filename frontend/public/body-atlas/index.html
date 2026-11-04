@@ -547,8 +547,8 @@ const NODES = [
     healthy: 'Wall ~0.8 cm.', disease: 'Wall up to ~1.5 cm.',
     inapp: 'Heart shape from a growth model; side-by-side with healthy.' },
   { id: 'compress', level: 'organ', t: 3 * YEAR, label: 'Fat compresses the kidneys', scene: 'kidney',
-    summary: 'Each kidney is wrapped in a tough capsule that cannot stretch. With excess weight, fat builds up around it and also grows into the hollow on its inner side where the vessels enter (the renal sinus), pushing into the kidney. Belly fat adds pressure in the abdomen. Squeezed from outside and inside, the pressure inside the kidney rises, and [[tubeflow|its tubules are squeezed]].',
-    healthy: 'A thin layer of fat; pressure inside the kidney is low.', disease: 'Fat around it and in its hollow pushes against a capsule that cannot stretch, so pressure inside rises.',
+    summary: 'Each kidney is wrapped in a tough outer skin, its capsule, which cannot stretch. With excess weight, fat builds up around the kidney and also grows into the space in its middle where the blood vessels enter (the renal sinus). Belly fat adds pressure in the abdomen. Squeezed from outside and from the middle, with nowhere to expand, the pressure inside the kidney rises and [[tubeflow|its tubules are squeezed]].',
+    healthy: 'A thin layer of fat surrounds the kidney. The pressure inside it is low.', disease: 'Fat surrounds the kidney and fills the space in its middle. Its tough outer skin cannot stretch, so the pressure inside rises.',
     inapp: 'Kidney tissue pressure as a model input. Evidence mostly from animal studies; in people, kidney fat is linked with higher pressure.' },
   { id: 'tubeflow', level: 'tissue', t: 3.5 * YEAR, label: 'Kidney tubules squeezed', scene: 'kidney',
     summary: 'Raised pressure inside the kidney squeezes its thin-walled tubules. Fluid moves through them more slowly, so the lining cells have longer to [[na|take back sodium]], and [[macula|less salt reaches the salt sensor]] at the end of the tubule.',
@@ -2107,9 +2107,9 @@ Object.assign(NODE_SCENES, {
       <path d="M${gx} ${gy} L${(gx + 28 * Math.cos(ang)).toFixed(1)} ${(gy - 28 * Math.sin(ang)).toFixed(1)}" stroke="#1d2b36" stroke-width="3" stroke-linecap="round"/><circle cx="${gx}" cy="${gy}" r="4" fill="#1d2b36"/>
       ${B(gx, gy + 24, 'pressure inside', 'middle')}${B(gx, gy + 42, 'the kidney', 'middle')}${B(gx, gy + 64, d ? 'HIGH' : 'low', 'middle', `font-weight="700" fill="${d ? '#c0392b' : '#3d5a99'}"`)}
       <path d="M${gx - 42} ${gy} L${cx - 30} ${cy - 40}" stroke="#5d4650" stroke-width=".9" stroke-dasharray="3 3"/>
-      <path d="M366 158 L${hx + 2} ${hy + 2}" stroke="#5d4650" stroke-width=".9"/>${B(370, 160, d ? 'fat fills the hollow where the' : 'the hollow where the')}${B(370, 178, d ? 'vessels enter, pushing inward' : 'vessels enter: little fat')}
+      <path d="M366 158 L${hx + 2} ${hy + 2}" stroke="#5d4650" stroke-width=".9"/>${B(370, 160, d ? 'fat fills the middle, where' : 'the middle, where the blood')}${B(370, 178, d ? 'the blood vessels enter' : 'vessels enter: little fat')}
       <path d="M366 204 L${cx + frx - 8} ${cy + 40}" stroke="#5d4650" stroke-width=".9"/>${B(370, 208, d ? 'thick fat around it' : 'a thin layer of fat around it')}
-      <path d="M366 246 L${P(84, 50)[0] + 4} ${P(84, 50)[1]}" stroke="#5d4650" stroke-width=".9"/>${B(370, 250, 'capsule (white line): tough, cannot stretch')}
+      <path d="M366 246 L${P(84, 50)[0] + 4} ${P(84, 50)[1]}" stroke="#5d4650" stroke-width=".9"/>${B(370, 250, 'tough outer skin (white line)')}${B(370, 268, 'cannot stretch')}
       ${goLink('tubeflow', 630, 290, 'next: tubules squeezed', 'end')}`, 'How fat compresses the kidney', '0 0 640 300');
   },
 
