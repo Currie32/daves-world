@@ -193,16 +193,14 @@ button.chip:hover, a.chip:hover { border-color: var(--venous); }
 .modal-scene { background: var(--scene-bg); border-right: 1px solid var(--line); padding: 18px; min-height: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
 .modal-scene .stage { display: grid; place-items: center; min-height: 0; }
 .pair { display: grid; grid-template-rows: 1fr 1fr; gap: 12px; min-height: 0; }
-.pair figure { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 0.42fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "cap cap" "stage text"; gap: 4px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 0; }
-.pair figcaption { grid-area: cap; font-size: 11.5px; text-transform: uppercase; letter-spacing: .09em; font-weight: 700; }
-.pair .stage { grid-area: stage; position: relative; min-height: 90px; }
+.pair figure { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 8px; min-height: 0; }
+.pair figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.pair figcaption b { font-size: 11.5px; text-transform: uppercase; letter-spacing: .09em; font-weight: 700; }
+.pair figcaption span { font-size: 14px; color: var(--ink); }
+.pair figcaption.h b { color: var(--venous); }
+.pair figcaption.d b { color: var(--accent); }
+.pair .stage { position: relative; min-height: 90px; }
 .pair .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; }
-.pair p { grid-area: text; align-self: center; }
-.pair figure.wide { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cap" "stage"; }
-.pair figure.wide p { display: none; }
-.pair figcaption.h { color: var(--venous); }
-.pair figcaption.d { color: var(--accent); }
-.pair p { font-size: 13px; color: var(--ink); }
 .modal-scene .stage svg { width: 100%; max-height: 100%; height: auto; }
 .modal-body { overflow-y: auto; min-height: 0; padding: 22px 24px; display: grid; gap: 14px; align-content: start; }
 .modal-body h2 { font-size: 1.9rem; }
@@ -268,8 +266,6 @@ svg [data-go]:hover text, svg [data-go]:focus text { fill: var(--accent); }
 
 @media (max-width: 1000px) {
   .modal { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(300px, 52%) minmax(0, 1fr); }
-  .pair figure { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cap" "stage"; }
-  .pair p { display: none; }
   .modal-scene { border-right: 0; border-bottom: 1px solid var(--line); }
   .home { grid-template-columns: minmax(0, 1fr); height: auto; }
   .home .zoomer { height: 78vh; }
@@ -551,8 +547,8 @@ const NODES = [
     healthy: 'Wall ~0.8 cm.', disease: 'Wall up to ~1.5 cm.',
     inapp: 'Heart shape from a growth model; side-by-side with healthy.' },
   { id: 'compress', level: 'organ', t: 3 * YEAR, label: 'Fat compresses the kidneys', scene: 'kidney',
-    summary: 'Fat builds up around each kidney and inside it, where its vessels enter, and belly fat raises pressure in the abdomen. The kidney sits in a tight capsule, so the pressure inside it rises and [[tubeflow|its tubules are squeezed]].',
-    healthy: 'A thin layer of fat around the kidney.', disease: 'Thick fat presses on the capsule from outside and inside.',
+    summary: 'Each kidney is wrapped in a tough capsule that cannot stretch. With excess weight, fat builds up around it and also grows into the hollow on its inner side where the vessels enter (the renal sinus), pushing into the kidney. Belly fat adds pressure in the abdomen. Squeezed from outside and inside, the pressure inside the kidney rises, and [[tubeflow|its tubules are squeezed]].',
+    healthy: 'A thin layer of fat; pressure inside the kidney is low.', disease: 'Fat around it and in its hollow pushes against a capsule that cannot stretch, so pressure inside rises.',
     inapp: 'Kidney tissue pressure as a model input. Evidence mostly from animal studies; in people, kidney fat is linked with higher pressure.' },
   { id: 'tubeflow', level: 'tissue', t: 3.5 * YEAR, label: 'Kidney tubules squeezed', scene: 'kidney',
     summary: 'Raised pressure inside the kidney squeezes its thin-walled tubules. Fluid moves through them more slowly, so the lining cells have longer to [[na|take back sodium]], and [[macula|less salt reaches the salt sensor]] at the end of the tubule.',
@@ -2087,14 +2083,34 @@ const naDot = (x, y, cls = '', delay = 0, dur = '') => `<g transform="translate(
 Object.assign(NODE_SCENES, {
   // 1. Fat presses on the kidney.
   compress: d => {
-    const u = uid('cq');
-    return V(`<defs>${KID_DEFS(u)}<clipPath id="${u}c"><ellipse cx="220" cy="150" rx="${d ? 190 : 118}" ry="${d ? 126 : 104}"/></clipPath></defs>
-      <g clip-path="url(#${u}c)"><rect x="0" y="0" width="480" height="300" fill="#e6c25e"/>${fatLobules(220, 150, d ? 190 : 118, d ? 126 : 104, d ? 150 : 60, 21)}</g>
-      ${bigKidney(u, 220, 150)}
-      ${d ? `<path d="M262 132 q16 18 0 38" fill="#f2d27a" stroke="#d7ae4c" stroke-width="1.4"/>${[[40, 150, 128, 150], [220, 20, 220, 58], [220, 282, 220, 244], [400, 150, 300, 150]].map(([a, b, c, e]) => arrow(a, b, c, e, '#c0392b', 3)).join('')}` : ''}
-      ${T(420, 40, 'kidney in its tight capsule', 'end')}${T(420, 58, d ? 'thick fat around and inside it' : 'a thin layer of fat', 'end')}
-      ${goLink('tubeflow', 470, 262, 'inside: tubules squeezed', 'end')}
-      ${CAP(d ? 'fat presses on the kidney from outside, and fills the space where its vessels enter' : 'each kidney sits in a little fat, inside a tight capsule')}`, 'Fat around the kidney');
+    // The mechanism: fat outside a capsule that cannot stretch, plus fat growing into the hollow where the vessels enter,
+    // squeezes the kidney from both sides, so the pressure inside it rises (gauge).
+    const u = uid('cq'), cx = 170, cy = 140, f = 4.4, P = (bx, by) => [cx + (bx - 70) * f, cy + (by - 32) * f];
+    const kid = 'M84 10 c-26 0 -34 18 -29 34 c5 16 25 20 30 9 c-8 -7 -8 -19 0 -26 c-1 -10 -1 -17 -1 -17z';
+    const [hx, hy] = P(80, 36), frx = d ? 152 : 100, fry = d ? 142 : 124;
+    const ang = Math.PI * (1 - (d ? .78 : .22)), gx = 560, gy = 58;
+    const B = (x, y, t, a = 'start', x2 = '') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="15" fill="#3b2a32" ${x2}>${t}</text>`;
+    return svg(`<defs>${KID_DEFS(u)}<clipPath id="${u}c"><ellipse cx="${cx + 6}" cy="${cy + 8}" rx="${frx}" ry="${fry}"/></clipPath>
+        <clipPath id="${u}s"><ellipse cx="${hx - 2}" cy="${hy}" rx="${d ? 26 : 11}" ry="${d ? 34 : 16}"/></clipPath></defs>
+      <g clip-path="url(#${u}c)"><rect x="0" y="0" width="480" height="300" fill="#e6c25e"/>${fatLobules(cx + 6, cy + 8, frx, fry, d ? 150 : 70, 21)}</g>
+      <g transform="translate(${cx} ${cy}) scale(${f}) translate(-70 -32)">
+        <path d="${kid}" fill="url(#${u}k)"/>
+        <path d="M80 14 c-20 0 -26 15 -22 29 c4 13 20 16 24 7" fill="none" stroke="#b0564a" stroke-width="1.6" opacity=".7"/>
+        ${[0, 1, 2, 3].map(i => `<path d="M${69 - i * .6} ${20 + i * 7} l-7 2.6 l7 2.6z" fill="#6e2a24"/>`).join('')}
+        <path d="${kid}" fill="none" stroke="#fbf4ee" stroke-width="1.1"/>
+      </g>
+      <g clip-path="url(#${u}s)"><rect x="${hx - 40}" y="${hy - 40}" width="80" height="80" fill="#e6c25e"/>${fatLobules(hx - 2, hy, d ? 26 : 11, d ? 34 : 16, d ? 18 : 6, 5)}</g>
+      <path d="M${hx + 6} ${hy - 8} H${cx + 150}" stroke="#b3262b" stroke-width="7"/><path d="M${hx + 6} ${hy + 6} H${cx + 150}" stroke="#3d5a99" stroke-width="8"/>
+      ${d ? [[cx - 150, cy + 4, cx - 84, cy + 4], [cx - 10, 8, cx - 10, cy - 98], [cx - 10, 296, cx - 10, cy + 116]].map(([a, b, c, e]) => arrow(a, b, c, e, '#c0392b', 3.2)).join('') + arrow(hx + 2, hy, hx - 22, hy - 2, '#c0392b', 3.2) : ''}
+      <path d="M${gx - 34} ${gy} A34 34 0 0 1 ${gx + 34} ${gy}" fill="none" stroke="#e5ddd7" stroke-width="10"/>
+      <path d="M${gx - 34} ${gy} A34 34 0 0 1 ${gx + 34} ${gy}" fill="none" stroke="${d ? '#c0392b' : '#3d5a99'}" stroke-width="10" stroke-dasharray="${(d ? .78 : .22) * 107} 200"/>
+      <path d="M${gx} ${gy} L${(gx + 28 * Math.cos(ang)).toFixed(1)} ${(gy - 28 * Math.sin(ang)).toFixed(1)}" stroke="#1d2b36" stroke-width="3" stroke-linecap="round"/><circle cx="${gx}" cy="${gy}" r="4" fill="#1d2b36"/>
+      ${B(gx, gy + 24, 'pressure inside', 'middle')}${B(gx, gy + 42, 'the kidney', 'middle')}${B(gx, gy + 64, d ? 'HIGH' : 'low', 'middle', `font-weight="700" fill="${d ? '#c0392b' : '#3d5a99'}"`)}
+      <path d="M${gx - 42} ${gy} L${cx - 30} ${cy - 40}" stroke="#5d4650" stroke-width=".9" stroke-dasharray="3 3"/>
+      <path d="M366 158 L${hx + 2} ${hy + 2}" stroke="#5d4650" stroke-width=".9"/>${B(370, 160, d ? 'fat fills the hollow where the' : 'the hollow where the')}${B(370, 178, d ? 'vessels enter, pushing inward' : 'vessels enter: little fat')}
+      <path d="M366 204 L${cx + frx - 8} ${cy + 40}" stroke="#5d4650" stroke-width=".9"/>${B(370, 208, d ? 'thick fat around it' : 'a thin layer of fat around it')}
+      <path d="M366 246 L${P(84, 50)[0] + 4} ${P(84, 50)[1]}" stroke="#5d4650" stroke-width=".9"/>${B(370, 250, 'capsule (white line): tough, cannot stretch')}
+      ${goLink('tubeflow', 630, 290, 'next: tubules squeezed', 'end')}`, 'How fat compresses the kidney', '0 0 640 300');
   },
 
   // 2. A tubule, open or squeezed.
@@ -2569,8 +2585,8 @@ function modalHTML() {
   return `<div class="modal-scene">
       <div class="scene-bar"><span class="eyebrow">${n.level ? LEVEL[n.level].name + ' · ' + LEVEL[n.level].scale : 'Outside factor'}</span></div>
       ${pair ? `<div class="pair">
-          <figure class="${n.wide ? 'wide' : ''}"><figcaption class="h">Healthy</figcaption><div class="stage">${scene(n.scene, false, n.id)}</div><p>${n.healthy}</p></figure>
-          <figure class="${n.wide ? 'wide' : ''}"><figcaption class="d">High blood pressure</figcaption><div class="stage">${scene(n.scene, true, n.id)}</div><p>${n.disease}</p></figure>
+          <figure><figcaption class="h"><b>Healthy</b><span>${n.healthy}</span></figcaption><div class="stage">${scene(n.scene, false, n.id)}</div></figure>
+          <figure><figcaption class="d"><b>High blood pressure</b><span>${n.disease}</span></figcaption><div class="stage">${scene(n.scene, true, n.id)}</div></figure>
         </div>` : `<div class="stage">${scene(n.scene, true, n.id)}</div>`}
       <span class="live">${n.factor ? 'Illustration' : 'Animated preview · live model in the app'}</span>
     </div>
