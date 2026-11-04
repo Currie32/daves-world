@@ -206,6 +206,15 @@ button.chip:hover, a.chip:hover { border-color: var(--venous); }
 .modal-body { overflow-y: auto; min-height: 0; padding: 22px 24px; display: grid; gap: 14px; align-content: start; }
 .modal-body h2 { font-size: 1.9rem; }
 .modal-body > p { font-size: 15.5px; max-width: 60ch; }
+.whatis { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.whatis > span, .partrows span { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-right: 2px; }
+.partchip { all: unset; cursor: pointer; font-size: 13.5px; padding: 3px 10px; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--venous) 55%, var(--line)); color: var(--venous); background: color-mix(in srgb, var(--venous) 6%, var(--surface)); }
+.partchip:hover, .partchip:focus-visible { border-style: solid; }
+.partrows { display: grid; gap: 6px; } .partrows > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.backlink { all: unset; cursor: pointer; color: var(--venous); font-size: 14px; }
+.inlink.part { text-decoration-style: dotted; }
+.partpage { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.partpage .scene svg { width: 100%; height: auto; max-height: 72vh; }
 .inlink { all: unset; color: var(--venous); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .inlink:hover, .inlink:focus-visible { color: var(--accent); }
 svg [data-go] { cursor: pointer; }
@@ -271,7 +280,7 @@ svg [data-go]:hover text, svg [data-go]:focus text { fill: var(--accent); }
   .home { grid-template-columns: minmax(0, 1fr); height: auto; }
   .home .zoomer { height: 78vh; }
   .entries { grid-template-columns: minmax(0, 1fr); }
-  .bx, .ladder { grid-template-columns: minmax(0, 1fr); }
+  .bx, .ladder, .partpage { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* scene animations */
@@ -396,7 +405,7 @@ const NODES = [
     inapp: 'Single-gene forms as extreme settings of the same models.' },
   // molecule
   { id: 'macula', level: 'cell', t: 4 * YEAR, label: 'Salt sensor triggers renin', scene: 'kidney',
-    summary: 'Where each tubule passes its own small artery, a patch of tightly packed cells (the macula densa) checks how much salt is arriving. Too little reads as "blood pressure or salt is low", so neighbouring cells in the artery wall [[renin|release renin]].',
+    summary: 'Where each tubule passes its own small artery, a patch of tightly packed cells (the [[p:macula|macula densa]]) checks how much salt is arriving. Too little reads as "blood pressure or salt is low", so neighbouring cells in the artery wall [[renin|release renin]].',
     healthy: 'Plenty of salt arrives: no alarm.', disease: 'Little salt arrives: renin is released.',
     inapp: 'Tubuloglomerular feedback in the nephron model.' },
   { id: 'renin', level: 'molecule', t: 5 * MIN, dy: -12, label: 'Renin released', scene: 'molecule',
@@ -416,7 +425,7 @@ const NODES = [
     healthy: 'Water kept matches water lost.', disease: 'More water kept adds to blood volume.',
     inapp: 'Water balance in the kidney model.' },
   { id: 'water', level: 'cell', t: HOUR, label: 'Kidneys keep more water', scene: 'kidney',
-    summary: 'Vasopressin makes the cells lining the kidney\'s collecting ducts insert water channels (aquaporins) into their surface. Water moves out of the urine and back into the blood, adding to [[volume|blood volume]].',
+    summary: 'Vasopressin makes the cells lining the kidney\'s [[p:cduct|collecting ducts]] insert water channels (aquaporins) into their surface. Water moves out of the urine and back into the blood, adding to [[volume|blood volume]].',
     healthy: 'Water channels inserted only as needed.', disease: 'More channels: more water kept.',
     inapp: 'Water balance in the kidney model.' },
   { id: 'anp', level: 'molecule', t: 2 * HOUR, label: 'Natriuretic peptides (brake)', scene: 'heart',
@@ -428,7 +437,7 @@ const NODES = [
     healthy: 'Little endothelin, balanced by nitric oxide.', disease: 'More endothelin, less nitric oxide.',
     inapp: 'Endothelin as an input to the smooth muscle model.' },
   { id: 'leptin', level: 'molecule', t: 1.5 * YEAR, label: 'Leptin rises', scene: 'leptin',
-    summary: 'Fat cells make the hormone leptin, more as they grow. Leptin acts on the hypothalamus in the brain. Besides curbing appetite, it raises [[symp|sympathetic nerve activity]] to the kidneys and blood vessels.',
+    summary: 'Fat cells make the hormone [[p:m_leptin|leptin]], more as they grow. Leptin acts on the hypothalamus in the brain. Besides curbing appetite, it raises [[symp|sympathetic nerve activity]] to the kidneys and blood vessels.',
     healthy: 'Leptin matches a healthy fat store.', disease: 'Much more leptin: nerves more active.',
     inapp: 'Hormone level from fat mass in an energy-balance model.' },
   { id: 'adipokines', level: 'molecule', t: 3 * YEAR, label: 'Fat releases hormones and signals', scene: 'adipokines',
@@ -474,7 +483,7 @@ const NODES = [
     healthy: 'Cells relax and tighten to direct blood flow.', disease: 'Cells stay tighter.',
     inapp: 'Cell length set by the simulated calcium.' },
   { id: 'fatgrow', level: 'cell', t: YEAR, label: 'Fat cells swell', scene: 'fatgrow',
-    summary: 'A fat cell is almost all one fat droplet, with a thin rim of cytoplasm and a flattened nucleus. In adults the number of fat cells stays fairly stable (about a tenth are replaced each year), so the extra fat [[fatstore|stored after meals]] mostly makes existing cells bigger. Big cells make more [[leptin|leptin]] and, once they outgrow their blood supply, [[fatinflame|the tissue becomes inflamed]].',
+    summary: 'A [[p:fatcell|fat cell]] is almost all one fat droplet, with a thin rim of cytoplasm and a flattened nucleus. In adults the number of fat cells stays fairly stable (about a tenth are replaced each year), so the extra fat [[fatstore|stored after meals]] mostly makes existing cells bigger. Big cells make more [[leptin|leptin]] and, once they outgrow their blood supply, [[fatinflame|the tissue becomes inflamed]].',
     healthy: 'About 80 µm across.', disease: 'Up to about 150 µm: several times the volume.',
     inapp: 'Fat cell size from an energy-balance model.' },
   { id: 'smcgrow', level: 'cell', t: 2 * YEAR, dy: -12, label: 'Smooth muscle cells rearrange', scene: 'smc',
@@ -548,11 +557,11 @@ const NODES = [
     healthy: 'Wall ~0.8 cm.', disease: 'Wall up to ~1.5 cm.',
     inapp: 'Heart shape from a growth model; side-by-side with healthy.' },
   { id: 'compress', level: 'organ', t: 3 * YEAR, label: 'Fat compresses the kidneys', scene: 'kidney', cols: true,
-    summary: 'Each kidney is wrapped in a tough outer skin, its capsule, which cannot stretch. With excess weight, fat builds up around the kidney and also grows into the space in its middle where the blood vessels enter (the renal sinus). Belly fat adds pressure in the abdomen. Squeezed from outside and from the middle, with nowhere to expand, the pressure inside the kidney rises and [[tubeflow|its tubules are squeezed]].',
+    summary: 'Each [[p:kidney|kidney]] is wrapped in a tough outer skin, its capsule, which cannot stretch. With excess weight, fat builds up around the kidney and also grows into the space in its middle where the blood vessels enter (the renal sinus). Belly fat adds pressure in the abdomen. Squeezed from outside and from the middle, with nowhere to expand, the pressure inside the kidney rises and [[tubeflow|its tubules are squeezed]].',
     healthy: 'A thin layer of fat surrounds the kidney. The pressure inside it is low.', disease: 'Fat surrounds the kidney and fills the space in its middle. Its tough outer skin cannot stretch, so the pressure inside rises.',
     inapp: 'Kidney tissue pressure as a model input. Evidence mostly from animal studies; in people, kidney fat is linked with higher pressure.' },
   { id: 'tubeflow', level: 'tissue', t: 3.5 * YEAR, label: 'Kidney tubules squeezed', scene: 'kidney',
-    summary: 'Raised pressure inside the kidney squeezes its thin-walled tubules. Fluid moves through them more slowly, so the lining cells have longer to [[na|take back sodium]], and [[macula|less salt reaches the salt sensor]] at the end of the tubule.',
+    summary: 'Raised pressure inside the kidney squeezes its thin-walled [[p:tubule|tubules]]. Fluid moves through them more slowly, so the lining cells have longer to [[na|take back sodium]], and [[macula|less salt reaches the salt sensor]] at the end of the tubule.',
     healthy: 'Open tubule, fluid flows quickly.', disease: 'Squeezed tubule, slow flow, more sodium taken back.',
     inapp: 'Tubular flow and reabsorption in the nephron model.' },
   { id: 'setpoint', level: 'organ', t: 2 * MONTH, label: 'Kidneys need a higher pressure', scene: 'kidney',
@@ -1971,7 +1980,7 @@ function fatTissue(u, x0, y0, w, h, spacing, inflamed, seed) {
   return { svg: out + `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" filter="url(#${u}g)" opacity=".16"/></g><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8" fill="none" stroke="#c9a3b5"/>`, crowns: centres, capAt };
 }
 // a label that opens another event
-const goLink = (id, x, y, text, anchor = 'start') => `<g data-go="${id}" tabindex="0" role="link"><text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12.5" fill="#2b5e9c" text-decoration="underline">${text} →</text></g>`;
+const goLink = (id, x, y, text, anchor = 'start') => PLAIN ? '' : `<g data-go="${id}" tabindex="0" role="link"><text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12.5" fill="#2b5e9c" text-decoration="underline">${text} →</text></g>`;
 
 Object.assign(NODE_SCENES, {
   // Where the extra fat sits; each consequence is its own event.
@@ -2281,6 +2290,154 @@ Object.assign(NODE_SCENES, {
   },
 });
 
+
+// ───────────────────────── body pages: what a part is, independent of any disease ─────────────────────────
+// Each page: healthy picture, what it is, what it does, where it sits (up/down the levels), and "In diseases",
+// built from every event that names it in EVENT_PARTS. kind: 'part' or 'molecule'.
+const BODY = {
+  kidney: { name: 'Kidney', level: 'organ', kind: 'part', down: ['nephron'], pic: () => NODE_SCENES.compress(false),
+    is: 'One of two bean-shaped organs at the back of the belly, each about 11 cm long, wrapped in a tough outer skin (its capsule). Blood vessels enter at the middle of its inner side.',
+    does: 'Every day the kidneys filter about 180 litres of blood plasma and return all but 1–2 litres, keeping salt, water and waste in balance. By setting how much salt and water leave, they set long-term blood pressure.' },
+  nephron: { name: 'Nephron', level: 'tissue', kind: 'part', up: ['kidney'], down: ['glomerulus', 'tubule', 'macula', 'cduct'], pic: () => nephronScene(),
+    is: 'The kidney\'s working unit; each kidney has about a million. A nephron is a filter (the glomerulus) joined to a long, folded tube (the tubule) that drains into a collecting duct.',
+    does: 'The filter lets water, salt and small molecules out of the blood. As that fluid flows along the tubule, its lining takes back what the body needs; what is left becomes urine.' },
+  glomerulus: { name: 'Glomerulus (kidney filter)', level: 'tissue', kind: 'part', up: ['nephron'], pic: () => NODE_SCENES.glom(false),
+    is: 'A tuft of capillary loops sitting in a cup, at the start of each nephron.',
+    does: 'Blood pressure pushes water, salt and small molecules through the capillary walls into the cup. Blood cells and large proteins stay in the blood.' },
+  tubule: { name: 'Kidney tubule', level: 'tissue', kind: 'part', up: ['nephron'], down: ['tubulecell'], pic: () => NODE_SCENES.tubeflow(false),
+    is: 'The long, thin, folded tube of each nephron, lined by a single layer of cells. It runs from the filter, dips into the inner kidney and back (the loop of Henle), and drains into a collecting duct.',
+    does: 'As filtered fluid flows along it, the lining cells take back most of the sodium and water, and all the sugar, into the blood.' },
+  tubulecell: { name: 'Tubule lining cell', level: 'cell', kind: 'part', up: ['tubule'], pic: () => SCENES.kidney(false),
+    is: 'One of the cells lining the tubule. The side facing the fluid carries channels that let sodium in; the side facing the blood carries pumps that push it out into the blood.',
+    does: 'Moves sodium from the forming urine back into the blood; water follows the sodium. Hormones such as aldosterone set how many channels and pumps it uses.' },
+  macula: { name: 'Salt sensor (macula densa)', level: 'cell', kind: 'part', up: ['nephron'], pic: () => NODE_SCENES.macula(false),
+    is: 'A patch of tightly packed cells in the tubule wall, at the point where the tubule passes the small artery feeding its own filter.',
+    does: 'Senses how much salt is arriving. Too little reads as "pressure or salt is low": it signals nearby cells in the artery wall to release renin and widens the inflow to the filter.' },
+  cduct: { name: 'Collecting duct', level: 'tissue', kind: 'part', up: ['nephron'], pic: () => NODE_SCENES.water(false),
+    is: 'The last stretch of the kidney\'s tube system, where many nephrons drain before the urine leaves the kidney.',
+    does: 'Fine-tunes how much water is kept: vasopressin makes its cells insert water channels, so more water returns to the blood.' },
+  smallartery: { name: 'Small artery', level: 'tissue', kind: 'part', down: ['endothelium', 'smc'], pic: () => vessel(false, 'narrow'),
+    is: 'Arteries less than about 0.3 mm across, including the smallest (arterioles). Each has a lining, a muscle layer and an outer coat.',
+    does: 'By narrowing or widening, they decide how much blood each tissue gets. Together they make most of the resistance to blood flow, so they help set blood pressure.' },
+  endothelium: { name: 'Artery lining (endothelium)', level: 'cell', kind: 'part', up: ['smallartery'], pic: () => vessel(false, 'no'),
+    is: 'A single layer of flat cells lining every blood vessel.',
+    does: 'Releases nitric oxide and other signals that relax or tighten the muscle around it, and keeps the blood from clotting on the vessel wall.' },
+  smc: { name: 'Smooth muscle cell', level: 'cell', kind: 'part', up: ['smallartery'], pic: () => SCENES.smc(false),
+    is: 'A spindle-shaped muscle cell that wraps around an artery, in its muscle layer.',
+    does: 'When it contracts the artery narrows; when it relaxes the artery widens. Unlike heart muscle, it can stay contracted for long periods.' },
+  aorta: { name: 'Aorta', level: 'organ', kind: 'part', pic: () => NODE_SCENES.stiffaorta(false),
+    is: 'The body\'s largest artery, about 2.5 cm across, leaving the left ventricle and arching down through the chest and belly.',
+    does: 'Its elastic wall stretches with each heartbeat and recoils between beats, smoothing the flow and cushioning the pressure.' },
+  lv: { name: 'Left ventricle', level: 'organ', kind: 'part', down: ['myocyte'], pic: () => SCENES.heart(false),
+    is: 'The heart\'s main pumping chamber, with a muscular wall about 1 cm thick.',
+    does: 'Pumps blood into the aorta for the whole body: about 70 ml per beat at rest.' },
+  myocyte: { name: 'Heart muscle cell', level: 'cell', kind: 'part', up: ['lv'], pic: () => NODE_SCENES.myo(false),
+    is: 'A striped muscle cell about 100–150 µm long, joined end to end with its neighbours and packed with contractile fibres and mitochondria.',
+    does: 'Contracts with every heartbeat. These cells cannot divide, so when the heart has to work harder they grow bigger instead.' },
+  fattissue: { name: 'Fat tissue', level: 'tissue', kind: 'part', down: ['fatcell'], pic: () => NODE_SCENES.fatinflame(false),
+    is: 'Packed fat cells with small blood vessels between them, found under the skin and deep in the belly around the organs.',
+    does: 'Stores energy and releases it between meals, and releases hormones such as leptin.' },
+  fatcell: { name: 'Fat cell', level: 'cell', kind: 'part', up: ['fattissue'], pic: () => NODE_SCENES.fatgrow(false),
+    is: 'A cell that is almost all one fat droplet, typically about 50–150 µm across, with a thin rim of cytoplasm and a flattened nucleus.',
+    does: 'Takes up fat after meals and releases it between them. Adults keep a fairly stable number of fat cells, so stored fat mostly changes their size.' },
+  adrenal: { name: 'Adrenal gland', level: 'organ', kind: 'part', pic: () => NODE_SCENES.aldo(false),
+    is: 'A small gland on top of each kidney. Its outer layer (cortex) and its centre (medulla) make different hormones.',
+    does: 'The outer layer makes aldosterone and cortisol; the centre makes adrenaline.' },
+  pituitary: { name: 'Hypothalamus and pituitary', level: 'organ', kind: 'part', pic: () => NODE_SCENES.adh(false),
+    is: 'The hypothalamus is a small region at the base of the brain; the pea-sized pituitary gland hangs just below it.',
+    does: 'The hypothalamus controls thirst, hunger and body temperature and many hormones; the pituitary releases hormones into the blood, including vasopressin.' },
+  baro: { name: 'Pressure sensors (baroreceptors)', level: 'tissue', kind: 'part', pic: () => NODE_SCENES.reset(false),
+    is: 'Stretch-sensing nerve endings in the walls of the neck arteries (the carotid sinus) and the arch of the aorta.',
+    does: 'Report blood pressure to the brainstem with every beat. If pressure rises, the brainstem slows the heart and relaxes arteries; if it falls, the opposite.' },
+  // molecules
+  m_renin: { name: 'Renin', level: 'molecule', kind: 'molecule', made: ['macula', 'smallartery'], pic: () => NODE_SCENES.renin(false),
+    is: 'An enzyme stored in cells in the wall of the small artery that feeds each kidney filter.',
+    does: 'In the blood it cuts angiotensinogen into angiotensin I, the first step of the renin–angiotensin system.' },
+  m_angii: { name: 'Angiotensin II', level: 'molecule', kind: 'molecule', made: ['smc', 'adrenal', 'tubulecell'], pic: () => SCENES.molecule(false),
+    is: 'A hormone of 8 amino acids, made from angiotensin I by the enzyme ACE. It lasts less than a minute in the blood.',
+    does: 'Tightens small arteries, releases aldosterone, triggers thirst and vasopressin, and makes the kidneys keep sodium.' },
+  m_aldo: { name: 'Aldosterone', level: 'molecule', kind: 'molecule', made: ['adrenal', 'tubulecell'], pic: () => SCENES.kidney(false),
+    is: 'A steroid hormone made by the outer layer of the adrenal glands.',
+    does: 'Makes kidney tubule cells keep sodium (and let potassium go), by adding sodium channels and pumps.' },
+  m_no: { name: 'Nitric oxide', level: 'molecule', kind: 'molecule', made: ['endothelium', 'smc'], pic: () => vessel(false, 'no'),
+    is: 'A small gas molecule made by the artery lining from the amino acid arginine.',
+    does: 'Spreads into the muscle layer and relaxes it within seconds, widening the artery.' },
+  m_adh: { name: 'Vasopressin (antidiuretic hormone)', level: 'molecule', kind: 'molecule', made: ['pituitary', 'cduct'], pic: () => NODE_SCENES.water(false),
+    is: 'A small hormone made in the hypothalamus and released into the blood by the pituitary.',
+    does: 'Makes the kidneys keep water by adding water channels to the collecting ducts; at high levels it also tightens arteries.' },
+  m_leptin: { name: 'Leptin', level: 'molecule', kind: 'molecule', made: ['fatcell', 'pituitary'], pic: () => NODE_SCENES.leptin(false),
+    is: 'A hormone made by fat cells, in proportion to how much fat they store.',
+    does: 'Tells the brain how much energy is stored: it curbs appetite and raises sympathetic nerve activity.' },
+  m_np: { name: 'Natriuretic peptides (ANP, BNP)', level: 'molecule', kind: 'molecule', made: ['lv', 'kidney'], pic: () => NODE_SCENES.anp(false),
+    is: 'Hormones released by heart muscle cells when the heart\'s chambers are stretched.',
+    does: 'Make the kidneys excrete salt and water and relax arteries: the body\'s own brake on blood pressure.' },
+};
+// which body parts and molecules each event involves (drives "What is…" links and each page's "In diseases")
+const EVENT_PARTS = {
+  compress: ['kidney'], tubeflow: ['tubule', 'nephron'], macula: ['macula', 'm_renin'], setpoint: ['kidney'], kidney: ['kidney', 'tubulecell'],
+  na: ['tubulecell', 'm_aldo'], water: ['cduct', 'm_adh'], adh: ['pituitary', 'm_adh'], aldo: ['adrenal', 'm_aldo'], renin: ['m_renin'], angi: ['m_renin'],
+  ace: ['m_angii'], angii: ['m_angii', 'smc'], glom: ['glomerulus'], ckd: ['kidney', 'nephron'], narrow: ['smallartery', 'smc'], remodel: ['smallartery'],
+  smcgrow: ['smc'], smc: ['smc'], ca: ['smc'], mlck: ['smc'], no: ['m_no', 'endothelium'], endo: ['endothelium'], et1: ['endothelium'], ros: ['m_no'],
+  plaque: ['endothelium'], immune: ['smallartery'], resist: ['smallartery'], heartload: ['lv'], lvh: ['lv'], myo: ['myocyte'], fibrosis: ['myocyte'],
+  hf: ['lv'], la: ['lv'], anp: ['m_np'], aortawall: ['aorta'], stiffaorta: ['aorta'], aneurysm: ['aorta'], reset: ['baro'], symp: ['smallartery'],
+  fatstore: ['fatcell'], fatgrow: ['fatcell'], fatinflame: ['fattissue'], leptin: ['m_leptin', 'fattissue'], adipokines: ['fattissue'], weight: ['fattissue'],
+};
+const DISEASE_NAME = { hypertension: 'High blood pressure' };
+for (const [id, b] of Object.entries(BODY)) {   // down-links imply up-links and vice versa
+  for (const c of b.down || []) (BODY[c].up = BODY[c].up || []).includes(id) || BODY[c].up.push(id);
+  for (const p of b.up || []) (BODY[p].down = BODY[p].down || []).includes(id) || BODY[p].down.push(id);
+}
+const partEvents = id => Object.entries(EVENT_PARTS).filter(([, ps]) => ps.includes(id)).map(([e]) => BY_ID[e]).filter(Boolean);
+let PLAIN = false;   // true while drawing a body page: event-to-event links inside pictures are hidden
+
+function partBody(id, popup) {
+  const b = BODY[id], chip = i => `<button class="partchip" data-part="${i}">${BODY[i].name}</button>`;
+  const evs = partEvents(id);
+  return `
+    <div class="drawer-top"><div class="meta"><span class="tag lvl">${LEVEL[b.level].name}</span><span class="tag">${b.kind === 'molecule' ? 'Molecule' : 'Body part'}</span></div>
+      ${popup ? `<button class="close" data-close aria-label="Close">×</button>` : ''}</div>
+    ${popup && state.sel ? `<button class="backlink" data-unpart>← Back to ${BY_ID[state.sel].label}</button>` : ''}
+    <h2>${b.name}</h2>
+    <h3>What it is</h3><p>${b.is}</p>
+    <h3>What it does</h3><p>${b.does}</p>
+    ${(b.up || []).length || (b.down || []).length || (b.made || []).length ? `<h3>Where it sits</h3><div class="partrows">
+      ${(b.up || []).length ? `<div><span>Part of</span>${b.up.map(chip).join('')}</div>` : ''}
+      ${(b.down || []).length ? `<div><span>Made of</span>${b.down.map(chip).join('')}</div>` : ''}
+      ${(b.made || []).length ? `<div><span>Related</span>${b.made.map(chip).join('')}</div>` : ''}</div>` : ''}
+    <h3>In diseases</h3>
+    ${evs.length ? `<div class="eyebrow" style="margin-bottom:4px">${DISEASE_NAME.hypertension}</div><div class="links">${evs.map(n => `<button class="linkrow" data-go="${n.id}"><span class="arrow">→</span><b>${n.label}</b><span>${n.factor ? 'Outside factor' : LEVEL[n.level].name}</span></button>`).join('')}</div>` : '<p class="inapp">No disease maps use this yet.</p>'}
+    <p class="inapp">More diseases will appear here as their maps are added.</p>`;
+}
+function partPicture(id) { PLAIN = true; try { return BODY[id].pic(); } finally { PLAIN = false; } }
+function partModalHTML() {
+  const id = state.part;
+  return `<div class="modal-scene"><div class="scene-bar"><span class="eyebrow">${LEVEL[BODY[id].level].name} · ${LEVEL[BODY[id].level].scale} · healthy</span></div>
+      <div class="stage">${partPicture(id)}</div><span class="live">Illustration</span></div>
+    <div class="modal-body">${partBody(id, true)}</div>`;
+}
+function renderPart(id) {
+  const b = BODY[id];
+  app.innerHTML = `<div class="dhead"><div><div class="eyebrow">Body explorer · ${b.kind === 'molecule' ? 'molecule' : 'body part'}</div><h1>${b.name}</h1></div></div>
+    <div class="partpage"><div class="scene">${partPicture(id)}</div><div class="modal-body">${partBody(id, false)}</div></div>`;
+}
+
+// The nephron, laid out from filter to collecting duct, over the kidney's outer and inner layers. Labels open their pages.
+function nephronScene() {
+  const u = uid('np');
+  const tube = 'M150 96 C200 90 220 70 196 56 C170 42 150 70 176 84 C206 100 236 78 226 58 C252 70 262 90 262 120 L262 250 C262 268 290 268 290 250 L290 132 C290 112 250 118 200 120 C178 121 166 116 160 110';
+  const lab = (part, x, y, t, a = 'start') => `<g data-part="${part}" tabindex="0" role="link"><text x="${x}" y="${y}" text-anchor="${a}" font-size="11.5" fill="#2b5e9c" text-decoration="underline" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text></g>`;
+  return V(`<rect x="0" y="20" width="480" height="110" fill="#f3d6cf"/><rect x="0" y="130" width="480" height="150" fill="#e9bfb6"/>
+    ${Array.from({ length: 24 }, (_, i) => `<path d="M${10 + i * 20} 134 L${10 + i * 20} 278" stroke="#dca59a" stroke-width="2"/>`).join('')}
+    ${T(470, 40, 'outer kidney (cortex)', 'end')}${T(12, 272, 'inner kidney (medulla)')}
+    ${glomerulus(132, 100, 26)}<path d="M80 60 C100 70 112 80 120 88" stroke="#c4626a" stroke-width="7" fill="none"/>
+    <path d="${tube}" fill="none" stroke="#f0c4b4" stroke-width="14" stroke-linecap="round"/><path d="${tube}" fill="none" stroke="#f6efcf" stroke-width="7" stroke-linecap="round"/>
+    <path d="M160 110 C150 100 170 86 196 96 C260 118 330 96 360 96 L360 270" fill="none" stroke="#f0c4b4" stroke-width="16" stroke-linecap="round"/><path d="M160 110 C150 100 170 86 196 96 C260 118 330 96 360 96 L360 270" fill="none" stroke="#f6efcf" stroke-width="8"/>
+    <circle cx="160" cy="112" r="6.5" fill="#5b2a6e"/>
+    ${lab('glomerulus', 20, 60, 'filter (glomerulus)')}${lab('tubule', 170, 40, 'tubule')}${lab('tubule', 250, 210, 'loop of Henle', 'end')}
+    ${lab('macula', 120, 150, 'salt sensor, touching')}${T(120, 164, 'its own filter\'s artery')}${lab('cduct', 372, 200, 'collecting duct')}
+    ${CAP('one of about a million in each kidney; urine flows on down the collecting duct')}`, 'A nephron');
+}
+
 // Outside factors: the body, with a magnified view of the first change each one causes.
 function factorScene(px, py, inset, caption, body) {
   const u = uid('fx');
@@ -2410,7 +2567,7 @@ const RANGES = {
 const TICKS = [[1, '1 s'], [MIN, '1 min'], [HOUR, '1 h'], [DAY, '1 day'], [WEEK, '1 wk'], [MONTH, '1 mo'], [YEAR, '1 yr'], [10 * YEAR, '10 yr'], [50 * YEAR, '50 yr']];
 const G = { W: 1500, gutter: 190, top: 44, lane: 100, right: 118, nodeH: 24, rowGap: 31 };
 
-const state = { range: 'life', sel: null, edge: null, mode: 'map', step: 0, variant: true };
+const state = { range: 'life', sel: null, edge: null, mode: 'map', step: 0, variant: true, part: null };
 
 function xOf(t) {
   const { t0, t1 } = RANGES[state.range];
@@ -2545,7 +2702,8 @@ function mapSVG() {
 }
 
 // "[[id|words]]" in event text becomes a link to that event.
-const linkify = t => t.replace(/\[\[(\w+)\|([^\]]+)\]\]/g, (_, id, w) => BY_ID[id] ? `<button class="inlink" data-go="${id}">${w}</button>` : w);
+const linkify = t => t.replace(/\[\[p:(\w+)\|([^\]]+)\]\]/g, (_, id, w) => BODY[id] ? `<button class="inlink part" data-part="${id}">${w}</button>` : w)
+  .replace(/\[\[(\w+)\|([^\]]+)\]\]/g, (_, id, w) => BY_ID[id] ? `<button class="inlink" data-go="${id}">${w}</button>` : w);
 function modalHTML() {
   const close = `<button class="close" data-close aria-label="Close">×</button>`;
   if (state.edge !== null) {
@@ -2589,10 +2747,10 @@ function modalHTML() {
     <div class="modal-body">
       <div class="drawer-top"><div class="meta">${tags}</div>${close}</div>
       <h2>${n.label}</h2>
+      ${(EVENT_PARTS[n.id] || []).length ? `<div class="whatis"><span>What is</span>${EVENT_PARTS[n.id].map(i => `<button class="partchip" data-part="${i}">${BODY[i].name}</button>`).join('')}</div>` : ''}
       <p>${linkify(n.summary || n.text)}</p>
       ${ins.length ? `<h3>Caused by</h3><div class="links">${ins.map(x => row(x, 'in')).join('')}</div>` : ''}
       ${outs.length ? `<h3>Leads to</h3><div class="links">${outs.map(x => row(x, 'out')).join('')}</div>` : ''}
-      ${n.level ? `<a class="chip" href="#/body/cardiovascular/${n.level}">See the healthy ${LEVEL[n.level].name.toLowerCase()} level in the body explorer →</a>` : ''}
       ${n.inapp ? `<p class="inapp"><b>In the app:</b> ${n.inapp}</p>` : ''}
     </div>`;
 }
@@ -2600,7 +2758,7 @@ function modalHTML() {
 function renderDisease(sub) {
   if (sub === 'story') state.mode = 'story';
   if (state.mode === 'story') { state.sel = STORY[state.step].node; state.edge = null; }
-  const open = state.sel || state.edge !== null;
+  const open = state.sel || state.edge !== null || state.part;
   const s = STORY[state.step];
   app.innerHTML = `
     <div class="dhead">
@@ -2630,7 +2788,7 @@ function renderDisease(sub) {
     <div class="workspace">
       <div class="mapwrap">${mapSVG()}</div>
     </div>
-    ${open && state.mode === 'map' ? `<div class="modal-back" data-backdrop><div class="modal" role="dialog" aria-modal="true" aria-label="Details">${modalHTML()}</div></div>` : ''}`;
+    ${open && state.mode === 'map' ? `<div class="modal-back" data-backdrop><div class="modal" role="dialog" aria-modal="true" aria-label="Details">${state.part ? partModalHTML() : modalHTML()}</div></div>` : ''}`;
   syncHash();
 }
 
@@ -2699,6 +2857,8 @@ function renderBody(system, level) {
           <h2>${v.title}</h2>
           <div class="scene"><div class="scene-bar"><span class="live">Animated preview · live model in the app</span></div>${scene(v.scene, false)}</div>
           <p>${v.text}</p>
+          ${Object.entries(BODY).some(([, b]) => b.level === lv) ? `<div><div class="eyebrow" style="margin-bottom:6px">Body parts and molecules at this level</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">${Object.entries(BODY).filter(([, b]) => b.level === lv).map(([i, b]) => `<a class="partchip" href="#/part/${i}">${b.name}</a>`).join('')}</div></div>` : ''}
           ${here.length ? `<div><div class="eyebrow" style="margin-bottom:6px">Disease events at this level</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px">${here.map(n => `<a class="chip" href="#/disease/hypertension/node/${n.id}"><span style="color:var(--accent)">High blood pressure</span> ${n.label}</a>`).join('')}</div></div>` : ''}
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2717,11 +2877,14 @@ function route() {
   const top = parts[0] || 'home';
   document.querySelectorAll('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === top) || (a.dataset.nav === top && a.setAttribute('aria-current', 'page')));
   if (top === 'disease') {
-    if (parts[2] === 'node' && BY_ID[parts[3]]) { state.mode = 'map'; state.sel = parts[3]; state.edge = null; const n = BY_ID[parts[3]]; if (n.t && !inRange(n.t)) state.range = 'life'; }
+    state.part = parts[4] === 'part' && BODY[parts[5]] ? parts[5] : (parts[2] === 'part' && BODY[parts[3]] ? parts[3] : null);
+    if (parts[2] === 'part') { state.mode = 'map'; state.sel = null; state.edge = null; }
+    else if (parts[2] === 'node' && BY_ID[parts[3]]) { state.mode = 'map'; state.sel = parts[3]; state.edge = null; const n = BY_ID[parts[3]]; if (n.t && !inRange(n.t)) state.range = 'life'; }
     else if (parts[2] === 'story') { state.mode = 'story'; }
     else { state.mode = 'map'; state.sel = null; state.edge = null; }
     renderDisease();
-  } else if (top === 'body') renderBody(parts[1] || 'cardiovascular', parts[2] || 'organ');
+  } else if (top === 'part' && BODY[parts[1]]) renderPart(parts[1]);
+  else if (top === 'body') renderBody(parts[1] || 'cardiovascular', parts[2] || 'organ');
   else renderHome();
   window.scrollTo({ top: 0 });
 }
@@ -2731,20 +2894,27 @@ document.addEventListener('click', e => {
   if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); }
 });
 function syncHash() {
-  const want = '#/disease/hypertension' + (state.mode === 'story' ? '/story' : state.sel ? `/node/${state.sel}` : '');
+  const want = '#/disease/hypertension' + (state.mode === 'story' ? '/story' : state.sel ? `/node/${state.sel}` : '') + (state.part ? (state.sel ? `/part/${state.part}` : `/part/${state.part}`) : '');
   if (location.hash.startsWith('#/disease') && location.hash !== want) history.replaceState(null, '', want);
 }
 
 app.addEventListener('click', e => {
+  const pp = e.target.closest('[data-part],[data-unpart]');
+  if (pp) {
+    e.preventDefault();
+    if (pp.dataset.unpart !== undefined) state.part = null; else state.part = pp.dataset.part;
+    if (location.hash.startsWith('#/part/') && state.part) { location.hash = '#/part/' + state.part; return; }
+    renderDisease(); return;
+  }
   const t = e.target.closest('[data-node],[data-edge],[data-close],[data-range],[data-mode],[data-step],[data-go],[data-variant],[data-level]');
   if (!t) return;
   if (t.dataset.node) { state.sel = state.sel === t.dataset.node && state.mode === 'map' ? null : t.dataset.node; state.edge = null; state.mode = 'map'; renderDisease(); }
   else if (t.dataset.edge !== undefined && t.classList.contains('edge-hit')) { state.edge = +t.dataset.edge; state.sel = null; state.mode = 'map'; renderDisease(); }
-  else if (t.dataset.close !== undefined) { state.sel = null; state.edge = null; if (state.mode === 'story') state.mode = 'map'; renderDisease(); }
+  else if (t.dataset.close !== undefined) { state.part = null; state.sel = null; state.edge = null; if (state.mode === 'story') state.mode = 'map'; renderDisease(); }
   else if (t.dataset.range) { state.range = t.dataset.range; renderDisease(); }
   else if (t.dataset.mode) { state.mode = t.dataset.mode; if (state.mode === 'map') { state.sel = null; } else { state.step = 0; } state.edge = null; renderDisease(); }
   else if (t.dataset.step) { state.step = Math.max(0, Math.min(STORY.length - 1, state.step + +t.dataset.step)); const n = BY_ID[STORY[state.step].node]; if (n.t && !inRange(n.t)) state.range = 'life'; renderDisease(); }
-  else if (t.dataset.go) { state.sel = t.dataset.go; state.edge = null; state.mode = 'map'; const n = BY_ID[t.dataset.go]; if (n.t && !inRange(n.t)) state.range = 'life'; renderDisease(); }
+  else if (t.dataset.go) { if (location.hash.startsWith('#/part/')) { state.part = null; location.hash = '#/disease/hypertension/node/' + t.dataset.go; return; } state.part = null; state.sel = t.dataset.go; state.edge = null; state.mode = 'map'; const n = BY_ID[t.dataset.go]; if (n.t && !inRange(n.t)) state.range = 'life'; renderDisease(); }
   else if (t.dataset.variant !== undefined) { state.variant = t.dataset.variant === '1'; renderDisease(); }
   else if (t.dataset.level) { const sys = location.hash.split('/')[2] || 'cardiovascular'; location.hash = `#/body/${sys}/${t.dataset.level}`; }
 });
@@ -2771,13 +2941,13 @@ app.addEventListener('mouseover', e => {
 });
 app.addEventListener('mouseleave', () => document.querySelectorAll('.map.hovering').forEach(m => m.classList.remove('hovering')), true);
 app.addEventListener('mousedown', e => {
-  if (e.target.matches('[data-backdrop]')) { state.sel = null; state.edge = null; renderDisease(); }
+  if (e.target.matches('[data-backdrop]')) { state.part = null; state.sel = null; state.edge = null; renderDisease(); }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && document.querySelector('.modal')) { state.sel = null; state.edge = null; renderDisease(); }
+  if (e.key === 'Escape' && document.querySelector('.modal')) { if (state.part && state.sel) { state.part = null; renderDisease(); return; } state.part = null; state.sel = null; state.edge = null; renderDisease(); }
 });
 app.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-node],[data-zoom]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-node],[data-zoom],svg [data-part],svg [data-go]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
 });
 route();
 </script>
