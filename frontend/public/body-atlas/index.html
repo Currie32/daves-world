@@ -782,14 +782,16 @@ function useDisease(id) {
   const d = DZ[id]; state.dz = id; NODES = d.nodes; EDGES = d.edges; FACTORS = d.factors; STORY = d.story; BY_ID = d.byId;
   state.sel = null; state.edge = null; state.part = null; state.mode = 'map'; state.step = 0;
 }
+// Home list: maps you can open come first (a "Ready to explore" group), then the planned ones by body system.
 const DISEASES = [
-  { system: 'Heart and circulation', items: [
-    { id: 'hypertension', name: 'High blood pressure', ready: true },
-    { id: 'hf', name: 'Heart failure' }, { id: 'mi', name: 'Heart attack' }, { id: 'as', name: 'Aortic stenosis' },
-    { id: 'af', name: 'Atrial fibrillation' }, { id: 'hcm', name: 'Hypertrophic cardiomyopathy' }, { id: 'athero', name: 'Atherosclerosis' } ] },
-  { system: 'Other systems', items: [
-    { id: 't2d', name: 'Type 2 diabetes' }, { id: 'ckd', name: 'Chronic kidney disease' }, { id: 'asthma', name: 'Asthma' },
-    { id: 'alzheimers', name: "Alzheimer's disease", ready: true }, { id: 'stroke', name: 'Stroke', ready: true }, { id: 'flu', name: 'Influenza' }, { id: 'crc', name: 'Colorectal cancer' } ] },
+  { system: 'Ready to explore', items: [
+    { id: 'hypertension', name: 'High blood pressure', ready: true }, { id: 'alzheimers', name: "Alzheimer's disease", ready: true }, { id: 'stroke', name: 'Stroke', ready: true } ] },
+  { system: 'Heart and circulation · planned', items: [
+    { id: 'hf', name: 'Heart failure' }, { id: 'mi', name: 'Heart attack' }, { id: 'af', name: 'Atrial fibrillation' }, { id: 'athero', name: 'Atherosclerosis' },
+    { id: 'as', name: 'Aortic stenosis' }, { id: 'hcm', name: 'Hypertrophic cardiomyopathy' } ] },
+  { system: 'Brain · planned', items: [{ id: 'ms', name: 'Multiple sclerosis' }, { id: 'pd', name: "Parkinson's disease" }] },
+  { system: 'Other systems · planned', items: [
+    { id: 't2d', name: 'Type 2 diabetes' }, { id: 'ckd', name: 'Chronic kidney disease' }, { id: 'asthma', name: 'Asthma' }, { id: 'flu', name: 'Influenza' }, { id: 'crc', name: 'Colorectal cancer' } ] },
 ];
 const SYSTEMS = [
   { id: 'cardiovascular', name: 'Heart and circulation', ready: true },
