@@ -748,7 +748,7 @@ const HTN_EDGES = [
   ['aortawall', 'aneurysm', 'weakened wall bulges or tears'],
   ['bp', 'aneurysm', 'pressure strains the aorta'],
   ['ckd', 'kidney', 'damaged kidneys keep more salt', true],
-].map(([from, to, label, kind]) => ({ from, to, label, loop: kind === true, brake: kind === 'brake', uncertain: kind === 'uncertain' }));
+].map(([from, to, label, kind]) => ({ from, to, label, loop: kind === true, brake: kind === 'brake', uncertain: kind === 'uncertain', weakens: kind === 'weakens' }));
 
 const HTN_STORY = [
   { node: 'bp', text: 'Start with what a doctor measures: blood pressure that stays at 140/90 mmHg or more. Everything else on this map explains how it gets there and what it does.' },
@@ -2545,7 +2545,7 @@ const AD_NODES = [
     summary: 'Neurons make [[p:m_app|APP]], a protein that spans their membrane. Two enzymes, [[p:m_secretase|β-secretase and γ-secretase]], cut it to release [[p:m_abeta|amyloid-β]], a fragment 40 or 42 amino acids long. This happens in every healthy brain.',
     healthy: 'Made and cleared in balance, within hours.', disease: 'More of the stickier 42-amino-acid form.', inapp: 'Production rate in the amyloid model.' },
   { id: 'ad_clear', level: 'molecule', t: YEAR, label: 'Amyloid-β clearance falls', scene: 'adm',
-    summary: 'Amyloid-β leaves the brain across the [[p:bbb|blood–brain barrier]], is broken down by enzymes and [[p:microglia|microglia]], and is washed out with fluid during [[ad_sleep|deep sleep]]. In late-onset Alzheimer\'s, slower clearance, rather than more production, seems to be the main problem.',
+    summary: 'Amyloid-β leaves the brain across the [[p:bbb|blood–brain barrier]], is broken down by enzymes and [[p:microglia|microglia]], and is washed out by the [[p:glymphatic|glymphatic system]] during [[ad_sleep|deep sleep]]. In late-onset Alzheimer\'s, slower clearance, rather than more production, seems to be the main problem.',
     healthy: 'Cleared as fast as it is made.', disease: 'Cleared more slowly.', inapp: 'Clearance routes in the amyloid model.' },
   { id: 'ad_abeta', level: 'molecule', t: 1.5 * YEAR, label: 'Amyloid-β builds up', scene: 'adm',
     summary: 'With clearance slower than production, [[p:m_abeta|amyloid-β]] accumulates in the fluid between brain cells.',
@@ -2616,7 +2616,7 @@ const AD_NODES = [
     healthy: 'Full brain volume.', disease: 'Thinner cortex, larger ventricles.', inapp: 'Volume from the neuron loss model.' },
   // system
   { id: 'ad_sleep', level: 'system', t: 4 * YEAR, label: 'Deep sleep falls', scene: 'ads',
-    summary: 'During deep (slow-wave) sleep, fluid flows through the brain and washes out amyloid-β. Amyloid-β and tau disturb deep sleep, and poor sleep slows the washing-out: a vicious cycle.',
+    summary: 'During deep (slow-wave) sleep, fluid flows through the brain tissue (the [[p:glymphatic|glymphatic system]]) and washes out [[p:m_abeta|amyloid-β]]. Amyloid-β and tau disturb deep sleep, and poor sleep slows the washing-out: a vicious cycle.',
     healthy: 'Long periods of deep sleep each night.', disease: 'Less deep sleep, less clearance.', inapp: 'Sleep model linked to clearance.' },
   { id: 'ad_memnet', level: 'system', t: 15 * YEAR, label: 'Memory network fails', scene: 'ads',
     summary: 'The circuit linking the [[p:entorhinal|entorhinal cortex]], [[p:hippocampus|hippocampus]] and [[p:neocortex|neocortex]] can no longer store new memories well.',
@@ -2663,8 +2663,8 @@ const AD_EDGES = [
   ['ad_alcohol', 'ad_ndeath', 'harms neurons', 'uncertain'],
   ['ad_tbi', 'ad_ptau', 'injury releases tau'],
   ['ad_air', 'ad_cyto', 'inflammation', 'uncertain'],
-  ['ad_edu', 'ad_reserve', 'builds reserve'],
-  ['ad_isolation', 'ad_reserve', 'less reserve', 'uncertain'],
+  ['ad_edu', 'ad_reserve', 'less reserve built', 'weakens'],
+  ['ad_isolation', 'ad_reserve', 'less reserve (uncertain)', 'weakens'],
   ['ad_hearing', 'ad_memnet', 'less stimulation, more effort', 'uncertain'],
   ['ad_vision', 'ad_memnet', 'less stimulation', 'uncertain'],
   ['ad_depr', 'ad_memnet', 'cause or early sign', 'uncertain'],
@@ -2714,7 +2714,7 @@ const AD_EDGES = [
   ['ad_dementia', 'ad_care', 'decline continues'],
   ['ad_care', 'ad_death', 'complications such as pneumonia'],
   ['ad_caa', 'ad_bleed', 'weakened arteries bleed'],
-].map(([from, to, label, kind]) => ({ from, to, label, loop: kind === true, brake: kind === 'brake', uncertain: kind === 'uncertain' }));
+].map(([from, to, label, kind]) => ({ from, to, label, loop: kind === true, brake: kind === 'brake', uncertain: kind === 'uncertain', weakens: kind === 'weakens' }));
 
 const AD_STORY = [
   { node: 'ad_app', text: 'It starts with a normal process: neurons cut a membrane protein, APP, and release a small fragment, amyloid-β.' },
@@ -2743,7 +2743,7 @@ const AD_PARTS = {
   ad_ndeath: ['neuron', 'entorhinal', 'hippocampus'], ad_plaques: ['m_abeta', 'microglia'], ad_tangles: ['m_tau', 'neuron'],
   ad_caa: ['smallartery', 'media', 'm_abeta'], ad_bbb: ['bbb', 'endothelium', 'astrocyte'], ad_braak12: ['entorhinal'],
   ad_braak34: ['hippocampus', 'entorhinal'], ad_braak56: ['neocortex'], ad_hipshrink: ['hippocampus'], ad_brainshrink: ['neocortex', 'ventricles'],
-  ad_sleep: ['bbb'], ad_memnet: ['hippocampus', 'entorhinal', 'neocortex'], ad_reserve: ['synapse', 'neocortex'], ad_bleed: ['smallartery'],
+  ad_sleep: ['m_abeta', 'glymphatic'], ad_memnet: ['hippocampus', 'entorhinal', 'neocortex'], ad_reserve: ['synapse', 'neocortex'], ad_bleed: ['smallartery'],
   ad_hbp: ['bbb', 'smallartery'], ad_tbi: ['m_tau'], ad_edu: ['synapse'],
 };
 
@@ -3187,6 +3187,9 @@ Object.assign(BODY, {
   astrocyte: { name: 'Astrocyte', level: 'cell', kind: 'part', up: ['brain'], pic: () => NODE_SCENES.ad_astro(false),
     is: 'A star-shaped glial cell whose branches touch blood vessels and synapses.',
     does: 'Feeds and supports neurons, tidies up neurotransmitters, and forms part of the [[p:bbb|blood–brain barrier]].' },
+  glymphatic: { name: 'Glymphatic system', level: 'system', kind: 'part', up: ['brain'], made: ['astrocyte', 'm_abeta'], pic: () => NODE_SCENES.ad_sleep(false),
+    is: 'A proposed waste-clearing route through the brain: cerebrospinal fluid flows in along the spaces around arteries, through the tissue, and out along veins, helped by water channels in [[p:astrocyte|astrocyte]] endfeet.',
+    does: 'Washes out waste such as [[p:m_abeta|amyloid-β]], mostly during deep sleep. The evidence comes mainly from mice; in people it is supported but less certain.' },
   bbb: { name: 'Blood–brain barrier', level: 'tissue', kind: 'part', up: ['brain'], down: ['endothelium', 'astrocyte'], pic: () => NODE_SCENES.ad_bbb(false),
     is: 'The tightly sealed wall of the brain\'s capillaries: [[p:endothelium|endothelial cells]] joined by tight junctions, wrapped by pericytes and [[p:astrocyte|astrocyte]] endfeet.',
     does: 'Keeps most blood proteins, cells and toxins out of the brain, and carries nutrients in and waste, including amyloid-β, out.' },
@@ -3198,7 +3201,7 @@ Object.assign(BODY, {
     does: 'Together cut [[p:m_app|APP]] to release [[p:m_abeta|amyloid-β]].' },
   m_abeta: { name: 'Amyloid-β', level: 'molecule', kind: 'molecule', made: ['m_app', 'microglia'], pic: () => NODE_SCENES.ad_oligo(false),
     is: 'A protein fragment 40 or 42 amino acids long, cut from [[p:m_app|APP]]. The 42 form is stickier.',
-    does: 'Made and cleared all the time; its normal job is unclear. It can clump into oligomers, fibrils and plaques.' },
+    does: 'Made and cleared all the time, across the [[p:bbb|blood–brain barrier]] and by the [[p:glymphatic|glymphatic system]] during deep sleep; its normal job is unclear. It can clump into oligomers, fibrils and plaques.' },
   m_tau: { name: 'Tau', level: 'molecule', kind: 'molecule', made: ['microtubule', 'neuron'], pic: () => NODE_SCENES.ad_ptau(false),
     is: 'A protein found mainly in the axons of neurons.',
     does: 'Binds and stabilises [[p:microtubule|microtubules]]. With too many phosphate groups it detaches and forms tangles.' },
@@ -3418,7 +3421,7 @@ const ST_EDGES = [
   ['st_rewire', 'st_disability', 'regains some function', 'brake'],
   ['st_infarct', 'st_dementia', 'more damage, less reserve'],
   ['st_disability', 'st_recur', 'the same risks remain', 'uncertain'],
-].map(([from, to, label, kind]) => ({ from, to, label, loop: kind === true, brake: kind === 'brake', uncertain: kind === 'uncertain' }));
+].map(([from, to, label, kind]) => ({ from, to, label, loop: kind === true, brake: kind === 'brake', uncertain: kind === 'uncertain', weakens: kind === 'weakens' }));
 
 const ST_STORY = [
   { node: 'st_plaque', text: 'Most strokes start long before: plaque in a neck artery, a clot in a fibrillating heart, or damaged small brain arteries.' },
@@ -3964,7 +3967,7 @@ function mapSVG() {
     const g = edgeGeom(a, b);
     const d = g.d;
     if (hi) labels += `<text class="edge-label" x="${g.lx}" y="${g.ly}" text-anchor="middle">${e.label}</text>`;
-    out += `<path data-from="${e.from}" data-to="${e.to}" class="edge ${e.loop ? 'loop' : ''} ${e.brake ? 'brake' : ''} ${e.uncertain ? 'uncertain' : ''} ${hi ? 'hi' : ''} ${dim ? 'dim' : ''}" d="${d}" marker-end="url(#${e.loop ? 'arrL' : e.brake ? 'arrB' : 'arr'})"/>`;
+    out += `<path data-from="${e.from}" data-to="${e.to}" class="edge ${e.loop ? 'loop' : ''} ${e.brake || e.weakens ? 'brake' : ''} ${e.uncertain ? 'uncertain' : ''} ${hi ? 'hi' : ''} ${dim ? 'dim' : ''}" d="${d}" marker-end="url(#${e.loop ? 'arrL' : e.brake ? 'arrB' : 'arr'})"/>`;
     out += `<path class="edge-hit" d="${d}" data-edge="${i}"><title>${BY_ID[e.from].label} → ${BY_ID[e.to].label}: ${e.label}</title></path>`;
   });
   for (const [id, p] of Object.entries(pos)) {
@@ -3989,7 +3992,7 @@ function modalHTML() {
   if (state.edge !== null) {
     const e = EDGES[state.edge], a = BY_ID[e.from], b = BY_ID[e.to];
     return `<div class="modal-scene">
-        <div class="scene-bar"><span class="eyebrow">${e.loop ? 'Feedback loop' : e.brake ? 'Brake: works against the rise' : e.uncertain ? 'Uncertain: the evidence is inconclusive' : 'Cause and effect'}</span></div>
+        <div class="scene-bar"><span class="eyebrow">${e.loop ? 'Feedback loop' : e.brake ? 'Brake: works against the rise' : e.uncertain ? 'Uncertain: the evidence is inconclusive' : e.weakens ? 'Weakens a brake' : 'Cause and effect'}</span></div>
         <div class="stage">${scene(b.scene, true, e.to)}</div>
         <span class="live">Animated preview · live model in the app</span>
       </div>
@@ -4012,7 +4015,7 @@ function modalHTML() {
   const outs = EDGES.map((e, i) => ({ e, i })).filter(({ e }) => e.from === n.id);
   const row = ({ e }, dir) => {
     const o = BY_ID[dir === 'in' ? e.from : e.to];
-    return `<button class="linkrow" data-go="${o.id}"><span class="arrow">${dir === 'in' ? '←' : '→'}</span><b>${o.label}</b><span>${e.label}${e.loop ? ' · feedback' : e.brake ? ' · brake' : e.uncertain ? ' · uncertain' : ''}</span></button>`;
+    return `<button class="linkrow" data-go="${o.id}"><span class="arrow">${dir === 'in' ? '←' : '→'}</span><b>${o.label}</b><span>${e.label}${e.loop ? ' · feedback' : e.uncertain ? ' · uncertain' : ''}</span></button>`;
   };
   const tags = n.factor ? `<span class="tag" style="color:var(--factor)">Outside factor</span>` :
     `<span class="tag lvl">${LEVEL[n.level].name}</span>${n.span ? '<span class="tag t">lifelong</span>' : `<span class="tag t">~${fmtTime(n.t)}</span>`}${n.type === 'outcome' ? '<span class="tag" style="color:var(--outcome)">Outcome</span>' : ''}`;
@@ -4030,8 +4033,12 @@ function modalHTML() {
       <h2>${n.label}</h2>
       ${(DZ[state.dz].parts[n.id] || []).length ? `<div class="whatis"><span>What is</span>${DZ[state.dz].parts[n.id].map(i => `<button class="partchip" data-part="${i}">${BODY[i].name}</button>`).join('')}</div>` : ''}
       <p>${linkify(n.summary || n.text)}</p>
-      ${ins.length ? `<h3>Caused by</h3><div class="links">${ins.map(x => row(x, 'in')).join('')}</div>` : ''}
-      ${outs.length ? `<h3>Leads to</h3><div class="links">${outs.map(x => row(x, 'out')).join('')}</div>` : ''}
+      ${ins.filter(x => !x.e.brake && !x.e.weakens).length ? `<h3>Caused by</h3><div class="links">${ins.filter(x => !x.e.brake && !x.e.weakens).map(x => row(x, 'in')).join('')}</div>` : ''}
+      ${ins.filter(x => x.e.weakens).length ? `<h3>Weakened by</h3><div class="links">${ins.filter(x => x.e.weakens).map(x => row(x, 'in')).join('')}</div>` : ''}
+      ${ins.filter(x => x.e.brake).length ? `<h3>Slowed by</h3><div class="links">${ins.filter(x => x.e.brake).map(x => row(x, 'in')).join('')}</div>` : ''}
+      ${outs.filter(x => !x.e.brake && !x.e.weakens).length ? `<h3>Leads to</h3><div class="links">${outs.filter(x => !x.e.brake && !x.e.weakens).map(x => row(x, 'out')).join('')}</div>` : ''}
+      ${outs.filter(x => x.e.weakens).length ? `<h3>Weakens</h3><div class="links">${outs.filter(x => x.e.weakens).map(x => row(x, 'out')).join('')}</div>` : ''}
+      ${outs.filter(x => x.e.brake).length ? `<h3>Slows</h3><div class="links">${outs.filter(x => x.e.brake).map(x => row(x, 'out')).join('')}</div>` : ''}
       ${n.map && DZ[n.map] ? `<a class="chip ready" href="#/disease/${n.map}${n.mapNode ? `/node/${n.mapNode}` : ''}">Open the ${DZ[n.map].name.toLowerCase()} map →</a>` : ''}
       ${n.inapp ? `<p class="inapp"><b>In the app:</b> ${n.inapp}</p>` : ''}
     </div>`;
