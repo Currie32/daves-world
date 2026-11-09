@@ -2907,16 +2907,48 @@ const plaque = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}
 Object.assign(NODE_SCENES, {
   // ── inside the cell
   ad_synfail: d => {
-    let ves = '', nt = '', olig = '';
-    [[160, 80], [200, 70], [240, 84], [280, 76], [180, 116], [222, 118], [264, 112], [300, 106]].forEach(([x, y]) => { ves += `<circle cx="${x}" cy="${y}" r="11" fill="#fbe7a1" stroke="#c8a23e" stroke-width="1.4"/>`; });
-    for (let i = 0; i < (d ? 4 : 12); i++) nt += `<circle cx="${170 + i * 11}" cy="160" r="3" fill="#d1663a" class="release" style="animation-delay:-${(i * .17).toFixed(2)}s"/>`;
-    if (d) for (let i = 0; i < 7; i++) olig += `<g transform="translate(${150 + i * 28} ${170 + (i % 2) * 8})">${[0, 1, 2, 3].map(k => `<circle cx="${(k % 2) * 6}" cy="${Math.floor(k / 2) * 6}" r="3.2" fill="#c0392b"/>`).join('')}</g>`;
-    return V(`<path d="M120 30 C120 10 360 10 360 30 L360 140 C360 152 340 156 240 156 C140 156 120 152 120 140 Z" fill="#e8b4cd" stroke="#b36692"/>${ves}
-      <path d="M100 186 C160 178 320 178 380 186 L380 290 L100 290 Z" fill="#f0c9dc" stroke="#b36692"/>
-      ${Array.from({ length: d ? 5 : 10 }, (_, i) => `<rect x="${152 + i * (d ? 38 : 19)}" y="178" width="10" height="16" rx="3" fill="#5a7bc4"/>`).join('')}${nt}${olig}
-      ${lbl(370, 60, 'sending neuron')}${lbl(470, 276, 'receiving neuron', 'end')}${goLinkP('synapse', 20, 170, 'synapse')}
-      ${d ? lbl(150, 214, 'amyloid-β oligomers (red)') : ''}
-      ${CAP(d ? 'oligomers weaken signalling and stop synapses strengthening with use' : 'used often, a synapse strengthens: the basis of learning')}`, 'A synapse at work');
+    // A glutamate synapse in detail: the sending bouton above, a dendritic spine below. Healthy: release, AMPA and NMDA
+    // receptors, calcium entry, CaMKII adding AMPA receptors (strengthening). Alzheimer's: amyloid-β oligomers in the cleft,
+    // less release, NMDA receptors pulled inside, fewer AMPA receptors, a smaller spine, no strengthening.
+    const u = uid('sy'), L = 320;   // drawing on the left, labels in a column on the right
+    const R = (x, y, t, px, py, link) => `<path d="M${L + 4} ${y - 4} L${px} ${py}" stroke="#7d6a74" stroke-width=".9"/><circle cx="${px}" cy="${py}" r="2.2" fill="#7d6a74"/>` +
+      (link ? goLinkP(link, L + 8, y, t) : `<text x="${L + 8}" y="${y}" font-size="14" fill="#3b2a32">${t}</text>`);
+    const vesicle = (x, y, r = 10) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff4c9" stroke="#c8a23e" stroke-width="1.4"/>${[0, 1, 2, 3].map(k => `<circle cx="${(x - 4 + (k % 2) * 7).toFixed(1)}" cy="${(y - 3 + (k >> 1) * 6).toFixed(1)}" r="1.9" fill="#3f9d6b"/>`).join('')}`;
+    const ampa = x => `<g transform="translate(${x} 158)"><rect x="-5" y="-8" width="10" height="20" rx="3" fill="#4f6fbf" stroke="#2f4f93"/></g>`;
+    const nmda = (x, inside) => inside ? `<g transform="translate(${x} 214)"><circle r="11" fill="#fdf0f6" stroke="#b36692" stroke-dasharray="3 2"/><rect x="-4" y="-7" width="8" height="14" rx="2" fill="#8a5cc4"/></g>`
+      : `<g transform="translate(${x} 158)"><rect x="-6" y="-8" width="12" height="20" rx="3" fill="#8a5cc4" stroke="#5b3a78"/><circle cy="-1" r="2.6" fill="#9aa7b5"/></g>`;
+    const olig = (x, y) => `<g transform="translate(${x} ${y})">${[0, 1, 2, 3, 4].map(k => `<circle cx="${(Math.cos(k * 1.26) * 4.5).toFixed(1)}" cy="${(Math.sin(k * 1.26) * 4.5).toFixed(1)}" r="3.4" fill="#c0392b" stroke="#7d1f18" stroke-width=".5"/>`).join('')}</g>`;
+    const spineW = d ? 92 : 118, spineH = d ? 88 : 108, sx = 160;
+    let glu = '', ca = '', amp = '';
+    for (let i = 0; i < (d ? 4 : 13); i++) glu += `<circle cx="${(122 + (i * 23) % 80).toFixed(0)}" cy="${(134 + (i * 7) % 14).toFixed(0)}" r="2.6" fill="#3f9d6b" class="release" style="animation-delay:-${(i * .13).toFixed(2)}s; animation-duration:2.2s"/>`;
+    for (let i = 0; i < (d ? 3 : 9); i++) ca += `<circle cx="${(sx - 30 + (i * 17) % 60).toFixed(0)}" cy="${(184 + (i * 11) % 30).toFixed(0)}" r="3" fill="#f0b429" class="blink" style="animation-delay:-${(i * .2).toFixed(1)}s"/>`;
+    const ampaX = d ? [126, 194] : [112, 132, 188, 208];
+    amp = ampaX.map(ampa).join('');
+    return V(`<defs><radialGradient id="${u}p" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#f6d6e6"/><stop offset="1" stop-color="#d79ab9"/></radialGradient>
+        <radialGradient id="${u}q" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#f9e2ec"/><stop offset="1" stop-color="#e2b0c8"/></radialGradient></defs>
+      <path d="M40 8 C40 -2 280 -2 280 8 L280 112 C280 128 250 132 160 132 C70 132 40 128 40 112 Z" fill="url(#${u}p)" stroke="#a65a88" stroke-width="1.5"/>
+      <ellipse cx="236" cy="40" rx="30" ry="13" fill="#e8964f" stroke="#a65a1f"/><path d="M214 40 q6 -8 11 0 t11 0 t11 0 t11 0" stroke="#a65a1f" fill="none"/>
+      ${[[80, 34], [116, 26], [150, 40], [186, 30], [96, 66], [134, 70], [172, 64], [206, 76]].slice(0, d ? 5 : 8).map(([x, y]) => vesicle(x, y)).join('')}
+      ${(d ? [140] : [118, 150, 182]).map(x => vesicle(x, 116, 9)).join('')}
+      <rect x="62" y="122" width="10" height="12" rx="2" fill="#d99a2b"/><rect x="244" y="122" width="10" height="12" rx="2" fill="#d99a2b"/>
+      ${glu}
+      <path d="M${sx - spineW / 2} 150 C${sx - spineW / 2 - 16} ${150 + spineH * .55} ${sx - 16} ${150 + spineH * .7} ${sx - 12} ${150 + spineH} L${sx - 10} 268 L${sx + 10} 268 L${sx + 12} ${150 + spineH} C${sx + 16} ${150 + spineH * .7} ${sx + spineW / 2 + 16} ${150 + spineH * .55} ${sx + spineW / 2} 150 Z" fill="url(#${u}q)" stroke="#a65a88" stroke-width="1.5"/>
+      <rect x="0" y="266" width="${L - 6}" height="30" rx="14" fill="url(#${u}q)" stroke="#a65a88" stroke-width="1.5"/>
+      <rect x="${sx - spineW / 2 + 6}" y="166" width="${spineW - 12}" height="7" rx="3" fill="#7b4a68" opacity=".55"/>
+      ${amp}${nmda(sx - 8, d)}${nmda(sx + 8, false).replace('translate(' + (sx + 8), 'translate(' + (d ? sx + 34 : sx + 8))}
+      ${ca}
+      ${d ? '' : `<g transform="translate(${sx + 22} 206)"><path d="M0 -9 L8 0 L0 9 L-8 0Z" fill="#3f9d6b"/></g>${arrow(sx + 14, 202, sx + 44, 176, '#3f9d6b', 1.6)}<g transform="translate(${sx - 44} 226)"><circle r="10" fill="#e6ecfb" stroke="#4f6fbf"/>${ampa(0).replace('translate(0 158)', 'translate(0 0) scale(.6)')}</g>${arrow(sx - 38, 214, sx - 30, 174, '#4f6fbf', 1.6)}`}
+      ${d ? [[100, 142], [150, 146], [204, 140], [128, 152], [186, 150]].map(([x, y]) => olig(x, y)).join('') : ''}
+      ${R(0, 24, 'sending neuron', 280, 20)}${R(0, 46, 'vesicles of', 196, 30)}<text x="${L + 8}" y="62" font-size="14" fill="#3b2a32">glutamate</text>
+      ${R(0, 86, 'mitochondrion', 262, 40, 'mitochondrion')}
+      ${R(0, 112, d ? 'less glutamate' : 'glutamate', d ? 160 : 170, d ? 136 : 140, d ? null : 'm_glutamate')}${d ? `<text x="${L + 8}" y="128" font-size="14" fill="#3b2a32">released</text>` : ''}
+      ${d ? R(0, 150, 'amyloid-β oligomers', 204, 140, 'm_abeta') : R(0, 150, 'AMPA receptors', 208, 156)}
+      ${R(0, 174, d ? 'fewer AMPA receptors' : 'NMDA receptor', d ? 194 : sx + 8, 156)}
+      ${d ? R(0, 198, 'NMDA receptor', sx + 34, 156) + `<text x="${L + 8}" y="214" font-size="14" fill="#3b2a32">pulled inside</text>` + `<path d="M${L + 4} 210 L${sx - 8} 214" stroke="#7d6a74" stroke-width=".9"/>` : R(0, 198, 'calcium (gold) enters', sx + 4, 196)}
+      ${d ? R(0, 240, 'smaller spine', sx + spineW / 2 - 6, 200) : R(0, 222, 'CaMKII (green)', sx + 22, 206) + R(0, 246, 'more AMPA added', sx - 44, 226)}
+      ${R(0, 284, 'receiving dendrite', 280, 280)}
+      ${goLinkP('synapse', 8, 146, 'synapse', 'start')}
+      ${CAP(d ? 'oligomers weaken signalling and stop the synapse strengthening (no new AMPA receptors)' : 'calcium through NMDA receptors switches on CaMKII, which adds AMPA receptors: the synapse strengthens (learning)')}`, 'A synapse at work');
   },
   ad_mt: d => {
     const track = (y, broken) => Array.from({ length: 44 }, (_, k) => broken && (k % 9 === 4 || k % 9 === 5) ? '' : `<circle cx="${20 + k * 10}" cy="${y}" r="4.6" fill="${k % 2 ? '#7fb2e6' : '#4f86c6'}"/>`).join('');
