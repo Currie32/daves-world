@@ -3127,9 +3127,33 @@ Object.assign(NODE_SCENES, {
   ad_hbp: () => { const u = uid('fh'); return factorScene(...HEAD(), `<circle cx="345" cy="140" r="62" fill="#f1dccb"/><circle cx="345" cy="140" r="54" fill="#eab3b1"/><circle cx="345" cy="140" r="26" fill="#fcefeb"/>
       ${Array.from({ length: 6 }, (_, k) => `<g transform="translate(${(345 + 70 * Math.cos(k)).toFixed(1)} ${(140 + 70 * Math.sin(k)).toFixed(1)})"><g class="release" style="animation-delay:-${k * .3}s"><circle r="4" fill="#d99a2b"/></g></g>`).join('')}
       ${lblS(345, 100, 'a small brain artery', 'middle')}${lblS(345, 198, 'thick wall; the barrier leaks', 'middle')}`, 'high blood pressure damages the brain\'s small arteries and its blood–brain barrier'); },
-  ad_diab: () => { const u = uid('fd'); return factorScene(...HEAD(), `<rect x="233" y="100" width="224" height="80" fill="#fcefeb"/><rect x="233" y="92" width="224" height="8" fill="#e9a3a8"/><rect x="233" y="180" width="224" height="8" fill="#e9a3a8"/>
-      ${Array.from({ length: 12 }, (_, i) => `<path transform="translate(${248 + (i * 31) % 200} ${116 + (i % 3) * 20})" d="M0 -6 L5.2 -3 L5.2 3 L0 6 L-5.2 3 L-5.2 -3Z" fill="#7fb2e6" stroke="#2f6aa0"/>`).join('')}
-      ${lblS(345, 100, 'a brain capillary: high sugar (blue)', 'middle')}${lblS(345, 186, 'damaged vessel; brain insulin', 'middle')}${lblS(345, 202, 'resistance (uncertain)', 'middle')}`, 'diabetes damages small blood vessels; effects on brain insulin signalling are uncertain'); },
+  ad_diab: () => {
+    // One idea: high blood sugar damages the brain's capillaries. Same capillary, side by side: normal blood sugar vs diabetes.
+    const u = uid('fd');
+    const glucose = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 -6 L5.2 -3 L5.2 3 L0 6 L-5.2 3 L-5.2 -3Z" fill="#f2c94c" stroke="#a8841c"/></g>`;
+    const cap = (x0, dm) => {
+      const cx = x0 + 81, cy = 148, lumen = dm ? 20 : 30, wall = dm ? 20 : 8;
+      let g = '', peri = '', leak = '';
+      for (let i = 0; i < (dm ? 14 : 4); i++) g += glucose(cx - lumen * .6 + ((i * 13) % (lumen * 1.2)), cy - lumen * .55 + ((i * 7) % (lumen * 1.1)));
+      if (!dm) peri = `<path d="M${cx - 30} ${cy - lumen - wall - 6} q30 -14 60 0" stroke="#c46a9a" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+      else for (let i = 0; i < 5; i++) leak += `<g transform="translate(${(cx + (lumen + wall + 14) * Math.cos(i * 1.25 + .4)).toFixed(1)} ${(cy + (lumen + wall + 14) * Math.sin(i * 1.25 + .4)).toFixed(1)})"><circle r="4" fill="#d99a2b" class="blink" style="animation-delay:-${i * .3}s"/></g>`;
+      return `<rect x="${x0}" y="40" width="162" height="224" rx="14" fill="#f6e3ea"/>
+        <circle cx="${cx}" cy="${cy}" r="${lumen + wall + 4}" fill="#8fb89a" opacity=".5"/>
+        <circle cx="${cx}" cy="${cy}" r="${lumen + wall}" fill="${dm ? '#d9b8a8' : '#e9c6c9'}"/>
+        <circle cx="${cx}" cy="${cy}" r="${lumen + 4}" fill="#e9a3a8"/><circle cx="${cx}" cy="${cy}" r="${lumen}" fill="#fbe1dc"/>
+        <ellipse cx="${cx - 4}" cy="${cy + 2}" rx="10" ry="6" fill="url(#${u}r)"/>${g}${peri}${leak}
+        ${lbl(cx, 62, dm ? 'diabetes' : 'normal blood sugar', 'middle', `font-weight="700" fill="${dm ? '#c0392b' : '#3d5a99'}"`)}
+        ${lbl(cx, 230, dm ? 'thick wall, narrow' : 'thin wall, open', 'middle')}${lbl(cx, 248, dm ? 'pericyte lost; leaks (gold)' : 'pericyte (pink) on top', 'middle')}`;
+    };
+    return V(`<defs>${RBC(`${u}r`)}</defs>
+      ${brainImg(6, 70, 120)}<circle cx="66" cy="128" r="10" fill="none" stroke="#c0392b" stroke-width="2"/>
+      <path d="M76 124 L150 70 M76 134 L150 230" stroke="#c0392b" stroke-width="1" stroke-dasharray="4 3"/>
+      ${lbl(12, 230, 'a capillary')}${lbl(12, 246, 'in the brain')}
+      ${cap(140, false)}${cap(312, true)}
+      ${glucose(146, 24)}${lbl(158, 28, 'glucose (sugar)')}
+      ${goLinkP('bbb', 470, 28, 'part of the blood–brain barrier', 'end')}
+      ${CAP('high blood sugar thickens and weakens the brain\'s smallest vessels')}`, 'Diabetes and brain capillaries');
+  },
   ad_ldl: () => { const u = uid('fl'); return factorScene(...CHEST(), `${capV(u, 240, 100, 210, 70)}<defs>${FAT_DEFS(u)}</defs>${[[270, 124], [310, 140], [350, 120], [392, 146], [420, 126]].map(([x, y]) => lipo(u, x, y, 8)).join('')}
       ${lblS(345, 100, 'LDL particles (yellow) in the blood', 'middle')}${lblS(345, 198, 'link to amyloid-β: uncertain', 'middle')}`, 'high LDL cholesterol damages arteries and may add to amyloid-β build-up (uncertain)'); },
   ad_obesity: () => factorScene(...BELLY(), `<rect x="233" y="28" width="224" height="224" fill="#e6c25e"/>${fatLobules(345, 140, 112, 112, 60, 33)}
