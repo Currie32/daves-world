@@ -30,11 +30,18 @@ const CATEGORIES = [
   { key: 'drink', label: 'Drink', icon: 'M6 4h12l-6 8zM12 12v8M8 20h8' },
   { key: 'cafe', label: 'Cafes & Bakeries', icon: 'M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3' },
   { key: 'museum', label: 'Museums & Culture', icon: 'M3 9l9-5 9 5zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18' },
+  { key: 'neighbourhood', label: 'Neighbourhoods', icon: 'M5 19c4 0 3-7 7-7s3-7 7-7M5 19h.01M19 5h.01' },
   { key: 'attraction', label: 'Attractions', icon: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z' },
   { key: 'activity', label: 'Activities', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z' },
   { key: 'outdoors', label: 'Outdoors', icon: 'M4 19l5-9 3.5 6 2.5-4 5 7zM15 6.5h.01' },
 ];
 const CAT_BY_KEY = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
+
+// Neighbourhood-category places are tagged as a district or a single street.
+function categoryLabel(p) {
+  if (p.category !== 'neighbourhood') return CAT_BY_KEY[p.category].label;
+  return p.kind === 'street' ? 'Street' : 'Neighbourhood';
+}
 
 function iconSvg(path, size, color = '#fff') {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
@@ -146,7 +153,7 @@ function PlaceCard({ p, area, color, active, onSelect, cardRef }) {
         {isMust(p) && <span style={s.mustTag}>Must-see</span>}
       </div>
       <div style={s.cardMeta}>
-        <span>{cat.label}</span>
+        <span>{categoryLabel(p)}</span>
         <span style={{ color: color, fontWeight: 600 }}>{area?.name}</span>
         <Rating p={p} />
       </div>
@@ -524,7 +531,7 @@ export default function SitesAndBites() {
                   >
                     <Popup>
                       <strong>{p.name}</strong><br />
-                      <span style={{ color: '#6b6b6b' }}>{CAT_BY_KEY[p.category].label} · {areaById[p.areaId]?.name}</span>
+                      <span style={{ color: '#6b6b6b' }}>{categoryLabel(p)} · {areaById[p.areaId]?.name}</span>
                     </Popup>
                   </Marker>
                 ))}

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
+  signInWithPopup,
   signInWithRedirect,
   getRedirectResult,
   signOut,
@@ -14,15 +15,29 @@ export default function Layout({ children }) {
   const location = useLocation();
   const isHome = location.pathname === '/';
 
-  // signInWithPopup is unreliable when the site is installed as an Android
-  // PWA (the popup can open detached from the standalone window and never
-  // return a result), so sign-in uses a full redirect instead.
+  // Popups are unreliable in an installed Android PWA (the popup can open
+  // detached from the standalone window and never return), so the installed app
+  // uses a full redirect. Everywhere else a popup is used: redirect sign-in
+  // silently fails in browsers that partition third-party storage, because the
+  // auth domain (firebaseapp.com) differs from the page's origin.
   useEffect(() => {
-    getRedirectResult(auth).catch(() => {});
+    getRedirectResult(auth).catch(err => console.error('Sign-in redirect failed', err));
   }, []);
 
   function handleSignIn() {
-    signInWithRedirect(auth, new GoogleAuthProvider()).catch(() => {});
+    const provider = new GoogleAuthProvider();
+    const installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    if (installed) {
+      signInWithRedirect(auth, provider).catch(err => console.error('Sign-in failed', err));
+      return;
+    }
+    signInWithPopup(auth, provider).catch(err => {
+      if (err.code === 'auth/popup-blocked') {
+        signInWithRedirect(auth, provider).catch(e => console.error('Sign-in failed', e));
+      } else if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+        console.error('Sign-in failed', err);
+      }
+    });
   }
 
   function handleSignOut() {

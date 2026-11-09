@@ -2500,7 +2500,7 @@ import threading
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
 SITES_BITES_MODEL = os.environ.get("SITES_BITES_MODEL", "claude-sonnet-5-5")
 SITES_BITES_ADMIN_UID = os.environ.get("ADMIN_UID", "8THLJbKP0qRINQ5RqjoUKIMtdVY2")
-SITES_BITES_CATEGORIES = ("eat", "drink", "cafe", "museum", "attraction", "activity", "outdoors")
+SITES_BITES_CATEGORIES = ("eat", "drink", "cafe", "museum", "neighbourhood", "attraction", "activity", "outdoors")
 
 SITES_BITES_MIN_RATING = 4.1  # drop verified places rated below this (once they have 20+ reviews)
 
@@ -2534,6 +2534,13 @@ SITES_BITES_CATEGORY_SPECS = {
     "drink": ("Bars and drinks", "bar or drinks venue", "Bars, cocktail lounges, breweries, wineries, distilleries and notable pubs.", 15),
     "cafe": ("Cafes and bakeries", "cafe, bakery or dessert shop", "Coffee shops, bakeries, patisseries, ice cream and dessert spots.", 15),
     "museum": ("Museums and culture", "museum, gallery or cultural site", "Museums, galleries, historic sites, architecture and notable cultural venues.", 12),
+    "neighbourhood": (
+        "Neighbourhoods and streets", "neighbourhood or street",
+        "Neighbourhoods, districts and individual streets that are worth wandering on foot for their architecture, "
+        "shops, cafes, atmosphere or views. Add \"kind\":\"neighbourhood\" or \"kind\":\"street\" to each line "
+        "(use \"street\" only when a single street or strip is the attraction, not the whole district).",
+        12,
+    ),
     "attraction": ("Attractions", "attraction", "Landmarks, markets, shopping districts and entertainment venues.", 15),
     "activity": ("Activities", "activity or experience", "Things to do and book: tours, spas, classes, adventure and sports experiences, scenic rides, shows.", 15),
     "outdoors": ("Outdoors", "outdoor spot", "Parks, beaches, trails, gardens and viewpoints.", 12),
@@ -2700,6 +2707,7 @@ def _sb_resolve_place(p, center, radius_km):
         "name": (best.get("displayName") or {}).get("text") or p["name"],
         "category": p["category"],
         "areaId": p["area"],
+        "kind": p.get("kind") if p.get("kind") in ("neighbourhood", "street") else None,
         "tier": "must" if p.get("tier") == "must" else "great",
         "kidFriendly": bool(p.get("kidFriendly")),
         "why": (p.get("why") or "").strip(),
