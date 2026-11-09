@@ -96,7 +96,7 @@ a { color: var(--venous); }
 .zstage { display: grid; place-items: center; min-height: 0; overflow: hidden; padding: 8px; }
 .zstage svg { width: 100%; height: 100%; }
 .zcap { padding: 10px 14px 14px; border-top: 1px solid var(--line); background: var(--surface); display: grid; gap: 8px; justify-items: start; font-size: 14px; }
-.atl { font-family: var(--font-body); font-size: 12px; fill: #5d4650; font-style: italic; paint-order: stroke; stroke: rgba(255,255,255,.8); stroke-width: 3px; stroke-linejoin: round; }
+.atl { font-family: var(--font-body); font-size: 15px; fill: #5d4650; font-style: italic; paint-order: stroke; stroke: rgba(255,255,255,.8); stroke-width: 3px; stroke-linejoin: round; }
 .hot { cursor: pointer; }
 .hot.planned { cursor: default; }
 .hot .ring { fill: none; stroke: #fff; stroke-width: 2.5; animation: ringpulse 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -194,19 +194,24 @@ button.chip:hover, a.chip:hover { border-color: var(--venous); }
 /* drawer */
 .modal-back { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, #0b1218 55%, transparent); display: grid; place-items: center; padding: 3vh 3vw; animation: fadein .18s ease-out; }
 .modal { background: var(--surface); color: var(--ink); border-radius: 14px; width: min(1320px, 100%); height: min(880px, 100%); max-height: 100%; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.28); animation: popin .22s ease-out; }
-.modal-scene { background: var(--scene-bg); border-right: 1px solid var(--line); padding: 18px; min-height: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
-.modal-scene .stage { display: grid; place-items: center; min-height: 0; }
-.pair { display: grid; grid-template-rows: 1fr 1fr; gap: 12px; min-height: 0; }
-.pair figure { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 8px; min-height: 0; }
+.modal-scene { background: var(--scene-bg); border-right: 1px solid var(--line); padding: 12px 14px; min-height: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
+.modal-scene .stage { min-height: 0; }
+.pair { display: grid; grid-template-rows: 1fr 1fr; gap: 8px; min-height: 0; }
+.pair figure { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px 4px; min-height: 0; }
 .pair figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .pair figcaption b { font-size: 11.5px; text-transform: uppercase; letter-spacing: .09em; font-weight: 700; }
 .pair figcaption span { font-size: 14px; color: var(--ink); }
 .pair figcaption.h b { color: var(--venous); }
 .pair figcaption.d b { color: var(--accent); }
 .pair.cols { grid-template-rows: minmax(0, 1fr); grid-template-columns: 1fr 1fr; }
-.pair .stage { position: relative; min-height: 90px; }
-.pair .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; }
-.modal-scene .stage svg { width: 100%; max-height: 100%; height: auto; }
+.pair .stage { min-height: 90px; }
+.stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; width: 100%; height: 100%; }
+.stage .pic { position: relative; min-height: 0; }
+.stage .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; }
+.pair .piccap { display: none; }
+.inset .atl { font-size: 13.5px; }
+.piccap { margin: 2px 4px 0; font-size: 13.5px; font-style: italic; color: var(--muted); line-height: 1.35; }
+.scene .pic svg, .partpage .pic svg { width: 100%; height: auto; display: block; }
 .modal-body { overflow-y: auto; min-height: 0; padding: 22px 24px; display: grid; gap: 14px; align-content: start; }
 .modal-body h2 { font-size: 1.9rem; }
 .modal-body > p { font-size: 15.5px; max-width: 60ch; }
@@ -501,7 +506,7 @@ const HTN_NODES = [
     summary: 'Under years of high pressure, arteriole muscle cells grow and pack more tightly, thickening the wall.',
     healthy: 'Thin wall, wide opening.', disease: 'Thick wall, narrow opening.',
     inapp: 'Growth model driven by wall stress.' },
-  { id: 'myo', level: 'cell', t: 4 * YEAR, dy: 12, label: 'Cardiomyocytes enlarge', scene: 'heartcell',
+  { id: 'myo', cols: true, level: 'cell', t: 4 * YEAR, dy: 12, label: 'Cardiomyocytes enlarge', scene: 'heartcell',
     summary: 'Cardiomyocytes cannot divide. To handle a higher load they add contractile fibres side by side and get thicker.',
     healthy: 'Cells ~140 µm long, ~19 µm wide.', disease: 'Cells wider, wall thicker.',
     inapp: 'Cell size from a growth model; force from the cardiomyocyte model.' },
@@ -522,7 +527,7 @@ const HTN_NODES = [
     summary: 'The thickened wall narrows the opening for good, even when the muscle relaxes. This locks the high resistance in.',
     healthy: 'Wall-to-opening ratio below 0.11.', disease: 'Ratio above 0.11.',
     inapp: 'Wall thickness from a growth model.' },
-  { id: 'fibrosis', level: 'tissue', t: 12 * YEAR, dy: 12, label: 'Myocardial fibrosis', scene: 'heartcell',
+  { id: 'fibrosis', cols: true, level: 'tissue', t: 12 * YEAR, dy: 12, label: 'Myocardial fibrosis', scene: 'heartcell',
     summary: 'Collagen builds up between cardiomyocytes, stiffening the wall so it fills less easily.',
     healthy: 'Little collagen between cells.', disease: 'Fibrosis more than doubles.',
     inapp: 'Collagen fraction from patient studies, later from a model.' },
@@ -563,7 +568,7 @@ const HTN_NODES = [
     summary: 'The kidneys do not store salt: they decide how much leaves in the urine. When they let out less than you eat, the extra salt stays in the fluid outside cells, in the blood plasma and the fluid between cells, and water follows it. Over time [[setpoint|a higher pressure is needed to push the extra salt out]].',
     healthy: 'Salt out in urine matches salt eaten.', disease: 'Less salt out: salt and water build up outside cells.',
     inapp: 'Kidney model: pressure–natriuresis curve.' },
-  { id: 'lvh', level: 'organ', t: 6 * YEAR, dy: 0, label: 'Left ventricle thickens', scene: 'heart',
+  { id: 'lvh', cols: true, level: 'organ', t: 6 * YEAR, dy: 0, label: 'Left ventricle thickens', scene: 'heart',
     summary: 'The heart wall thickens to cope with the load. At first this helps; later the thick, stiff wall fills poorly.',
     healthy: 'Wall ~0.8 cm.', disease: 'Wall up to ~1.5 cm.',
     inapp: 'Heart shape from a growth model; side-by-side with healthy.' },
@@ -834,9 +839,9 @@ const SCENES = {
     <ellipse cx="160" cy="90" rx="120" ry="62" fill="none" stroke="var(--accent)" stroke-width="3" class="dashmove"/>
     <ellipse cx="160" cy="90" rx="56" ry="26" fill="none" stroke="var(--venous)" stroke-width="3" class="dashmove"/>
     <g class="beat"><path d="M160 106 C146 98 136 90 136 82 C136 75 141 71 147 71 C153 71 157 75 160 79 C163 75 167 71 173 71 C179 71 184 75 184 82 C184 90 174 98 160 106 Z" fill="var(--accent)"/></g>
-    <text x="146" y="58" font-size="11" fill="var(--venous)">lungs</text><text x="250" y="160" font-size="11" fill="var(--accent)">body</text>
-    <text x="12" y="20" font-size="11" fill="var(--muted)">~5 L of blood per minute, two loops</text>`, 'Circulation loops'),
-  placeholder: () => svg(`<rect x="10" y="10" width="300" height="160" rx="8" fill="none" stroke="var(--line)" stroke-dasharray="6 5"/><text x="160" y="94" text-anchor="middle" font-size="12" fill="var(--muted)">View in design</text>`, 'Placeholder'),
+    <text x="146" y="58" font-size="13.5" fill="var(--venous)">lungs</text><text x="250" y="160" font-size="13.5" fill="var(--accent)">body</text>
+    <text x="12" y="20" font-size="13.5" fill="var(--muted)">~5 L of blood per minute, two loops</text>`, 'Circulation loops'),
+  placeholder: () => svg(`<rect x="10" y="10" width="300" height="160" rx="8" fill="none" stroke="var(--line)" stroke-dasharray="6 5"/><text x="160" y="94" text-anchor="middle" font-size="14.5" fill="var(--muted)">View in design</text>`, 'Placeholder'),
   // Rich scenes share one 480 × 300 frame. Illustration colours are literal, like ART.
   arteriole: d => {
     const id = uid('ar'), r = d ? 30 : 44, m = d ? 30 : 16, it = 4, a = 14, cy = 150, x0 = 20, x1 = 300;
@@ -943,9 +948,9 @@ const SCENES = {
       <g transform="translate(248 250)"><ellipse cx="-16" cy="0" rx="20" ry="13" fill="#8a6fbf"/><ellipse cx="12" cy="4" rx="13" ry="10" fill="#a58ad6"/><ellipse cx="26" cy="-6" rx="7" ry="6" fill="#c3b0e6"/></g>
       ${pep(247, 140, 'dock')}${d ? pep(247, 140, 'dock', 1.6) : ''}${free}${ca}
       <text x="12" y="24" class="atl">outside the cell</text><text x="12" y="292" class="atl">inside the cell</text>
-      <text x="${d ? 300 : 300}" y="40" class="atl">angiotensin II (8 amino acids)</text>
+      <text x="250" y="40" class="atl">angiotensin II (8 amino acids)</text>
       <text x="320" y="196" class="atl">receptor (AT1)</text><text x="12" y="200" class="atl">cell membrane</text>
-      <text x="300" y="262" class="atl">G protein → calcium (gold)</text>`, 'Angiotensin II docking on its receptor in the cell membrane', '0 0 480 300');
+      <text x="280" y="266" class="atl">G protein → calcium (gold)</text>`, 'Angiotensin II docking on its receptor in the cell membrane', '0 0 480 300');
   },
   kidney: d => {
     const id = uid('kd'), cell = `${id}c`, nu = `${id}n`, rbc = `${id}r`;
@@ -982,7 +987,7 @@ const SCENES = {
     const id = uid('wv');
     const [sys, dia] = d ? [152, 98] : [120, 80];
     return svg(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d ? '#c0392b' : '#3d5a99'}" stop-opacity=".25"/><stop offset="1" stop-color="${d ? '#c0392b' : '#3d5a99'}" stop-opacity="0"/></linearGradient></defs>
-      ${[140, 90].map(p => `<line x1="0" y1="${Y(p)}" x2="480" y2="${Y(p)}" stroke="#b7791f" stroke-dasharray="5 4"/><text x="474" y="${Y(p) - 5}" text-anchor="end" font-size="12" fill="#8a5a12" stroke="#fff" stroke-width="4" paint-order="stroke">${p} mmHg</text>`).join('')}
+      ${[140, 90].map(p => `<line x1="0" y1="${Y(p)}" x2="480" y2="${Y(p)}" stroke="#b7791f" stroke-dasharray="5 4"/><text x="474" y="${Y(p) - 5}" text-anchor="end" font-size="14.5" fill="#8a5a12" stroke="#fff" stroke-width="4" paint-order="stroke">${p} mmHg</text>`).join('')}
       <g class="scroll">${d ? `<polyline points="${line(120, 80)}" fill="none" stroke="#7b8794" stroke-width="1.5" stroke-dasharray="4 3"/>` : ''}
         <polygon points="0,270 ${line(sys, dia)} 560,270" fill="url(#${id})"/>
         <polyline points="${line(sys, dia)}" fill="none" stroke="${d ? '#c0392b' : '#3d5a99'}" stroke-width="2.6" stroke-linejoin="round"/></g>
@@ -1034,7 +1039,7 @@ const SCENES = {
       ${Array.from({ length: Math.floor(len / 14) }, (_, i) => i % 2 ? `<rect x="${7 + i * 14}" y="1" width="7" height="20" fill="#b6a8cf"/>` : '').join('')}
       <path d="M${cen} 0 v22" stroke="#fff" stroke-width="4"/>
       <path d="M${gpos} -6 v34" stroke="${d ? '#c0392b' : '#2f4f93'}" stroke-width="2.5"/>
-      <text x="${gpos}" y="-10" text-anchor="middle" font-size="12" font-weight="600" fill="${d ? '#c0392b' : '#2f4f93'}">${gene}</text>
+      <text x="${gpos}" y="-10" text-anchor="middle" font-size="14.5" font-weight="600" fill="${d ? '#c0392b' : '#2f4f93'}">${gene}</text>
       <text x="0" y="44" class="atl">${name}</text></g>`;
     return svg(`<g class="dnascroll">${back}${rungs}${front}</g>
       ${d ? `<text x="214" y="34" class="atl">variants: one letter changed</text>` : ''}
@@ -1073,13 +1078,18 @@ const SCENES = {
       <g clip-path="url(#${id}ec)">${[[-30, 70, 92], [20, 96, 84], [-10, 98, 166], [30, 64, 164]].map(([c, ex, ey]) => `<path d="M44 124 Q${58 + c} ${(124 + ey) / 2} ${ex} ${ey}" fill="none" stroke="#a3201c" stroke-width="${d ? 1.2 : 2.2}"/>`).join('')}</g>`;
     return svg(`
       ${tile(0, 'brain', brain, `<circle cx="70" cy="128" r="7" fill="#7a1418" opacity=".85"/><circle cx="48" cy="112" r="3" fill="#fff" opacity=".8"/><circle cx="84" cy="104" r="3" fill="#fff" opacity=".8"/>`)}
-      ${tile(120, 'heart', heart, `<path d="M70 150 q10 -10 12 -26" stroke="#fff" stroke-width="2" fill="none"/><text x="58" y="222" text-anchor="middle" font-size="10" fill="#c0392b">thick wall</text>`)}
-      ${tile(240, 'kidneys', kidney, `${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${36 + (i * 11) % 34}" cy="${96 + i * 10}" r="2.4" fill="#4a1714"/>`).join('')}<text x="58" y="222" text-anchor="middle" font-size="10" fill="#c0392b">shrunken, scarred</text>`)}
-      ${tile(360, 'eyes (retina)', eye, `<path d="M74 140 l8 -3 l-3 7z M36 150 l7 2 l-6 4z" fill="#7a1418"/><text x="58" y="222" text-anchor="middle" font-size="10" fill="#c0392b">narrow vessels, bleeds</text>`)}
+      ${tile(120, 'heart', heart, `<path d="M70 150 q10 -10 12 -26" stroke="#fff" stroke-width="2" fill="none"/><text x="58" y="222" text-anchor="middle" font-size="12.5" fill="#c0392b">thick wall</text>`)}
+      ${tile(240, 'kidneys', kidney, `${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${36 + (i * 11) % 34}" cy="${96 + i * 10}" r="2.4" fill="#4a1714"/>`).join('')}<text x="58" y="222" text-anchor="middle" font-size="12.5" fill="#c0392b">shrunken, scarred</text>`)}
+      ${tile(360, 'eyes (retina)', eye, `<path d="M74 140 l8 -3 l-3 7z M36 150 l7 2 l-6 4z" fill="#7a1418"/><text x="58" y="222" text-anchor="middle" font-size="12.5" fill="#c0392b">narrow vessels, bleeds</text>`)}
       <text x="12" y="290" class="atl">${d ? 'after years of high pressure' : 'the organs high blood pressure damages most'}</text>`, 'Organs damaged by high blood pressure', '0 0 480 300');
   },
 };
-const scene = (key, d, id) => (NODE_SCENES[id] || SCENES[key] || SCENES.placeholder)(d);
+// A picture plus its caption: CAP() markers inside the SVG become one HTML caption below it.
+function picHTML(svgStr) {
+  const caps = []; const svg = svgStr.replace(/<!--CAP:([\s\S]*?)-->/g, (_, c) => { caps.push(c); return ''; });
+  return `<div class="pic">${svg}</div>${caps.length ? `<p class="piccap">${caps.join(' ')}</p>` : ''}`;
+}
+const scene = (key, d, id) => picHTML((NODE_SCENES[id] || SCENES[key] || SCENES.placeholder)(d));
 
 
 // ───────────────────────── anatomical artwork + zoomable body ─────────────────────────
@@ -1222,8 +1232,8 @@ const ART = {
       <path d="M232 206 C228 270 236 340 246 404" fill="none" stroke="#c92f36" stroke-width="2.4"/>
       <path d="M160 216 C150 240 158 280 182 300" fill="none" stroke="#c92f36" stroke-width="2" opacity=".8"/>
     </g>
-    <text x="74" y="36" class="atl">superior vena cava</text><text x="196" y="40" class="atl">aorta</text><text x="30" y="120" class="atl">pulmonary artery</text>
-    <text x="112" y="440" class="atl">right ventricle</text><text x="236" y="440" class="atl">left ventricle${thick ? ' (thickened)' : ''}</text>`;
+    <text x="74" y="36" class="atl">superior vena cava</text><text x="262" y="40" class="atl">aorta</text><text x="30" y="120" class="atl">pulmonary artery</text>
+    <text x="112" y="440" class="atl">right ventricle</text><text x="236" y="440" class="atl">${thick ? 'thick left ventricle' : 'left ventricle'}</text>`;
   },
   heartwall(thick = false) {
     const bg = uid('hw'), str = uid('st');
@@ -1244,7 +1254,7 @@ const ART = {
       <pattern id="${str}" width="5" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="10" fill="#e48aa5"/><rect width="1.6" height="10" fill="#c45f82"/></pattern>
     </defs>
     <rect width="400" height="480" fill="url(#${bg})"/>${fibres}
-    <text x="20" y="470" class="atl">${thick ? 'thickened fibres with scar collagen (gold) between them' : 'myocardium: striped, branching cardiomyocytes joined by intercalated discs'}</text>`;
+    <text x="20" y="470" class="atl">${thick ? 'thick fibres; scar collagen (gold)' : 'striped, branching heart muscle'}</text>`;
   },
   myocyte() {
     const cell = uid('mc'), str = uid('ms');
@@ -1259,7 +1269,7 @@ const ART = {
     ${rows}
     <ellipse cx="200" cy="245" rx="34" ry="12" fill="#6c4aa0"/>
     <rect x="70" y="150" width="260" height="170" fill="#fff6a8" class="caflash"/>
-    <text x="20" y="420" class="atl">one cardiomyocyte: myofibrils (striped) packed with mitochondria (orange)</text>`;
+    <text x="20" y="420" class="atl">myofibrils (striped), mitochondria (orange)</text>`;
   },
   sarcomere() {
     let thin = '', thick = '';
@@ -1306,7 +1316,7 @@ function bezierPts(p0, p1, p2, p3, n) {
 // NODE_SCENES[id](d) draws the picture for one event or outside factor; `d` = high blood pressure.
 // Families (vessel, chambers, ecg, fundus…) are shared helpers so related events look related but show their own change.
 const T = (x, y, s, a = 'start', extra = '') => `<text x="${x}" y="${y}" class="atl" text-anchor="${a}" ${extra}>${s}</text>`;
-const CAP = s => T(12, 292, s);
+const CAP = s => s ? `<!--CAP:${s}-->` : '';
 const V = (inner, label) => svg(inner, label, '0 0 480 300');
 const RBC = id => `<radialGradient id="${id}"><stop offset="0" stop-color="#d9625a"/><stop offset=".55" stop-color="#b3262b"/><stop offset="1" stop-color="#8e1b22"/></radialGradient>`;
 const NUC = id => `<radialGradient id="${id}" cx=".4" cy=".35"><stop offset="0" stop-color="#9a7cc0"/><stop offset="1" stop-color="#5b3a78"/></radialGradient>`;
@@ -1376,11 +1386,11 @@ function vessel(d, id, hl) {
   if (squeeze) for (const t of [0, 1, 2, 3]) { const ang = t * Math.PI / 2 + Math.PI / 4, ox = X + (R + 16) * Math.cos(ang), oy = cy + (R + 16) * Math.sin(ang), ix = X + (R + 2) * Math.cos(ang), iy = cy + (R + 2) * Math.sin(ang); ring += arrow(ox.toFixed(1), oy.toFixed(1), ix.toFixed(1), iy.toFixed(1), '#a64d55', 1.6); }
   const by = cy + r + it + m + a;
   const topLabel = {
-    no: `<circle cx="228" cy="30" r="3.4" fill="#3f9d6b"/>${T(236, 34, d ? 'lining makes little nitric oxide' : 'the lining (green) makes nitric oxide, which relaxes the muscle')}`,
-    ros: `${STAR(228, 30, .9)}${T(238, 34, d ? 'free radicals (orange) destroy nitric oxide (green)' : 'a few free radicals; plenty of nitric oxide (green)')}`,
+    no: `<circle cx="228" cy="30" r="3.4" fill="#3f9d6b"/>${T(236, 34, d ? 'little nitric oxide (green)' : 'lining makes nitric oxide (green): relaxes muscle')}`,
+    ros: `${STAR(228, 30, .9)}${T(238, 34, d ? 'free radicals (orange) destroy nitric oxide' : 'few free radicals; plenty of nitric oxide')}`,
     et1: `<path transform="translate(228 30)" d="M0 -4.5 L4.5 3.5 L-4.5 3.5Z" fill="#7a4fb3"/>${T(238, 34, d ? 'much endothelin (purple): muscle tightens' : 'a little endothelin (purple)')}`,
     immune: `<circle cx="228" cy="30" r="6" fill="#c3cbf0" stroke="#5d6bb5"/>${T(240, 34, d ? 'immune cells gather in the wall' : 'immune cells (blue) are rare in the wall')}`,
-    plaque: T(228, 34, d ? 'fatty plaque (yellow) bulges under the lining' : 'smooth lining, no plaque'),
+    plaque: T(228, 34, d ? 'plaque (yellow) bulges under the lining' : 'smooth lining, no plaque'),
     endo: `<circle cx="228" cy="30" r="4" fill="#f2c94c" stroke="#b8901c"/>${T(238, 34, d ? 'gaps in the lining let fat particles in' : 'a tight, continuous lining')}`,
     narrow: T(228, 34, d ? 'the muscle ring squeezes: a narrower opening' : 'muscle relaxed: a wide opening'),
   }[id] ?? `<circle cx="228" cy="30" r="3" fill="#3f9d6b"/>${T(236, 34, `nitric oxide ${d ? '(scarce)' : '(relaxes muscle)'}`)}`;
@@ -1400,9 +1410,9 @@ function vessel(d, id, hl) {
     <circle cx="${X}" cy="${cy}" r="${r}" fill="url(#${lum})"/>${plaqueX}
     <ellipse cx="${X - 8}" cy="${cy - 6}" rx="10" ry="5" fill="url(#${rbc})"/><ellipse cx="${X + 9}" cy="${cy + 9}" rx="10" ry="5" fill="url(#${rbc})"/>
     ${(thick || squeeze) ? `<circle cx="${X}" cy="${cy}" r="44" fill="none" stroke="#5d4650" stroke-width="1.2" stroke-dasharray="4 3"/>${T(X, cy - 48, 'healthy opening', 'middle')}` : ''}
-    <path d="M${x0 + 10} 30 H${x0 + 90}" stroke="#3d5a99" stroke-width="2" class="dashmove"/>${T(x0 + 96, 34, 'blood flow')}${topLabel}
-    ${[[50, cy + r + it / 2, 'intima', 'tunica intima'], [140, cy + r + it + m / 2, 'media', 'tunica media'], [236, by - a / 2, 'adventitia', 'tunica adventitia']].map(([x, y, part, t]) => `<path d="M${x} ${y} V${by + 26}" stroke="#5d4650" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="2" fill="#5d4650"/><g data-part="${part}" tabindex="0" role="link"><text x="${x}" y="${by + 40}" text-anchor="middle" font-size="12" fill="#2b5e9c" text-decoration="underline" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text></g>`).join('')}
-    ${T(X, by + 40, 'cross-section', 'middle')}
+    <path d="M${x0 + 10} 30 H${x0 + 90}" stroke="#3d5a99" stroke-width="2" class="dashmove"/>${T(x0 + 96, 34, 'blood flow')}<g transform="translate(${20 - 228} 22)">${topLabel}</g>
+    ${[[60, cy + r + it / 2, 'intima', 'tunica intima', 0], [150, cy + r + it + m / 2, 'media', 'tunica media', 1], [240, by - a / 2, 'adventitia', 'tunica adventitia', 0]].map(([x, y, part, t, row]) => `<path d="M${x} ${y} V${by + 24 + row * 20}" stroke="#5d4650" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="2" fill="#5d4650"/><g data-part="${part}" tabindex="0" role="link"><text x="${x}" y="${by + 38 + row * 20}" text-anchor="middle" font-size="14.5" fill="#2b5e9c" text-decoration="underline" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text></g>`).join('')}
+    ${T(X, by + 38, 'cross-section', 'middle')}
     ${hl ? (() => { const [k0, k1] = { intima: [r, r + it], media: [r + it, r + it + m], adventitia: [r + it + m, R] }[hl];
       return [-1, 1].map(s => `<rect x="${x0}" y="${s < 0 ? cy - k1 : cy + k0}" width="${x1 - x0}" height="${k1 - k0}" fill="none" stroke="#f0b429" stroke-width="3"/>`).join('') +
         `<circle cx="${X}" cy="${cy}" r="${(k0 + k1) / 2}" fill="none" stroke="#f0b429" stroke-width="${Math.max(3, k1 - k0)}" opacity=".55"/>`; })() : ''}`, 'Small artery');
@@ -1538,8 +1548,8 @@ const NODE_SCENES = {
       <path d="M260 20 C240 50 224 70 214 100" stroke="#c4626a" stroke-width="12" fill="none" stroke-linecap="round"/>
       ${loops}${prot}
       <path d="M300 210 C340 240 380 250 470 250" stroke="#f6efcf" stroke-width="26" fill="none"/>
-      ${T(96, 16, 'afferent arteriole')}${T(268, 16, 'efferent arteriole')}${T(330, 120, 'glomerular capillaries')}${T(380, 240, 'to the proximal tubule', 'middle')}
-      ${d ? `${T(330, 150, 'grey: scarred loops')}${T(330, 172, 'blue: protein leaking')}` : T(330, 150, 'blood cells and protein stay in')}
+      ${T(60, 16, 'afferent arteriole')}${T(256, 16, 'efferent arteriole')}${T(316, 120, 'capillary loops')}${T(380, 240, 'to the proximal tubule', 'middle')}
+      ${d ? `${T(316, 150, 'grey: scarred loops')}${T(316, 172, 'blue: protein leaking')}` : `${T(316, 150, 'blood cells and')}${T(316, 168, 'protein stay in')}`}
       ${CAP(d ? 'higher pressure in the filters scars them; protein leaks into the urine' : 'one of about a million filters in each kidney')}`, 'Kidney filter (glomerulus)');
   },
 
@@ -1586,8 +1596,8 @@ const NODE_SCENES = {
       <path d="M200 120 C214 80 236 60 236 20" stroke="#c5333b" stroke-width="${d ? 16 : 18}" fill="none" stroke-linecap="round"/>${T(212, 16, 'aorta')}
       ${arrow(176, 170, 206, 108, '#fff', 2.4)}
       <line x1="${X(30)}" y1="${Y(0)}" x2="${X(160)}" y2="${Y(0)}" stroke="#5d4650"/><line x1="${X(30)}" y1="${Y(0)}" x2="${X(30)}" y2="${Y(200)}" stroke="#5d4650"/>
-      ${[50, 100, 150, 200].map(p => `<text x="${X(30) - 5}" y="${Y(p) + 4}" text-anchor="end" font-size="10" fill="#5d4650">${p}</text>`).join('')}
-      ${[50, 100, 150].map(v => `<text x="${X(v)}" y="${Y(0) + 14}" text-anchor="middle" font-size="10" fill="#5d4650">${v}</text>`).join('')}
+      ${[50, 100, 150, 200].map(p => `<text x="${X(30) - 5}" y="${Y(p) + 4}" text-anchor="end" font-size="12.5" fill="#5d4650">${p}</text>`).join('')}
+      ${[50, 100, 150].map(v => `<text x="${X(v)}" y="${Y(0) + 14}" text-anchor="middle" font-size="12.5" fill="#5d4650">${v}</text>`).join('')}
       ${d ? `<path d="${h}" fill="none" stroke="#7b8794" stroke-dasharray="4 3" stroke-width="1.5"/>` : ''}
       <path d="${path}" fill="${col}" fill-opacity=".12" stroke="${col}" stroke-width="2.4"/>
       <circle r="5" fill="${col}" class="ap" style="offset-path: path('${path}'); animation-duration: 1s"/>
@@ -1607,7 +1617,7 @@ const NODE_SCENES = {
   hf: d => V(`${chambers({ la: 48, wall: 22, cavity: .55 })}
       <path d="M300 40 C270 60 268 130 300 160 C326 182 350 170 352 130 L356 60 C352 36 322 28 300 40Z" fill="#f2b9bd"/>
       <path d="M440 40 C470 60 472 130 440 160 C414 182 390 170 388 130 L384 60 C388 36 418 28 440 40Z" fill="#f2b9bd"/>
-      <rect x="292" y="128" width="160" height="40" fill="#8fb8e0" opacity=".55"/>${T(300, 30, 'lungs: fluid backs up (blue)')}
+      <rect x="292" y="128" width="160" height="40" fill="#8fb8e0" opacity=".55"/>${T(300, 30, 'fluid in the lungs')}
       <path d="M330 220 c0 20 -8 40 -20 50 h44 c-6 -14 -8 -30 -6 -50z" fill="#f2d2c1" stroke="#c99a86"/><ellipse cx="333" cy="262" rx="26" ry="10" fill="#8fb8e0" opacity=".6"/>${T(370, 250, 'swollen ankles')}
       ${CAP('the thick, stiff heart cannot fill and pump enough: breathlessness and swelling')}`, 'Heart failure'),
 
@@ -1631,7 +1641,7 @@ const NODE_SCENES = {
       <g class="beat" style="animation-duration:${d ? .63 : .86}s; transform-origin: 80px 140px"><image href="${IMG.heart}" x="-20" y="20" width="200" height="240"/></g>
       <rect x="160" y="90" width="210" height="40" rx="20" fill="#fbe1dc"/><g clip-path="url(#${u}c)">${cells}</g>${T(170, 84, 'blood leaving the heart')}
       <circle cx="420" cy="150" r="44" fill="#fff" stroke="#5d4650"/>
-      ${[0, 2, 4, 6, 8].map(v => { const a = v / 8 * Math.PI; return `<text x="${(420 - 34 * Math.cos(a)).toFixed(1)}" y="${(156 - 34 * Math.sin(a)).toFixed(1)}" font-size="10" text-anchor="middle" fill="#5d4650">${v}</text>`; }).join('')}
+      ${[0, 2, 4, 6, 8].map(v => { const a = v / 8 * Math.PI; return `<text x="${(420 - 34 * Math.cos(a)).toFixed(1)}" y="${(156 - 34 * Math.sin(a)).toFixed(1)}" font-size="12.5" text-anchor="middle" fill="#5d4650">${v}</text>`; }).join('')}
       <path d="M420 150 L${(420 - 30 * Math.cos(ang)).toFixed(1)} ${(150 - 30 * Math.sin(ang)).toFixed(1)}" stroke="${d ? '#c0392b' : '#3d5a99'}" stroke-width="3"/>
       ${T(420, 214, 'litres a minute', 'middle')}
       ${CAP(d ? 'faster, stronger beats: ~6 litres a minute through the same arteries' : '~5 litres a minute at rest')}`, 'Heart output');
@@ -1649,7 +1659,7 @@ const NODE_SCENES = {
       <rect x="${X(4)}" y="58" width="80" height="38" rx="8" fill="#3d5a99"/>`;
     return V(`${tree}${segs.map((n, i) => T(X(i) + 40, 150, n, 'middle')).join('')}
       <rect x="${X(2) - 2}" y="18" width="84" height="120" rx="6" fill="none" stroke="${d ? '#c0392b' : '#d8cfc8'}" stroke-dasharray="4 3"/>
-      ${[0, 50, 100].map(p => `<line x1="16" y1="${Y(p)}" x2="470" y2="${Y(p)}" stroke="#e5ddd7"/><text x="470" y="${Y(p) - 3}" text-anchor="end" font-size="10" fill="#5d4650">${p} mmHg</text>`).join('')}
+      ${[0, 50, 100].map(p => `<line x1="16" y1="${Y(p)}" x2="470" y2="${Y(p)}" stroke="#e5ddd7"/><text x="470" y="${Y(p) - 3}" text-anchor="end" font-size="12.5" fill="#5d4650">${p} mmHg</text>`).join('')}
       ${d ? `<polyline points="${line(h)}" fill="none" stroke="#7b8794" stroke-dasharray="4 3" stroke-width="1.5"/>` : ''}
       <polyline points="${line(d ? s : h)}" fill="none" stroke="${d ? '#c0392b' : '#3d5a99'}" stroke-width="3"/>
       ${CAP(d ? 'narrowed small arteries: pressure upstream rises to push the same flow through' : 'most pressure is lost crossing the small arteries')}`, 'Pressure falling along the circulation');
@@ -1677,7 +1687,7 @@ const NODE_SCENES = {
       <path d="M96 146 C60 140 40 110 40 60" stroke="#c9ad74" stroke-width="4" fill="none"/>${T(20, 40, 'carotid sinus nerve to the brainstem')}
       ${goLinkP('baro', 150, 160, 'baroreceptors (carotid sinus)')}${T(150, 260, 'carotid arteries')}
       <path d="M316 190 A64 64 0 0 1 444 190" fill="none" stroke="#d8cfc8" stroke-width="12"/>
-      ${[60, 90, 120, 150, 180].map(p => `<text x="${(380 + 84 * Math.cos(ang(p))).toFixed(1)}" y="${(194 - 84 * Math.sin(ang(p))).toFixed(1)}" font-size="11" text-anchor="middle" fill="#5d4650">${p}</text>`).join('')}
+      ${[60, 90, 120, 150, 180].map(p => `<text x="${(380 + 84 * Math.cos(ang(p))).toFixed(1)}" y="${(194 - 84 * Math.sin(ang(p))).toFixed(1)}" font-size="13.5" text-anchor="middle" fill="#5d4650">${p}</text>`).join('')}
       <path d="M380 190 L${nx(set)} ${ny(set)}" stroke="${d ? '#c0392b' : '#3d5a99'}" stroke-width="4" stroke-linecap="round"/><circle cx="380" cy="190" r="6" fill="#5d4650"/>
       ${T(380, 226, 'pressure the body defends', 'middle')}
       ${CAP(d ? 'after weeks the sensors treat ~150 as normal and stop pushing it down' : 'the sensors defend a normal pressure')}`, 'Pressure sensors resetting');
@@ -1691,7 +1701,7 @@ const NODE_SCENES = {
       <g class="${d ? 'wallStiff' : 'wall'}" style="transform-origin: 280px 90px"><rect x="100" y="66" width="370" height="48" rx="24" fill="url(#${u})" stroke="${d ? '#7d1f18' : '#a3303a'}" stroke-width="${d ? 6 : 2}"/></g>
       ${T(110, 50, d ? 'stiff aorta: barely stretches' : 'aorta stretches with each beat, then recoils')}
       <line x1="236" y1="${Y(80)}" x2="480" y2="${Y(80)}" stroke="#d8cfc8"/><line x1="236" y1="${Y(120)}" x2="480" y2="${Y(120)}" stroke="#d8cfc8"/>
-      <text x="230" y="${Y(80) + 4}" text-anchor="end" font-size="11" fill="#5d4650">80</text><text x="230" y="${Y(120) + 4}" text-anchor="end" font-size="11" fill="#5d4650">120</text>
+      <text x="230" y="${Y(80) + 4}" text-anchor="end" font-size="13.5" fill="#5d4650">80</text><text x="230" y="${Y(120) + 4}" text-anchor="end" font-size="13.5" fill="#5d4650">120</text>
       <polyline points="${wave(d ? 165 : 120, d ? 70 : 78)}" fill="none" stroke="${d ? '#c0392b' : '#3d5a99'}" stroke-width="2.4"/>
       ${T(20, 200, d ? '165/70 mmHg' : '120/78 mmHg')}${T(20, 222, d ? 'pulse pressure ~95' : 'pulse pressure ~42')}
       ${CAP(d ? 'no cushion: the top number climbs, the bottom one falls' : 'the stretch stores each beat and releases it between beats')}`, 'Aorta as a cushion');
@@ -1750,8 +1760,8 @@ function chambers(o) {
     <ellipse cx="88" cy="190" rx="46" ry="72" fill="#8a9ad6" stroke="#3f5294"/>
     <ellipse cx="172" cy="190" rx="76" ry="90" fill="url(#${m})"/>
     <ellipse cx="172" cy="190" rx="${(76 - w) * cav}" ry="${(90 - w) * cav}" fill="#e2656a"/>
-    <text x="80" y="84" font-size="11" text-anchor="middle" fill="#fff">RA</text><text x="180" y="${88 - (o.la - 34) * .4}" font-size="11" text-anchor="middle" fill="#fff">LA</text>
-    <text x="80" y="194" font-size="11" text-anchor="middle" fill="#fff">RV</text><text x="172" y="194" font-size="11" text-anchor="middle" fill="#fff">LV</text>`;
+    <text x="80" y="84" font-size="13.5" text-anchor="middle" fill="#fff">RA</text><text x="180" y="${88 - (o.la - 34) * .4}" font-size="13.5" text-anchor="middle" fill="#fff">LA</text>
+    <text x="80" y="194" font-size="13.5" text-anchor="middle" fill="#fff">RV</text><text x="172" y="194" font-size="13.5" text-anchor="middle" fill="#fff">LV</text>`;
 }
 
 // Genes: chromosomes with marked genes. genes = [[chromosome, length, centromere, [[name, position]]]]
@@ -1760,7 +1770,7 @@ function geneScene(d, genes, caption) {
     <rect x="0" y="0" width="${len}" height="22" rx="11" fill="#e8e1f0" stroke="#8a7aa8"/>
     ${Array.from({ length: Math.floor(len / 14) }, (_, i) => i % 2 ? `<rect x="${7 + i * 14}" y="1" width="7" height="20" fill="#b6a8cf"/>` : '').join('')}
     <path d="M${cen} 0 v22" stroke="#fff" stroke-width="4"/>
-    ${marks.map(([g, p], j) => `<path d="M${p} -6 v34" stroke="${d ? '#c0392b' : '#2f4f93'}" stroke-width="2.5"/><text x="${p}" y="${-10 - j * 14}" text-anchor="middle" font-size="12" font-weight="600" fill="${d ? '#c0392b' : '#2f4f93'}">${g}</text>`).join('')}
+    ${marks.map(([g, p], j) => `<path d="M${p} -6 v34" stroke="${d ? '#c0392b' : '#2f4f93'}" stroke-width="2.5"/><text x="${p}" y="${-10 - j * 14}" text-anchor="middle" font-size="14.5" font-weight="600" fill="${d ? '#c0392b' : '#2f4f93'}">${g}</text>`).join('')}
     ${T(0, 44, `chromosome ${name}`)}</g>`;
   let x = 20, out = '';
   for (const g of genes) { out += chrom(x, g); x += g[1] + 30; }
@@ -1835,7 +1845,7 @@ function fundus(cx, cy, R, o = {}) {
 const brainImg = (x, y, w) => `<image href="${IMG.brain}" x="${x}" y="${y}" width="${w}" height="${w * 1.2}"/>`;   // render frame 400 × 480
 const heartImg = (x, y, w) => `<image href="${IMG.heart}" x="${x}" y="${y}" width="${w}" height="${w * 1.2}"/>`;
 const monitor = (x, y, txt, col) => `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="120" height="70" rx="10" fill="#1d2b36"/><rect x="8" y="8" width="104" height="40" rx="4" fill="#0f1a22"/>
-  <text x="60" y="36" text-anchor="middle" font-family="var(--font-mono)" font-size="20" fill="${col}">${txt}</text><text x="60" y="62" text-anchor="middle" font-size="9" fill="#9fb0bd">mmHg</text></g>`;
+  <text x="60" y="36" text-anchor="middle" font-family="var(--font-mono)" font-size="20" fill="${col}">${txt}</text><text x="60" y="62" text-anchor="middle" font-size="11.5" fill="#9fb0bd">mmHg</text></g>`;
 
 Object.assign(NODE_SCENES, {
   stroke: () => V(`${brainImg(0, 0, 230)}
@@ -1844,7 +1854,7 @@ Object.assign(NODE_SCENES, {
       <ellipse cx="172" cy="112" rx="18" ry="12" fill="#8f8a8a" opacity=".55"/>
       ${T(20, 20, 'haemorrhage (dark red) · blocked artery and infarct (grey)')}
       ${person(360, 150, 1.05, ['face', 'larm'])}
-      ${T(300, 254, 'face droops, arm weak,')}${T(300, 270, 'speech slurred: call for help')}
+      ${T(236, 254, 'face droops, arm weak,')}${T(236, 270, 'speech slurred: call for help')}
       ${CAP('high pressure makes brain arteries burst or block')}`, 'Stroke'),
 
   svd: d => {
@@ -1874,7 +1884,7 @@ Object.assign(NODE_SCENES, {
       <path d="M128 168 C150 190 170 220 160 240 C140 250 120 230 118 200Z" fill="#6e6a6a" opacity=".6"/>
       ${T(20, 20, 'thrombus blocks a coronary artery (dark) · infarct (grey)')}
       ${person(370, 150, 1.05, ['chest', 'larm'])}
-      ${T(300, 254, 'crushing chest pain, spreading')}${T(300, 270, 'to the arm or jaw; sweating')}
+      ${T(236, 254, 'crushing chest pain, spreading')}${T(236, 270, 'to the arm or jaw; sweating')}
       ${CAP('a plaque in a coronary artery ruptures and a clot forms on it')}`, 'Heart attack'),
 
   ckd: () => {
@@ -1886,7 +1896,7 @@ Object.assign(NODE_SCENES, {
       ${T(20, 26, 'shrunken, scarred kidney (dashed: healthy size)')}
       ${[['healthy', 95, '#3d5a99'], ['now', 35, '#c0392b']].map(([n, v, c], i) => `<rect x="170" y="${120 + i * 40}" width="${v * 1.1}" height="22" rx="4" fill="${c}"/>${T(176 + v * 1.1, 136 + i * 40, `${n}: ${v}`)}`).join('')}
       ${T(170, 110, 'filtering (eGFR, ml/min)')}
-      ${person(420, 140, .9, ['ankles'])}${T(300, 250, 'tired, swollen ankles;')}${T(300, 266, 'often no symptoms until late')}
+      ${person(420, 140, .9, ['ankles'])}${T(236, 250, 'tired, swollen ankles;')}${T(236, 266, 'often no symptoms until late')}
       ${CAP('the filters are lost year by year; damaged kidneys keep more salt')}`, 'Chronic kidney disease');
   },
 
@@ -1902,7 +1912,7 @@ Object.assign(NODE_SCENES, {
     return V(`${fundus(150, 145, 118, { narrow: true, nick: true, bleeds: true, spots: true, exudates: true })}
       <defs><filter id="${u}"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
       <g transform="translate(330 70)"><rect width="130" height="130" rx="10" fill="#fff" stroke="#d8cfc8"/>
-        <g filter="url(#${u})"><text x="65" y="48" text-anchor="middle" font-size="30" font-weight="700" fill="#1d2b36">E</text><text x="65" y="80" text-anchor="middle" font-size="18" font-weight="700" fill="#1d2b36">F P</text><text x="65" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#1d2b36">T O Z</text></g>
+        <g filter="url(#${u})"><text x="65" y="48" text-anchor="middle" font-size="30" font-weight="700" fill="#1d2b36">E</text><text x="65" y="80" text-anchor="middle" font-size="18" font-weight="700" fill="#1d2b36">F P</text><text x="65" y="104" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d2b36">T O Z</text></g>
         ${T(65, 148, 'vision blurs', 'middle')}</g>
       ${T(20, 20, 'haemorrhages (dark), cotton-wool spots, hard exudates (yellow)')}
       ${CAP('damaged retinal vessels bleed and leak; severe cases threaten sight')}`, 'Retinopathy');
@@ -1919,13 +1929,13 @@ Object.assign(NODE_SCENES, {
 
   crisis: () => V(`${person(110, 150, 1.15, ['head', 'eyes', 'chest'])}
       ${monitor(300, 50, '192/124', '#ff6b6b')}
-      ${T(300, 160, 'severe headache, confusion,')}${T(300, 176, 'chest pain, blurred vision')}${T(300, 206, 'brain, eyes, heart and kidneys')}${T(300, 222, 'are damaged within hours')}
+      ${T(236, 160, 'severe headache, confusion,')}${T(236, 176, 'chest pain, blurred vision')}${T(236, 206, 'brain, eyes, heart and kidneys')}${T(236, 222, 'are damaged within hours')}
       ${CAP('very high pressure with fresh organ damage: needs urgent care')}`, 'Hypertensive emergency'),
 
   silent: () => V(`<image href="${IMG.body}" x="0" y="0" width="230" height="276" opacity=".9"/>
       ${[[100, 14], [105, 61], [107, 93]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#c0392b" stroke-dasharray="3 2" opacity=".7"/>`).join('')}
       ${monitor(300, 50, '152/96', '#ffb86b')}
-      ${T(300, 160, 'feels completely normal')}${T(300, 192, 'meanwhile the brain, heart')}${T(300, 208, 'and kidneys (circled) take')}${T(300, 224, 'damage year after year')}
+      ${T(236, 160, 'feels completely normal')}${T(236, 192, 'meanwhile the brain, heart')}${T(236, 208, 'and kidneys (circled) take')}${T(236, 224, 'damage year after year')}
       ${CAP('found only by measuring: which is why everyone should have their pressure checked')}`, 'No symptoms'),
 
   aneurysm: () => V(`<path d="M150 40 C150 10 230 6 240 40 L244 90" fill="none" stroke="#c5333b" stroke-width="34" stroke-linecap="round"/>
@@ -1933,8 +1943,8 @@ Object.assign(NODE_SCENES, {
       <path d="M244 140 C210 160 214 220 244 240 C274 220 278 160 244 140Z" fill="#c5333b"/>
       <path d="M244 240 L244 262 M244 262 L220 284 M244 262 L268 284" stroke="#c5333b" stroke-width="18" stroke-linecap="round"/>
       <path d="M236 70 L248 130" stroke="#f8ddd7" stroke-width="3"/>
-      ${T(20, 60, 'tear in the inner')}${T(20, 76, 'layer (dissection)')}${T(20, 190, 'bulge (aneurysm)')}
-      ${person(400, 150, .95, ['back', 'chest'])}${T(330, 258, 'sudden tearing pain in')}${T(330, 274, 'the chest or back')}
+      ${T(20, 60, 'tear in the inner')}${T(20, 78, 'layer (dissection)')}${T(20, 190, 'bulge (aneurysm)')}
+      ${person(420, 140, .95, ['back', 'chest'])}${T(286, 252, 'sudden tearing pain')}${T(286, 270, 'in the chest or back')}
       ${CAP('a weakened, high-pressure aorta can bulge or tear')}`, 'Aortic aneurysm and dissection'),
 });
 
@@ -2004,9 +2014,9 @@ function fatTissue(u, x0, y0, w, h, spacing, inflamed, seed) {
   return { svg: out + `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" filter="url(#${u}g)" opacity=".16"/></g><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8" fill="none" stroke="#c9a3b5"/>`, crowns: centres, capAt };
 }
 // a label that opens a body page
-const goLinkP = (part, x, y, text, anchor = 'start') => `<g data-part="${part}" tabindex="0" role="link"><text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12" fill="#2b5e9c" text-decoration="underline" stroke="#fff" stroke-width="3" paint-order="stroke">${text}</text></g>`;
+const goLinkP = (part, x, y, text, anchor = 'start') => `<g data-part="${part}" tabindex="0" role="link"><text x="${x}" y="${y}" text-anchor="${anchor}" font-size="14.5" fill="#2b5e9c" text-decoration="underline" stroke="#fff" stroke-width="3" paint-order="stroke">${text}</text></g>`;
 // a label that opens another event
-const goLink = (id, x, y, text, anchor = 'start') => PLAIN ? '' : `<g data-go="${id}" tabindex="0" role="link"><text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12.5" fill="#2b5e9c" text-decoration="underline">${text} →</text></g>`;
+const goLink = (id, x, y, text, anchor = 'start') => PLAIN ? '' : `<g data-go="${id}" tabindex="0" role="link"><text x="${x}" y="${y}" text-anchor="${anchor}" font-size="15" fill="#2b5e9c" text-decoration="underline">${text} →</text></g>`;
 
 Object.assign(NODE_SCENES, {
   // Where the extra fat sits; each consequence is its own event.
@@ -2016,12 +2026,12 @@ Object.assign(NODE_SCENES, {
       <image href="${IMG.body}" x="0" y="0" width="250" height="300"/>
       <ellipse cx="${205 * k}" cy="${186 * k}" rx="36" ry="27" fill="url(#${u}b)" stroke="#d9a520" stroke-width="1.6"/>
       <path d="M${205 * k + 36} ${186 * k} L262 116" stroke="#b7791f" stroke-width="1.2"/>
-      ${T(268, 104, 'visceral fat, around the organs', 'start', 'font-style="normal" font-weight="600" fill="#8a5a12"')}
-      ${T(268, 120, 'most linked to high blood pressure')}
-      ${goLink('fatstore', 268, 160, 'adipocytes take up more fat')}
-      ${goLink('fatgrow', 268, 184, 'adipocytes enlarge')}
-      ${goLink('fatinflame', 268, 208, 'adipose tissue becomes inflamed')}
-      ${goLink('compress', 268, 232, 'perirenal fat compresses the kidneys')}
+      ${T(256, 104, 'visceral fat', 'start', 'font-style="normal" font-weight="600" fill="#8a5a12"')}
+      ${T(256, 122, 'most linked to high BP')}
+      ${goLink('fatstore', 256, 160, 'adipocytes take up fat')}
+      ${goLink('fatgrow', 256, 186, 'adipocytes enlarge')}
+      ${goLink('fatinflame', 256, 212, 'tissue inflamed')}
+      ${goLink('compress', 256, 238, 'kidneys compressed')}
       ${CAP('extra fat is stored under the skin and deep in the belly')}`, 'Where extra body fat is stored');
   },
 
@@ -2049,8 +2059,8 @@ Object.assign(NODE_SCENES, {
       ${fatCell(u, 220, 150, r)}${d ? `<circle cx="220" cy="150" r="60" fill="none" stroke="#3d5a99" stroke-dasharray="4 3"/>${T(220, 150 - 64, 'healthy size', 'middle')}` : ''}
       <path d="M${220 - r} ${150 + r + 14} H${220 + r}" stroke="#5d4650"/><path d="M${220 - r} ${150 + r + 9} v10 M${220 + r} ${150 + r + 9} v10" stroke="#5d4650"/>
       ${T(220, 150 + r + 28 > 280 ? 280 : 150 + r + 28, `~${Math.round(2 * r / px)} µm`, 'middle')}
-      ${T(352, 60, 'nucleus, squashed to the edge')}<path d="M350 64 L${(220 + r * .72 + 8).toFixed(0)} ${(150 - r * .5).toFixed(0)}" stroke="#5d4650" stroke-width=".8"/>
-      ${T(352, 160, 'one lipid droplet fills the cell')}
+      ${T(352, 60, 'nucleus')}<path d="M350 64 L${(220 + r * .72 + 8).toFixed(0)} ${(150 - r * .5).toFixed(0)}" stroke="#5d4650" stroke-width=".8"/>
+      ${T(352, 160, 'lipid droplet')}
       ${CAP(d ? 'the same cell, several times the volume; the number of cells barely changes' : 'an adipocyte is almost all one lipid droplet')}`, 'A fat cell, to scale');
   },
 
@@ -2060,7 +2070,7 @@ Object.assign(NODE_SCENES, {
     const [cx, cy] = t.crowns[0] || [0, 0], [kx, ky] = t.capAt || [0, 0];
     return V(`<defs>${FAT_DEFS(u)}</defs>${t.svg}
       ${d ? `<path d="M${cx} ${cy} L${cx + 20} 18" stroke="#4a2370" stroke-width="1.2"/>${goLinkP('macrophage', Math.min(cx + 24, 470), 20, 'macrophages ring a dying adipocyte', cx > 260 ? 'end' : 'start')}` : ''}
-      <path d="M${kx} ${ky} L${Math.min(kx + 30, 440)} 18" stroke="#b3262b" stroke-width="1.2"/>${T(Math.min(kx + 34, 330), 20, 'capillary')}
+      <path d="M${kx} ${ky} L${Math.min(kx + 30, 440)} 280" stroke="#b3262b" stroke-width="1.2"/>${T(Math.min(kx + 34, 380), 294, 'capillary')}
       ${CAP(d ? 'big cells outgrow their blood supply: fewer capillaries, oxygen runs short, cells die' : 'stained slice of adipose tissue: small adipocytes, capillaries between them')}`, 'Fat tissue under the microscope');
   },
 
@@ -2127,8 +2137,8 @@ Object.assign(NODE_SCENES, {
     const p = { fat: at(q.fat), sinus: at(q.sinus), capsule: at(q.capsule), c: at(q.centre) };
     const gx = 302, gy = 64, ang = Math.PI * (1 - (d ? .78 : .22));
     const B = (x, y, t, a = 'start', x2 = '') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="15" fill="#3b2a32" ${x2}>${t}</text>`;
-    const mark = ([x, y], n) => `<circle cx="${x}" cy="${y}" r="10" fill="#1d2b36" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${n}</text>`;
-    const key = (y, n, a, part) => `<circle cx="16" cy="${y - 5}" r="10" fill="#1d2b36"/><text x="16" y="${y - 0.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${n}</text><g data-part="${part}" tabindex="0" role="link">${B(34, y, a, 'start', 'fill="#2b5e9c" text-decoration="underline"')}</g>`;
+    const mark = ([x, y], n) => `<circle cx="${x}" cy="${y}" r="10" fill="#1d2b36" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fff">${n}</text>`;
+    const key = (y, n, a, part) => `<circle cx="16" cy="${y - 5}" r="10" fill="#1d2b36"/><text x="16" y="${y - 0.5}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fff">${n}</text><g data-part="${part}" tabindex="0" role="link">${B(34, y, a, 'start', 'fill="#2b5e9c" text-decoration="underline"')}</g>`;
     return svg(`<image href="${d ? K.img.kidD : K.img.kidH}" x="${X0}" y="0" width="${W}" height="${H}"/>
       ${d ? [[X0 + 2, p.c[1], X0 + 30, p.c[1]], [p.c[0], 2, p.c[0], 28], [p.c[0], H - 2, p.c[0], H - 28], [X0 + W - 2, p.c[1] + 24, X0 + W - 30, p.c[1] + 24]].map(([a, b, c, e]) => arrow(a, b, c, e, '#c0392b', 3)).join('') : ''}
       ${mark([p.fat[0] + (d ? 8 : 4), p.fat[1]], 1)}${mark(p.sinus, 2)}${mark(p.capsule, 3)}
@@ -2175,7 +2185,7 @@ Object.assign(NODE_SCENES, {
       <path d="M20 214 H240 C270 214 280 200 284 180" stroke="#f0c4b4" stroke-width="40" fill="none"/><path d="M20 214 H240 C270 214 280 200 284 180" stroke="#f6efcf" stroke-width="26" fill="none"/>
       ${Array.from({ length: 9 }, (_, k) => `<ellipse cx="${190 + k * 7}" cy="190" rx="2.6" ry="6" fill="#5b2a6e"/>`).join('')}
       ${salt}${ren}
-      ${T(20, 250, 'distal tubule')}${goLinkP('macula', 150, 172, 'macula densa')}${goLinkP('afferent', 110, 30, 'afferent arteriole')}${goLinkP('jgcells', 300, 160, 'juxtaglomerular cells', 'end')}${goLinkP('glomerulus', 410, 262, 'glomerulus', 'middle')}
+      ${T(20, 250, 'distal tubule')}${goLinkP('macula', 150, 172, 'macula densa')}${goLinkP('afferent', 110, 30, 'afferent arteriole')}${goLinkP('jgcells', 186, 62, 'juxtaglomerular cells', 'end')}${goLinkP('glomerulus', 410, 262, 'glomerulus', 'middle')}
       ${d ? goLink('renin', 470, 24, 'renin released', 'end') : ''}
       ${CAP(d ? 'little salt arrives: juxtaglomerular cells release renin (green)' : 'plenty of salt arrives: no alarm')}`, 'The kidney\'s salt sensor');
   },
@@ -2231,7 +2241,7 @@ Object.assign(NODE_SCENES, {
       <rect x="100" y="140" width="280" height="20" rx="10" fill="#a64d55"/>${heads}
       <g transform="translate(80 50)"><ellipse cx="-16" cy="0" rx="15" ry="11" fill="url(#${u}c)"/><ellipse cx="16" cy="0" rx="15" ry="11" fill="url(#${u}c)"/>${[-22, -9, 9, 22].map(dx => `<circle cx="${dx}" cy="-12" r="3.8" fill="#f0b429" stroke="#9a6a10"/>`).join('')}</g>
       ${arrow(112, 50, 160, 50)}<ellipse cx="200" cy="50" rx="36" ry="18" fill="#7d9be0" stroke="#2f4f93"/>${arrow(238, 52, 262, 82, '#2f4f93')}
-      ${T(40, 22, 'calmodulin + calcium')}${T(200, 22, 'enzyme (MLCK)', 'middle')}${T(270, 82, 'adds phosphate (P) to myosin heads')}
+      ${T(20, 22, 'calmodulin + calcium')}${T(200, 88, 'enzyme (MLCK)', 'middle')}${T(270, 82, 'adds phosphate (P) to myosin heads')}
       ${T(470, 104, 'actin', 'end')}${T(470, 214, 'actin', 'end')}${T(240, 238, 'myosin', 'middle')}
       ${goLink('smc', 470, 268, 'the cell shortens', 'end')}
       ${CAP(d ? 'most heads switched on: the filaments are pulled together hard' : 'switched-on heads (blue P) grab actin and pull')}`, 'Myosin switched on by calcium');
@@ -2274,7 +2284,7 @@ Object.assign(NODE_SCENES, {
       <path d="M90 84 C104 46 180 42 194 82" fill="none" stroke="#c98a24" stroke-width="7" opacity=".6"/>
       <rect x="280" y="110" width="190" height="60" rx="30" fill="#f3c9c4" stroke="#e7a0a0"/><g clip-path="url(#${u}c)">${h}</g>
       ${arrow(206, 84, 286, 128, '#f08c2e', 2.4)}
-      ${T(40, 24, 'adrenal gland, on top of the kidney')}${T(40, 40, 'adrenal cortex (darker) makes aldosterone')}${T(290, 100, 'aldosterone (orange) in the blood')}
+      ${T(40, 24, 'adrenal gland, on top of the kidney')}${T(40, 40, 'adrenal cortex (darker) makes aldosterone')}${T(290, 100, 'aldosterone (orange)')}
       ${goLink('na', 470, 272, 'tubule cells keep more sodium', 'end')}
       ${CAP(d ? 'angiotensin II drives much more aldosterone' : 'aldosterone is released when angiotensin II rises')}`, 'Aldosterone from the adrenal gland');
   },
@@ -2287,7 +2297,7 @@ Object.assign(NODE_SCENES, {
       <circle cx="${40 + 196 * .55}" cy="${271 * .55 + 22}" r="9" fill="#d98aa0" stroke="#a3586e"/>
       <rect x="280" y="180" width="190" height="56" rx="28" fill="#f3c9c4" stroke="#e7a0a0"/>${v}
       ${arrow(160, 186, 286, 206, '#7a4fb3', 2)}
-      ${T(170, 132, 'hypothalamus (ring): thirst')}${T(150, 220, 'posterior pituitary')}${T(290, 172, 'vasopressin (purple) in the blood')}
+      ${T(170, 132, 'hypothalamus (ring): thirst')}${T(150, 220, 'posterior pituitary')}${T(290, 172, 'vasopressin (purple)')}
       ${goLink('water', 470, 272, 'kidneys keep more water', 'end')}
       ${CAP(d ? 'angiotensin II: more thirst and more vasopressin' : 'thirst and vasopressin rise when the body is short of water')}`, 'Vasopressin from the pituitary');
   },
@@ -2310,7 +2320,7 @@ Object.assign(NODE_SCENES, {
     for (let i = 0; i < (d ? 12 : 4); i++) pep += `<g transform="translate(${190 + (i % 4) * 8} ${78 + (i % 2) * 8})"><g class="flowL" style="animation-delay:-${(i * .27).toFixed(2)}s; animation-duration:3.4s"><circle r="4.4" fill="#3f9d6b"/></g></g>`;
     return V(`${chambers({ la: d ? 46 : 32, wall: 12, stretch: d })}
       <rect x="180" y="66" width="290" height="28" rx="14" fill="#f3c9c4" opacity=".75"/><g>${pep}</g>
-      ${T(300, 56, 'natriuretic peptides (green) in the blood')}${T(300, 130, d ? 'atria stretched by extra blood' : 'atria gently filled')}
+      ${T(240, 56, 'natriuretic peptides (green)')}${T(300, 130, d ? 'atria stretched by extra blood' : 'atria gently filled')}
       ${goLink('kidney', 470, 272, 'kidneys excrete more salt', 'end')}
       ${CAP(d ? 'more stretch, more peptides, but too weak to undo the rise' : 'the heart\'s own brake on pressure')}`, 'Natriuretic peptides from the heart');
   },
@@ -2484,7 +2494,7 @@ function partBody(id, popup) {
     <p class="inapp">More diseases will appear here as their maps are added.</p>
     ${(b.deeper || []).length ? `<h3>Go deeper</h3><div class="deeper">${b.deeper.map(([t, x]) => `<details><summary>${t}</summary><p>${linkify(x)}</p></details>`).join('')}</div>` : ''}`;
 }
-function partPicture(id) { PLAIN = true; try { return BODY[id].pic(); } finally { PLAIN = false; } }
+function partPicture(id) { PLAIN = true; try { return picHTML(BODY[id].pic()); } finally { PLAIN = false; } }
 function partModalHTML() {
   const id = state.part;
   return `<div class="modal-scene"><div class="scene-bar"><span class="eyebrow">${LEVEL[BODY[id].level].name} · ${LEVEL[BODY[id].level].scale} · healthy</span></div>
@@ -2501,7 +2511,7 @@ function renderPart(id) {
 function nephronScene() {
   const u = uid('np');
   const tube = 'M150 96 C200 90 220 70 196 56 C170 42 150 70 176 84 C206 100 236 78 226 58 C252 70 262 90 262 120 L262 250 C262 268 290 268 290 250 L290 132 C290 112 250 118 200 120 C178 121 166 116 160 110';
-  const lab = (part, x, y, t, a = 'start') => `<g data-part="${part}" tabindex="0" role="link"><text x="${x}" y="${y}" text-anchor="${a}" font-size="11.5" fill="#2b5e9c" text-decoration="underline" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text></g>`;
+  const lab = (part, x, y, t, a = 'start') => `<g data-part="${part}" tabindex="0" role="link"><text x="${x}" y="${y}" text-anchor="${a}" font-size="14" fill="#2b5e9c" text-decoration="underline" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text></g>`;
   return V(`<rect x="0" y="20" width="480" height="110" fill="#f3d6cf"/><rect x="0" y="130" width="480" height="150" fill="#e9bfb6"/>
     ${Array.from({ length: 24 }, (_, i) => `<path d="M${10 + i * 20} 134 L${10 + i * 20} 278" stroke="#dca59a" stroke-width="2"/>`).join('')}
     ${lab('cortex', 470, 40, 'renal cortex', 'end')}${lab('medulla', 12, 272, 'renal medulla')}
@@ -2510,7 +2520,7 @@ function nephronScene() {
     <path d="M160 110 C150 100 170 86 196 96 C260 118 330 96 360 96 L360 270" fill="none" stroke="#f0c4b4" stroke-width="16" stroke-linecap="round"/><path d="M160 110 C150 100 170 86 196 96 C260 118 330 96 360 96 L360 270" fill="none" stroke="#f6efcf" stroke-width="8"/>
     <circle cx="160" cy="112" r="6.5" fill="#5b2a6e"/>
     ${lab('glomerulus', 20, 60, 'glomerulus')}${lab('tubule', 170, 40, 'proximal tubule')}${lab('henle', 250, 210, 'loop of Henle', 'end')}${lab('afferent', 20, 36, 'afferent arteriole')}
-    ${lab('macula', 120, 150, 'macula densa')}${T(120, 164, 'on the distal tubule')}${lab('cduct', 372, 200, 'collecting duct')}
+    ${lab('macula', 120, 150, 'macula densa')}${T(120, 170, 'on the distal tubule')}${lab('cduct', 372, 200, 'collecting duct')}
     ${CAP('one of about a million in each kidney; urine flows on down the collecting duct')}`, 'A nephron');
 }
 
@@ -2761,7 +2771,7 @@ const AD_PARTS = {
 const brain3d = (name, x, y, h) => { const v = name.includes('Med') ? 'med' : 'lat', w = h * BRAIN3D.aspect[v]; return `<image href="${BRAIN3D.img[name]}" x="${x}" y="${y}" width="${w.toFixed(1)}" height="${h}"/>`; };
 const bpt = (view, key, x, y, h) => { const [fx, fy] = BRAIN3D.pts[view][key], w = h * BRAIN3D.aspect[view]; return [+(x + fx * w).toFixed(1), +(y + fy * h).toFixed(1)]; };
 const ABETA = ['#c0392b', '#d35445'], TAU = '#6b2f8f';
-const lbl = (x, y, t, a = 'start', x2 = '') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="13" fill="#3b2a32" stroke="#fff" stroke-width="3" paint-order="stroke" ${x2}>${t}</text>`;
+const lbl = (x, y, t, a = 'start', x2 = '') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="15" fill="#3b2a32" stroke="#fff" stroke-width="3" paint-order="stroke" ${x2}>${t}</text>`;
 const lead = (x1, y1, [x2, y2]) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#5d4650" stroke-width="1"/><circle cx="${x2}" cy="${y2}" r="2.6" fill="#5d4650"/>`;
 // a cell membrane across the frame at height y
 const membrane = (y, x0 = 0, x1 = 480, gap = []) => {
@@ -2778,11 +2788,11 @@ Object.assign(NODE_SCENES, {
   // ── genes
   ad_apoe: d => {
     const row = (y, name, a, b, on) => `<g transform="translate(286 ${y})"><rect x="-8" y="-16" width="190" height="26" rx="6" fill="${on ? (d ? '#f9e0dd' : '#e2ebf8') : '#fff'}" stroke="${on ? (d ? '#c0392b' : '#3d5a99') : '#e2d6cf'}"/>
-      <text x="0" y="2" font-size="13" font-weight="700" fill="#3b2a32">${name}</text><text x="46" y="2" font-size="12.5" fill="#3b2a32">112: ${a} · 158: ${b}</text></g>`;
+      <text x="0" y="2" font-size="15" font-weight="700" fill="#3b2a32">${name}</text><text x="46" y="2" font-size="15" fill="#3b2a32">112: ${a} · 158: ${b}</text></g>`;
     return V(`${helix(d, 16, 70, 30)}
       <g transform="translate(20 168)"><rect width="190" height="22" rx="11" fill="#e8e1f0" stroke="#8a7aa8"/>${Array.from({ length: 13 }, (_, i) => i % 2 ? `<rect x="${7 + i * 14}" y="1" width="7" height="20" fill="#b6a8cf"/>` : '').join('')}<path d="M70 0 v22" stroke="#fff" stroke-width="4"/>
         <path d="M150 -6 v34" stroke="${d ? '#c0392b' : '#2f4f93'}" stroke-width="2.5"/>${lbl(150, -10, 'APOE', 'middle', `font-weight="700" fill="${d ? '#c0392b' : '#2f4f93'}"`)}${lbl(0, 44, 'chromosome 19')}</g>
-      ${lbl(286, 146, 'versions of the APOE protein (amino acids)')}
+      ${lbl(278, 146, 'APOE versions')}
       ${row(170, 'ε2', 'Cys', 'Cys', false)}${row(200, 'ε3', 'Cys', 'Arg', !d)}${row(230, 'ε4', 'Arg', 'Arg', d)}
       ${goLinkP('m_apoe', 20, 250, 'APOE protein')}
       ${CAP(d ? 'ε4 differs by one amino acid and slows amyloid-β clearance' : 'ε3, the most common version')}`, 'APOE gene versions');
@@ -2802,8 +2812,8 @@ Object.assign(NODE_SCENES, {
       ${scis(262, 140, '#3f9d6b')}${scis(262, 176, '#d99a2b')}
       ${Array.from({ length: d ? 3 : 2 }, (_, k) => abChain(320 + k * 40, 80 + k * 26, d && k ? 42 : 40, k ? '' : 'blink')).join('')}
       ${goLinkP('m_app', 140, 54, 'APP', 'end')}${lbl(18, 186, 'neuron membrane')}${lbl(18, 286, 'inside the neuron')}${lbl(18, 26, 'outside: fluid between brain cells')}
-      ${goLinkP('m_secretase', 280, 138, 'β-secretase cuts')}${goLinkP('m_secretase', 280, 184, 'γ-secretase cuts inside the membrane')}
-      ${goLinkP('m_abeta', 320, 60, d ? 'amyloid-β, more of the 42-amino-acid form' : 'amyloid-β (40 amino acids)')}
+      ${goLinkP('m_secretase', 280, 138, 'β-secretase cuts')}${goLinkP('m_secretase', 280, 184, 'γ-secretase cuts')}
+      ${goLinkP('m_abeta', 290, 60, d ? 'more 42-long amyloid-β' : 'amyloid-β (40 long)')}
       ${CAP(d ? 'more of the longer, stickier amyloid-β is released' : 'two cuts release amyloid-β; it is cleared within hours')}`, 'APP cut into amyloid-β');
   },
   ad_clear: d => {
@@ -2832,9 +2842,9 @@ Object.assign(NODE_SCENES, {
   ad_oligo: d => {
     const fib = (x, y, n) => Array.from({ length: n }, (_, k) => `<g transform="translate(${x + k * 13} ${y}) rotate(${k % 2 ? 8 : -8})">${bead(3, -6, 0, ABETA, 6)}</g>`).join('');
     const stage = (x, title, art) => `<g transform="translate(${x} 0)">${art}${lbl(0, 230, title, 'middle')}</g>`;
-    return V(`${stage(60, 'single molecules', `${abChain(-24, 110)}${abChain(-30, 150)}`)}
-      ${arrow(110, 130, 140, 130)}${stage(190, d ? 'oligomers: small clumps' : '', d ? `<g>${[0, 1, 2, 3].map(k => `<g transform="rotate(${k * 90} 0 130)">${bead(3, 6, 130, ABETA, 6)}</g>`).join('')}</g><circle cx="10" cy="130" r="30" fill="none" stroke="#c0392b" stroke-dasharray="3 3" class="blink"/>` : '')}
-      ${d ? arrow(240, 130, 270, 130) : ''}${stage(350, d ? 'fibrils: long strands' : '', d ? `<g>${fib(-80, 110, 12)}${fib(-80, 130, 12)}${fib(-80, 150, 12)}</g>` : '')}
+    return V(`${stage(60, 'single', `${abChain(-24, 110)}${abChain(-30, 150)}`)}
+      ${arrow(110, 130, 140, 130)}${stage(190, d ? 'oligomers' : '', d ? `<g>${[0, 1, 2, 3].map(k => `<g transform="rotate(${k * 90} 0 130)">${bead(3, 6, 130, ABETA, 6)}</g>`).join('')}</g><circle cx="10" cy="130" r="30" fill="none" stroke="#c0392b" stroke-dasharray="3 3" class="blink"/>` : '')}
+      ${d ? arrow(240, 130, 270, 130) : ''}${stage(350, d ? 'fibrils' : '', d ? `<g>${fib(-80, 110, 12)}${fib(-80, 130, 12)}${fib(-80, 150, 12)}</g>` : '')}
       ${!d ? lbl(260, 134, 'cleared before they clump', 'middle') : lbl(190, 80, 'thought to harm synapses most', 'middle')}
       ${goLinkP('m_abeta', 20, 30, 'amyloid-β')}
       ${CAP(d ? 'amyloid-β sticks together: oligomers, then fibrils' : 'amyloid-β stays as single molecules and is cleared')}`, 'Amyloid-β clumping');
@@ -2904,7 +2914,7 @@ Object.assign(NODE_SCENES, {
     return V(`<path d="M120 30 C120 10 360 10 360 30 L360 140 C360 152 340 156 240 156 C140 156 120 152 120 140 Z" fill="#e8b4cd" stroke="#b36692"/>${ves}
       <path d="M100 186 C160 178 320 178 380 186 L380 290 L100 290 Z" fill="#f0c9dc" stroke="#b36692"/>
       ${Array.from({ length: d ? 5 : 10 }, (_, i) => `<rect x="${152 + i * (d ? 38 : 19)}" y="178" width="10" height="16" rx="3" fill="#5a7bc4"/>`).join('')}${nt}${olig}
-      ${lbl(370, 60, 'sending neuron')}${lbl(388, 240, 'receiving neuron')}${goLinkP('synapse', 20, 170, 'synapse')}
+      ${lbl(370, 60, 'sending neuron')}${lbl(470, 276, 'receiving neuron', 'end')}${goLinkP('synapse', 20, 170, 'synapse')}
       ${d ? lbl(150, 214, 'amyloid-β oligomers (red)') : ''}
       ${CAP(d ? 'oligomers weaken signalling and stop synapses strengthening with use' : 'used often, a synapse strengthens: the basis of learning')}`, 'A synapse at work');
   },
@@ -2994,7 +3004,7 @@ Object.assign(NODE_SCENES, {
     for (let i = 0; i < 28; i++) { const t = i / 28 * 2 * Math.PI, rr = (lr + 6 + R - 22) / 2 + 3, px = cx + rr * Math.cos(t), py = cy + rr * Math.sin(t), am = d && i % 4 !== 0;
       ring += am ? `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="11" fill="#f4b183" stroke="#d9783c" opacity=".9"/>` : `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="12" ry="6" transform="rotate(${(t * 180 / Math.PI + 90).toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})" fill="#c4626a" opacity=".7"/>`; }
     return V(`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#f1dccb"/><circle cx="${cx}" cy="${cy}" r="${R - 20}" fill="#eab3b1"/>${ring}<circle cx="${cx}" cy="${cy}" r="${lr + 6}" fill="#f7e4e2"/><circle cx="${cx}" cy="${cy}" r="${lr}" fill="#fcefeb"/>
-      ${goLinkP('media', 360, 70, d ? 'tunica media: amyloid (orange) replaces muscle' : 'tunica media: smooth muscle')}${goLinkP('smallartery', 20, 30, 'a small artery on the brain\'s surface, cross-section')}
+      ${goLinkP('media', 356, 60, 'tunica media:')}${lbl(356, 80, d ? 'amyloid (orange)' : 'smooth muscle')}${d ? lbl(356, 98, 'replaces muscle') : ''}${goLinkP('smallartery', 20, 30, 'a small artery on the brain\'s surface, cross-section')}
       ${CAP(d ? 'cerebral amyloid angiopathy: a brittle wall that can bleed' : 'a muscular wall that can widen and narrow')}`, 'Amyloid in an artery wall');
   },
   ad_bbb: d => {
@@ -3008,9 +3018,9 @@ Object.assign(NODE_SCENES, {
       <circle cx="${cx}" cy="${cy}" r="118" fill="#cfe5d4" opacity=".7"/>${Array.from({ length: 9 }, (_, k) => { const t = k / 9 * 2 * Math.PI; return `<ellipse cx="${(cx + 100 * Math.cos(t)).toFixed(1)}" cy="${(cy + 100 * Math.sin(t)).toFixed(1)}" rx="20" ry="10" transform="rotate(${(t * 180 / Math.PI + 90).toFixed(0)} ${(cx + 100 * Math.cos(t)).toFixed(1)} ${(cy + 100 * Math.sin(t)).toFixed(1)})" fill="#8fb89a"/>`; }).join('')}
       ${d ? '' : `<path d="M${cx - 30} ${cy - 76} A80 80 0 0 1 ${cx + 60} ${cy - 54}" stroke="#d6a2c3" stroke-width="12" fill="none"/>`}
       <circle cx="${cx}" cy="${cy}" r="54" fill="#fbe1dc"/>${cells}<ellipse cx="${cx - 10}" cy="${cy}" rx="22" ry="11" fill="url(#${u}r)"/>${leak}
-      ${goLinkP('endothelium', 20, 40, 'endothelial cells, sealed by tight junctions (blue)')}${goLinkP('astrocyte', 360, 280, 'astrocyte endfeet (green)', 'end')}
-      ${d ? lbl(20, 270, 'gaps open; pericyte gone; blood proteins (gold) leak in') : lbl(cx + 70, cy - 70, 'pericyte (pink)')}
-      ${goLinkP('bbb', 470, 40, 'blood–brain barrier', 'end')}`, 'The blood–brain barrier');
+      ${goLinkP('endothelium', 20, 40, 'endothelial cells; tight junctions (blue)')}${goLinkP('astrocyte', 470, 292, 'astrocyte endfeet (green)', 'end')}
+      ${d ? lbl(20, 266, 'gaps open; blood proteins (gold) leak in') : lbl(cx + 70, cy - 70, 'pericyte (pink)')}
+      `, 'The blood–brain barrier');
   },
 });
 
@@ -3040,10 +3050,9 @@ Object.assign(NODE_SCENES, {
   ad_braak12: d => braakPic(d, 2, 'med', [['entorhinal', 'entorhinal', 'entorhinal cortex', 330, 250], ['hippocampus', 'hippocampus', 'hippocampus', 330, 200]], d ? 'Braak I–II: tangles in the entorhinal cortex; usually no symptoms' : 'deep in the temporal lobe: the entorhinal cortex and hippocampus'),
   ad_braak34: d => braakPic(d, 4, 'med', [['hippocampus', 'hippocampus', 'hippocampus', 330, 200], ['amygdala', 'hippocampus', 'amygdala', 380, 230], ['entorhinal', 'entorhinal', 'entorhinal cortex', 330, 262]], d ? 'Braak III–IV: hippocampus, amygdala, cingulate and nearby temporal lobe' : 'the limbic system: memory and emotion circuits'),
   ad_braak56: d => braakPic(d, 6, 'lat', [['frontal', 'neocortex', 'frontal lobe', 340, 90], ['parietal', 'neocortex', 'parietal lobe', 380, 140], ['temporal', 'neocortex', 'temporal lobe', 330, 240]], d ? 'Braak V–VI: most of the neocortex' : 'the neocortex: language, planning, attention'),
-  ad_hipshrink: d => V(`${coronal(d ? .9 : 0, 'hip')}${lbl(420, 230, 'hippocampus', 'start', 'fill="#3b2a32"')}<path d="M416 226 L312 ${190}" stroke="#f0b429" stroke-width="1.2"/>
-      ${goLinkP('hippocampus', 420, 250, 'what is it?')}${lbl(420, 120, d ? 'enlarged fluid space' : '', 'start')}
+  ad_hipshrink: d => V(`${coronal(d ? .9 : 0, 'hip')}${goLinkP('hippocampus', 240, 300, 'hippocampus (yellow outline)', 'middle')}${lbl(420, 120, d ? 'enlarged fluid space' : '', 'start')}
       ${CAP(d ? 'MRI, front-to-back slice: the hippocampi have shrunk; fluid fills the space' : 'MRI, front-to-back slice: full-sized hippocampi (yellow outline)')}`, 'Hippocampus on MRI'),
-  ad_brainshrink: d => V(`${coronal(d ? 1 : 0, 'brain')}${goLinkP('ventricles', 420, 110, 'ventricles (black)')}${goLinkP('neocortex', 420, 60, 'cortex (grey rim)')}
+  ad_brainshrink: d => V(`${coronal(d ? 1 : 0, 'brain')}${goLinkP('neocortex', 12, 30, 'cortex (grey rim)')}${goLinkP('ventricles', 12, 52, 'ventricles (black)')}
       ${CAP(d ? 'thinner cortex, wider grooves, larger ventricles' : 'MRI, front-to-back slice of a healthy brain')}`, 'Brain on MRI'),
 
   // ── system
@@ -3052,7 +3061,7 @@ Object.assign(NODE_SCENES, {
     const X = i => 40 + i * 20, Y = s => 60 + s * 30;
     const line = stages.map((s, i) => `${X(i)},${Y(s)} ${X(i) + 20},${Y(s)}`).join(' ');
     const deep = stages.map((s, i) => s === 3 ? `<rect x="${X(i)}" y="${Y(3) - 10}" width="20" height="20" fill="#3d5a99" opacity=".25"/>` : '').join('');
-    return V(`${['awake', 'light', 'deeper', 'deep (slow-wave)'].map((n, s) => `<text x="34" y="${Y(s) + 4}" text-anchor="end" font-size="10.5" fill="#5d4650">${n}</text>`).join('')}
+    return V(`${['awake', 'light', 'deeper', 'deep (slow-wave)'].map((n, s) => `<text x="34" y="${Y(s) + 4}" text-anchor="end" font-size="13" fill="#5d4650">${n}</text>`).join('')}
       <rect x="0" y="0" width="1" height="1" fill="none"/>${deep}<polyline points="${line}" fill="none" stroke="#3d5a99" stroke-width="2.4"/>
       ${lbl(240, 30, 'one night of sleep', 'middle')}
       ${brainImg(330, 150, 110)}${Array.from({ length: d ? 2 : 6 }, (_, k) => `<path d="M${350 + k * 14} ${270} q6 -8 12 0" stroke="#6aa5d8" stroke-width="3" fill="none" class="blink" style="animation-delay:-${k * .2}s"/>`).join('')}
@@ -3097,16 +3106,16 @@ Object.assign(NODE_SCENES, {
         ${['gets lost in familiar places', 'struggles with money and plans', 'finds words hard', 'needs help each day'].map((t, i) => lbl(14, 30 + i * 28, `• ${t}`)).join('')}</g>
       ${CAP('dementia: decline that affects daily life')}`, 'Dementia'),
   ad_care: () => V(`${person(130, 170, 1.1, [])}${person(230, 170, 1.1, [])}<path d="M160 150 L200 150" stroke="#e9c3b0" stroke-width="10" stroke-linecap="round"/>
-      <g transform="translate(300 70)"><rect width="160" height="120" rx="12" fill="#fff" stroke="#e2d6cf"/>${['help with eating', 'help with washing', 'help moving', 'may not recognise family'].map((t, i) => lbl(12, 28 + i * 26, `• ${t}`)).join('')}</g>
+      <g transform="translate(262 70)"><rect width="212" height="120" rx="12" fill="#fff" stroke="#e2d6cf"/>${['help with eating', 'help with washing', 'help moving', 'may not recognise family'].map((t, i) => lbl(12, 28 + i * 26, `• ${t}`)).join('')}</g>
       ${CAP('late stage: full-time care')}`, 'Full-time care'),
   ad_bleed: () => V(`${brain3d('braakLat0', 20, 4, 270)}${[[120, 90], [150, 120], [210, 80], [260, 110], [180, 150]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#2a0607"/>`).join('')}
       <path d="M250 150 c14 -10 30 -4 32 10 c2 14 -14 22 -28 16 c-12 -6 -14 -18 -4 -26z" fill="#7a1418" opacity=".9"/>
-      ${lbl(330, 110, 'microbleeds (dark dots)')}${lbl(330, 160, 'a lobar bleed')}${goLinkP('smallartery', 330, 210, 'brittle small arteries')}
+      ${lbl(316, 110, 'microbleeds (dots)')}${lbl(316, 160, 'a lobar bleed')}${goLinkP('smallartery', 316, 210, 'brittle arteries')}
       ${CAP('arteries weakened by amyloid can bleed')}`, 'Brain bleeds'),
   ad_death: () => {
-    const segs = [['no symptoms', 0, 17, '#cfd8e8'], ['MCI', 17, 21, '#f3d9a6'], ['dementia', 21, 27, '#f0b0a8'], ['full-time care', 27, 30, '#d99a9a']], X = yr => 30 + yr * 14;
+    const segs = [['no symptoms', 0, 17, '#cfd8e8'], ['MCI', 17, 21, '#f3d9a6'], ['dementia', 21, 27, '#f0b0a8'], ['care', 27, 30, '#d99a9a']], X = yr => 30 + yr * 14;
     return V(`${segs.map(([n, a, b, c]) => `<rect x="${X(a)}" y="120" width="${X(b) - X(a) - 2}" height="44" rx="6" fill="${c}"/>${lbl((X(a) + X(b)) / 2, 148, n, 'middle')}`).join('')}
-      ${[0, 10, 20, 30].map(yr => `<text x="${X(yr)}" y="186" text-anchor="middle" font-size="11" fill="#5d4650">${yr} yr</text>`).join('')}
+      ${[0, 10, 20, 30].map(yr => `<text x="${X(yr)}" y="186" text-anchor="middle" font-size="13.5" fill="#5d4650">${yr} yr</text>`).join('')}
       ${lbl(30, 100, 'a typical course (illustrative; varies widely)')}
       ${CAP('death, usually from complications such as pneumonia, on average 4–8 years after diagnosis')}`, 'Course of Alzheimer\'s');
   },
@@ -3119,10 +3128,10 @@ const network = (u, cx, cy, n, links, seed) => {
   pts.forEach(([x, y], i) => pts.forEach(([x2, y2], j) => { if (j > i && rnd() < links && Math.hypot(x - x2, y - y2) < 90) out += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#b46a95" stroke-width="1.4" opacity=".7"/>`; }));
   return out + pts.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="url(#${u}s)" stroke="#9a4f7c"/>`).join('');
 };
-const lblS = (x, y, t, a = 'start', x2 = '') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="11.5" fill="#3b2a32" stroke="#fff" stroke-width="3" paint-order="stroke" ${x2}>${t}</text>`;
+const lblS = (x, y, t, a = 'start', x2 = '') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="15" fill="#3b2a32" stroke="#fff" stroke-width="3" paint-order="stroke" ${x2}>${t}</text>`;
 const HEAD = () => B(200, 40), CHEST = () => B(205, 128), BELLY = () => B(206, 186);
 Object.assign(NODE_SCENES, {
-  ad_age: () => factorScene(...HEAD(), `${[65, 70, 75, 80, 85, 90].map((a, i) => `<rect x="${262 + i * 28}" y="${222 - 3 * 2 ** i}" width="20" height="${3 * 2 ** i}" rx="3" fill="#c0392b" opacity="${.45 + i * .1}"/><text x="${272 + i * 28}" y="238" text-anchor="middle" font-size="10" fill="#5d4650">${a}</text>`).join('')}
+  ad_age: () => factorScene(...HEAD(), `${[65, 70, 75, 80, 85, 90].map((a, i) => `<rect x="${262 + i * 28}" y="${222 - 3 * 2 ** i}" width="20" height="${3 * 2 ** i}" rx="3" fill="#c0392b" opacity="${.45 + i * .1}"/><text x="${272 + i * 28}" y="238" text-anchor="middle" font-size="12.5" fill="#5d4650">${a}</text>`).join('')}
       ${lblS(345, 90, 'risk roughly doubles', 'middle')}${lblS(345, 106, 'every 5 years after 65', 'middle')}`, 'with age, amyloid-β clearance and deep sleep both decline'),
   ad_hbp: () => { const u = uid('fh'); return factorScene(...HEAD(), `<circle cx="345" cy="140" r="62" fill="#f1dccb"/><circle cx="345" cy="140" r="54" fill="#eab3b1"/><circle cx="345" cy="140" r="26" fill="#fcefeb"/>
       ${Array.from({ length: 6 }, (_, k) => `<g transform="translate(${(345 + 70 * Math.cos(k)).toFixed(1)} ${(140 + 70 * Math.sin(k)).toFixed(1)})"><g class="release" style="animation-delay:-${k * .3}s"><circle r="4" fill="#d99a2b"/></g></g>`).join('')}
@@ -3157,7 +3166,7 @@ Object.assign(NODE_SCENES, {
   ad_ldl: () => { const u = uid('fl'); return factorScene(...CHEST(), `${capV(u, 240, 100, 210, 70)}<defs>${FAT_DEFS(u)}</defs>${[[270, 124], [310, 140], [350, 120], [392, 146], [420, 126]].map(([x, y]) => lipo(u, x, y, 8)).join('')}
       ${lblS(345, 100, 'LDL particles (yellow) in the blood', 'middle')}${lblS(345, 198, 'link to amyloid-β: uncertain', 'middle')}`, 'high LDL cholesterol damages arteries and may add to amyloid-β build-up (uncertain)'); },
   ad_obesity: () => factorScene(...BELLY(), `<rect x="233" y="28" width="224" height="224" fill="#e6c25e"/>${fatLobules(345, 140, 112, 112, 60, 33)}
-      ${lblS(345, 140, 'visceral fat', 'middle', 'font-weight="700"')}${lblS(345, 160, 'raises blood pressure and', 'middle')}${lblS(345, 176, 'the risk of diabetes', 'middle')}`, 'obesity acts largely through high blood pressure and diabetes'),
+      ${lblS(345, 140, 'visceral fat', 'middle', 'font-weight="700"')}${lblS(345, 162, 'raises blood pressure', 'middle')}${lblS(345, 180, 'and diabetes risk', 'middle')}`, 'obesity acts largely through high blood pressure and diabetes'),
   ad_inactive: () => factorScene(...HEAD(), `<rect x="233" y="28" width="224" height="224" fill="#f6e3ea"/>${Array.from({ length: 5 }, (_, k) => `<path d="M${240 + k * 44} 40 C${260 + k * 44} 120 ${230 + k * 44} 180 ${250 + k * 44} 250" stroke="#d04a50" stroke-width="3" fill="none"/>`).join('')}
       ${lblS(345, 100, 'blood vessels in the hippocampus', 'middle')}${lblS(345, 198, 'exercise keeps them healthy', 'middle')}`, 'regular exercise supports blood vessels and blood sugar; less exercise, higher risk'),
   ad_smoke: () => factorScene(...CHEST(), `<rect x="233" y="28" width="224" height="224" fill="#f2c7cc"/>${Array.from({ length: 9 }, (_, k) => `<circle cx="${265 + (k % 3) * 60}" cy="${80 + Math.floor(k / 3) * 60}" r="24" fill="#fbe3e6" stroke="#d98a92"/>`).join('')}
@@ -3204,7 +3213,7 @@ function glymphaticScene(hl) {
     ${across.map((d, k) => `<g class="ap" style="offset-path: path('${d}'); animation-duration: 4s; animation-delay:-${k}s">${bead(4, -9, 0, ABETA, 6)}</g>`).join('')}
     ${arrow(ax, 52, ax, 82, '#2f6aa0', 2.4)}${arrow(vx, 84, vx, 52, '#2f6aa0', 2.4)}
     ${lbl(ax, 282, 'artery: fluid flows in', 'middle')}${lbl(vx, 282, 'vein: fluid flows out', 'middle')}
-    ${goLinkP('astrocyte', 166, 300 - 2, 'astrocyte endfeet (green) with aquaporin-4 (blue)')}
+    ${goLinkP('astrocyte', 12, 298, 'astrocyte endfeet (green), aquaporin-4 (blue)')}
     ${goLinkP('m_abeta', 240, 136, 'amyloid-β carried away (red)', 'middle')}
     ${lbl(240, 220, 'fluid between cells', 'middle')}${lbl(ax + 40, 74, 'perivascular space (light blue)')}
     ${hl === 'pvs' ? [ax, vx].map(x => `<rect x="${x - 32}" y="${top - 2}" width="64" height="${bot - top + 4}" rx="10" fill="none" stroke="#f0b429" stroke-width="3.5"/>`).join('') : ''}
@@ -3560,12 +3569,12 @@ Object.assign(NODE_SCENES, {
   st_common: d => geneScene(d, [['9', 140, 50, [['9p21', 30]]], ['7', 150, 60, [['HDAC9', 24]]]], d ? 'common variants each add a little risk' : 'common variants linked to plaque and clotting'),
 
   // ── beforehand
-  st_plaque: d => { const u = uid('sp'); return V(`${carotid(u, d, false)}${goLinkP('carotid', 240, 290, 'common carotid artery')}${lbl(110, 30, 'internal carotid', 'end')}${lbl(296, 30, 'external carotid')}${lbl(300, 120, 'to the brain ↑ (internal) and face ↑ (external)')}
+  st_plaque: d => { const u = uid('sp'); return V(`${carotid(u, d, false)}${goLinkP('carotid', 240, 290, 'common carotid artery')}${lbl(110, 30, 'internal carotid', 'end')}${lbl(296, 30, 'external carotid')}
       ${d ? lbl(110, 120, 'plaque (yellow)', 'end') + `<path d="M114 116 L194 130" stroke="#5d4650"/>` : ''}
       ${CAP(d ? 'plaque narrows the internal carotid where the artery divides' : 'where the carotid artery divides in the neck')}`, 'Carotid artery'); },
   st_laclot: d => V(`${chambers({ la: 46, wall: 12 })}<path d="M214 52 q22 -10 26 8 q-6 14 -24 8z" fill="#e57b80" stroke="#a3303a"/>
       ${d ? `<path d="M222 56 q10 -6 14 4 q-4 8 -12 4z" fill="#5a0d12"/>` : ''}
-      ${goLinkP('leftatrium', 300, 60, 'left atrium')}${lbl(300, 84, 'its pouch: the left atrial appendage')}${d ? lbl(300, 120, 'a clot (dark) forms where blood pools', 'start', 'fill="#7a1418"') : ''}
+      ${goLinkP('leftatrium', 300, 60, 'left atrium')}${lbl(300, 84, 'its pouch: the left')}${lbl(300, 102, 'atrial appendage')}${d ? lbl(300, 134, 'a clot (dark) forms', 'start', 'fill="#7a1418"') + lbl(300, 152, 'where blood pools', 'start', 'fill="#7a1418"') : ''}
       ${CAP(d ? 'atrial fibrillation: blood stagnates in the appendage and clots' : 'blood moves through the left atrium with every beat')}`, 'Left atrial appendage'),
   st_svd: d => { const u = uid('sv'), cx = 240, cy = 150, R = 100, lr = d ? 26 : 46;
     return V(`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#f1dccb"/><circle cx="${cx}" cy="${cy}" r="${R - 16}" fill="${d ? '#efd6df' : '#eab3b1'}"/>${d ? Array.from({ length: 16 }, (_, k) => { const t = k / 16 * 2 * Math.PI; return `<circle cx="${(cx + 58 * Math.cos(t)).toFixed(1)}" cy="${(cy + 58 * Math.sin(t)).toFixed(1)}" r="12" fill="#f6e6ee" stroke="#d8b8c8"/>`; }).join('') : Array.from({ length: 22 }, (_, k) => { const t = k / 22 * 2 * Math.PI; return `<ellipse cx="${(cx + 64 * Math.cos(t)).toFixed(1)}" cy="${(cy + 64 * Math.sin(t)).toFixed(1)}" rx="11" ry="5" transform="rotate(${(t * 180 / Math.PI + 90).toFixed(0)} ${(cx + 64 * Math.cos(t)).toFixed(1)} ${(cy + 64 * Math.sin(t)).toFixed(1)})" fill="#c4626a" opacity=".7"/>`; }).join('')}
@@ -3617,7 +3626,7 @@ Object.assign(NODE_SCENES, {
   st_iron: d => { const u = uid('ir');
     let cells = '';
     for (let i = 0; i < 14; i++) { const x = 60 + (i % 7) * 52, y = 90 + Math.floor(i / 7) * 60;
-      cells += d && i % 2 ? `${[0, 1, 2].map(k => `<circle cx="${x + k * 7 - 7}" cy="${y + (k % 2) * 5}" r="3" fill="#7a1418"/>`).join('')}<text x="${x}" y="${y + 18}" text-anchor="middle" font-size="9" fill="#5a3d06" font-weight="700">Fe</text>` : `<ellipse cx="${x}" cy="${y}" rx="13" ry="7" fill="url(#${u}r)"/>`; }
+      cells += d && i % 2 ? `${[0, 1, 2].map(k => `<circle cx="${x + k * 7 - 7}" cy="${y + (k % 2) * 5}" r="3" fill="#7a1418"/>`).join('')}<text x="${x}" y="${y + 18}" text-anchor="middle" font-size="11.5" fill="#5a3d06" font-weight="700">Fe</text>` : `<ellipse cx="${x}" cy="${y}" rx="13" ry="7" fill="url(#${u}r)"/>`; }
     return V(`<defs>${RBC(`${u}r`)}</defs><rect x="20" y="40" width="440" height="150" rx="14" fill="#f2c7cc"/>${cells}
       <rect x="20" y="200" width="440" height="70" rx="14" fill="#f3d9e4"/>${d ? Array.from({ length: 8 }, (_, k) => STAR(60 + k * 52, 228, .9)).join('') : ''}
       ${lbl(24, 30, 'the clot')}${goLinkP('neuron', 24, 286, 'surrounding brain tissue')}${d ? lbl(250, 254, 'free radicals (orange) attack nearby cells') : ''}
@@ -3727,7 +3736,7 @@ Object.assign(NODE_SCENES, {
   st_herniation: () => V(`<ellipse cx="200" cy="140" rx="150" ry="120" fill="none" stroke="#e8e0d0" stroke-width="14"/><path d="M200 26 V140" stroke="#cfc6b8" stroke-width="6"/><path d="M80 190 Q200 160 320 190" stroke="#cfc6b8" stroke-width="6" fill="none"/>
       <ellipse cx="200" cy="120" rx="130" ry="80" fill="#e6a3ad"/><path d="M190 180 C186 220 192 250 200 290 L216 290 C214 250 220 220 214 180Z" fill="#d98a92"/>
       <path d="M120 150 Q150 200 186 196" stroke="#c0392b" stroke-width="16" fill="none" opacity=".6"/>${arrow(150, 150, 184, 196, '#c0392b', 3)}
-      ${lbl(360, 120, 'swollen hemisphere')}${lbl(360, 200, 'pushed down past the rigid fold')}${lbl(360, 220, 'onto the brainstem')}
+      ${lbl(356, 120, 'swollen side')}${lbl(356, 200, 'pushed down')}${lbl(356, 220, 'onto brainstem')}
       ${CAP('brain herniation: often fatal')}`, 'Brain herniation'),
   // ── after
   st_scar: d => { const u = uid('sc');
@@ -3753,17 +3762,17 @@ Object.assign(NODE_SCENES, {
 // ── outside factors
 const ST_HEAD = () => B(200, 40), ST_CHEST = () => B(205, 128), ST_BELLY = () => B(206, 186), ST_NECK = () => B(200, 72);
 Object.assign(NODE_SCENES, {
-  st_age: () => factorScene(...ST_NECK(), `${[55, 65, 75, 85].map((a, i) => `<rect x="${270 + i * 40}" y="${214 - 12 * 2 ** i}" width="28" height="${12 * 2 ** i}" rx="3" fill="#c0392b" opacity="${.45 + i * .15}"/><text x="${284 + i * 40}" y="230" text-anchor="middle" font-size="10" fill="#5d4650">${a}</text>`).join('')}${lblS(345, 100, 'risk roughly doubles each decade', 'middle')}`, 'stroke risk climbs steeply with age'),
+  st_age: () => factorScene(...ST_NECK(), `${[55, 65, 75, 85].map((a, i) => `<rect x="${270 + i * 40}" y="${214 - 12 * 2 ** i}" width="28" height="${12 * 2 ** i}" rx="3" fill="#c0392b" opacity="${.45 + i * .15}"/><text x="${284 + i * 40}" y="230" text-anchor="middle" font-size="12.5" fill="#5d4650">${a}</text>`).join('')}${lblS(345, 100, 'risk roughly doubles each decade', 'middle')}`, 'stroke risk climbs steeply with age'),
   st_hbp: () => NODE_SCENES.ad_hbp(),
-  st_af: () => factorScene(...ST_CHEST(), `<g transform="translate(240 40) scale(.8)">${chambers({ la: 44, wall: 12 })}</g><path d="M412 82 q10 -6 14 4 q-4 8 -12 4z" fill="#5a0d12"/>${lblS(345, 214, 'a clot in the left atrium', 'middle')}`, 'atrial fibrillation lets blood pool and clot in the left atrium'),
+  st_af: () => factorScene(...ST_CHEST(), `<g transform="translate(262 46) scale(.62)">${chambers({ la: 44, wall: 12 })}</g><path d="M393 77 q8 -5 11 3 q-3 6 -9 3z" fill="#5a0d12"/>${lblS(345, 228, 'clot in the left atrium', 'middle')}`, 'atrial fibrillation lets blood pool and clot in the left atrium'),
   st_smoke: () => factorScene(...ST_CHEST(), `<rect x="233" y="100" width="224" height="80" fill="#fbe1dc"/>${Array.from({ length: 12 }, (_, i) => `<ellipse cx="${250 + (i * 37) % 190}" cy="${120 + (i % 3) * 20}" rx="6" ry="3.4" fill="#d9a7c7" stroke="#9a5a86"/>`).join('')}${lblS(345, 196, 'stickier platelets (pink)', 'middle')}`, 'smoking damages arteries and makes platelets stickier'),
   st_diab: () => NODE_SCENES.ad_diab(),
   st_lipid: () => { const u = uid('sl'); return factorScene(...ST_NECK(), `<g transform="translate(140 -10) scale(.9)">${carotid(u, true, false)}</g>${lblS(345, 220, 'carotid plaque', 'middle')}`, 'high LDL cholesterol speeds plaque in the carotid arteries'); },
   st_inactive: () => factorScene(...ST_CHEST(), `<circle cx="345" cy="140" r="60" fill="#f1dccb"/><circle cx="345" cy="140" r="52" fill="#eab3b1"/><circle cx="345" cy="140" r="34" fill="#fcefeb"/>
-      ${lblS(345, 100 - 4, 'an artery', 'middle')}${lblS(345, 198 + 4, 'activity keeps pressure, weight', 'middle')}${lblS(345, 214, 'and blood sugar down', 'middle')}`, 'regular exercise lowers blood pressure, weight and blood sugar; inactivity raises stroke risk'),
+      ${lblS(345, 96, 'an artery', 'middle')}${lblS(345, 200, 'activity lowers pressure,', 'middle')}${lblS(345, 218, 'weight and blood sugar', 'middle')}`, 'regular exercise lowers blood pressure, weight and blood sugar; inactivity raises stroke risk'),
   st_diet: () => factorScene(...ST_BELLY(), `<rect x="233" y="28" width="224" height="224" fill="#f6efcf"/>${Array.from({ length: 14 }, (_, i) => `<circle cx="${250 + (i * 37) % 190}" cy="${80 + (i * 23) % 120}" r="5" fill="#f0b429" stroke="#9a6a10"/>`).join('')}${lblS(345, 100, 'too much salt (gold)', 'middle')}${lblS(345, 198, 'too little fruit and vegetables', 'middle')}`, 'a salty, processed diet raises blood pressure and speeds plaque'),
   st_obesity: () => NODE_SCENES.ad_obesity(),
-  st_alcohol: () => factorScene(...ST_CHEST(), `<g transform="translate(240 40) scale(.8)">${chambers({ la: 40, wall: 12 })}</g>${lblS(345, 214, 'raises pressure; triggers AF', 'middle')}`, 'heavy drinking raises blood pressure and the risk of atrial fibrillation'),
+  st_alcohol: () => factorScene(...ST_CHEST(), `<g transform="translate(262 46) scale(.62)">${chambers({ la: 40, wall: 12 })}</g>${lblS(345, 222, 'raises BP; triggers AF', 'middle')}`, 'heavy drinking raises blood pressure and the risk of atrial fibrillation'),
   st_stress: () => factorScene(...B(214, 180), `<path d="M300 130 c-40 0 -52 40 -42 76 c10 36 50 42 58 18 c-14 -14 -14 -34 0 -48 c-2 -26 -8 -46 -16 -46z" fill="#a8473c"/><path d="M278 132 C282 96 330 88 340 126 C330 132 292 140 278 132Z" fill="#e8b04a" stroke="#a06d10"/>
       ${lblS(345, 100, 'stress hormones (adrenal gland)', 'middle')}${lblS(345, 198, 'link to stroke: uncertain', 'middle')}`, 'stress and depression are linked to stroke; the mechanism is uncertain'),
 });
@@ -3797,13 +3806,24 @@ Object.assign(BODY, {
 });
 
 // Outside factors: the body, with a magnified view of the first change each one causes.
+// Labels inside the round magnified view: wrap anything longer than ~22 characters onto two lines,
+// growing towards the centre of the circle so the ends are not cut off by its edge.
+function fitInset(inset) {
+  return inset.replace(/<text([^>]*?) y="(\d+(?:\.\d+)?)"([^>]*)>([^<]{23,})<\/text>/g, (m, a, y, b, txt) => {
+    const words = txt.split(' '), half = txt.length / 2; let line1 = '', i = 0;
+    while (i < words.length && (line1 + ' ' + words[i]).trim().length <= half + 4) line1 = (line1 + ' ' + words[i++]).trim();
+    if (!line1 || i >= words.length) return m;
+    const line2 = words.slice(i).join(' '), x = (a + b).match(/ x="([^"]+)"/)?.[1] ?? 345, y0 = +y > 140 ? +y - 16 : +y;
+    return `<text${a} y="${y0}"${b}><tspan x="${x}">${line1}</tspan><tspan x="${x}" dy="16">${line2}</tspan></text>`;
+  });
+}
 function factorScene(px, py, inset, caption, body) {
   const u = uid('fx');
   return V(`<defs><clipPath id="${u}"><circle cx="345" cy="140" r="112"/></clipPath></defs>
     ${body ?? `<image href="${IMG.body}" x="0" y="0" width="230" height="276"/>`}
     <circle cx="${px}" cy="${py}" r="9" fill="none" stroke="#c0392b" stroke-width="2"/>
     <path d="M${px + 9} ${py} L${345 - 112 * .94} ${140 + (py - 140) * .2}" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="4 3"/>
-    <circle cx="345" cy="140" r="112" fill="#fdf6f2"/><g clip-path="url(#${u})">${inset}</g>
+    <circle cx="345" cy="140" r="112" fill="#fdf6f2"/><g clip-path="url(#${u})" class="inset">${fitInset(inset)}</g>
     <circle cx="345" cy="140" r="112" fill="none" stroke="#c0392b" stroke-width="2"/>${CAP(caption)}`, 'Outside factor');
 }
 const B = (x, y) => [x * .575, y * .575];   // body render coordinates → scene
@@ -3824,7 +3844,7 @@ Object.assign(NODE_SCENES, {
       const y = 50 + k * 62;
       return `<rect x="245" y="${y}" width="200" height="40" fill="#f1c2bd"/>${Array.from({ length: 4 }, (_, i) => `<polyline points="${Array.from({ length: 21 }, (_, j) => `${245 + j * 10},${(y + 7 + i * 9 + Math.sin(j * .9 + i) * (3 - k)).toFixed(1)}`).join(' ')}" fill="none" stroke="#e2b23c" stroke-width="2" ${k ? `stroke-dasharray="${24 - k * 8} ${k * 8}"` : ''}/>`).join('')}
         ${Array.from({ length: k * 4 }, (_, i) => `<path d="M${250 + (i * 47) % 180} ${y + 10 + (i % 3) * 10} q10 -5 20 0" stroke="#6f8fbf" stroke-width="3" fill="none"/>`).join('')}${T(240, y + 26, `${age}`, 'end')}`;
-    }).join('') + T(345, 212, 'aortic wall: elastin (gold) → collagen (blue)', 'middle'), 'over decades elastic fibres in the aorta fray and stiff collagen replaces them'),
+    }).join('') + T(345, 212, 'elastin → collagen', 'middle'), 'over decades elastic fibres in the aorta fray and stiff collagen replaces them'),
   apnoea: () => factorScene(...B(200, 78), `<path d="M240 40 C300 30 380 40 420 80 L430 240 L240 240Z" fill="#f2d2c1"/>
       <path d="M300 80 C300 130 330 160 340 240" stroke="#f6e7df" stroke-width="22" fill="none"/>
       <path d="M262 110 C300 100 336 120 330 150 C324 176 290 170 270 150Z" fill="#d98a92"/>
