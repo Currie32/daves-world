@@ -15,7 +15,6 @@
     "@huggingface/transformers": "^4.3.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "3dmol": "^2.5.5",
     "firebase": "^12.10.0",
     "fuse.js": "^7.1.0",
     "leaflet": "^1.9.4",

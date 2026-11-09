@@ -106,17 +106,9 @@
   {
     "id": "science",
     "title": "Science",
-    "description": "An interactive, visual map of biology and medicine, starting from dementia.",
+    "description": "An interactive textbook of the human body: zoom from organs to molecules and follow diseases from cause to effect.",
     "emoji": "🧬",
     "route": "/science",
-    "comingSoon": false
-  },
-  {
-    "id": "body-model",
-    "title": "Human Body Model",
-    "description": "A live, physics-based simulation of the heart and circulation. Change conditions and watch the body respond.",
-    "emoji": "🫀",
-    "route": "/body-model",
     "comingSoon": false
   },
   {
