@@ -118,5 +118,13 @@
     "emoji": "🏃",
     "route": "/running",
     "comingSoon": false
+  },
+  {
+    "id": "trails",
+    "title": "Trails",
+    "description": "Every trail around Port Moody, preloaded, with your live location.",
+    "emoji": "🥾",
+    "route": "/trails",
+    "comingSoon": false
   }
 ]

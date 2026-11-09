@@ -27,7 +27,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'trails.json'], // trails.json is precached so the Trails map loads instantly and offline
         globIgnores: ['**/recipes.json', '**/embedWorker-*.js'],
         // The app ships as one unsplit bundle (no route-level code splitting
         // yet), so it exceeds Workbox's default 2 MiB precache cap.
