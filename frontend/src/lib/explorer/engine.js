@@ -130,6 +130,7 @@ export function createEngine(container, opts = {}) {
   // ---------- state ----------
   let current = null;            // { id, place }
   let layer = opts.layer || 'healthy';   // 'healthy' | 'alzheimers' | 'side'
+  let focus = opts.focus ?? true;        // fade everything except the current step's parts (and the selection)
   let timeline = null;
   let selectedId = null, hoverId = null;
   let tr = null;                 // transition in progress
@@ -141,6 +142,7 @@ export function createEngine(container, opts = {}) {
   const listeners = new Set();
   let scaleInfo = { px: 80, label: '' };
   let userMoved = false;
+  let fly = null, guideStep = -1, enteredAt = 0;        // guided camera: fly to each timeline step's parts (when Guide is on)
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const place = () => registry.get(current.id);
@@ -167,7 +169,7 @@ export function createEngine(container, opts = {}) {
       path: registry.path(p.id).map(id => ({ id, name: registry.get(id).name })),
       place: { id: p.id, name: p.name, text: p.text || '', body: p.body || null, span: p.span, sources: p.sources || [] },
       children: registry.children(p.id).map(c => ({ id: c.id, name: c.name })),
-      layer, hasLayers: !!p.layers,
+      layer, hasLayers: !!p.layers, focus,
       selected: selectedId ? partInfo(selectedId) : null,
       timeline: timeline ? {
         t: timeline.t, duration: timeline.duration, playing: timeline.playing, speed: timeline.speed,
@@ -214,6 +216,40 @@ export function createEngine(container, opts = {}) {
   function setCam(pos, target) {
     camera.position.copy(pos); controls.target.copy(target); camera.lookAt(target); controls.update();
   }
+  // where to look for a step: frame its focusOn (or highlighted) parts, keeping the current viewing direction
+  const _box = new THREE.Box3(), _b2 = new THREE.Box3();
+  function stepPose(step) {
+    const inst = getInstance(current.id, variants()[0][0]);
+    const ids = step.focusOn || step.highlight || [];
+    _box.makeEmpty();
+    for (const id of ids) { const part = inst.parts.get(id); if (!part) continue; for (const o of part.objects) { o.updateWorldMatrix(true, true); _b2.setFromObject(o); if (!_b2.isEmpty()) _box.union(_b2); } }
+    if (_box.isEmpty()) return null;
+    const c = _box.getCenter(new THREE.Vector3()), r = Math.max(_box.getSize(new THREE.Vector3()).length() / 2, 1e-6);
+    const lim = place().camera || {};
+    const fov = THREE.MathUtils.degToRad(camera.fov), aspect = fitAspect();
+    const fit = r / Math.sin(Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * aspect)) / 2) * 1.6;
+    const d = Math.min(Math.max(fit, (lim.minDist ?? 0) * 1.15), lim.maxDist ?? Infinity);
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    return { pos: c.clone().addScaledVector(dir, d), target: c };
+  }
+  function startFly(pose, dur = 1.1) { fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pose.pos, t1: pose.target, u: 0, dur }; }
+  function stepFly(dt) {
+    if (!fly) return;
+    fly.u = Math.min(1, fly.u + dt / fly.dur);
+    const e = fly.u < .5 ? 4 * fly.u ** 3 : 1 - (-2 * fly.u + 2) ** 3 / 2;
+    camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e); camera.lookAt(controls.target);
+    dirty = true;
+    if (fly.u >= 1) fly = null;
+  }
+  function guide() {
+    if (!focus || !timeline || tr) return;
+    if (performance.now() - enteredAt < 1500) return;   // show the whole place for a moment first
+    const si = timeline.state().stepIndex;
+    if (si === guideStep) return;
+    guideStep = si;
+    const pose = stepPose(place().timeline.steps[si]);
+    if (pose) startFly(pose);
+  }
   function setCamera(pos, target) { setCam(V3(pos), V3(target)); userMoved = true; dirty = true; }
   function fitAspect() { return isSide() ? size.w / 2 / size.h : size.w / size.h; }
 
@@ -224,6 +260,7 @@ export function createEngine(container, opts = {}) {
     selectedId = null; hoverId = null; tip.style.opacity = 0;
     variants().forEach(([v]) => getInstance(id, v));
     timeline = p.timeline ? new Timeline(p.timeline) : null;
+    fly = null; guideStep = -1; enteredAt = performance.now();
     if (timeline && (reduced || o.paused)) timeline.pause();
     applyLimits(p);
     const pose = o.pose || defaultPose(p, size.w / size.h, fitAspect());
@@ -340,7 +377,8 @@ export function createEngine(container, opts = {}) {
   }
 
   let pdown = null;
-  canvas.addEventListener('pointerdown', e => { pdown = { x: e.clientX, y: e.clientY, t: performance.now() }; userMoved = true; });
+  canvas.addEventListener('pointerdown', e => { pdown = { x: e.clientX, y: e.clientY, t: performance.now() }; userMoved = true; fly = null; });
+  canvas.addEventListener('wheel', () => { fly = null; userMoved = true; }, { passive: true });
   canvas.addEventListener('pointerup', e => {
     if (!pdown || tr) return;
     const moved = Math.hypot(e.clientX - pdown.x, e.clientY - pdown.y), dt = performance.now() - pdown.t;
@@ -383,6 +421,26 @@ export function createEngine(container, opts = {}) {
       (st.step.highlight || []).forEach(i => stepIds.add(i));
     }
     const pulse = 0.2 + 0.1 * Math.sin(t * 5);
+    // focus: parts in the current step (plus the selected one) stay solid; the rest fade so they don't hide them
+    const keep = new Set(stepIds); if (selectedId) keep.add(selectedId);
+    const fading = focus && keep.size > 0;
+    const matFocus = new Map();
+    for (const [pid, part] of inst.parts) {
+      if (!part._mats) continue;
+      for (const mat of part._mats) matFocus.set(mat, (matFocus.get(mat) || false) || !fading || keep.has(pid));
+    }
+    for (const [mat, kept] of matFocus) {
+      const u = mat.userData;
+      if (u._op0 === undefined) { u._op0 = mat.opacity; u._tr0 = mat.transparent; u._dw0 = mat.depthWrite; u._f = 1; }
+      const goal = kept ? 1 : 0.16;
+      u._f += (goal - u._f) * 0.15;
+      if (Math.abs(u._f - goal) < 0.005) u._f = goal;
+      const faded = u._f < 0.999;
+      const tr = u._tr0 || faded;
+      if (mat.transparent !== tr) { mat.transparent = tr; mat.needsUpdate = true; }
+      mat.opacity = u._op0 * u._f;
+      mat.depthWrite = faded ? false : u._dw0;
+    }
     for (const [pid, part] of inst.parts) {
       let k = 0, col = STEP;
       if (stepIds.has(pid)) { k = pulse; col = STEP; }
@@ -554,6 +612,7 @@ export function createEngine(container, opts = {}) {
     const dt = Math.max(0, Math.min((now - last) / 1000, 0.1)); last = now;
     cooldown = Math.max(0, cooldown - dt);
     if (!tr) {
+      guide(); stepFly(dt);
       controls.update();
       if (timeline) { const before = timeline.t; timeline.advance(dt); if (timeline.t !== before) dirty = true; }
       processHover();
@@ -615,6 +674,7 @@ export function createEngine(container, opts = {}) {
     setSpeed(s) { if (timeline) { timeline.setSpeed(s); emit(true); } },
     step(dir) { if (timeline) { dir > 0 ? timeline.next() : timeline.prev(); emit(true); } },
     goToStep(i) { if (timeline) { timeline.goToStep(i); emit(true); } },
+    setFocus(on) { focus = !!on; guideStep = -1; if (!focus) fly = null; emit(true); },
     setLayer(name) {
       if (!['healthy', 'alzheimers', 'side'].includes(name)) return;
       layer = name; selectedId = null;

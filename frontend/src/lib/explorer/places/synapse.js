@@ -80,27 +80,27 @@ export const synapseTimeline = {
     { id: 'signal', t0: 0, t1: 2.0, title: 'Signal arrives',
       text: 'An action potential, a brief electrical pulse, runs down the axon and reaches the bouton. Its voltage change opens voltage-gated calcium channels, and calcium ions (gold) rush in from outside.',
       ad: 'Calcium entry is drawn the same here. In models amyloid-β can change it, but that is uncertain.',
-      highlight: ['vgcc', 'ca'] },
+      highlight: ['vgcc', 'ca'], focusOn: ['vgcc'] },
     { id: 'release', t0: 2.0, t1: 4.5, title: 'Release',
       text: 'Calcium triggers SNARE proteins to pull a docked vesicle into the membrane. The vesicle opens (fuses) and its glutamate spills into the synaptic cleft.',
       ad: 'Fewer vesicles are docked, and less glutamate is released.',
-      highlight: ['snare', 'vesicles', 'glu', 'ca'], sources: [{ cite: 'Südhof, Annual Review of Neuroscience, 2004' }] },
+      highlight: ['snare', 'vesicles', 'glu', 'ca'], focusOn: ['snare'], sources: [{ cite: 'Südhof, Annual Review of Neuroscience, 2004' }] },
     { id: 'ampa', t0: 4.5, t1: 6.5, title: 'AMPA receptors open',
       text: 'Glutamate crosses the cleft and binds AMPA receptors. They open and sodium ions (grey-blue) flow into the spine, making it more positive (depolarised).',
       ad: 'A smaller spine head carries fewer AMPA receptors, so the response is weaker.',
-      highlight: ['ampa', 'na', 'glu'], sources: [KANDEL] },
+      highlight: ['ampa', 'na', 'glu'], focusOn: ['ampa'], sources: [KANDEL] },
     { id: 'nmda', t0: 6.5, t1: 8.5, title: 'NMDA receptors open',
       text: 'The depolarisation pushes the magnesium ion out of the NMDA receptor pore. With glutamate also bound, the channel opens and calcium enters the spine.',
       ad: 'Some NMDA receptors have been pulled inside the spine, so less calcium enters.',
-      highlight: ['nmda', 'mg', 'ca'], sources: [{ cite: 'Nowak et al., Nature, 1984' }] },
+      highlight: ['nmda', 'mg', 'ca'], focusOn: ['nmda'], sources: [{ cite: 'Nowak et al., Nature, 1984' }] },
     { id: 'ltp', t0: 8.5, t1: 10.5, title: 'Strengthening',
       text: 'Calcium switches on the enzyme CaMKII. New AMPA receptors are inserted from a recycling endosome, so the next signal will be stronger. This is long-term potentiation (LTP). Real added receptors stay; the loop returns them to replay.',
       ad: 'CaMKII stays inactive and no AMPA receptors are inserted, so there is no strengthening. This simplifies the mechanism (uncertain).',
-      highlight: ['camkii', 'endo', 'ampa'], sources: [{ cite: 'Malenka & Bear, Neuron, 2004', note: 'LTP and LTD: an embarrassment of riches' }, { cite: 'Lisman, Schulman & Cline, Nature Reviews Neuroscience, 2002' }] },
+      highlight: ['camkii', 'endo', 'ampa'], focusOn: ['camkii', 'endo'], sources: [{ cite: 'Malenka & Bear, Neuron, 2004', note: 'LTP and LTD: an embarrassment of riches' }, { cite: 'Lisman, Schulman & Cline, Nature Reviews Neuroscience, 2002' }] },
     { id: 'cleanup', t0: 10.5, t1: 12.0, title: 'Clean-up',
       text: 'EAAT transporters on the astrocyte take up the glutamate, ending the signal. The vesicle membrane is pulled back in (endocytosis) and refilled with glutamate.',
       ad: 'Amyloid-β is thought to slow glutamate uptake (uncertain; drawn the same here).',
-      highlight: ['eaat', 'astro', 'glu', 'vesicles'], sources: [{ cite: 'Danbolt, Progress in Neurobiology, 2001' }] },
+      highlight: ['eaat', 'astro', 'glu', 'vesicles'], focusOn: ['eaat'], sources: [{ cite: 'Danbolt, Progress in Neurobiology, 2001' }] },
   ],
 };
 
@@ -128,7 +128,7 @@ function build(ctx) {
   mkPart('bouton', 'Presynaptic bouton', 'bouton', [bouton.outer, bouton.inner, bouton.rim], 'synapse');
 
   // active zone: a dense disc of protein on the inside of the membrane
-  const azone = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.07, 48), phys(0x9a7d86, { r: 0.8, cc: 0, sh: 0, clip: true, side: THREE.DoubleSide }));
+  const azone = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.04, 48), phys(0x9a7d86, { r: 0.8, cc: 0, sh: 0, clip: true, side: THREE.DoubleSide, op: 0.45 }));
   azone.position.y = BOT + 0.035;
   root.add(azone);
   mkPart('azone', 'Active zone', 'azone', [azone], 'synapse');
@@ -172,7 +172,7 @@ function build(ctx) {
   mkPart('actin', 'Actin filaments', 'actin', [actin]);
 
   // postsynaptic density
-  const psd = new THREE.Mesh(new THREE.CylinderGeometry(0.62 * HS, 0.6 * HS, 0.16, 48), phys(0x6e3d5c, { clip: true, r: 0.9, cc: 0, sh: 0, side: THREE.DoubleSide }));
+  const psd = new THREE.Mesh(new THREE.CylinderGeometry(0.62 * HS, 0.6 * HS, 0.16, 48), phys(0x6e3d5c, { clip: true, r: 0.9, cc: 0, sh: 0, side: THREE.DoubleSide, op: 0.55 }));
   psd.position.y = TOP - 0.09;
   root.add(psd);
   mkPart('psd', 'Postsynaptic density', 'psd', [psd], 'synapse');
@@ -504,7 +504,7 @@ register({
   span: VIEWS.synapse.span,
   anchor: anchorFor('dendrite', 'synapse', SYNAPSE_ANCHOR),
   camera: { ...VIEWS.synapse.camera, minDist: 0.35, maxDist: 24 },
-  limits: { minAzimuth: -1.15, maxAzimuth: 1.15, minPolar: 0.9, maxPolar: 2.2 },
+  limits: { minAzimuth: -1.15, maxAzimuth: 1.15, minPolar: 1.22, maxPolar: 1.92 },   // stay near side-on: the 20 nm cleft only shows edge-on
   layers: ['alzheimers'],
   fitWidth: 7,
   build,
