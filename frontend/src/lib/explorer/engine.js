@@ -19,7 +19,12 @@ const HOVER = new THREE.Color(0xffc690), SELECT = new THREE.Color(0xffffff), STE
 
 export function createEngine(container, opts = {}) {
   // ---------- renderer, camera, controls ----------
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  // Browsers cap live WebGL contexts (about 16), and some GPUs refuse 'high-performance' or antialiasing,
+  // so fall back to plainer settings before giving up.
+  let renderer;
+  for (const o of [{ antialias: true, powerPreference: 'high-performance' }, { antialias: true }, { antialias: false, powerPreference: 'low-power' }]) {
+    try { renderer = new THREE.WebGLRenderer(o); break; } catch (e) { if (o.powerPreference === 'low-power') throw e; }
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.localClippingEnabled = true;
   renderer.toneMapping = THREE.NoToneMapping;
@@ -635,6 +640,7 @@ export function createEngine(container, opts = {}) {
       comp.geometry.dispose(); comp.material.dispose();
       bgTex.dispose(); glowTex.dispose(); envTex.dispose(); pmrem.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();   // free the GL context now (dev remounts and hot reloads would otherwise hit the browser's limit)
       canvas.remove(); overlay.remove();
     },
   };
