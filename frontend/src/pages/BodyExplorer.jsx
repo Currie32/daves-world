@@ -1,0 +1,134 @@
+import { useEffect, useRef, useState } from 'react';
+import { createEngine } from '../lib/explorer/engine';
+import Breadcrumb from '../components/explorer/Breadcrumb';
+import ScaleBar from '../components/explorer/ScaleBar';
+import PartCard from '../components/explorer/PartCard';
+import StepList from '../components/explorer/StepList';
+import Timeline from '../components/explorer/Timeline';
+import LayerToggle from '../components/explorer/LayerToggle';
+
+const CSS = `
+.bx-root{position:relative;width:100%;height:calc(100dvh - 116px);min-height:460px;overflow:hidden;background:linear-gradient(#f4f1ec,#d8d2c8);font-family:var(--font-body);color:var(--color-text);}
+.bx-stage{position:absolute;top:0;bottom:0;left:0;right:min(364px,calc(38vw + 24px));}
+.bx-canvas{position:absolute;inset:0;}
+.bx-card{background:rgba(255,255,255,0.92);border:1px solid var(--color-border);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.08);backdrop-filter:blur(4px);}
+.bx-crumbs{position:absolute;left:12px;top:12px;padding:0.4rem 0.7rem;font-size:0.85rem;max-width:calc(100% - 200px);z-index:3;}
+.bx-link{background:none;border:none;padding:0;font:inherit;color:var(--color-accent);cursor:pointer;}
+.bx-link:hover{text-decoration:underline;}
+.bx-scale{position:absolute;right:12px;top:12px;padding:0.35rem 0.6rem;z-index:3;text-align:center;}
+.bx-layers{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:0.3rem 0.45rem;display:flex;align-items:center;gap:4px;z-index:3;}
+.bx-seg{border:1px solid var(--color-border);background:#fff;border-radius:999px;padding:0.2rem 0.65rem;font:600 0.76rem var(--font-body);cursor:pointer;color:var(--color-text);}
+.bx-seg.on{background:var(--color-accent);border-color:var(--color-accent);color:#fff;}
+.bx-panel{position:absolute;right:12px;top:68px;bottom:12px;width:min(340px,38vw);overflow:auto;z-index:3;display:flex;flex-direction:column;gap:10px;}
+.bx-block{padding:0.8rem 0.9rem;}
+.bx-panel .bx-block{background:rgba(255,255,255,0.94);border:1px solid var(--color-border);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.08);}
+.bx-open{display:inline-block;margin-top:0.55rem;font-size:0.84rem;font-weight:600;color:var(--color-accent);}
+.bx-open:hover{text-decoration:underline;}
+.bx-x{background:none;border:none;font-size:1.3rem;line-height:1;cursor:pointer;color:var(--color-text-muted);padding:0 2px;}
+.bx-sources{margin-top:0.5rem;font-size:0.76rem;color:var(--color-text-muted);}
+.bx-sources summary{cursor:pointer;font-weight:600;}
+.bx-sources ul{margin:0.3rem 0 0;padding-left:1.1rem;}
+.bx-step{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:none;border-radius:8px;padding:0.35rem 0.4rem;font:500 0.86rem var(--font-body);cursor:pointer;color:var(--color-text);}
+.bx-step:hover{background:#f6f1ea;}
+.bx-step.on{background:#fbece3;}
+.bx-num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--color-border);font-size:0.72rem;font-weight:700;flex:none;}
+.bx-step.on .bx-num{background:var(--color-accent);color:#fff;}
+.bx-steptext{font-size:0.84rem;line-height:1.5;padding:0.3rem 0.4rem 0.5rem 1.8rem;}
+.bx-timeline{position:absolute;left:12px;bottom:12px;right:min(364px,calc(38vw + 24px));padding:0.45rem 0.6rem;display:flex;align-items:center;gap:6px;z-index:3;}
+.bx-btn{border:1px solid var(--color-border);background:#fff;border-radius:8px;width:34px;height:30px;cursor:pointer;font-size:0.8rem;color:var(--color-text);}
+.bx-play{width:42px;background:var(--color-accent);border-color:var(--color-accent);color:#fff;}
+.bx-scrub{position:relative;flex:1;height:22px;min-width:80px;}
+.bx-scrub input{position:relative;width:100%;margin:0;height:22px;accent-color:var(--color-accent);background:transparent;}
+.bx-speeds{display:flex;gap:3px;}
+.bx-handle{display:none;}
+@media (max-width:700px){
+  .bx-root{height:calc(100dvh - 104px);}
+  .bx-stage{right:0;bottom:0;}
+  .bx-crumbs{max-width:calc(100% - 96px);font-size:0.78rem;padding:0.3rem 0.5rem;}
+  .bx-layers{left:12px;right:12px;transform:none;justify-content:center;flex-wrap:wrap;top:84px;}
+  .bx-panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:44%;border-radius:14px 14px 0 0;background:rgba(255,255,255,0.97);padding:0 10px 10px;gap:8px;box-shadow:0 -2px 12px rgba(0,0,0,0.15);}
+  .bx-panel.collapsed{max-height:46px;overflow:hidden;}
+  .bx-handle{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:inherit;border:none;padding:0.7rem 4px 0.5rem;font:600 0.9rem var(--font-display);width:100%;cursor:pointer;color:var(--color-text);z-index:1;}
+  .bx-panel .bx-block{box-shadow:none;}
+  .bx-timeline{left:8px;right:8px;bottom:calc(46px + 8px);flex-wrap:wrap;gap:4px;padding:0.35rem 0.45rem;}
+  .bx-timeline.sheetopen{bottom:calc(44% + 8px);}
+  .bx-scrub{order:5;flex-basis:100%;}
+  .bx-btn{width:30px;height:28px;}
+}
+`;
+
+export default function BodyExplorer() {
+  const holder = useRef(null);
+  const [api, setApi] = useState(null);
+  const [st, setSt] = useState(null);
+  const [sheet, setSheet] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const start = (window.location.hash || '').replace('#', '');
+    let eng;
+    try {
+      eng = createEngine(holder.current, { start: start || 'brain' });
+    } catch (e) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setError(e.message || 'Could not start 3D graphics.');
+      return undefined;
+    }
+    window.__explorer = eng;
+    setApi(eng);
+    const off = eng.onState(s => setSt(s));
+    const onHash = () => { const h = window.location.hash.replace('#', ''); if (h && h !== eng.getState().placeId) eng.goTo(h); };
+    window.addEventListener('hashchange', onHash);
+    return () => {
+      off();
+      window.removeEventListener('hashchange', onHash);
+      eng.dispose();
+      if (window.__explorer === eng) delete window.__explorer;
+    };
+  }, []);
+
+  // keep the URL hash in step with the level
+  useEffect(() => {
+    if (st && !st.transitioning && window.location.hash.replace('#', '') !== st.placeId) {
+      window.history.replaceState(null, '', `#${st.placeId}`);
+    }
+  }, [st && st.placeId, st && st.transitioning]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { if (st && st.selected) setSheet(true); }, [st && st.selected && st.selected.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div className="bx-root" role="application" aria-label="Body Explorer: a zoomable 3D body">
+      <style>{CSS}</style>
+      <div className="bx-stage">
+        <div className="bx-canvas" ref={holder} />
+        {st && api && st.layer === 'side' && st.hasLayers && (
+          <>
+            <div className="bx-card" style={{ position: 'absolute', left: '25%', top: 56, transform: 'translateX(-50%)', padding: '2px 10px', fontSize: '0.78rem', fontWeight: 600, zIndex: 2 }}>Healthy</div>
+            <div className="bx-card" style={{ position: 'absolute', left: '75%', top: 56, transform: 'translateX(-50%)', padding: '2px 10px', fontSize: '0.78rem', fontWeight: 600, zIndex: 2, color: '#8a2b1e' }}>Alzheimer&rsquo;s</div>
+          </>
+        )}
+      </div>
+      {error && (
+        <div className="bx-card" style={{ position: 'absolute', left: 16, top: 70, right: 16, padding: '1rem', zIndex: 4 }}>
+          3D graphics are not available in this browser: {error}
+        </div>
+      )}
+      {st && api && (
+        <>
+          <Breadcrumb path={st.path} onGo={id => api.goTo(id)} />
+          <ScaleBar scale={st.scale} />
+          {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} />}
+          <Timeline timeline={st.timeline} api={api} sheetOpen={sheet} />
+          <aside className={`bx-panel${sheet ? '' : ' collapsed'}`} aria-label="Details">
+            <button type="button" className="bx-handle" onClick={() => setSheet(v => !v)} aria-expanded={sheet}>
+              <span>{st.selected ? st.selected.name : st.place.name}</span><span aria-hidden="true">{sheet ? '▾' : '▴'}</span>
+            </button>
+            <PartCard selected={st.selected} place={st.place} onClear={() => api.select(null)} />
+            <StepList timeline={st.timeline} layer={st.layer} onStep={i => api.goToStep(i)} />
+          </aside>
+        </>
+      )}
+    </div>
+  );
+}

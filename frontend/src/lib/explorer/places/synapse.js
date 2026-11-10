@@ -1,0 +1,512 @@
+// Level 5: a glutamatergic synapse, cut open (3D cut-away) and animated.
+// Scene units: 1 unit is 150 nm and sizes are true: cleft 20 nm, vesicle 40 nm, receptors about
+// 15 nm. Only particles (ions, glutamate) are enlarged, because they would be invisible otherwise.
+// Layout: sending bouton above, cleft at y = 0, spine head below, dendrite shaft at the bottom,
+// an astrocyte process collaring the cleft. The front half (z > 0) of every membrane is cut away.
+import * as THREE from 'three';
+import { register } from '../registry.js';
+import { phys, std, setEmissive } from '../kit/materials.js';
+import { lathePair, smooth } from '../kit/membrane.js';
+import { at, mergeGeos, tubeGeometry, smoothPoints } from '../kit/tube.js';
+import { InstSet } from '../kit/instances.js';
+import { ampaGeometry, nmdaGeometry, vgccGeometry, gateGeometry, eaatGeometry, snareGeometry, camkiiLayout } from '../kit/proteins.js';
+import { seg, lin, lerp, wobble, CYCLE } from '../kit/anim.js';
+const sc = (g, k = PS) => { g.scale(k, k, k); return g; };
+import { VIEWS, anchorFor } from './layout.js';
+import { SYNAPSE_ANCHOR } from './dendrite.js';
+
+const BOT = 0.065, TOP = -0.065;   // presynaptic and postsynaptic membrane: cleft 0.13 units = 20 nm
+const PS = 0.5;                    // protein shapes are scaled to true size (about 15 nm for AMPA)
+const VR = 0.133;                  // vesicle radius (about 40 nm)
+
+// [healthy text, Alzheimer's text]
+const TXT = {
+  bouton: ['The presynaptic bouton: the swollen end of the sending neuron\'s axon. It is packed with synaptic vesicles and mitochondria and presses against the spine of the receiving neuron.'],
+  vesicles: ['Synaptic vesicles are about 40 nm across and each holds thousands of glutamate molecules (only a few dots are drawn). Vesicles docked at the active zone are ready to fuse when calcium arrives.',
+    'Fewer vesicles than in the healthy synapse, so less glutamate is released per signal. Amyloid-β is thought to reduce release; how much varies between studies (uncertain).'],
+  azone: ['The active zone: the patch of presynaptic membrane where vesicles dock and release. A mesh of proteins holds the vesicles and the calcium channels close together.'],
+  vgcc: ['Voltage-gated calcium channels open when the action potential reaches the terminal. Calcium floods in through them, and that is the trigger for release.'],
+  snare: ['SNARE proteins on the vesicle and on the membrane zip together, pulling the two membranes into fusion. Calcium-sensing synaptotagmin (not drawn) tells them when.'],
+  mito: ['Mitochondria make ATP, which the terminal needs to refill vesicles and pump calcium back out. The folded inner membrane (cristae) is cut open here.'],
+  cleft: ['The synaptic cleft is the gap between the two cells. It is only about 20 nm wide (drawn to true scale; zoom in to see it). Glutamate crosses it in a fraction of a millisecond.'],
+  glu: ['Glutamate is the main excitatory neurotransmitter in the brain. The green dots are enlarged many times: a real molecule is under 1 nm and would be invisible. It binds receptors for about a millisecond and is then cleared away.',
+    'Less glutamate is released per signal in this layer. Amyloid-β is also thought to slow its clearance, leaving more of it outside the synapse (uncertain).'],
+  ampa: ['AMPA receptors are four-part ion channels. When glutamate binds, the channel opens and sodium flows in, depolarising the spine within about a millisecond.',
+    'Fewer AMPA receptors here, matching the smaller spine head. The size of this loss in people is uncertain.'],
+  nmda: ['NMDA receptors need two things at once: glutamate bound, and a spine that is already depolarised. At rest a magnesium ion plugs the pore; once it is pushed out, calcium can enter.',
+    'Fewer NMDA receptors stay on the surface: amyloid-β oligomers are thought to make cells pull them inside. Whether this happens in people to the same degree is uncertain.'],
+  mg: ['A magnesium ion (Mg²⁺) plugs the NMDA receptor pore at the resting voltage. Depolarisation pushes it out.'],
+  ca: ['Calcium ions (Ca²⁺, gold). In the terminal they trigger release; in the spine they are the signal that starts strengthening. Ions are enlarged (a real ion is about 0.2 nm) and jiggle randomly (Brownian motion).'],
+  na: ['Sodium ions (Na⁺) flowing in through open AMPA receptors. Their positive charge depolarises the spine. Enlarged like the other ions.'],
+  psd: ['The postsynaptic density is a dense protein scaffold under the spine membrane. It holds the receptors in place and links them to signalling enzymes. About 30 nm thick in life.'],
+  spine: ['A mushroom-shaped dendritic spine. The head receives the signal and the thin neck keeps it apart from the shaft. Head size tracks synaptic strength. The neck is shorter and the dendrite shaft narrower than real ones, to keep the synapse in view.',
+    'A smaller spine head. Spine shrinkage and loss are well documented in Alzheimer\'s tissue and models; the order of events is still debated (uncertain).'],
+  actin: ['Actin filaments give the spine its shape and let it change size. They also help move receptors and other cargo inside the spine.'],
+  camkii: ['CaMKII is an enzyme that calcium switches on. Active CaMKII helps add AMPA receptors to the synapse, a key step in long-term potentiation (LTP).',
+    'CaMKII stays inactive here because too little calcium arrives. This simplifies a more tangled picture (uncertain).'],
+  endo: ['A recycling endosome: a membrane pocket that stores spare AMPA receptors inside the spine. During strengthening it delivers them to the surface. In a real synapse the added receptors stay for hours; the loop returns them so it can replay.',
+    'No new receptors are delivered in this layer, so the synapse is not strengthened.'],
+  nmdaIn: ['An NMDA receptor pulled inside the spine in a small vesicle (endocytosis). Amyloid-β oligomers are thought to cause this in models; how much happens in people is uncertain.'],
+  eaat: ['EAAT glutamate transporters on the astrocyte pull glutamate out of the cleft. That ends the signal and keeps glutamate from reaching neighbouring synapses.'],
+  astro: ['An astrocyte process partly wraps the synapse, which makes it a "tripartite synapse". Astrocytes clear glutamate and potassium and can also release signalling molecules. Drawn simplified.'],
+  dend: ['The dendrite shaft: the main branch of the receiving neuron. Drawn narrower than a real shaft (which is several times wider) so that the spine and the synapse stay in view.'],
+  mt: ['Microtubules are hollow protein tubes that run along dendrites. They are tracks for moving cargo.'],
+  abeta: ['Amyloid-β oligomers: small clumps of a few amyloid-β peptides. They are found around synapses in Alzheimer\'s brain and are thought to harm them, by lowering release, slowing glutamate clearance and removing receptors. Which of these matters most is uncertain.'],
+};
+
+// Standard references (only where confident). Textbook: Kandel et al., Principles of Neural Science, 6th ed., 2021.
+const KANDEL = { cite: 'Kandel et al., Principles of Neural Science, 6th ed., McGraw-Hill, 2021', note: 'chapters on synaptic transmission and plasticity' };
+const SRC = {
+  bouton: [KANDEL], cleft: [KANDEL], psd: [KANDEL],
+  vesicles: [{ cite: 'Südhof, Annual Review of Neuroscience, 2004', note: 'The synaptic vesicle cycle' }],
+  snare: [{ cite: 'Südhof, Annual Review of Neuroscience, 2004', note: 'The synaptic vesicle cycle' }],
+  vgcc: [KANDEL],
+  ampa: [{ cite: 'Sobolevsky et al., Nature, 2009', note: 'Structure of the AMPA receptor GluA2' }],
+  nmda: [{ cite: 'Nowak et al., Nature, 1984', note: 'Magnesium gates glutamate-activated channels' }],
+  mg: [{ cite: 'Nowak et al., Nature, 1984', note: 'Magnesium gates glutamate-activated channels' }],
+  camkii: [{ cite: 'Lisman, Schulman & Cline, Nature Reviews Neuroscience, 2002', note: 'The molecular basis of CaMKII function in synaptic and behavioural memory' }],
+  endo: [{ cite: 'Malenka & Bear, Neuron, 2004', note: 'LTP and LTD: an embarrassment of riches' }],
+  eaat: [{ cite: 'Danbolt, Progress in Neurobiology, 2001', note: 'Glutamate uptake' }],
+  astro: [{ cite: 'Araque et al., Trends in Neurosciences, 1999', note: 'Tripartite synapses' }],
+  spine: [{ cite: 'Bourne & Harris, Annual Review of Neuroscience, 2008', note: 'Balancing structure and function at hippocampal dendritic spines' }],
+  abeta: [{ cite: 'Shankar et al., Nature Medicine, 2008', note: 'Amyloid-β dimers from Alzheimer\'s brain impair synaptic plasticity and memory' }],
+  nmdaIn: [{ cite: 'Snyder et al., Nature Neuroscience, 2005', note: 'Regulation of NMDA receptor trafficking by amyloid-β' }],
+};
+const txt = (k, ad) => (ad && TXT[k][1]) || TXT[k][0];
+
+export const synapseTimeline = {
+  duration: CYCLE,
+  steps: [
+    { id: 'signal', t0: 0, t1: 2.0, title: 'Signal arrives',
+      text: 'An action potential, a brief electrical pulse, runs down the axon and reaches the bouton. Its voltage change opens voltage-gated calcium channels, and calcium ions (gold) rush in from outside.',
+      ad: 'Calcium entry is drawn the same here. In models amyloid-β can change it, but that is uncertain.',
+      highlight: ['vgcc', 'ca'] },
+    { id: 'release', t0: 2.0, t1: 4.5, title: 'Release',
+      text: 'Calcium triggers SNARE proteins to pull a docked vesicle into the membrane. The vesicle opens (fuses) and its glutamate spills into the synaptic cleft.',
+      ad: 'Fewer vesicles are docked, and less glutamate is released.',
+      highlight: ['snare', 'vesicles', 'glu', 'ca'], sources: [{ cite: 'Südhof, Annual Review of Neuroscience, 2004' }] },
+    { id: 'ampa', t0: 4.5, t1: 6.5, title: 'AMPA receptors open',
+      text: 'Glutamate crosses the cleft and binds AMPA receptors. They open and sodium ions (grey-blue) flow into the spine, making it more positive (depolarised).',
+      ad: 'A smaller spine head carries fewer AMPA receptors, so the response is weaker.',
+      highlight: ['ampa', 'na', 'glu'], sources: [KANDEL] },
+    { id: 'nmda', t0: 6.5, t1: 8.5, title: 'NMDA receptors open',
+      text: 'The depolarisation pushes the magnesium ion out of the NMDA receptor pore. With glutamate also bound, the channel opens and calcium enters the spine.',
+      ad: 'Some NMDA receptors have been pulled inside the spine, so less calcium enters.',
+      highlight: ['nmda', 'mg', 'ca'], sources: [{ cite: 'Nowak et al., Nature, 1984' }] },
+    { id: 'ltp', t0: 8.5, t1: 10.5, title: 'Strengthening',
+      text: 'Calcium switches on the enzyme CaMKII. New AMPA receptors are inserted from a recycling endosome, so the next signal will be stronger. This is long-term potentiation (LTP). Real added receptors stay; the loop returns them to replay.',
+      ad: 'CaMKII stays inactive and no AMPA receptors are inserted, so there is no strengthening. This simplifies the mechanism (uncertain).',
+      highlight: ['camkii', 'endo', 'ampa'], sources: [{ cite: 'Malenka & Bear, Neuron, 2004', note: 'LTP and LTD: an embarrassment of riches' }, { cite: 'Lisman, Schulman & Cline, Nature Reviews Neuroscience, 2002' }] },
+    { id: 'cleanup', t0: 10.5, t1: 12.0, title: 'Clean-up',
+      text: 'EAAT transporters on the astrocyte take up the glutamate, ending the signal. The vesicle membrane is pulled back in (endocytosis) and refilled with glutamate.',
+      ad: 'Amyloid-β is thought to slow glutamate uptake (uncertain; drawn the same here).',
+      highlight: ['eaat', 'astro', 'glu', 'vesicles'], sources: [{ cite: 'Danbolt, Progress in Neurobiology, 2001' }] },
+  ],
+};
+
+// radius of the bouton profile at a given y (upper, monotone part), for the travelling pulse
+function buildBouton() {
+  return smooth([[0.001, 0], [0.7, 0.01], [1.25, 0.12], [1.55, 0.55], [1.6, 0.73], [1.45, 1.38], [1.0, 1.83], [0.55, 2.13], [0.32, 2.58], [0.3, 2.98]])
+    .map(([r, dy]) => [r, BOT + dy]);
+}
+
+function build(ctx) {
+  const { rng } = ctx;
+  const ad = ctx.layer === 'alzheimers';
+  const root = new THREE.Group();
+  const parts = [];
+  const mkPart = (id, name, key, objects, body) => { parts.push({ id, name, body, text: txt(key, ad), objects, sources: SRC[key] || [] }); };
+  const HS = ad ? 0.74 : 1;                       // spine head size
+  const PINK = 0xe5a0a6, PINKIN = 0xf7d6d6;       // sending side
+  const LILAC = 0xd495c4, LILACIN = 0xf2d3ea;     // receiving side
+  const TEAL = 0x86c2b0, TEALIN = 0xd3ece4;       // astrocyte
+
+  // ---- sending bouton ----
+  const boutonProfile = buildBouton();
+  const bouton = lathePair(boutonProfile, { color: PINK, inside: PINKIN, rim: 0xb8606a });
+  root.add(bouton.outer, bouton.inner, bouton.rim);
+  mkPart('bouton', 'Presynaptic bouton', 'bouton', [bouton.outer, bouton.inner, bouton.rim], 'synapse');
+
+  // active zone: a dense disc of protein on the inside of the membrane
+  const azone = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.07, 48), phys(0x9a7d86, { r: 0.8, cc: 0, sh: 0, clip: true, side: THREE.DoubleSide }));
+  azone.position.y = BOT + 0.035;
+  root.add(azone);
+  mkPart('azone', 'Active zone', 'azone', [azone], 'synapse');
+
+  // ---- spine head, neck and dendrite shaft ----
+  const spineProfile = smooth([[0.001, 0], [0.55 * HS, -0.01], [0.92 * HS, -0.2 * HS], [1.0 * HS, -0.55 * HS], [0.78 * HS, -0.95 * HS], [0.26, -1.25 * HS],
+    [0.2, -1.85], [0.24, -2.1], [0.42, -2.26], [0.8, -2.3]]).map(([r, dy]) => [r, TOP + dy]);
+  const spine = lathePair(spineProfile, { color: LILAC, inside: LILACIN, rim: 0x9a5a8c, phase: 1 });
+  root.add(spine.outer, spine.inner, spine.rim);
+  mkPart('spine', ad ? 'Spine (smaller head)' : 'Dendritic spine', 'spine', [spine.outer, spine.inner, spine.rim], 'synapse');
+
+  const SHAFT_R = 0.8, shaftTop = TOP - 2.3, shaftY = shaftTop - SHAFT_R;
+  const shaftG = new THREE.CylinderGeometry(SHAFT_R, SHAFT_R, 9, 64, 1, true); shaftG.rotateZ(Math.PI / 2);
+  const shaft = new THREE.Mesh(shaftG, phys(LILAC, { clip: true, side: THREE.DoubleSide, r: 0.5, cc: 0.35, sh: 0.3 }));
+  shaft.position.y = shaftY;
+  const shaftInG = new THREE.CylinderGeometry(SHAFT_R - 0.045, SHAFT_R - 0.045, 9, 64, 1, true); shaftInG.rotateZ(Math.PI / 2);
+  const shaftIn = new THREE.Mesh(shaftInG, phys(LILACIN, { clip: true, side: THREE.BackSide, r: 0.8, cc: 0, sh: 0 }));
+  shaftIn.position.y = shaftY;
+  const L = (x0, y0, x1, y1) => tubeGeometry([new THREE.Vector3(x0, y0, 0), new THREE.Vector3(x1, y1, 0)], 0.03, 8, false);
+  const shaftRim = new THREE.Mesh(mergeGeos([L(-4.5, shaftTop, -0.8, shaftTop), L(0.8, shaftTop, 4.5, shaftTop), L(-4.5, shaftY - SHAFT_R, 4.5, shaftY - SHAFT_R)]), phys(0x9a5a8c, { r: 0.5 }));
+  root.add(shaft, shaftIn, shaftRim);
+  mkPart('dend', 'Dendrite shaft', 'dend', [shaft, shaftIn, shaftRim]);
+
+  // microtubules inside the shaft
+  const mtGeos = [[0.0, -0.25], [-0.3, -0.35], [0.28, -0.05]].map(([dy, z]) =>
+    tubeGeometry([new THREE.Vector3(-4.4, shaftY + dy, z), new THREE.Vector3(4.4, shaftY + dy, z)], 0.035, 8, true));
+  const mts = new THREE.Mesh(mergeGeos(mtGeos), phys(0x6d8fcf, { r: 0.4 }));
+  root.add(mts);
+  mkPart('mt', 'Microtubules', 'mt', [mts], 'microtubule');
+
+  // actin filaments in the neck and head
+  const actinGeos = [];
+  for (let i = 0; i < 9; i++) {
+    const a = rng.next() * Math.PI, x = (rng.next() - 0.5) * 0.5 * HS, z = -rng.next() * 0.5 * HS;
+    actinGeos.push(tubeGeometry(smoothPoints([
+      [x * 0.3, TOP - 2.2, z * 0.3], [x * 0.5, TOP - 1.5, z * 0.6], [x * 0.8, TOP - 0.9 * HS, z * 0.9], [x + Math.cos(a) * 0.3 * HS, TOP - 0.5 * HS, z], [x + Math.cos(a) * 0.45 * HS, TOP - 0.2, z * 0.8],
+    ], 28), 0.014, 6, true));
+  }
+  const actin = new THREE.Mesh(mergeGeos(actinGeos), phys(0xb07a98, { r: 0.6 }));
+  root.add(actin);
+  mkPart('actin', 'Actin filaments', 'actin', [actin]);
+
+  // postsynaptic density
+  const psd = new THREE.Mesh(new THREE.CylinderGeometry(0.62 * HS, 0.6 * HS, 0.16, 48), phys(0x6e3d5c, { clip: true, r: 0.9, cc: 0, sh: 0, side: THREE.DoubleSide }));
+  psd.position.y = TOP - 0.09;
+  root.add(psd);
+  mkPart('psd', 'Postsynaptic density', 'psd', [psd], 'synapse');
+
+  // ---- cleft haze (clickable "cleft") ----
+  const cleftG = new THREE.CylinderGeometry(1.3, 1.3, BOT - TOP, 48, 1, true, Math.PI / 2, Math.PI);
+  const cleft = new THREE.Mesh(cleftG, phys(0xa8d4f2, { op: 0.13, side: THREE.DoubleSide, r: 0.3, cc: 0, sh: 0 }));
+  root.add(cleft);
+  mkPart('cleft', 'Synaptic cleft', 'cleft', [cleft], 'synapse');
+
+  // ---- astrocyte process: a skirt around the cleft, open at the front ----
+  const astroProfile = [[1.7, 0], [1.9, 0.2], [2.3, 0.38], [3.0, 0.55], [3.9, 0.6], [4.8, 0.55], [4.8, -0.55], [3.9, -0.6], [3.0, -0.55], [2.3, -0.38], [1.9, -0.2]];
+  const astroPts = astroProfile.map(([r, y]) => new THREE.Vector2(r, y));
+  const aG = new THREE.LatheGeometry(smoothClosed(astroPts), 72, 0.7, Math.PI * 2 - 1.4);
+  aG.computeVertexNormals();
+  const astro = new THREE.Mesh(aG, phys(TEAL, { clip: true, side: THREE.DoubleSide, r: 0.5, cc: 0.35, sh: 0.3 }));
+  const cx = 3.2, shrink = 0.93;
+  const aGi = new THREE.LatheGeometry(smoothClosed(astroPts.map(p => new THREE.Vector2(cx + (p.x - cx) * shrink, p.y * shrink))), 72, 0.7, Math.PI * 2 - 1.4);
+  aGi.computeVertexNormals();
+  const astroIn = new THREE.Mesh(aGi, phys(TEALIN, { clip: true, side: THREE.BackSide, r: 0.8, cc: 0, sh: 0 }));
+  const astroRim = new THREE.Mesh(mergeGeos([-1, 1].map(sg => tubeGeometry(
+    [...smoothClosed(astroPts).map(p => new THREE.Vector3(sg * (p.x - 0.022 * Math.sign(p.x - cx)), p.y, 0)), new THREE.Vector3(sg * smoothClosed(astroPts)[0].x, smoothClosed(astroPts)[0].y, 0)], 0.028, 8, false))),
+  phys(0x3f8f7d, { r: 0.5 }));
+  root.add(astro, astroIn, astroRim);
+  mkPart('astro', 'Astrocyte process', 'astro', [astro, astroIn, astroRim], 'astrocyte');
+
+  // EAAT transporters on the tip of the astrocyte process
+  const eaatSites = [[90, 0], [270, 0], [90, 0.11], [270, -0.11], [120, 0.05], [240, -0.05], [150, 0], [210, 0.1], [180, -0.1], [60, 0.0]]
+    .map(([deg, y]) => { const a = deg * Math.PI / 180; return { x: Math.sin(a) * 1.7, y, z: Math.cos(a) * 1.7, dx: -Math.sin(a), dz: -Math.cos(a) }; });
+  const nEaat = eaatSites.length;
+  const eaat = new InstSet(sc(eaatGeometry()), phys(0x2f7d6e, { r: 0.4, cc: 0.5, sh: 0 }), nEaat);
+  eaatSites.forEach((s, i) => eaat.setDir(i, s.x, s.y, s.z, s.dx, 0.0001, s.dz, 1.1));
+  eaat.flush();
+  root.add(eaat.mesh);
+  mkPart('eaat', 'EAAT transporters', 'eaat', [eaat.mesh]);
+
+  // ---- vesicles ----
+  const docked = ad ? [[-0.15, -0.2]] : [[-0.55, -0.15], [-0.18, -0.28], [0.2, -0.15], [0.55, -0.3]];
+  const fi = ad ? 0 : 2;                         // the docked vesicle that fuses
+  const dockedY = BOT + 0.07 + 0.05 + VR;
+  const nVes = ad ? 13 : 30, nDocked = docked.length;
+  const vesPos = docked.map(([x, z]) => [x, dockedY, z]);
+  const reserve = [];
+  for (let tries = 0; reserve.length < nVes && tries < 5000; tries++) {
+    const x = (rng.next() - 0.5) * 2.2, yr = 0.45 + rng.next() * 1.2, z = -0.1 - rng.next() * 0.9;
+    if (Math.hypot(x, (yr - 0.88) * 0.9) > 1.25) continue;
+    if (x > 0.35 && yr > 0.83) continue;       // room for the mitochondrion
+    if ([...vesPos, ...reserve].some(v => Math.hypot(v[0] - x, v[1] - (BOT + yr), v[2] - z) < 0.3)) continue;
+    reserve.push([x, BOT + yr, z]);
+  }
+  const allVes = [...vesPos, ...reserve];        // 0..nDocked-1 docked, then reserve
+  const nV = allVes.length;
+  const vesSet = new InstSet(new THREE.SphereGeometry(VR, 20, 14), phys(0xfff1c2, { op: 0.6, r: 0.15, cc: 0.8, sh: 0 }), nV);
+  const DOTS = 5;
+  const dotOff = Array.from({ length: nV * DOTS }, () => [(rng.next() - 0.5) * VR * 1.1, (rng.next() - 0.5) * VR * 1.1, (rng.next() - 0.5) * VR * 1.1]);
+  const dotsInV = new InstSet(new THREE.SphereGeometry(0.022, 8, 6), std(0x2fa36a, { em: 0x0c4d2c, ei: 0.4 }), nV * DOTS);
+  root.add(vesSet.mesh, dotsInV.mesh);
+  mkPart('vesicles', 'Synaptic vesicles', 'vesicles', [vesSet.mesh], 'synapse');
+
+  const snares = new InstSet(sc(snareGeometry(0.09)), phys(0xd6a64a, { r: 0.5, cc: 0.2, sh: 0 }), nDocked);
+  root.add(snares.mesh);
+  mkPart('snare', 'SNARE proteins', 'snare', [snares.mesh]);
+
+  // ---- calcium channels ----
+  const chan = [[-0.85, -0.3], [0.82, -0.22], [-0.38, -0.12], [0.42, -0.34]];
+  const vg = new InstSet(sc(vgccGeometry()), phys(0xffffff, { r: 0.35, cc: 0.5, sh: 0 }), chan.length);
+  const gates = new InstSet(sc(gateGeometry()), phys(0x5a3d0e, { r: 0.5, cc: 0, sh: 0 }), chan.length);
+  root.add(vg.mesh, gates.mesh);
+  mkPart('vgcc', 'Voltage-gated Ca²⁺ channels', 'vgcc', [vg.mesh, gates.mesh]);
+
+  // ---- mitochondrion with cristae ----
+  const mito = new THREE.Group(); mito.position.set(0.82, BOT + 1.33, 0); mito.rotation.z = -0.35;
+  const cap1 = new THREE.CapsuleGeometry(0.28, 0.7, 12, 32); cap1.rotateZ(Math.PI / 2);
+  const cap2 = new THREE.CapsuleGeometry(0.24, 0.66, 12, 32); cap2.rotateZ(Math.PI / 2);
+  const mOuter = new THREE.Mesh(cap1, phys(0xe58a45, { clip: true, side: THREE.DoubleSide, r: 0.45 }));
+  const mIn = new THREE.Mesh(cap2, phys(0xf6c38f, { clip: true, side: THREE.BackSide, r: 0.8, cc: 0 }));
+  const cristaeG = [];
+  for (let k = 0; k < 7; k++) cristaeG.push(at(new THREE.BoxGeometry(0.035, 0.34, 0.46, 1, 4, 4), -0.48 + k * 0.16, k % 2 ? 0.07 : -0.07, -0.05));
+  const mCrist = new THREE.Mesh(mergeGeos(cristaeG), phys(0xc8642a, { clip: true, r: 0.6, side: THREE.DoubleSide }));
+  mito.add(mOuter, mIn, mCrist); root.add(mito);
+  mkPart('mito', 'Mitochondrion', 'mito', [mOuter, mIn, mCrist], 'mitochondrion');
+
+  // ---- receptors ----
+  const ampaXZ = ad ? [[-0.36, -0.12], [-0.14, -0.1], [0.18, -0.12], [0.3, -0.25]] : [[-0.48, -0.08], [-0.3, -0.3], [-0.14, -0.1], [0.18, -0.12], [0.34, -0.32], [0.5, -0.1]];
+  const nAmpa = ampaXZ.length;
+  const ampaPos = ampaXZ.map(([x, z]) => [x * HS, z]);
+  const AMPA_A = 0x3a5cc4, AMPA_B = 0x78a0ff;
+  const ampa = new InstSet(sc(ampaGeometry()), phys(0xffffff, { r: 0.35, cc: 0.6, sh: 0 }), nAmpa + 1);
+  root.add(ampa.mesh);
+  mkPart('ampa', 'AMPA receptors', 'ampa', [ampa.mesh], 'synapse');
+  const nmdaXZ = ad ? [[0.06, -0.42]] : [[0.0, -0.38], [-0.04, -0.06]];
+  const nNmda = nmdaXZ.length;
+  const NMDA_A = 0x8a52c8, NMDA_B = 0xc79bff;
+  const nmda = new InstSet(sc(nmdaGeometry()), phys(0xffffff, { r: 0.35, cc: 0.6, sh: 0 }), nNmda + (ad ? 1 : 0));
+  root.add(nmda.mesh);
+  mkPart('nmda', 'NMDA receptors', 'nmda', [nmda.mesh], 'synapse');
+  const mg = new InstSet(new THREE.SphereGeometry(0.042, 12, 10), phys(0xb7c2cf, { r: 0.25, metal: 0.4, cc: 0.4, sh: 0 }), nNmda);
+  root.add(mg.mesh);
+  mkPart('mg', 'Magnesium block (Mg²⁺)', 'mg', [mg.mesh]);
+
+  // ---- inside the spine: endosome with a stored AMPA receptor, CaMKII ----
+  const ES = new THREE.Vector3(0.55 * HS, TOP - 0.62 * (ad ? 0.8 : 1), -0.25);
+  const EM = new THREE.Vector3(0.0, TOP - 0.3, -0.2);
+  const endoMat = phys(0xe9eefc, { op: 0.5, r: 0.2, cc: 0.8, sh: 0 });
+  const endo = new THREE.Mesh(new THREE.SphereGeometry(0.19, 28, 20), endoMat);
+  root.add(endo);
+  mkPart('endo', 'Recycling endosome', 'endo', [endo]);
+  let nmdaIn = null;
+  if (ad) {
+    nmdaIn = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 18), phys(0xf3e6f0, { op: 0.5, r: 0.2, cc: 0.8, sh: 0 }));
+    nmdaIn.position.set(0.3, TOP - 0.62, -0.15);
+    root.add(nmdaIn);
+    mkPart('nmdaIn', 'Internalised NMDA receptor', 'nmdaIn', [nmdaIn]);
+  }
+  const CK = new THREE.Vector3(-0.25 * HS, TOP - 0.76 * HS, -0.22);
+  const ckLayout = camkiiLayout();
+  const ckSet = new InstSet(new THREE.SphereGeometry(0.048, 12, 9), phys(0xffffff, { r: 0.35, cc: 0.4, sh: 0 }), ckLayout.length + 1);
+  root.add(ckSet.mesh);
+  mkPart('camkii', 'CaMKII', 'camkii', [ckSet.mesh]);
+
+  // ---- particles ----
+  const nGlu = ad ? 8 : 26;
+  const gluSet = new InstSet(new THREE.SphereGeometry(0.03, 9, 7), std(0x2fa36a, { em: 0x0c4d2c, ei: 0.45 }), nGlu);
+  const caSet = new InstSet(new THREE.SphereGeometry(0.036, 10, 8), std(0xf0b429, { em: 0x8a5a00, ei: 0.4 }), 12 + (ad ? 4 : 10));
+  const naSet = new InstSet(new THREE.SphereGeometry(0.032, 10, 8), std(0x8aa4bd, { em: 0x2a3d52, ei: 0.3 }), nAmpa * 2);
+  root.add(gluSet.mesh, caSet.mesh, naSet.mesh);
+  // glutamate lives in the vesicles too
+  parts.push({ id: 'glu', name: 'Glutamate', body: 'm_glutamate', text: txt('glu', ad), objects: [gluSet.mesh, dotsInV.mesh], sources: [KANDEL] });
+  mkPart('ca', 'Calcium ions (Ca²⁺)', 'ca', [caSet.mesh]);
+  mkPart('na', 'Sodium ions (Na⁺)', 'na', [naSet.mesh]);
+
+  // AP pulse ring that travels down the terminal membrane
+  const pulseMat = phys(0xfff2b0, { clip: true, r: 0.3, cc: 0, sh: 0, em: 0xffd36b, ei: 1.4, side: THREE.DoubleSide });
+  pulseMat.transparent = true;
+  const pulse = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 8, 64), pulseMat);
+  pulse.rotation.x = Math.PI / 2; pulse.visible = false;
+  root.add(pulse);
+
+  // amyloid-β oligomers (Alzheimer's)
+  let abSet = null, abBase = [];
+  if (ad) {
+    const oligo = [[-0.7, 0.0, -0.25], [-0.25, -0.02, -0.5], [0.25, 0.02, -0.2], [0.62, -0.01, -0.45], [1.05, 0.02, -0.3], [-1.05, -0.02, -0.3], [0.0, -0.03, -0.75]];
+    for (const [x, y, z] of oligo) for (let k = 0; k < 7; k++) abBase.push([x + (rng.next() - 0.5) * 0.14, y + (rng.next() - 0.5) * 0.04, z + (rng.next() - 0.5) * 0.1]);
+    abSet = new InstSet(new THREE.SphereGeometry(0.03, 12, 9), phys(0xc0392b, { r: 0.4, cc: 0.5, sh: 0 }), abBase.length);
+    abBase.forEach((p, i) => abSet.set(i, ...p));
+    abSet.flush();
+    root.add(abSet.mesh);
+    mkPart('abeta', 'Amyloid-β oligomers', 'abeta', [abSet.mesh], 'm_abeta');
+  }
+
+  // ---- scripted motion data ----
+  const fx = docked[fi][0], fz = docked[fi][1];
+  const cleftPos = [];
+  while (cleftPos.length < nGlu) {
+    const x = (rng.next() - 0.5) * 2.2, z = -0.1 - rng.next() * 0.9, y = TOP + 0.02 + rng.next() * (BOT - TOP - 0.04);
+    if (Math.hypot(x, z) < 1.25) cleftPos.push([x, y, z]);
+  }
+  // which glutamate dots bind which receptors
+  const aSites = ampaPos.map(([x, z]) => [x + 0.05, TOP + 0.06, z]);
+  const nSites = nmdaXZ.map(([x, z]) => [x + 0.05, TOP + 0.06, z]);
+  const eaatMouth = eaatSites.map(s => [s.x + s.dx * 0.1, s.y + 0.03, s.z + s.dz * 0.1]);
+  const glu = Array.from({ length: nGlu }, (_, j) => {
+    const g = { tRel: 2.75 + 0.5 * (j / nGlu), C: cleftPos[j], site: null, tb: 0, E: eaatMouth[j % nEaat], tUp: 10.5 + 0.3 * (j / nGlu) };
+    if (j < nAmpa) { g.site = aSites[j]; g.tb = 4.55 + 0.05 * j; } else if (j < nAmpa + nNmda) { g.site = nSites[j - nAmpa]; g.tb = 6.55 + 0.1 * (j - nAmpa); }
+    return g;
+  });
+  const naIons = [];
+  ampaPos.forEach(([x, z], r) => { for (let m = 0; m < 2; m++) naIons.push({ x, z, t0: 5.2 + 0.12 * m + 0.06 * r, end: [x + (m ? 0.14 : -0.12), TOP - 0.5 - 0.1 * m, z - 0.1 - 0.05 * r] }); });
+  const caIons = [];
+  chan.forEach(([x, z], c) => { for (let k = 0; k < 3; k++) caIons.push({ x, z, k, t0: 1.55 + 0.35 * k + 0.08 * c, end: [x * 0.9 + (k - 1) * 0.07, BOT + 0.36 + 0.02 * k, z + (k - 1) * 0.05] }); });
+  const caIn = [];
+  nmdaXZ.forEach(([x, z], n) => { for (let m = 0; m < (ad ? 2 : 5); m++) caIn.push({ x, z, t0: 7.7 + 0.15 * m + 0.1 * n, end: [x + (m - 2) * 0.07, TOP - 0.45 - 0.07 * m, z - 0.1 - 0.04 * m] }); });
+
+  const glowMats = [spine.outer.material, shaft.material];
+  const jit = (i, t, a) => [wobble(i, t, 0) * a, wobble(i, t, 1) * a, wobble(i, t, 2) * a];
+
+  // ---- per-frame update: everything is a pure function of the timeline time t ----
+  function update(t) {
+    // pulse
+    const pu = lin(t, 0.1, 1.4);
+    pulse.visible = pu > 0 && pu < 1;
+    if (pulse.visible) {
+      const e = 1 - pu, idx = Math.min(boutonProfile.length - 1, Math.max(0, Math.round(e * (boutonProfile.length - 1))));
+      const [r, y] = boutonProfile[idx];
+      pulse.position.y = y; pulse.scale.set(Math.max(r - 0.02, 0.04), Math.max(r - 0.02, 0.04), 1);
+      pulse.scale.z = 1;
+    }
+    // channels
+    const gO = seg(t, 1.3, 1.7) * (1 - seg(t, 3.4, 3.9));
+    chan.forEach(([x, z], c) => {
+      vg.setDir(c, x, BOT, z, 0, -1, 0, 1);
+      vg.colorLerp(c, 0xb7791f, 0xffd24d, gO);
+      gates.set(c, x + 0.05 * gO, BOT - 0.04, z, 1, 1, 1, 0, 0, 0.35 * gO);
+    });
+    vg.flush(); gates.flush();
+    // calcium into the terminal
+    caIons.forEach((p, i) => {
+      const u = seg(t, p.t0, p.t0 + 1.0);
+      const s = seg(t, p.t0, p.t0 + 0.08) * (1 - seg(t, 4.6 + 0.15 * p.k, 5.4));
+      if (s <= 0.001) { caSet.hide(i); return; }
+      const j = jit(i, t, 0.03 * seg(t, p.t0 + 0.9, p.t0 + 1.2));
+      const y0 = BOT - 0.1, y1 = BOT + 0.08;
+      let x = p.x, y, z = p.z;
+      if (u < 0.5) y = lerp(y0, y1, u * 2); else { y = lerp(y1, p.end[1], (u - 0.5) * 2); x = lerp(p.x, p.end[0], (u - 0.5) * 2); z = lerp(p.z, p.end[2], (u - 0.5) * 2); }
+      caSet.set(i, x + j[0], y + j[1], z + j[2], s);
+    });
+    // calcium into the spine through NMDA receptors
+    const nOff = caIons.length;
+    caIn.forEach((p, i) => {
+      const s = seg(t, p.t0, p.t0 + 0.08) * (1 - seg(t, 10.4, 11.3));
+      if (s <= 0.001) { caSet.hide(nOff + i); return; }
+      const u = seg(t, p.t0, p.t0 + 1.0);
+      const j = jit(40 + i, t, 0.035 * seg(t, p.t0 + 0.9, p.t0 + 1.3));
+      let x = p.x, y, z = p.z;
+      if (u < 0.5) y = lerp(TOP + 0.14, TOP - 0.05, u * 2); else { y = lerp(TOP - 0.05, p.end[1], (u - 0.5) * 2); x = lerp(p.x, p.end[0], (u - 0.5) * 2); z = lerp(p.z, p.end[2], (u - 0.5) * 2); }
+      caSet.set(nOff + i, x + j[0], y + j[1], z + j[2], s);
+    });
+    caSet.flush();
+    // sodium into the spine through AMPA receptors
+    naIons.forEach((p, i) => {
+      const s = seg(t, p.t0, p.t0 + 0.08) * (1 - seg(t, 9.2, 10.2));
+      if (s <= 0.001) { naSet.hide(i); return; }
+      const u = seg(t, p.t0, p.t0 + 1.1);
+      const j = jit(80 + i, t, 0.03 * seg(t, p.t0 + 1.0, p.t0 + 1.4));
+      let x = p.x, y, z = p.z;
+      if (u < 0.5) y = lerp(TOP + 0.16, TOP - 0.05, u * 2); else { y = lerp(TOP - 0.05, p.end[1], (u - 0.5) * 2); x = lerp(p.x, p.end[0], (u - 0.5) * 2); z = lerp(p.z, p.end[2], (u - 0.5) * 2); }
+      naSet.set(i, x + j[0], y + j[1], z + j[2], s);
+    });
+    naSet.flush();
+    // depolarisation glow on the spine
+    const gl = seg(t, 5.4, 6.6) * (1 - seg(t, 9.6, 10.6)) * (ad ? 0.6 : 1);
+    for (const m of glowMats) setEmissive(m, 0xff8a3d, 0.42 * gl);
+    // vesicles
+    const f = seg(t, 2.35, 3.2) * (1 - seg(t, 10.6, 11.6));
+    const vf = t < 7 ? 1 - seg(t, 2.55, 3.0) : seg(t, 11.2, 12.0);
+    for (let v = 0; v < nV; v++) {
+      const [bx, by, bz] = allVes[v];
+      let x = bx, y = by, z = bz, sx = 1, sy = 1, sz = 1;
+      if (v === fi) { y = lerp(by, BOT + 0.075, f); sx = sz = 1 + 0.22 * f; sy = 1 - 0.55 * f; }
+      else { const j = jit(120 + v, t, 0.012); x += j[0]; y += j[1]; z += j[2]; }
+      vesSet.set(v, x, y, z, sx, sy, sz);
+      const dotS = v === fi ? vf : 1;
+      for (let d = 0; d < DOTS; d++) {
+        const o = dotOff[v * DOTS + d], jj = jit(200 + v * DOTS + d, t, 0.01);
+        dotsInV.set(v * DOTS + d, x + (o[0] + jj[0]) * sx, y + (o[1] + jj[1]) * sy, z + (o[2] + jj[2]) * sz, dotS);
+      }
+    }
+    vesSet.flush(); dotsInV.flush();
+    // SNARE complexes zip up and vanish under the fusing vesicle
+    for (let v = 0; v < nDocked; v++) {
+      const k = v === fi ? 1 - 0.92 * f : 1;
+      snares.set(v, docked[v][0], BOT + 0.07, docked[v][1], 1, k, 1, 0, v * 1.3, 0);
+    }
+    snares.flush();
+    // glutamate released into the cleft
+    glu.forEach((g, j) => {
+      if (t < g.tRel) { gluSet.hide(j); return; }
+      const aJ = seg(t, g.tRel + 0.5, g.tRel + 0.9);
+      const jj = jit(300 + j, t, 0.04 * aJ);
+      const e0 = seg(t, g.tRel, g.tRel + 0.55);
+      let x = lerp(fx, g.C[0], e0) + jj[0], y = lerp(BOT - 0.005, g.C[1], e0) + jj[1], z = lerp(fz, g.C[2], e0) + jj[2];
+      if (g.site) {
+        const eB = seg(t, g.tb, g.tb + 0.7);
+        x = lerp(x, g.site[0], eB); y = lerp(y, g.site[1], eB); z = lerp(z, g.site[2], eB);
+      }
+      const eU = seg(t, g.tUp, g.tUp + 0.85);
+      x = lerp(x, g.E[0], eU); y = lerp(y, g.E[1], eU); z = lerp(z, g.E[2], eU);
+      const s = seg(t, g.tRel, g.tRel + 0.1) * (1 - seg(t, g.tUp + 0.65, g.tUp + 0.85));
+      if (s <= 0.001) gluSet.hide(j); else gluSet.set(j, x, y, z, s);
+    });
+    gluSet.flush();
+    // AMPA receptors
+    const aO = seg(t, 5.0, 5.5) * (1 - seg(t, 10.4, 11.1));
+    ampaPos.forEach(([x, z], i) => {
+      ampa.set(i, x, TOP, z, 1 + 0.16 * aO, 1 + 0.05 * aO, 1 + 0.16 * aO, 0, i * 0.9, 0);
+      ampa.colorLerp(i, AMPA_A, AMPA_B, aO);
+    });
+    // endosome and the receptor it delivers (healthy only)
+    const goes = !ad;
+    const mv = goes ? seg(t, 9.0, 9.8) * (1 - seg(t, 11.3, 12.0)) : 0;
+    const ex = lerp(ES.x, EM.x, mv), ey = lerp(ES.y, EM.y, mv), ez = lerp(ES.z, EM.z, mv);
+    const flat = goes ? seg(t, 9.8, 10.3) * (1 - seg(t, 10.9, 11.4)) : 0;
+    endo.position.set(ex, ey, ez); endo.scale.set(1 + 0.2 * flat, 1 - 0.6 * flat, 1 + 0.2 * flat);
+    endoMat.opacity = 0.5 * (1 - 0.7 * flat);
+    const pIns = goes ? seg(t, 9.8, 10.4) * (1 - seg(t, 11.0, 11.7)) : 0;
+    const sx0 = ex, sy0 = ey - 0.04, sz0 = ez;
+    ampa.set(nAmpa, lerp(sx0, EM.x, pIns), lerp(sy0, TOP, pIns), lerp(sz0, EM.z, pIns), lerp(0.7, 1 + 0.16 * aO, pIns), lerp(0.7, 1 + 0.05 * aO, pIns), lerp(0.7, 1 + 0.16 * aO, pIns), 0, 0.5, 0);
+    ampa.colorLerp(nAmpa, AMPA_A, AMPA_B, aO * pIns);
+    ampa.flush();
+    // NMDA receptors and their magnesium blocks
+    const nO = seg(t, 7.3, 7.8) * (1 - seg(t, 10.6, 11.1));
+    nmdaXZ.forEach(([x, z], i) => {
+      nmda.set(i, x, TOP, z, 1 + 0.12 * nO, 1 + 0.04 * nO, 1 + 0.12 * nO, 0, i * 1.3, 0);
+      nmda.colorLerp(i, NMDA_A, NMDA_B, nO);
+      const out = seg(t, 6.8, 7.6) * (1 - seg(t, 10.8, 11.8));
+      const jj = jit(400 + i, t, 0.025 * out);
+      mg.set(i, lerp(x, x - 0.15, out) + jj[0], lerp(TOP + 0.045, TOP + 0.09, out) + jj[1], lerp(z, z - 0.1, out) + jj[2], 1);
+    });
+    if (ad) { nmda.set(nNmda, nmdaIn.position.x, nmdaIn.position.y - 0.02, nmdaIn.position.z, 0.8, 0.8, 0.8, Math.PI, 0.4, 0); nmda.colorLerp(nNmda, NMDA_A, NMDA_B, 0); }
+    mg.flush(); nmda.flush();
+    // CaMKII
+    const k = goes ? seg(t, 8.8, 9.4) * (1 - seg(t, 11.0, 11.8)) : 0;
+    const sc = 1 + 0.22 * k, ang = k * (t - 8.8) * 1.2;
+    ckLayout.forEach(([x, y, z], i) => {
+      const c = Math.cos(ang), s = Math.sin(ang);
+      ckSet.set(i, CK.x + (x * c - z * s) * sc, CK.y + y * sc, CK.z + (x * s + z * c) * sc, sc);
+      ckSet.colorLerp(i, 0x7f948a, 0x30c673, k);
+    });
+    ckSet.set(ckLayout.length, CK.x, CK.y, CK.z, 1.1 * sc);
+    ckSet.colorLerp(ckLayout.length, 0x5d7168, 0x1c8f50, k);
+    ckSet.flush();
+    // amyloid-β jostles
+    if (abSet) { abBase.forEach((p, i) => { const j = jit(500 + i, t, 0.012); abSet.set(i, p[0] + j[0], p[1] + j[1], p[2] + j[2]); }); abSet.flush(); }
+  }
+
+  update(0);
+  return { root, parts, update, setLayer() {} };
+}
+
+// a closed polyline made smooth (profile of the astrocyte skirt)
+function smoothClosed(pts) {
+  const c = new THREE.SplineCurve([...pts, pts[0]]);
+  return c.getPoints(60);
+}
+
+register({
+  id: 'synapse', name: 'Synapse', body: 'synapse', parent: 'dendrite',
+  text: 'A glutamatergic synapse, cut open. The sending bouton is above and the dendritic spine below; an astrocyte process wraps the cleft. Press play, or step through the six stages of one signal. Everything is drawn to true scale except the ions and glutamate, which would be invisible otherwise. Zoom right in to see the cleft and the receptors.',
+  span: VIEWS.synapse.span,
+  anchor: anchorFor('dendrite', 'synapse', SYNAPSE_ANCHOR),
+  camera: { ...VIEWS.synapse.camera, minDist: 0.35, maxDist: 24 },
+  limits: { minAzimuth: -1.15, maxAzimuth: 1.15, minPolar: 0.9, maxPolar: 2.2 },
+  layers: ['alzheimers'],
+  fitWidth: 7,
+  build,
+  timeline: synapseTimeline,
+});

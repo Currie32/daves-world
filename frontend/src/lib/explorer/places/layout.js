@@ -1,0 +1,24 @@
+// Where every level sits: its camera, its size in the real world, and where its child
+// level hangs inside it. Kept in one place so the anchors and the scales agree.
+import { viewHeight, anchorRadius } from '../transition.js';
+
+// unit = metres per scene unit at that level
+function view(pos, target, unit) {
+  const vh = viewHeight(pos, target);
+  return { camera: { pos, target }, unit, vh, span: vh * unit };
+}
+
+export const VIEWS = {
+  brain: view([0.3, 0.6, 17], [0.3, -0.5, 0], 0.0125),
+  hippocampus: view([1.2, 1.1, 14], [0, 0.4, 0], 1.2e-3),
+  neurons: view([0, -0.5, 25], [0, -0.5, 0], 30e-6),
+  dendrite: view([0, 0.6, 15.5], [0, 0.6, 0], 1e-6),
+  synapse: view([2.6, 0.6, 12.4], [0, -0.45, -0.2], 150e-9),
+};
+
+// Anchor of a child inside its parent: the child's origin sits at `at`, and its radius is
+// half of the child's span, in the parent's units.
+export function anchorFor(parentId, childId, at) {
+  const p = VIEWS[parentId], c = VIEWS[childId];
+  return { at, radius: anchorRadius(p.unit, c.span) };
+}

@@ -1,0 +1,6 @@
+// Importing this file registers every place.
+import './brain.js';
+import './hippocampus.js';
+import './neurons.js';
+import './dendrite.js';
+import './synapse.js';
