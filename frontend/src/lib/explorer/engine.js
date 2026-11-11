@@ -30,6 +30,13 @@ export function createEngine(container, opts = {}) {
       try { renderer = new THREE.WebGLRenderer(o); break; } catch (e) { if (o.powerPreference === 'low-power') throw e; }
     }
     window.__bxRenderer = renderer;
+    // If the GPU resets (driver hiccup, another heavy tab, sleep), ask the browser to give the context
+    // back instead of dropping it, and redraw when it returns. Without preventDefault the context is gone.
+    renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); window.__bxLost = true; }, false);
+    // Release the context the moment the page goes away (reload, navigation, dev-server refresh). Old pages'
+    // contexts otherwise linger until garbage collection, and rapid reloads pile up past the browser's cap.
+    window.addEventListener('pagehide', () => { try { renderer.forceContextLoss(); } catch { /* already gone */ } window.__bxRenderer = null; }, { once: true });
+    renderer.domElement.addEventListener('webglcontextrestored', () => { window.__bxLost = false; window.__explorer?.resize?.(); }, false);
   }
   // auto quality: the render resolution drops when frames are slow and climbs back when there is headroom
   const PR_MAX = Math.min(window.devicePixelRatio || 1, 2), PR_MIN = Math.min(0.75, PR_MAX);
@@ -273,7 +280,7 @@ export function createEngine(container, opts = {}) {
       if (!anchorPos({ o, i }, _cv)) continue;
       _ndc.copy(_cv).project(camera);
       if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.8 || Math.abs(_ndc.y) > 0.75) continue;
-      const d = _ndc.x * _ndc.x + _ndc.y * _ndc.y + 0.6 * _cv.distanceTo(camera.position) / Math.max(camera.position.distanceTo(controls.target), 1e-6);
+      const d = _ndc.x * _ndc.x + _ndc.y * _ndc.y + 0.6 * _cv.distanceTo(camera.position) / Math.max(camera.position.distanceTo(controls.target), 1e-6) + (part.anchorPenalty ? part.anchorPenalty(_cv) : 0);   // a part can steer its label to the right copy (e.g. an ion that is inside the pore)
       if (d < bd) { bd = d; best = { o, i }; }
     }
     return best;
@@ -668,7 +675,7 @@ export function createEngine(container, opts = {}) {
     if (key !== regionKey) {
       regionEls.forEach(r => r.el.remove()); regionEls = []; regionKey = key;
       liveEls.forEach(el => el.remove()); liveEls = [];
-      if (key) for (const R of place().regions || []) {
+      if (key) for (const R of place().regions || []) {   // R.steps (optional): show only during these timeline steps
         const el = document.createElement('div');
         el.textContent = R.text;
         el.style.cssText = 'position:absolute;left:0;top:0;color:rgba(40,30,25,0.78);font:600 12px/1.2 var(--font-body,sans-serif);letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,0.55);white-space:nowrap;pointer-events:none;';
@@ -694,12 +701,13 @@ export function createEngine(container, opts = {}) {
       el.style.opacity = _rp.z < 1 && Math.abs(_rp.y) < 0.9 ? 1 : 0;
     });
     const vw = variants()[0][2] * size.w;
+    const curStep = timeline && place().timeline ? place().timeline.steps[timeline.state().stepIndex].id : null;
     for (const { R, el } of regionEls) {
       _rp.set(...R.at).project(camera);
       const vis = _rp.z < 1 && Math.abs(_rp.x) < 0.95 && Math.abs(_rp.y) < 0.95;
       const x = (_rp.x * 0.5 + 0.5) * vw, y = (-_rp.y * 0.5 + 0.5) * size.h;
       el.style.transform = `translate(${Math.round(x - el.offsetWidth / 2)}px, ${Math.round(y - el.offsetHeight / 2)}px)`;
-      el.style.opacity = vis && y > 90 ? 1 : 0;
+      el.style.opacity = vis && y > 90 && (!R.steps || R.steps.includes(curStep)) ? 1 : 0;
     }
   }
 

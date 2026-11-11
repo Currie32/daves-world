@@ -97,16 +97,21 @@ export default function BodyExplorer() {
     return () => ro.disconnect();
   }, [hasTimeline, sheet]);
 
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const start = (window.location.hash || '').replace('#', '');
     let eng;
     try {
       eng = createEngine(holder.current, { start: start || 'brain' });
     } catch (e) {
+      // The browser refused a 3D context (too many open, or the GPU was reset). Retry on our own a few
+      // times, a little later each time, before asking the reader to do anything.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setError(e.message || 'Could not start 3D graphics.');
+      if (attempt < 4) { const t = setTimeout(() => setAttempt(a => a + 1), 800 * (attempt + 1)); return () => clearTimeout(t); }
       return undefined;
     }
+    setError(null);
     window.__explorer = eng;
     setApi(eng);
     const off = eng.onState(s => setSt(s));
@@ -118,7 +123,7 @@ export default function BodyExplorer() {
       eng.dispose();
       if (window.__explorer === eng) delete window.__explorer;
     };
-  }, []);
+  }, [attempt]);
 
   // keep the URL hash in step with the level
   useEffect(() => {
@@ -144,7 +149,14 @@ export default function BodyExplorer() {
       </div>
       {error && (
         <div className="bx-card" style={{ position: 'absolute', left: 16, top: 70, right: 16, padding: '1rem', zIndex: 4 }}>
-          3D graphics are not available in this browser: {error}
+          {attempt < 4 ? <>Starting 3D graphics… (attempt {attempt + 2})</> : <>
+            <strong>The browser won't start 3D graphics right now.</strong> This usually happens after the graphics chip was reset, or when many 3D tabs have been open.
+            <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <button type="button" className="bx-seg on" onClick={() => setAttempt(0)}>Try again</button>
+              <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>If that fails: close other tabs that show 3D, then reload. As a last resort, quit and reopen the browser.</span>
+            </div>
+            <div style={{ marginTop: 6, fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>Details: {error}</div>
+          </>}
         </div>
       )}
       {st && api && (
