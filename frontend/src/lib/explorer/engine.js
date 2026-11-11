@@ -21,9 +21,15 @@ export function createEngine(container, opts = {}) {
   // ---------- renderer, camera, controls ----------
   // Browsers cap live WebGL contexts (about 16), and some GPUs refuse 'high-performance' or antialiasing,
   // so fall back to plainer settings before giving up.
-  let renderer;
-  for (const o of [{ antialias: true, powerPreference: 'high-performance' }, { antialias: true }, { antialias: false, powerPreference: 'low-power' }]) {
-    try { renderer = new THREE.WebGLRenderer(o); break; } catch (e) { if (o.powerPreference === 'low-power') throw e; }
+  // One renderer (one WebGL context) is kept for the whole page session and reused by every engine:
+  // React remounts and hot reloads would otherwise create a new context each time and hit that cap.
+  let renderer = window.__bxRenderer;
+  if (!renderer || renderer.getContext().isContextLost()) {
+    renderer = null;
+    for (const o of [{ antialias: true, powerPreference: 'high-performance' }, { antialias: true }, { antialias: false, powerPreference: 'low-power' }]) {
+      try { renderer = new THREE.WebGLRenderer(o); break; } catch (e) { if (o.powerPreference === 'low-power') throw e; }
+    }
+    window.__bxRenderer = renderer;
   }
   // auto quality: the render resolution drops when frames are slow and climbs back when there is headroom
   const PR_MAX = Math.min(window.devicePixelRatio || 1, 2), PR_MIN = Math.min(0.75, PR_MAX);
@@ -569,12 +575,17 @@ export function createEngine(container, opts = {}) {
       }
       m.el = el;
     }
+    const placed = [];   // marker labels that would overlap are stacked downwards
     for (const [cid, el] of labelEls) {
       const mk = inst.markers.find(m => m.child.id === cid);
       if (!mk || !show) { el.style.opacity = 0; el.style.pointerEvents = 'none'; continue; }
       const v = mk.sprite.position.clone().project(camera);
       const vis = v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02;
-      const x = (v.x * 0.5 + 0.5) * size.w, y = (-v.y * 0.5 + 0.5) * size.h;
+      const x = (v.x * 0.5 + 0.5) * size.w;
+      let y = (-v.y * 0.5 + 0.5) * size.h;
+      const w = el.offsetWidth || 120, h = el.offsetHeight || 24;
+      for (let k = 0; k < 6 && placed.some(r => x + 14 < r.x + r.w && x + 14 + w > r.x && y - 12 < r.y + r.h && y - 12 + h > r.y); k++) y += h + 4;
+      if (vis) placed.push({ x: x + 14, y: y - 12, w, h });
       el.style.transform = `translate(${x + 14}px, ${y - 12}px)`;
       el.style.opacity = vis ? 1 : 0;
       el.style.pointerEvents = vis ? 'auto' : 'none';
@@ -619,7 +630,7 @@ export function createEngine(container, opts = {}) {
       const lx = x + l.side * 70, ly = y + l.up * 46;
       const w = l.el.offsetWidth, h = l.el.offsetHeight;
       // keep the label box inside the view (the leader line still points at the part)
-      const bx = Math.min(Math.max(l.side > 0 ? lx : lx - w, 6), vw - w - 6), by = Math.min(Math.max(ly - h / 2, 6), size.h - h - 6);
+      const bx = Math.min(Math.max(l.side > 0 ? lx : lx - w, 6), vw - w - 6), by = Math.min(Math.max(ly - h / 2, 96), size.h - h - 6);   // clear of the breadcrumb and layer bar
       l.el.style.transform = `translate(${Math.round(bx)}px, ${Math.round(by)}px)`;
       l.el.style.opacity = vis ? 1 : 0;
       l.line.setAttribute('x1', x); l.line.setAttribute('y1', y); l.line.setAttribute('x2', Math.min(Math.max(lx, bx), bx + w)); l.line.setAttribute('y2', Math.min(Math.max(ly, by), by + h));
@@ -837,8 +848,7 @@ export function createEngine(container, opts = {}) {
       rtA && rtA.dispose(); rtB && rtB.dispose();
       comp.geometry.dispose(); comp.material.dispose();
       bgTex.dispose(); glowTex.dispose(); envTex.dispose(); pmrem.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();   // free the GL context now (dev remounts and hot reloads would otherwise hit the browser's limit)
+      renderer.setRenderTarget(null); renderer.renderLists.dispose();   // keep the context itself for the next engine
       canvas.remove(); overlay.remove();
     },
   };

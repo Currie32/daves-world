@@ -11,17 +11,18 @@ import TracePanel from '../components/explorer/TracePanel';
 
 const CSS = `
 .bx-root{position:relative;width:100%;height:calc(100dvh - 116px);min-height:460px;overflow:hidden;background:linear-gradient(#f4f1ec,#d8d2c8);font-family:var(--font-body);color:var(--color-text);}
-.bx-stage{position:absolute;top:0;bottom:0;left:0;right:min(364px,calc(38vw + 24px));}
+.bx-stage{position:absolute;top:0;bottom:var(--dock,0px);left:0;right:min(364px,calc(38vw + 24px));}
+.bx-dock{position:absolute;left:12px;bottom:12px;right:min(364px,calc(38vw + 24px));z-index:3;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+.bx-dock > *{pointer-events:auto;}
 .bx-canvas{position:absolute;inset:0;}
 .bx-card{background:rgba(255,255,255,0.92);border:1px solid var(--color-border);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.08);backdrop-filter:blur(4px);}
 .bx-crumbs{position:absolute;left:12px;top:12px;padding:0.4rem 0.7rem;font-size:0.85rem;max-width:calc(100% - 200px);z-index:3;}
 .bx-link{background:none;border:none;padding:0;font:inherit;color:var(--color-accent);cursor:pointer;}
 .bx-link:hover{text-decoration:underline;}
 .bx-scale{position:absolute;left:12px;bottom:12px;padding:0.35rem 0.6rem;z-index:3;text-align:center;}
-.bx-scale.up{bottom:68px;}
-.bx-caption{position:absolute;left:12px;right:min(364px,calc(38vw + 24px));bottom:68px;margin:0 auto;max-width:640px;padding:0.55rem 0.8rem;z-index:3;font-size:0.92rem;line-height:1.45;}
+.bx-scale.up{bottom:calc(var(--dock,0px) + 8px);}
+.bx-caption{padding:0.55rem 0.8rem;font-size:0.92rem;line-height:1.45;}
 .bx-caption b{color:var(--color-accent);margin-right:0.35rem;}
-.bx-caption.up{bottom:68px;}
 .bx-about summary{cursor:pointer;font:600 0.82rem var(--font-body);color:var(--color-text-muted);}
 .bx-layers{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:0.3rem 0.45rem;display:flex;align-items:center;gap:4px;z-index:3;}
 .bx-seg{border:1px solid var(--color-border);background:#fff;border-radius:999px;padding:0.2rem 0.65rem;font:600 0.76rem var(--font-body);cursor:pointer;color:var(--color-text);}
@@ -41,7 +42,7 @@ const CSS = `
 .bx-num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--color-border);font-size:0.72rem;font-weight:700;flex:none;}
 .bx-step.on .bx-num{background:var(--color-accent);color:#fff;}
 .bx-steptext{font-size:0.84rem;line-height:1.5;padding:0.3rem 0.4rem 0.5rem 1.8rem;}
-.bx-timeline{position:absolute;left:12px;bottom:12px;right:min(364px,calc(38vw + 24px));padding:0.45rem 0.6rem;display:flex;align-items:center;gap:6px;z-index:3;}
+.bx-timeline{padding:0.45rem 0.6rem;display:flex;align-items:center;gap:6px;}
 .bx-btn{border:1px solid var(--color-border);background:#fff;border-radius:8px;width:34px;height:30px;cursor:pointer;font-size:0.8rem;color:var(--color-text);}
 .bx-play{width:42px;background:var(--color-accent);border-color:var(--color-accent);color:#fff;}
 .bx-scrub{position:relative;flex:1;height:22px;min-width:80px;}
@@ -53,17 +54,21 @@ const CSS = `
 .bx-handle{display:none;}
 .bx-dup{display:none;}
 .bx-steptext .bx-sources{margin-top:0;}
+@media (max-width:1250px) and (min-width:701px){
+  .bx-layers{left:12px;transform:none;top:52px;}
+}
 @media (max-width:700px){
   .bx-root{height:calc(100dvh - 104px);}
   .bx-stage{right:0;bottom:0;}
+  .bx-dock{left:8px;right:8px;bottom:calc(46px + 8px);}
+  .bx-dock.sheetopen{bottom:calc(44% + 8px);}
   .bx-crumbs{max-width:calc(100% - 96px);font-size:0.78rem;padding:0.3rem 0.5rem;}
   .bx-layers{left:12px;right:12px;transform:none;justify-content:center;flex-wrap:wrap;top:84px;}
   .bx-panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:44%;border-radius:14px 14px 0 0;background:rgba(255,255,255,0.97);padding:0 10px 10px;gap:8px;box-shadow:0 -2px 12px rgba(0,0,0,0.15);}
   .bx-panel.collapsed{max-height:46px;overflow:hidden;}
   .bx-handle{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:inherit;border:none;padding:0.7rem 4px 0.5rem;font:600 0.9rem var(--font-display);width:100%;cursor:pointer;color:var(--color-text);z-index:1;}
   .bx-panel .bx-block{box-shadow:none;}
-  .bx-timeline{left:8px;right:8px;bottom:calc(46px + 8px);flex-wrap:wrap;gap:4px;padding:0.35rem 0.45rem;}
-  .bx-timeline.sheetopen{bottom:calc(44% + 8px);}
+  .bx-timeline{flex-wrap:wrap;gap:4px;padding:0.35rem 0.45rem;}
   .bx-scrub{order:5;flex-basis:100%;}
   .bx-scale,.bx-scale.up{top:52px;bottom:auto;left:auto;right:12px;}
   .bx-caption{display:none;}
@@ -74,10 +79,22 @@ const CSS = `
 
 export default function BodyExplorer() {
   const holder = useRef(null);
+  const dock = useRef(null), root = useRef(null);
   const [api, setApi] = useState(null);
   const [st, setSt] = useState(null);
   const [sheet, setSheet] = useState(false);
   const [error, setError] = useState(null);
+  // the 3D view ends where the caption and timeline begin, so text never covers the scene
+  const hasTimeline = !!(st && st.timeline);
+  useEffect(() => {
+    const el = dock.current, r = root.current;
+    if (!r) return undefined;
+    if (!el) { r.style.setProperty('--dock', '0px'); return undefined; }
+    const set = () => r.style.setProperty('--dock', window.matchMedia('(max-width:700px)').matches ? '0px' : `${el.offsetHeight + 20}px`);
+    set();
+    const ro = new ResizeObserver(set); ro.observe(el);
+    return () => ro.disconnect();
+  }, [hasTimeline, sheet]);
 
   useEffect(() => {
     const start = (window.location.hash || '').replace('#', '');
@@ -113,7 +130,7 @@ export default function BodyExplorer() {
   useEffect(() => { if (st && st.selected) setSheet(true); }, [st && st.selected && st.selected.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="bx-root" role="application" aria-label="Body Explorer: a zoomable 3D body">
+    <div className="bx-root" ref={root} role="application" aria-label="Body Explorer: a zoomable 3D body">
       <style>{CSS}</style>
       <div className="bx-stage">
         <div className="bx-canvas" ref={holder} />
@@ -133,9 +150,14 @@ export default function BodyExplorer() {
         <>
           <Breadcrumb path={st.path} onGo={id => api.goTo(id)} />
           <ScaleBar scale={st.scale} up={!!st.timeline} />
-          {st.timeline && <StepCaption timeline={st.timeline} layer={st.layer} stopAtSteps={st.stopAtSteps} onGoTo={id => api.goTo(id)} />}
+
           {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
-          <Timeline timeline={st.timeline} api={api} sheetOpen={sheet} stopAtSteps={st.stopAtSteps} />
+          {st.timeline && (
+            <div className={`bx-dock${sheet ? ' sheetopen' : ''}`} ref={dock}>
+              <StepCaption timeline={st.timeline} layer={st.layer} stopAtSteps={st.stopAtSteps} onGoTo={id => api.goTo(id)} />
+              <Timeline timeline={st.timeline} api={api} sheetOpen={sheet} stopAtSteps={st.stopAtSteps} />
+            </div>
+          )}
           <aside className={`bx-panel${sheet ? '' : ' collapsed'}`} aria-label="Details">
             <button type="button" className="bx-handle" onClick={() => setSheet(v => !v)} aria-expanded={sheet}>
               <span>{st.selected ? st.selected.name : st.place.name}</span><span aria-hidden="true">{sheet ? '▾' : '▴'}</span>
