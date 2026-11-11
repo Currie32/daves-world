@@ -25,7 +25,10 @@ export function createEngine(container, opts = {}) {
   for (const o of [{ antialias: true, powerPreference: 'high-performance' }, { antialias: true }, { antialias: false, powerPreference: 'low-power' }]) {
     try { renderer = new THREE.WebGLRenderer(o); break; } catch (e) { if (o.powerPreference === 'low-power') throw e; }
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // auto quality: the render resolution drops when frames are slow and climbs back when there is headroom
+  const PR_MAX = Math.min(window.devicePixelRatio || 1, 2), PR_MIN = Math.min(0.75, PR_MAX);
+  let pr = PR_MAX;
+  renderer.setPixelRatio(pr);
   renderer.localClippingEnabled = true;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -139,11 +142,15 @@ export function createEngine(container, opts = {}) {
   let cooldown = 0;
   const savedDir = new Map();    // parent id -> direction we last left it from
   let size = { w: 1, h: 1 };
+  // render on demand: draw only while something changes (camera, timeline, flight, transition, fades)
+  let want = 2;
+  const invalidate = (n = 2) => { want = Math.max(want, n); };
   let dirty = true, lastEmit = 0;
   const listeners = new Set();
   let scaleInfo = { px: 80, label: '' };
   let userMoved = false;
-  let fly = null, guideStep = -1, enteredAt = 0;        // guided camera: fly to each timeline step's parts (when Guide is on)
+  let fly = null, guideStep = -1, enteredAt = 0;
+  let manual = false;   // automatic zoom in/out only follows the user's own zooming, never the guide's flights        // guided camera: fly to each timeline step's parts (when Guide is on)
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const place = () => registry.get(current.id);
@@ -189,6 +196,7 @@ export function createEngine(container, opts = {}) {
     };
   }
   function emit(force) {
+    if (force) invalidate(3);
     const now = performance.now();
     if (!force && now - lastEmit < 70) return;
     lastEmit = now; dirty = false;
@@ -222,6 +230,7 @@ export function createEngine(container, opts = {}) {
     controls.zoomToCursor = !isSide();
   }
   function setCam(pos, target) {
+    invalidate();
     camera.position.copy(pos); controls.target.copy(target); camera.lookAt(target); controls.update();
   }
 
@@ -275,11 +284,11 @@ export function createEngine(container, opts = {}) {
     const lim = place().camera || {};
     const fov = THREE.MathUtils.degToRad(camera.fov), aspect = fitAspect();
     const fit = r / Math.sin(Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * aspect)) / 2) * 1.6;
-    const d = Math.min(Math.max(fit, (lim.minDist ?? 0) * 1.15), lim.maxDist ?? Infinity);
+    const d = Math.min(Math.max(fit, (lim.minDist ?? 0) * 1.15), effMax(place()) * 0.85);   // never fly far enough to trigger zoom-out
     const dir = camera.position.clone().sub(controls.target).normalize();
     return { pos: c.clone().addScaledVector(dir, d), target: c };
   }
-  function startFly(pose, dur = 1.1) { fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pose.pos, t1: pose.target, u: 0, dur }; }
+  function startFly(pose, dur = 1.1) { manual = false; fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pose.pos, t1: pose.target, u: 0, dur }; }
   function stepFly(dt) {
     if (!fly) return;
     fly.u = Math.min(1, fly.u + dt / fly.dur);
@@ -297,7 +306,7 @@ export function createEngine(container, opts = {}) {
     const pose = stepPose(place().timeline.steps[si]);
     if (pose) startFly(pose);
   }
-  function setCamera(pos, target) { setCam(V3(pos), V3(target)); userMoved = true; dirty = true; }
+  function setCamera(pos, target) { setCam(V3(pos), V3(target)); userMoved = true; manual = true; dirty = true; }
   function fitAspect() { return isSide() ? size.w / 2 / size.h : size.w / size.h; }
 
   // enter a place immediately
@@ -425,8 +434,8 @@ export function createEngine(container, opts = {}) {
   }
 
   let pdown = null;
-  canvas.addEventListener('pointerdown', e => { pdown = { x: e.clientX, y: e.clientY, t: performance.now() }; userMoved = true; fly = null; });
-  canvas.addEventListener('wheel', () => { fly = null; userMoved = true; }, { passive: true });
+  canvas.addEventListener('pointerdown', e => { pdown = { x: e.clientX, y: e.clientY, t: performance.now() }; userMoved = true; fly = null; manual = true; });
+  canvas.addEventListener('wheel', () => { fly = null; userMoved = true; manual = true; }, { passive: true });
   canvas.addEventListener('pointerup', e => {
     if (!pdown || tr) return;
     const moved = Math.hypot(e.clientX - pdown.x, e.clientY - pdown.y), dt = performance.now() - pdown.t;
@@ -468,7 +477,7 @@ export function createEngine(container, opts = {}) {
       const st = stateAt(inst.place.timeline, timeline.t);
       (st.step.highlight || []).forEach(i => stepIds.add(i));
     }
-    const pulse = 0.2 + 0.1 * Math.sin(t * 5);
+    const pulse = timeline && timeline.playing ? 0.2 + 0.1 * Math.sin(t * 5) : 0.25;
     // focus: parts in the current step (plus the selected one) stay solid; the rest fade so they don't hide them
     const keep = new Set(stepIds); if (selectedId) keep.add(selectedId);
     const fading = focus && keep.size > 0;
@@ -482,7 +491,7 @@ export function createEngine(container, opts = {}) {
       if (u._op0 === undefined) { u._op0 = mat.opacity; u._tr0 = mat.transparent; u._dw0 = mat.depthWrite; u._f = 1; }
       const goal = kept ? 1 : 0.16;
       u._f += (goal - u._f) * 0.15;
-      if (Math.abs(u._f - goal) < 0.005) u._f = goal;
+      if (Math.abs(u._f - goal) < 0.005) u._f = goal; else fadesMoving = true;
       const faded = u._f < 0.999;
       const tr = u._tr0 || faded;
       if (mat.transparent !== tr) { mat.transparent = tr; mat.needsUpdate = true; }
@@ -698,18 +707,42 @@ export function createEngine(container, opts = {}) {
 
   // ---------- main loop ----------
   let raf = 0, last = performance.now(), running = true;
+  controls.addEventListener('change', () => invalidate());
+  canvas.addEventListener('pointermove', () => invalidate(), { passive: true });
+  canvas.addEventListener('pointerdown', () => invalidate(), { passive: true });
+  canvas.addEventListener('wheel', () => invalidate(), { passive: true });
+  // frame timing for auto quality (only counts back-to-back frames)
+  let qFrames = 0, qTime = 0, qLast = 0, fadesMoving = false;
+  function tuneQuality(now) {
+    if (qLast && now - qLast < 100) { qFrames++; qTime += now - qLast; }
+    qLast = now;
+    if (qTime < 1000) return;
+    const fps = qFrames * 1000 / qTime; qFrames = 0; qTime = 0;
+    let next = pr;
+    if (fps < 40 && pr > PR_MIN) next = Math.max(PR_MIN, pr * 0.85);
+    else if (fps > 56 && pr < PR_MAX) next = Math.min(PR_MAX, pr * 1.1);
+    if (Math.abs(next - pr) > 0.01) { pr = next; renderer.setPixelRatio(pr); renderer.setSize(size.w, size.h, false); }
+    lastFps = fps;
+  }
+  let lastFps = 0, activeWhy = '';
   const fwd = new THREE.Vector3();
   function loop(now) {
     raf = requestAnimationFrame(loop);
-    if (!running) return;
+    if (!running) { last = now; return; }
     const dt = Math.max(0, Math.min((now - last) / 1000, 0.1)); last = now;
     cooldown = Math.max(0, cooldown - dt);
+    const playing = !!(timeline && timeline.playing);
+    if (!tr) { guide(); if (controls.update()) invalidate(); }
+    const active = want > 0 || tr || fly || playing || fadesMoving || place().animated;
+    activeWhy = active ? [want > 0 && 'want', tr && 'transition', fly && 'flight', playing && 'playing', fadesMoving && 'fades', place().animated && 'animated'].filter(Boolean).join(',') : 'idle';
+    if (!active) { qLast = 0; if (dirty) emit(false); return; }
+    want = Math.max(0, want - 1);
     if (!tr) {
-      guide(); stepFly(dt);
-      controls.update();
+      stepFly(dt);
       if (timeline) { const before = timeline.t; timeline.advance(dt); if (timeline.t !== before) dirty = true; }
       processHover();
       const tl = timeline ? timeline.t : 0;
+      fadesMoving = false;
       for (const [v] of variants()) {
         const inst = getInstance(current.id, v);
         inst.built.update(tl, dt, timeline ? timeline.state() : null, camera);   // the camera lets a place switch to detailed geometry when you are close
@@ -719,10 +752,11 @@ export function createEngine(container, opts = {}) {
       scaleFor(place(), camera);
     }
     renderFrame(now);
+    tuneQuality(now);
     if (dirty) emit(false);
   }
   function checkTriggers() {
-    if (tr || cooldown > 0) return;
+    if (tr || cooldown > 0 || !manual) return;
     const p = place();
     camera.getWorldDirection(fwd);
     for (const c of registry.children(p.id)) {
@@ -749,13 +783,19 @@ export function createEngine(container, opts = {}) {
     size = { w: Math.max(2, Math.floor(r.width)), h: Math.max(2, Math.floor(r.height)) };
     renderer.setSize(size.w, size.h, false);
     camera.aspect = size.w / size.h; camera.updateProjectionMatrix();
+    invalidate(3);
     if (current && !userMoved && !tr) { const pose = defaultPose(place(), size.w / size.h, fitAspect()); setCam(pose.pos, pose.target); }
     dirty = true;
   }
   const ro = new ResizeObserver(resize); ro.observe(container);
   resize();
 
-  document.addEventListener('visibilitychange', () => { running = !document.hidden; last = performance.now(); });
+  // stop entirely in a background tab, or when the canvas is scrolled out of view
+  let onScreen = true;
+  const setRunning = () => { running = !document.hidden && onScreen; last = performance.now(); if (running) invalidate(3); };
+  document.addEventListener('visibilitychange', setRunning);
+  const io = new IntersectionObserver(es => { onScreen = es.some(e => e.isIntersecting); setRunning(); });
+  io.observe(container);
 
   // ---------- public API ----------
   const api = {
@@ -781,7 +821,7 @@ export function createEngine(container, opts = {}) {
     getState: snapshot,
     resize, setCamera,
     // test hooks
-    info() { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, scenes: cache.size }; },
+    info() { const i = renderer.info; return { why: activeWhy, fps: Math.round(lastFps), pixelRatio: +pr.toFixed(2), calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, scenes: cache.size }; },
     isTransitioning: () => !!tr,
     partIds: () => [...mainInstance().parts.keys()],
     // live panel data for the page: [{ ...description, cursor }] (cursor from the timeline now)
@@ -790,7 +830,7 @@ export function createEngine(container, opts = {}) {
     dispose() {
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onKey);
-      ro.disconnect(); controls.dispose();
+      ro.disconnect(); io.disconnect(); controls.dispose();
       for (const inst of [...cache.values()]) disposeInstance(inst);
       rtA && rtA.dispose(); rtB && rtB.dispose();
       comp.geometry.dispose(); comp.material.dispose();
