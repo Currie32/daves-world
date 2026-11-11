@@ -139,32 +139,32 @@ export const apTimeline = {
     { id: 'rest', t0: 0, t1: 3.4, title: 'Resting membrane (−65 mV)',
       text: 'At rest the inside of the axon is about 65 mV more negative than the outside, which is why the membrane is blue. The Na⁺/K⁺ pump keeps Na⁺ low and K⁺ high inside, and almost all the voltage-gated channels are shut. The real spike lasts about 1 ms; here it is slowed down thousands of times.',
       highlight: ['pump', 'bilayer', 'naPump'], focusOn: [CLOSE],
-      labels: [{ part: 'pump', text: 'Na⁺/K⁺ pump', side: -1, up: -1 }, { part: 'nav', text: 'Na⁺ channel (closed)', side: 1, up: -1 }, { part: 'bilayer', text: 'membrane: blue = resting voltage (−65 mV)', side: -1, up: 1 }, { part: 'electrode', text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: 1, up: -1 }],
+      labels: [{ part: 'pump', text: 'Na⁺/K⁺ pump', side: -1, up: -1 }, { part: 'nav', text: 'Na⁺ channel (closed)', side: 1, up: -1 }, { part: 'bilayer', text: 'membrane: blue = resting voltage (−65 mV)', note: true }, { part: 'electrode', at: [XE, RO + 0.55, 0], text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: 1, up: -1, above: [XE, RO + 0.05, 0] }],
       sources: [HH52, KANDEL] },
     { id: 'threshold', t0: 3.4, t1: 6.8, title: 'Threshold is reached',
       text: 'Current from the part of the axon that has already fired flows ahead and depolarises the membrane. A few Na⁺ channels open. Once the inside passes about −55 mV (the threshold) so many open that the voltage runs away upwards.',
       highlight: ['nav', 'electrode'], focusOn: [OVERVIEW],
-      labels: [{ part: 'nav', text: 'Na⁺ channels starting to open', side: 1, up: 1 }, { part: 'bilayer', text: 'orange = has fired, blue = not yet', side: 1, up: 1 }, { part: 'electrode', text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: -1, up: -1 }],
+      labels: [{ part: 'nav', text: 'Na⁺ channels starting to open', side: 1, up: 1 }, { part: 'bilayer', text: 'orange = has fired, blue = not yet', note: true }, { part: 'electrode', at: [XE, RO + 0.55, 0], text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: 1, up: -1, above: [XE, RO + 0.05, 0] }],
       sources: [HH52, KANDEL] },
     { id: 'rise', t0: 6.8, t1: 11, title: 'Na⁺ channels open: the rising phase',
       text: 'There is far more sodium outside, so it rushes in. This pushes the inside from −55 mV up to about +40 mV in under half a millisecond, close to the Na⁺ equilibrium voltage of +50 mV. Each ion leaves a tail showing where it came from.',
       highlight: ['nav', 'na'], focusOn: [CLOSE],
-      labels: [{ part: 'nav', text: 'open Na⁺ channel' }, { part: 'na', text: 'Na⁺ flowing in ↓', side: 1, up: 1 }, { part: 'electrode', text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: 1, up: -1 }],
+      labels: [{ part: 'nav', text: 'open Na⁺ channel' }, { part: 'na', text: 'Na⁺ flowing in ↓', side: 1, up: 1 }, { part: 'electrode', at: [XE, RO + 0.55, 0], text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: 1, up: -1, above: [XE, RO + 0.05, 0] }],
       sources: [HH52, CATTERALL] },
     { id: 'fall', t0: 11, t1: 16, title: 'Na⁺ channels inactivate, K⁺ channels open',
       text: 'Within about a millisecond each Na⁺ channel is plugged by its inactivation gate (the orange ball on a tether), and the slower K⁺ channels open. Potassium is concentrated inside, so it flows out, carrying positive charge away, and the voltage falls back towards −65 mV.',
       highlight: ['ball', 'kv', 'k'], focusOn: [CLOSE],
-      labels: [{ part: 'ball', text: 'inactivation gate plugs the pore' }, { part: 'kv', text: 'open K⁺ channel', side: 1, up: 1 }, { part: 'k', text: 'K⁺ flowing out ↑', side: -1, up: 1 }, { part: 'electrode', text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: 1, up: -1 }],
+      labels: [{ part: 'ball', text: 'inactivation gate plugs the pore' }, { part: 'kv', text: 'open K⁺ channel', side: 1, up: 1 }, { part: 'k', text: 'K⁺ flowing out ↑', side: -1, up: 1 }],
       sources: [HH52, ARMSTRONG, DOYLE] },
     { id: 'undershoot', t0: 16, t1: 21.4, title: 'Undershoot and the refractory period',
       text: 'The K⁺ channels close slowly, so for a few milliseconds the voltage dips below rest, to about −76 mV (the membrane turns a deeper blue). The Na⁺ channels are still plugged, so a second spike is hard or impossible for a short time: the refractory period.',
       highlight: ['ball', 'kv'], focusOn: [OVERVIEW],
-      labels: [{ part: 'ball', text: 'Na⁺ channels still inactivated' }, { part: 'kv', text: 'K⁺ channels closing', side: 1, up: 1 }, { part: 'bilayer', text: 'deeper blue = below rest', side: -1, up: 1 }, { part: 'electrode', text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: -1, up: -1 }],
+      labels: [{ part: 'ball', text: 'Na⁺ channels still inactivated' }, { part: 'kv', text: 'K⁺ channels closing', side: 1, up: 1 }, { part: 'bilayer', text: 'deeper blue = below rest', note: true }],
       sources: [HH52, KANDEL] },
     { id: 'travel', t0: 21.4, t1: 27.4, title: 'The wave travels on; the pump restores the balance',
       text: 'The gates reset and the membrane is ready again, while the wave has moved on along the axon. One spike moves only a tiny fraction of the ions; the Na⁺/K⁺ pump slowly restores the balance over seconds (it is drawn working throughout, and is not part of the model).',
-      highlight: ['pump', 'naPump', 'kPump'], focusOn: [OVERVIEW],
-      labels: [{ part: 'pump', text: 'Na⁺/K⁺ pump' }, { part: 'naPump', text: 'Na⁺ pumped out ↑', side: -1, up: 1 }, { part: 'bilayer', text: 'back to resting blue; pulse has moved on →', side: 1, up: 1 }, { part: 'electrode', text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: -1, up: -1 }],
+      highlight: ['pump', 'naPump', 'kPump'], focusOn: [CLOSE],
+      labels: [{ part: 'pump', text: 'Na⁺/K⁺ pump: 3 Na⁺ out, 2 K⁺ in' }],
       sources: [HH52, MORTH] },
   ],
 };
@@ -332,6 +332,11 @@ function build(ctx) {
   mk('nav', 'Voltage-gated Na⁺ channel', [naBody.mesh, naGate.mesh]);
   mk('ball', 'Na⁺ inactivation gate', [naBall.mesh]);
   mk('kv', 'Voltage-gated K⁺ channel', [kBody.mesh, kGate.mesh]);
+  // labels pick a copy whose state matches what the label says ("open Na⁺ channel" never rings a shut one)
+  const byId = id => parts.find(q => q.id === id);
+  byId('nav').anchorOk = (i, L) => { const c = nas[i]; if (!c || c.open === undefined) return true; return /open/.test(L?.text || '') ? c.open > 0.5 : /clos|shut/.test(L?.text || '') ? c.open < 0.1 : true; };
+  byId('ball').anchorOk = (i, L) => { const c = nas[i]; if (!c || c.h === undefined) return true; return /plug|inactivat/.test(L?.text || '') ? c.h < 0.3 : true; };
+  byId('kv').anchorOk = (i, L) => { const c = ks[i]; if (!c || c.open === undefined) return true; return /open/.test(L?.text || '') ? c.open > 0.5 : /clos/.test(L?.text || '') ? c.open > 0.08 && c.open < 0.6 : true; };
   mk('pump', 'Na⁺/K⁺ pump', [pumpBody.mesh], 'm_nakpump');
   mk('na', 'Sodium ions (Na⁺)', [ionNa.mesh]);
   mk('k', 'Potassium ions (K⁺)', [ionK.mesh]);
@@ -401,8 +406,8 @@ function build(ctx) {
       if (v > vp) { vp = v; xp = x; }
       if (v < vu) { vu = v; xu = x; }
     }
-    if (vp > -40) marks.push({ at: [xp, RO + 1.0, -0.2], text: `Action potential here (${Math.round(vp)} mV): Na⁺ rushes in, inside turns positive`, strong: true });
-    if (vu < -69 && xu !== null && (xp === null || Math.abs(xu - xp) > 2.5)) marks.push({ at: [xu, RO + 1.0, -0.2], text: `Undershoot (${Math.round(vu)} mV): K⁺ flowing out, below rest` });
+    if (vp > -40) marks.push({ steps: ['threshold'], at: [xp, RO + 1.0, -0.2], text: `Action potential here (${Math.round(vp)} mV): Na⁺ rushes in, inside turns positive`, strong: true });
+    if (vu < -69 && xu !== null && (xp === null || Math.abs(xu - xp) > 2.5)) marks.push({ steps: ['undershoot'], at: [xu, RO + 1.0, -0.2], text: `Undershoot (${Math.round(vu)} mV): K⁺ flowing out, below rest` });
   }
   function update(tl, dt, state, camera) {
     if (camera) { const d = camera.position.distanceTo(lodCentre); for (const l of lods) l.update(d); }
@@ -417,6 +422,7 @@ function build(ctx) {
       const a = lerp(stateAt(c, 0, k, T0, M.res.m, 3), stateAt(c, 0, k + 1, T1, M.res.m, 3), f);
       const h = lerp(stateAt(c, 1, k, T0, M.res.h, 1), stateAt(c, 1, k + 1, T1, M.res.h, 1), f);
       const open = a * h;
+      c.open = open; c.h = h;
       putLocal(naGate, i, c, 0, -0.033, -0.015, rx(a * 1.45));   // the activation gate: a lens at the inner mouth of the pore, hinged at one edge
       const pl = 1 - h;                                          // 1: the inactivation ball has swung in and plugs the pore
       putLocal(naBall, i, c, lerp(0.046, 0, pl), lerp(-0.074, -0.043, pl), lerp(0.028, 0, pl));
@@ -436,6 +442,7 @@ function build(ctx) {
       const o = lerp(stateAt(c, 0, k, T0, M.res.n, 4), stateAt(c, 0, k + 1, T1, M.res.n, 4), f);
       putLocal(kGate, i, c, 0, -0.033, -0.012, rx(o * 1.45));
       putLocal(kBody, i, c, 0, 0, 0, null, 1 + 0.16 * o);
+      c.open = o;
       kBody.mesh.setColorAt(i, _c.copy(cKC).lerp(cKO, o));
       for (let j = 0; j < NI; j++) {
         const idx = i * NI + j;

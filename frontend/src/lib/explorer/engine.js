@@ -269,23 +269,6 @@ export function createEngine(container, opts = {}) {
   // a point on a part to hang a label on: the centre of the visible body of one instance (not its origin,
   // which can sit off the shape), choosing the copy nearest the middle of the screen and facing the camera
   const _cv = new THREE.Vector3(), _ndc = new THREE.Vector3();
-  function partAnchor(part) {
-    const o = part.objects.find(x => x.isMesh) || part.objects[0];
-    if (!o) return null;
-    o.updateWorldMatrix(true, true);
-    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-    if (!o.isInstancedMesh) return { o, i: -1 };
-    let best = null, bd = Infinity;
-    for (let i = 0; i < o.count; i++) {
-      if (!anchorPos({ o, i }, _cv)) continue;
-      if (part.anchorPenalty && _sv.x < (part.anchorMinScale ?? 0.9)) continue;   // an ion that is nearly gone is a poor place for a ring
-      _ndc.copy(_cv).project(camera);
-      if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.8 || Math.abs(_ndc.y) > 0.75) continue;
-      const d = _ndc.x * _ndc.x + _ndc.y * _ndc.y + 0.6 * _cv.distanceTo(camera.position) / Math.max(camera.position.distanceTo(controls.target), 1e-6) + (part.anchorPenalty ? part.anchorPenalty(_cv) : 0);   // a part can steer its label to the right copy (e.g. an ion that is inside the pore)
-      if (d < bd) { bd = d; best = { o, i }; }
-    }
-    return best;
-  }
   function anchorPos(a, out) {
     const c = a.o.geometry.boundingSphere.center;
     if (a.i >= 0) {
@@ -617,106 +600,225 @@ export function createEngine(container, opts = {}) {
   }
 
 
-  // ---------- labels on the parts that matter in the current step ----------
+  // ---------- overlay text: step labels, live marks and region labels, laid out together ----------
+  // Rules, enforced every frame and checked by labelReport():
+  //  1. a label's ring sits on geometry that is actually drawn and visible from the camera (raycast);
+  //  2. no two text boxes overlap, and none covers the page's own bars, another label's target, or a live
+  //     mark's subject;
+  //  3. every box stays inside the 3D view.
+  // Step labels are placed first, then live marks, then region labels (which are dropped if there is no room).
   const stepLabelSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   stepLabelSvg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;';
   overlay.appendChild(stepLabelSvg);
-  let stepLabels = [], stepLabelKey = null;
-  const _lp = new THREE.Vector3();
-  function clearStepLabels() { for (const l of stepLabels) { l.el.remove(); l.line.remove(); l.line.ring && l.line.ring.remove(); } stepLabels = []; }
-  function updateStepLabels(show) {
-    // labels come from the current timeline step, or, in a place without a timeline, from place.labels ({ part | at, text, side, up })
+  let stepLabels = [], stepLabelKey = null, layoutReport = [];
+  const _lp = new THREE.Vector3(), _rp = new THREE.Vector3(), _dir = new THREE.Vector3();
+  const rayV = new THREE.Raycaster();
+  const LABEL_CSS = 'position:absolute;left:0;top:0;background:rgba(255,255,255,0.94);border:1px solid rgba(0,0,0,0.12);color:#2a2320;font:600 13px/1.25 var(--font-body,sans-serif);padding:4px 9px;border-radius:7px;box-shadow:0 1px 6px rgba(0,0,0,0.14);white-space:pre;opacity:0;';   // no fade: a leader must never show without its box
+  function clearStepLabels() { for (const l of stepLabels) { l.el.remove(); l.line.remove(); l.ring.remove(); } stepLabels = []; }
+  // the first visible (not faded) surface along the ray from the camera through a world point
+  function firstHit(world) {
+    _dir.copy(world).sub(camera.position); const dist = _dir.length(); _dir.divideScalar(dist);
+    rayV.set(camera.position, _dir); rayV.near = camera.near; rayV.far = dist * 1.6;
+    const hits = rayV.intersectObjects(mainInstance().pickables, false);
+    for (const h of hits) {
+      const m = h.object.material; if (!m || (m.userData && m.userData._f !== undefined && m.userData._f < 0.5) || (m.opacity ?? 1) < 0.25 || !visibleChain(h.object)) continue;
+      return { h, dist };
+    }
+    return null;
+  }
+  // is this world point on the part, and not hidden behind something else?
+  function visibleOn(part, world, inst) {
+    const r = firstHit(world); if (!r) return false;
+    const ownHit = part.objects.some(o => { let x = r.h.object; while (x) { if (x === o) return true; x = x.parent; } return false; });
+    if (!ownHit) return false;
+    if (inst !== undefined && inst >= 0 && r.h.instanceId !== undefined && r.h.object.isInstancedMesh) return r.h.instanceId === inst || r.h.distance > r.dist * 0.98;
+    return true;
+  }
+  // choose a copy of the part that is in view and visible; return its world point
+  function pickAnchor(part, L) {
+    // a part can hold several meshes (e.g. low and high detail); use one that is actually drawn
+    const meshes = []; for (const x of part.objects) x.traverse(m => { if (m.isMesh && visibleChain(m)) meshes.push(m); });
+    const o = meshes.find(m => m.isInstancedMesh) || meshes[0];
+    if (!o) return null;
+    o.updateWorldMatrix(true, true);
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    if (!o.isInstancedMesh) {
+      // try the centre, then points across the bounding sphere, until one is visible on the part itself
+      const c = o.geometry.boundingSphere.center, rr = o.geometry.boundingSphere.radius;
+      const tries = [[0, 0, 0], [0.5, 0, 0], [-0.5, 0, 0], [0, 0.5, 0], [0, -0.5, 0], [0, 0, 0.5], [0.35, 0.35, 0], [-0.35, -0.35, 0], [0.35, -0.35, 0], [-0.35, 0.35, 0]];
+      for (const [dx, dy, dz] of tries) {
+        _cv.set(c.x + dx * rr, c.y + dy * rr, c.z + dz * rr).applyMatrix4(o.matrixWorld);
+        _ndc.copy(_cv).project(camera);
+        if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.9 || Math.abs(_ndc.y) > 0.9) continue;
+        // snap onto the drawn surface under that screen point
+        const r = firstHit(_cv);
+        if (r && part.objects.some(q => { let x = r.h.object; while (x) { if (x === q) return true; x = x.parent; } return false; })) return { o, i: -1, local: r.h.point.clone() };
+      }
+      return null;
+    }
+    const cands = [];
+    for (let i = 0; i < o.count; i++) {
+      if (!anchorPos({ o, i }, _cv)) continue;
+      if (part.anchorPenalty && _sv.x < (part.anchorMinScale ?? 0.9)) continue;
+      if (part.anchorOk && !part.anchorOk(i, L)) continue;   // the copy must match what the label says (e.g. an open channel)
+      _ndc.copy(_cv).project(camera);
+      if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.8 || Math.abs(_ndc.y) > 0.75) continue;
+      cands.push([_ndc.x * _ndc.x + _ndc.y * _ndc.y + 0.6 * _cv.distanceTo(camera.position) / Math.max(camera.position.distanceTo(controls.target), 1e-6) + (part.anchorPenalty ? part.anchorPenalty(_cv) : 0), i]);
+    }
+    cands.sort((p, q) => p[0] - q[0]);
+    for (const [, i] of cands.slice(0, 24)) { anchorPos({ o, i }, _cv); if (visibleOn(part, _cv, i)) return { o, i }; }
+    return null;
+  }
+  function anchorWorld(a, out) {
+    if (!visibleChain(a.o)) return false;
+    if (a.local) { out.copy(a.local); return true; }
+    return anchorPos(a, out);
+  }
+  // screen rectangles of the page's own controls that sit over the 3D view
+  function uiRects() {
+    const cr = canvas.getBoundingClientRect(), out = [];
+    const root = container.closest('.bx-root') || document;
+    for (const el of root.querySelectorAll('.bx-crumbs, .bx-layers, .bx-scale, .bx-card.bx-sidehead')) {
+      const r = el.getBoundingClientRect(); if (!r.width) continue;
+      out.push({ x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height, kind: 'ui' });
+    }
+    return out;
+  }
+  const hit = (a, b, pad = 4) => a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
+  const toScreen = (w, vw) => { _rp.copy(w).project(camera); return { x: (_rp.x * 0.5 + 0.5) * vw, y: (-_rp.y * 0.5 + 0.5) * size.h, front: _rp.z < 1 }; };
+  // place a w x h box near (ax, ay): try offsets in order of preference, return the first free spot
+  function placeBox(ax, ay, w, h, prefs, taken, vw, dists = [56, 90, 135, 190], ok = null) {
+    for (const d of dists) for (const [sx, sy] of prefs) {
+      const cx = ax + sx * d, cy = ay + sy * d * 0.75;
+      const box = { x: sx > 0 ? cx : sx < 0 ? cx - w : cx - w / 2, y: sy > 0 ? cy : sy < 0 ? cy - h : cy - h / 2, w, h };
+      if (box.x < 6 || box.y < 6 || box.x + w > vw - 6 || box.y + h > size.h - 6) continue;
+      if (taken.some(t => hit(box, t))) continue;
+      if (ok && !ok(box)) continue;
+      return box;
+    }
+    return null;
+  }
+  const PREFS = [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]];
+  function layoutOverlays(show, showLabels = show) {
     const hasTl = !!(timeline && place().timeline);
-    const key = show && hasTl ? `${current.id}:${timeline.state().stepIndex}:${layer}` : show && place().labels ? `${current.id}:place:${layer}` : null;
+    const key = showLabels && hasTl ? `${current.id}:${timeline.state().stepIndex}:${layer}` : showLabels && place().labels ? `${current.id}:place:${layer}` : null;
     if (key !== stepLabelKey) {
       clearStepLabels(); stepLabelKey = key;
       if (key) {
         const list = hasTl ? place().timeline.steps[timeline.state().stepIndex].labels : place().labels, inst = mainInstance();
-        (list || []).forEach((L, k) => {
+        (list || []).forEach(L => {
           const part = L.part ? inst.parts.get(L.part) : null; if (L.part && !part) return;
-          const el = document.createElement('div');
-          el.textContent = L.text || part.name;
-          el.style.cssText = 'position:absolute;left:0;top:0;background:rgba(255,255,255,0.93);border:1px solid rgba(0,0,0,0.12);color:#2a2320;font:600 13px/1.25 var(--font-body,sans-serif);padding:4px 9px;border-radius:7px;box-shadow:0 1px 6px rgba(0,0,0,0.14);white-space:pre;opacity:0;transition:opacity .3s;';
-          overlay.appendChild(el);
+          const el = document.createElement('div'); el.textContent = L.text || part.name; el.style.cssText = LABEL_CSS; overlay.appendChild(el);
           const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          line.setAttribute('stroke', 'rgba(40,30,25,0.65)'); line.setAttribute('stroke-width', '1.3');
-          stepLabelSvg.appendChild(line);
-          // a ring around the thing the label points at, so small parts are easy to find
+          line.setAttribute('stroke', 'rgba(40,30,25,0.7)'); line.setAttribute('stroke-width', '1.3'); stepLabelSvg.appendChild(line);
           const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          ring.setAttribute('r', '13'); ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', '#c0622f'); ring.setAttribute('stroke-width', '2.2');
-          stepLabelSvg.appendChild(ring);
-          line.ring = ring;
-          stepLabels.push({ L, part, el, line, a: null, side: L.side || (k % 2 ? 1 : -1), up: L.up ?? (k < 2 ? -1 : 1) });
+          ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', '#c0622f'); ring.setAttribute('stroke-width', '2.2'); stepLabelSvg.appendChild(ring);
+          stepLabels.push({ L, part, el, line, ring, a: null, checked: 0 });
         });
       }
     }
-    if (!stepLabels.length) return;
-    const vs = variants(), vw = vs[0][2] * size.w;
+    const vw = variants()[0][2] * size.w, now = performance.now();
+    const report = [];
+    const taken = show ? uiRects() : [];
+    report.push(...taken.map(t => ({ kind: 'ui', box: t })));
+    // 1. resolve every step label's target first, so boxes can keep clear of all of them
+    const targets = [];
     for (const l of stepLabels) {
-      if (l.L.at) _lp.set(...l.L.at);   // a fixed point in the scene
-      else {
-        if (fly || !l.a || !anchorPos(l.a, _lp) || (l.part.anchorPenalty && _sv.x < 0.8 * (l.part.anchorMinScale ?? 0.9))) l.a = partAnchor(l.part) || l.a;   // re-pick while the camera is still flying in
-        if (!l.a || !anchorPos(l.a, _lp)) { l.el.style.opacity = 0; l.line.setAttribute('opacity', 0); continue; }
+      l.ok = false;
+      if (!showLabels) continue;
+      if (l.L.at) {
+        // a fixed point: snap it onto whatever surface is drawn there (the named part, if one is given)
+        _lp.set(...l.L.at);
+        const r = firstHit(_lp);
+        if (r && (!l.part || l.part.objects.some(q => { let x = r.h.object; while (x) { if (x === q) return true; x = x.parent; } return false; }))) { l.world = r.h.point.clone(); l.ok = true; }
+      } else {
+        const stale = fly || !l.a || !anchorWorld(l.a, _lp) || now - l.checked > 400;
+        if (stale) { l.a = pickAnchor(l.part, l.L); l.checked = now; }
+        if (l.a && anchorWorld(l.a, _lp)) { l.world = _lp.clone(); l.ok = true; }
       }
-      const v = _lp.project(camera);
-      const vis = v.z < 1 && Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.98;
-      const x = (v.x * 0.5 + 0.5) * vw, y = (-v.y * 0.5 + 0.5) * size.h;
-      const lx = x + l.side * 70, ly = y + l.up * 46;
+      if (l.ok) { const sp = toScreen(l.world, vw); l.sx = sp.x; l.sy = sp.y; l.ok = sp.front && sp.x > 4 && sp.x < vw - 4 && sp.y > 4 && sp.y < size.h - 4; }
+      if (l.ok && !l.L.note) targets.push({ x: l.sx - 16, y: l.sy - 16, w: 32, h: 32, kind: 'target' });
+    }
+    taken.push(...targets);
+    // 2. step label boxes
+    for (const l of stepLabels) {
       const w = l.el.offsetWidth, h = l.el.offsetHeight;
-      // keep the label box inside the view (the leader line still points at the part)
-      const bx = Math.min(Math.max(l.side > 0 ? lx : lx - w, 6), vw - w - 6), by = Math.min(Math.max(ly - h / 2, 96), size.h - h - 6);   // clear of the breadcrumb and layer bar
-      l.el.style.transform = `translate(${Math.round(bx)}px, ${Math.round(by)}px)`;
-      l.el.style.opacity = vis ? 1 : 0;
-      l.line.setAttribute('x1', x); l.line.setAttribute('y1', y); l.line.setAttribute('x2', Math.min(Math.max(lx, bx), bx + w)); l.line.setAttribute('y2', Math.min(Math.max(ly, by), by + h));
-      l.line.setAttribute('opacity', vis ? 1 : 0);
-      l.line.ring.setAttribute('cx', x); l.line.ring.setAttribute('cy', y);
-      l.line.ring.setAttribute('r', (12 + 2 * Math.sin(performance.now() / 260)).toFixed(1));
-      l.line.ring.setAttribute('opacity', vis ? 0.9 : 0);
-    }
-  }
-  // fixed orientation labels for a place ("outside the cell", "inside the axon"...), muted, no leader
-  let regionEls = [], regionKey = null, liveEls = [];
-  const _rp = new THREE.Vector3();
-  function updateRegions(show) {
-    const key = show ? `${current.id}` : null;
-    if (key !== regionKey) {
-      regionEls.forEach(r => r.el.remove()); regionEls = []; regionKey = key;
-      liveEls.forEach(el => el.remove()); liveEls = [];
-      if (key) for (const R of place().regions || []) {   // R.steps (optional): show only during these timeline steps
-        const el = document.createElement('div');
-        el.textContent = R.text;
-        el.style.cssText = 'position:absolute;left:0;top:0;color:rgba(40,30,25,0.78);font:600 12px/1.2 var(--font-body,sans-serif);letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,0.55);white-space:nowrap;pointer-events:none;';
-        overlay.appendChild(el); regionEls.push({ R, el });
+      let box = null;
+      if (l.ok) {
+        let prefs = PREFS;
+        if (l.L.box) { const bp = toScreen(V3(l.L.box), vw); const dx = Math.sign(bp.x - l.sx), dy = Math.sign(bp.y - l.sy); prefs = [[dx, dy], ...PREFS]; }
+        else if (l.L.side || l.L.up) prefs = [[l.L.side || 1, l.L.up || -1], ...PREFS];
+        // L.above: a world point the whole box must sit above on screen (e.g. keep a lab-probe label outside the cell)
+        let okFn = null;
+        if (l.L.above) { const ap = toScreen(V3(l.L.above), vw); okFn = b => b.y + b.h < ap.y - 4; }
+        // L.note: a colour/area note sitting on the spot it describes (no ring or leader)
+        if (l.L.note) box = placeBox(l.sx, l.sy, w, h, [[0, 0], [0, -1], [0, 1], [1, 0], [-1, 0]], taken.filter(t => t.kind !== 'target' || Math.hypot(t.x + 16 - l.sx, t.y + 16 - l.sy) > 1), vw, [0, 40, 80], okFn);
+        else box = placeBox(l.sx, l.sy, w, h, prefs, taken, vw, undefined, okFn);
       }
+      const vis = !!box;
+      l.el.style.opacity = vis ? 1 : 0; l.line.setAttribute('opacity', vis && !l.L.note ? 1 : 0); l.ring.setAttribute('opacity', vis && !l.L.note ? 0.9 : 0);
+      if (vis) {
+        taken.push({ ...box, kind: 'label' });
+        l.el.style.transform = `translate(${Math.round(box.x)}px, ${Math.round(box.y)}px)`;
+        const ex = Math.min(Math.max(l.sx, box.x), box.x + w), ey = Math.min(Math.max(l.sy, box.y), box.y + h);
+        const len = Math.hypot(ex - l.sx, ey - l.sy) || 1, k = 14 / len;   // the leader starts at the ring, not its centre
+        l.line.setAttribute('x1', l.sx + (ex - l.sx) * k); l.line.setAttribute('y1', l.sy + (ey - l.sy) * k); l.line.setAttribute('x2', ex); l.line.setAttribute('y2', ey);
+        l.ring.setAttribute('cx', l.sx); l.ring.setAttribute('cy', l.sy); l.ring.setAttribute('r', (12 + 2 * Math.sin(now / 260)).toFixed(1));
+      }
+      report.push({ kind: l.L.note ? 'note' : 'label', text: l.L.text || l.part?.name, part: l.L.part || null, above: !!l.L.above, shown: vis, targetOk: l.ok, target: l.ok ? [l.sx, l.sy] : null, box: vis ? box : null });
     }
-    // live marks a place updates every frame (e.g. a label riding on the action potential)
-    const live = show ? (mainInstance().built.marks || []) : [];
+    // 3. live marks: a short note beside its subject; the subject point itself stays uncovered
+    const stepId = hasTl ? place().timeline.steps[timeline.state().stepIndex].id : null;
+    const live = show ? (mainInstance().built.marks || []).filter(m => !m.steps || m.steps.includes(stepId)) : [];
     while (liveEls.length < live.length) {
       const el = document.createElement('div');
-      el.style.cssText = 'position:absolute;left:0;top:0;max-width:260px;white-space:normal;color:#fff;background:rgba(150,45,20,0.9);font:600 12.5px/1.3 var(--font-body,sans-serif);padding:5px 9px;border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,0.18);pointer-events:none;';
+      el.style.cssText = 'position:absolute;left:0;top:0;max-width:240px;white-space:normal;color:#fff;font:600 12.5px/1.3 var(--font-body,sans-serif);padding:5px 9px;border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,0.18);pointer-events:none;';
       overlay.appendChild(el); liveEls.push(el);
     }
     liveEls.forEach((el, i) => {
       const m = live[i];
       if (!m) { el.style.opacity = 0; return; }
       if (el.textContent !== m.text) el.textContent = m.text;
-      el.style.background = m.strong ? 'rgba(150,45,20,0.9)' : 'rgba(30,55,120,0.88)';
-      _rp.set(...m.at).project(camera);
-      const vw0 = variants()[0][2] * size.w;
-      const x = Math.min(Math.max((_rp.x * 0.5 + 0.5) * vw0 - el.offsetWidth / 2, 6), vw0 - el.offsetWidth - 6), y = (-_rp.y * 0.5 + 0.5) * size.h;
-      el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
-      el.style.opacity = _rp.z < 1 && Math.abs(_rp.y) < 0.9 ? 1 : 0;
+      el.style.background = m.strong ? 'rgba(150,45,20,0.92)' : 'rgba(30,55,120,0.9)';
+      const sp = toScreen(V3(m.at), vw);
+      const subj = { x: sp.x - 26, y: sp.y - 26, w: 52, h: 52 };
+      const box = sp.front ? placeBox(sp.x, sp.y, el.offsetWidth, el.offsetHeight, [[0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [-1, 0]], [...taken, subj], vw, [40, 80, 130, 190]) : null;
+      el.style.opacity = box ? 1 : 0;
+      if (box) { el.style.transform = `translate(${Math.round(box.x)}px, ${Math.round(box.y)}px)`; taken.push({ ...box, kind: 'mark' }, { ...subj, kind: 'subject' }); }
+      report.push({ kind: 'mark', text: m.text, shown: !!box, box });
     });
-    const vw = variants()[0][2] * size.w;
-    const curStep = timeline && place().timeline ? place().timeline.steps[timeline.state().stepIndex].id : null;
+    // 4. region labels, if there is room
+    const curStep = hasTl ? place().timeline.steps[timeline.state().stepIndex].id : null;
     for (const { R, el } of regionEls) {
-      _rp.set(...R.at).project(camera);
-      const vis = _rp.z < 1 && Math.abs(_rp.x) < 0.95 && Math.abs(_rp.y) < 0.95;
-      const x = (_rp.x * 0.5 + 0.5) * vw, y = (-_rp.y * 0.5 + 0.5) * size.h;
-      el.style.transform = `translate(${Math.round(x - el.offsetWidth / 2)}px, ${Math.round(y - el.offsetHeight / 2)}px)`;
-      el.style.opacity = vis && y > 90 && (!R.steps || R.steps.includes(curStep)) ? 1 : 0;
+      const want = show && (!R.steps || R.steps.includes(curStep));
+      const sp = toScreen(V3(R.at), vw);
+      let box = null;
+      if (want && sp.front) {
+        const b0 = { x: sp.x - el.offsetWidth / 2, y: sp.y - el.offsetHeight / 2, w: el.offsetWidth, h: el.offsetHeight };
+        const inView = b0.x >= 6 && b0.y >= 6 && b0.x + b0.w <= vw - 6 && b0.y + b0.h <= size.h - 6;
+        box = inView && !taken.some(t => hit(b0, t)) ? b0 : placeBox(sp.x, sp.y, b0.w, b0.h, [[0, 1], [0, -1], [1, 0], [-1, 0]], taken, vw, [24, 48]);
+      }
+      el.style.opacity = box ? 1 : 0;
+      if (box) { el.style.transform = `translate(${Math.round(box.x)}px, ${Math.round(box.y)}px)`; taken.push({ ...box, kind: 'region' }); }
+      if (want) report.push({ kind: 'region', text: R.text, shown: !!box, box });
+    }
+    layoutReport = report;
+  }
+  // region label elements (built per place)
+  let regionEls = [], regionKey = null, liveEls = [];
+  function syncRegions(show) {
+    const key = show ? `${current.id}` : null;
+    if (key === regionKey) return;
+    regionEls.forEach(r => r.el.remove()); regionEls = []; regionKey = key;
+    liveEls.forEach(el => el.remove()); liveEls = [];
+    if (key) for (const R of place().regions || []) {
+      const el = document.createElement('div');
+      el.textContent = R.text;
+      el.style.cssText = 'position:absolute;left:0;top:0;color:rgba(40,30,25,0.8);font:600 12px/1.2 var(--font-body,sans-serif);letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,0.6);white-space:nowrap;pointer-events:none;opacity:0;';
+      overlay.appendChild(el); regionEls.push({ R, el });
     }
   }
+  function updateStepLabels(showLabels, show = true) { syncRegions(true); layoutOverlays(show, showLabels); }
 
   function renderFrame(now) {
     const t = now / 1000;
@@ -731,8 +833,7 @@ export function createEngine(container, opts = {}) {
       drawScene(inst.scene, camera, Math.round(vx * size.w), 0, Math.round(vw * size.w), size.h);
     }
     updateLabels(!(focus && timeline));   // while a step is guided its labels own the scene; the caption carries the "Zoom in" link
-    updateStepLabels(focus);
-    updateRegions(true);
+    updateStepLabels(focus || !timeline, true);
   }
 
   function renderTransition(tNow) {
@@ -740,7 +841,7 @@ export function createEngine(container, opts = {}) {
     const ph = TR.phaseAt(e, tr.kind, tr.speed);
     if (ph.phase === 'done') return finishTransition();
     const aspect = size.w / size.h;
-    updateLabels(false); updateStepLabels(false); updateRegions(false);
+    updateLabels(false); updateStepLabels(false, false);
     if (tr.kind === 'in') {
       if (ph.phase === 'fly') {
         const pose = lerpPose(tr.camFrom, tr.camEnd, TR.easeInOut(ph.u));
@@ -923,6 +1024,8 @@ export function createEngine(container, opts = {}) {
     getState: snapshot,
     resize, setCamera,
     // test hooks
+    // lays the overlay out afresh for the current view, then reports it (used by scripts/check-explorer-labels.mjs)
+    labelReport: () => { if (!tr) { camera.updateMatrixWorld(); const tl = timeline ? timeline.t : 0; for (const [v] of variants()) getInstance(current.id, v).built.update(tl, 0, timeline ? timeline.state() : null, camera); for (const [v] of variants()) getInstance(current.id, v).scene.updateMatrixWorld(true); updateStepLabels(focus || !timeline, true); } return layoutReport.map(r => ({ ...r })); },
     info() { const i = renderer.info; return { why: activeWhy, fps: Math.round(lastFps), pixelRatio: +pr.toFixed(2), calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, scenes: cache.size }; },
     isTransitioning: () => !!tr,
     partIds: () => [...mainInstance().parts.keys()],

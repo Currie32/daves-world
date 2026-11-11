@@ -350,7 +350,7 @@ describe('action potential: ion labels match the way the ions move', () => {
         checked++;
       }
     }
-    expect(checked).toBeGreaterThan(2);
+    expect(checked).toBeGreaterThanOrEqual(2);   // Na⁺ in (rise) and K⁺ out (fall); pump ions are no longer labelled
   });
   it('the channel ion parts hold no pump ions', () => {
     const count = id => b.parts.find(x => x.id === id).objects.reduce((n, o) => n + o.count, 0);

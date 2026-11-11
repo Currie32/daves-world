@@ -1,0 +1,90 @@
+// Checks every explorer place and timeline step for overlay problems, in a real (headless) browser:
+//   - a label whose target is not drawn and visible from the camera (it would point at nothing)
+//   - a label, note or live mark that could not be placed (hidden)
+//   - any two text boxes that overlap, or a box over the page's bars, or outside the 3D view
+//   - a label marked `above` that is not above its line (e.g. a lab-probe label inside the cell)
+// Usage: (dev server running) node scripts/check-explorer-labels.mjs [baseUrl] [--sizes=1440x900,1100x820] [--only=place]
+// Needs Node 22+ (global WebSocket) and Google Chrome. Uses software rendering, so it never touches the GPU
+// your own browser is using. Exits 1 if any problem is found; screenshots of failures go to ./label-check/.
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const args = process.argv.slice(2);
+const base = args.find(a => a.startsWith('http')) || 'http://127.0.0.1:5173';
+const sizes = (args.find(a => a.startsWith('--sizes='))?.slice(8) || '1440x900,1100x820').split(',').map(s => s.split('x').map(Number));
+const only = args.find(a => a.startsWith('--only='))?.slice(7);
+const OUT = join(process.cwd(), 'label-check'); mkdirSync(OUT, { recursive: true });
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const problems = [];
+let checked = 0;
+for (const [W, H] of sizes) {
+  const port = 9600 + Math.floor(Math.random() * 300);
+  const chrome = spawn(CHROME, ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', `--window-size=${W},${H}`, `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'bxcheck-'))}`, 'about:blank']);
+  let page;
+  for (let k = 0; k < 40 && !page; k++) { await sleep(250); try { page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch { /* not up yet */ } }
+  const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise(r => ws.addEventListener('open', r));
+  let id = 0; const pending = new Map(), errors = [];
+  ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m.result); pending.delete(m.id); } if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.text + ' ' + (m.params.exceptionDetails.exception?.description || '').slice(0, 200)); });
+  const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  const ev = async e => (await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true })).result?.value;
+  const shot = async name => writeFileSync(join(OUT, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+  await send('Page.enable'); await send('Runtime.enable');
+  await send('Page.navigate', { url: `${base}/science/explore#brain` });
+  for (let k = 0; k < 80 && !(await ev('!!window.__explorer')); k++) await sleep(250);
+  const places = await ev(`(() => { const s = window.__explorer.getState(); return null; })()`) ?? null;
+  // every place reachable: walk the registry through the breadcrumb API
+  const ids = await ev(`(async () => { const seen = []; const q = ['brain']; while (q.length) { const p = q.shift(); if (seen.includes(p)) continue; seen.push(p); window.__explorer.goTo(p, { instant: true }); await new Promise(r => setTimeout(r, 50)); for (const c of window.__explorer.getState().children) q.push(c.id); } return seen; })()`);
+  void places;
+  // wait until the camera stops moving (guided flights are slow under software rendering)
+  const settle = async () => { for (let k = 0; k < 400; k++) { await sleep(150); const why = (await ev('window.__explorer.info().why')) || ''; if (!/flight|transition|fades|want/.test(why) && !(await ev('window.__explorer.isTransitioning()'))) return; } };   // wait until the engine is idle: no camera flight, no fade, no pending frames
+  for (const pid of ids) {
+    if (only && pid !== only) continue;
+    await ev(`window.__explorer.goTo('${pid}', { instant: true })`); await sleep(400);
+    const st = await ev('window.__explorer.getState()');
+    const cases = st.timeline ? st.timeline.steps.flatMap((s, i) => [[i, s.t0 + (s.t1 - s.t0) * 0.5, s.title], [i, s.t0 + (s.t1 - s.t0) * 0.8, s.title]]) : [[null, null, 'default view']];
+    for (const [si, t, title] of cases) {
+      if (si !== null) { await ev(`window.__explorer.goToStep(${si})`); await settle(); await ev(`window.__explorer.setTime(${t})`); }
+      await settle();
+      // the overlay is laid out on the next drawn frame; wait until the report stops changing
+      let rep = null, prev = '';
+      for (let k = 0; k < 30; k++) { await sleep(200); rep = await ev('window.__explorer.labelReport()'); const sig = JSON.stringify(rep.map(r => [r.kind, r.text, r.shown, r.targetOk, r.box && Math.round(r.box.x / 8), r.box && Math.round(r.box.y / 8)])); if (sig === prev) break; prev = sig; }
+      checked++;
+      const where = `${W}x${H} ${pid}${si !== null ? ` step ${si + 1} "${title}" t=${t.toFixed(2)}` : ''}`;
+      const local = [];
+      const view = await ev(`(() => { const c = document.querySelector('.bx-canvas canvas').getBoundingClientRect(); return { w: c.width, h: c.height }; })()`);
+      for (const r of rep) {
+        if ((r.kind === 'label' || r.kind === 'note') && !r.targetOk) local.push(`"${r.text}": its target is not visible from the camera (would point at nothing)`);
+        else if ((r.kind === 'label' || r.kind === 'note' || r.kind === 'mark') && !r.shown) local.push(`"${r.text}": no free space to place it (hidden)`);
+        if (r.box && r.kind !== 'ui' && (r.box.x < 0 || r.box.y < 0 || r.box.x + r.box.w > view.w + 1 || r.box.y + r.box.h > view.h + 1)) local.push(`"${r.text}": outside the 3D view`);
+      }
+      const boxes = rep.filter(r => r.box && (r.shown || r.kind === 'ui'));
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i].box, b = boxes[j].box;
+        if (boxes[i].kind === 'ui' && boxes[j].kind === 'ui') continue;
+        const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+        if (ox > 1 && oy > 1) local.push(`"${boxes[i].text || boxes[i].kind}" overlaps "${boxes[j].text || boxes[j].kind}"`);
+      }
+      // a ring must not sit under any text box
+      for (const r of rep.filter(x => x.kind === 'label' && x.shown && x.target)) for (const b of boxes) {
+        if (b === r) continue;
+        const [x, y] = r.target;
+        if (x > b.box.x - 2 && x < b.box.x + b.box.w + 2 && y > b.box.y - 2 && y < b.box.y + b.box.h + 2) local.push(`target of "${r.text}" is covered by "${b.text || b.kind}"`);
+      }
+      if (local.length) {
+        const name = `${W}x${H}_${pid}_${si ?? 'default'}_${t ? t.toFixed(1) : ''}`.replace(/[^\w.-]/g, '_');
+        await shot(name);
+        problems.push(...local.map(m => `${where}: ${m}  [${name}.png]`));
+      }
+    }
+  }
+  if (errors.length) problems.push(...errors.map(e => `${W}x${H}: page error: ${e}`));
+  chrome.kill();
+}
+console.log(`Checked ${checked} views.`);
+if (problems.length) { console.log(`${problems.length} problem(s):\n` + problems.map(p => ' - ' + p).join('\n')); process.exit(1); }
+console.log('No overlay problems.');
+process.exit(0);
