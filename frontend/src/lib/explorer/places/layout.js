@@ -15,6 +15,7 @@ export const VIEWS = {
   dendrite: view([0, 0.6, 15.5], [0, 0.6, 0], 1e-6),
   synapse: view([2.6, 0.6, 12.4], [0, -0.45, -0.2], 150e-9),
   actionPotential: view([0, 2.55, 6.4], [0, 2.07, -0.3], 100e-9),
+  membrane: view([2.4, 2.1, 15.2], [0, 1.0, -0.6], 2.5e-9),
 };
 
 // Anchor of a child inside its parent: the child's origin sits at `at`, and its radius is

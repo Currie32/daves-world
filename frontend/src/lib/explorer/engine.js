@@ -180,6 +180,7 @@ export function createEngine(container, opts = {}) {
       timeline: timeline ? {
         t: timeline.t, duration: timeline.duration, playing: timeline.playing, speed: timeline.speed,
         stepIndex: tls.stepIndex, u: tls.u,
+        title: p.timeline.title || null,
         steps: p.timeline.steps.map(s => ({ id: s.id, title: s.title, text: s.text, ad: s.ad || null, goTo: s.goTo || null, sources: s.sources || [], t0: s.t0, t1: s.t1 })),
       } : null,
       panels: panelDescs(),
@@ -711,7 +712,7 @@ export function createEngine(container, opts = {}) {
       const tl = timeline ? timeline.t : 0;
       for (const [v] of variants()) {
         const inst = getInstance(current.id, v);
-        inst.built.update(tl, dt, timeline ? timeline.state() : null);
+        inst.built.update(tl, dt, timeline ? timeline.state() : null, camera);   // the camera lets a place switch to detailed geometry when you are close
         applyTints(inst, now / 1000);
       }
       checkTriggers();

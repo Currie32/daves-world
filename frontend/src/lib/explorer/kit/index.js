@@ -6,3 +6,5 @@ export * from './proteins.js';
 export * from './anim.js';
 export * from './dispose.js';
 export { makeNoise3 } from './noise.js';
+export * from './blobs.js';
+export * from './lipids.js';

@@ -5,7 +5,7 @@ export default function StepList({ timeline, layer, onStep, onGoTo }) {
   const showAd = layer !== 'healthy';
   return (
     <section className="bx-block" aria-label="Timeline steps">
-      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', margin: '0 0 0.4rem' }}>One signal, step by step</h3>
+      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', margin: '0 0 0.4rem' }}>{timeline.title || 'Step by step'}</h3>
       <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {timeline.steps.map((s, i) => {
           const on = i === timeline.stepIndex;

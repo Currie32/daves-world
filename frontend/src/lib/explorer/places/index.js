@@ -5,3 +5,4 @@ import './neurons.js';
 import './dendrite.js';
 import './synapse.js';
 import './actionPotential.js';
+import './membrane.js';

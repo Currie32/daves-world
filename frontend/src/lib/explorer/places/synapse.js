@@ -9,14 +9,18 @@ import { phys, std, setEmissive } from '../kit/materials.js';
 import { lathePair, smooth } from '../kit/membrane.js';
 import { at, mergeGeos, tubeGeometry, smoothPoints } from '../kit/tube.js';
 import { InstSet } from '../kit/instances.js';
-import { ampaGeometry, nmdaGeometry, vgccGeometry, gateGeometry, eaatGeometry, snareGeometry, camkiiLayout } from '../kit/proteins.js';
+import { moleculeLods, moleculeGeometry, rodGeometry, LodSwitch, camkiiLayout } from '../kit/proteins.js';
+import { pastelMaterial } from '../kit/blobs.js';
 import { seg, lin, lerp, wobble, CYCLE } from '../kit/anim.js';
-const sc = (g, k = PS) => { g.scale(k, k, k); return g; };
 import { VIEWS, anchorFor } from './layout.js';
 import { SYNAPSE_ANCHOR } from './dendrite.js';
 
 const BOT = 0.065, TOP = -0.065;   // presynaptic and postsynaptic membrane: cleft 0.13 units = 20 nm
-const PS = 0.5;                    // protein shapes are scaled to true size (about 15 nm for AMPA)
+const NM = 1 / 150;                // scene units per nanometre: proteins are drawn at true size (an AMPA receptor is about 16 nm tall)
+const MID = 0.0225;                // half the drawn membrane thickness: proteins are centred on the middle of the bilayer
+// where the cell membrane level hangs: on the spine membrane, beside the receptors
+export const MEMBRANE_ANCHOR = [0.02, TOP - MID, -0.02];
+const LOD_NEAR = 6;                // closer than this (scene units) the detailed protein shapes are used
 const VR = 0.133;                  // vesicle radius (about 40 nm)
 
 // [healthy text, Alzheimer's text]
@@ -31,11 +35,11 @@ const TXT = {
   cleft: ['The synaptic cleft is the gap between the two cells. It is only about 20 nm wide (drawn to true scale; zoom in to see it). Glutamate crosses it in a fraction of a millisecond.'],
   glu: ['Glutamate is the main excitatory neurotransmitter in the brain. The green dots are enlarged many times: a real molecule is under 1 nm and would be invisible. It binds receptors for about a millisecond and is then cleared away.',
     'Less glutamate is released per signal in this layer. Amyloid-β is also thought to slow its clearance, leaving more of it outside the synapse (uncertain).'],
-  ampa: ['AMPA receptors are four-part ion channels. When glutamate binds, the channel opens and sodium flows in, depolarising the spine within about a millisecond.',
+  ampa: ['AMPA receptors are four-part ion channels, about 16 nm tall and 11 nm wide, drawn at true size. When glutamate binds, the four subunits twist and the pore opens: sodium flows in and depolarises the spine within about a millisecond.',
     'Fewer AMPA receptors here, matching the smaller spine head. The size of this loss in people is uncertain.'],
   nmda: ['NMDA receptors need two things at once: glutamate bound, and a spine that is already depolarised. At rest a magnesium ion plugs the pore; once it is pushed out, calcium can enter.',
     'Fewer NMDA receptors stay on the surface: amyloid-β oligomers are thought to make cells pull them inside. Whether this happens in people to the same degree is uncertain.'],
-  mg: ['A magnesium ion (Mg²⁺) plugs the NMDA receptor pore at the resting voltage. Depolarisation pushes it out.'],
+  mg: ['A magnesium ion (Mg²⁺) plugs the NMDA receptor pore at the resting voltage. Depolarisation pushes it out. The ion is drawn enlarged (a real one is about 0.2 nm).'],
   ca: ['Calcium ions (Ca²⁺, gold). In the terminal they trigger release; in the spine they are the signal that starts strengthening. Ions are enlarged (a real ion is about 0.2 nm) and jiggle randomly (Brownian motion).'],
   na: ['Sodium ions (Na⁺) flowing in through open AMPA receptors. Their positive charge depolarises the spine. Enlarged like the other ions.'],
   psd: ['The postsynaptic density is a dense protein scaffold under the spine membrane. It holds the receptors in place and links them to signalling enzymes. About 30 nm thick in life.'],
@@ -76,6 +80,7 @@ const txt = (k, ad) => (ad && TXT[k][1]) || TXT[k][0];
 
 export const synapseTimeline = {
   duration: CYCLE,
+  title: 'One signal, step by step',
   steps: [
     { id: 'ap', t0: 0, t1: 1.2, title: 'An action potential arrives',
       text: 'A brief electrical pulse (glowing ring) runs down the axon into the bouton. For about 1 ms the inside of the membrane swings from about −70 mV to +30 mV.',
@@ -97,6 +102,7 @@ export const synapseTimeline = {
     { id: 'ampa-open', t0: 4.6, t1: 5.6, title: 'AMPA receptors open',
       text: 'Glutamate binds AMPA receptors on the spine. Each receptor is an ion channel; binding twists it open.',
       ad: 'A smaller spine head carries fewer AMPA receptors.',
+      goTo: 'membrane',
       highlight: ['ampa', 'glu'], focusOn: ['ampa'], labels: [{ part: 'ampa', text: 'AMPA receptor' }, { part: 'glu', text: 'glutamate bound' }], sources: [KANDEL] },
     { id: 'depol', t0: 5.6, t1: 6.6, title: 'Sodium flows in',
       text: 'Sodium ions (grey-blue) pour in through the open AMPA receptors. Their positive charge makes the inside of the spine less negative (depolarised).',
@@ -145,6 +151,16 @@ function build(ctx) {
   const PINK = 0xe5a0a6, PINKIN = 0xf7d6d6;       // sending side
   const LILAC = 0xd495c4, LILACIN = 0xf2d3ea;     // receiving side
   const TEAL = 0x86c2b0, TEALIN = 0xd3ece4;       // astrocyte
+
+  // protein instances come in two levels of detail; update() switches them by camera distance
+  const lods = [];
+  const lodSet = (name, mat, count, o = {}) => {
+    const geos = moleculeLods(name, { scale: NM, ...o });
+    const set = new InstSet(geos.lo, mat, count);
+    lods.push(new LodSwitch(set.mesh, geos, LOD_NEAR));
+    return set;
+  };
+  const pastel = (hex, o = {}) => pastelMaterial(hex, { vertexColors: true, ...o });
 
   // ---- sending bouton ----
   const boutonProfile = buildBouton();
@@ -226,10 +242,10 @@ function build(ctx) {
 
   // EAAT transporters on the tip of the astrocyte process
   const eaatSites = [[90, 0], [270, 0], [90, 0.11], [270, -0.11], [120, 0.05], [240, -0.05], [150, 0], [210, 0.1], [180, -0.1], [60, 0.0]]
-    .map(([deg, y]) => { const a = deg * Math.PI / 180; return { x: Math.sin(a) * 1.7, y, z: Math.cos(a) * 1.7, dx: -Math.sin(a), dz: -Math.cos(a) }; });
+    .map(([deg, y]) => { const a = deg * Math.PI / 180; return { x: Math.sin(a) * (1.7 + MID), y, z: Math.cos(a) * (1.7 + MID), dx: -Math.sin(a), dz: -Math.cos(a), mx: Math.sin(a) * 1.7, mz: Math.cos(a) * 1.7 }; });
   const nEaat = eaatSites.length;
-  const eaat = new InstSet(sc(eaatGeometry()), phys(0x2f7d6e, { r: 0.4, cc: 0.5, sh: 0 }), nEaat);
-  eaatSites.forEach((s, i) => eaat.setDir(i, s.x, s.y, s.z, s.dx, 0.0001, s.dz, 1.1));
+  const eaat = lodSet('eaat', pastelMaterial(0x9fdcb4, { vertexColors: true }), nEaat);
+  eaatSites.forEach((s, i) => eaat.setDir(i, s.x, s.y, s.z, s.dx, 0.0001, s.dz, 1));
   eaat.flush();
   root.add(eaat.mesh);
   mkPart('eaat', 'EAAT transporters', 'eaat', [eaat.mesh]);
@@ -253,18 +269,18 @@ function build(ctx) {
   const vesSet = new InstSet(new THREE.SphereGeometry(VR, 20, 14), phys(0xfff1c2, { op: 0.6, r: 0.15, cc: 0.8, sh: 0 }), nV);
   const DOTS = 5;
   const dotOff = Array.from({ length: nV * DOTS }, () => [(rng.next() - 0.5) * VR * 1.1, (rng.next() - 0.5) * VR * 1.1, (rng.next() - 0.5) * VR * 1.1]);
-  const dotsInV = new InstSet(new THREE.SphereGeometry(0.022, 8, 6), std(0x2fa36a, { em: 0x0c4d2c, ei: 0.4 }), nV * DOTS);
+  const dotsInV = new InstSet(new THREE.SphereGeometry(0.018, 8, 6), std(0x2fa36a, { em: 0x0c4d2c, ei: 0.4 }), nV * DOTS);
   root.add(vesSet.mesh, dotsInV.mesh);
   mkPart('vesicles', 'Synaptic vesicles', 'vesicles', [vesSet.mesh], 'synapse');
 
-  const snares = new InstSet(sc(snareGeometry(0.09)), phys(0xd6a64a, { r: 0.5, cc: 0.2, sh: 0 }), nDocked);
+  const snares = lodSet('snare', pastel(0xf3cf86), nDocked);
   root.add(snares.mesh);
   mkPart('snare', 'SNARE proteins', 'snare', [snares.mesh]);
 
   // ---- calcium channels ----
   const chan = [[-0.85, -0.3], [0.82, -0.22], [-0.38, -0.12], [0.42, -0.34]];
-  const vg = new InstSet(sc(vgccGeometry()), phys(0xffffff, { r: 0.35, cc: 0.5, sh: 0 }), chan.length);
-  const gates = new InstSet(sc(gateGeometry()), phys(0x5a3d0e, { r: 0.5, cc: 0, sh: 0 }), chan.length);
+  const vg = lodSet('vgcc', pastel(0xffffff), chan.length);
+  const gates = new InstSet(moleculeGeometry('gateSmall', 'hi', { scale: NM }), pastelMaterial(0x8a6a44, { vertexColors: true }), chan.length);
   root.add(vg.mesh, gates.mesh);
   mkPart('vgcc', 'Voltage-gated Ca²⁺ channels', 'vgcc', [vg.mesh, gates.mesh]);
 
@@ -284,17 +300,17 @@ function build(ctx) {
   const ampaXZ = ad ? [[-0.36, -0.12], [-0.14, -0.1], [0.18, -0.12], [0.3, -0.25]] : [[-0.48, -0.08], [-0.3, -0.3], [-0.14, -0.1], [0.18, -0.12], [0.34, -0.32], [0.5, -0.1]];
   const nAmpa = ampaXZ.length;
   const ampaPos = ampaXZ.map(([x, z]) => [x * HS, z]);
-  const AMPA_A = 0x3a5cc4, AMPA_B = 0x78a0ff;
-  const ampa = new InstSet(sc(ampaGeometry()), phys(0xffffff, { r: 0.35, cc: 0.6, sh: 0 }), nAmpa + 1);
+  const AMPA_A = 0x93a9ee, AMPA_B = 0xc4d8ff;
+  const ampa = lodSet('ampa', pastel(0xffffff), nAmpa + 1);
   root.add(ampa.mesh);
   mkPart('ampa', 'AMPA receptors', 'ampa', [ampa.mesh], 'synapse');
   const nmdaXZ = ad ? [[0.06, -0.42]] : [[0.0, -0.38], [-0.04, -0.06]];
   const nNmda = nmdaXZ.length;
-  const NMDA_A = 0x8a52c8, NMDA_B = 0xc79bff;
-  const nmda = new InstSet(sc(nmdaGeometry()), phys(0xffffff, { r: 0.35, cc: 0.6, sh: 0 }), nNmda + (ad ? 1 : 0));
+  const NMDA_A = 0xb494e4, NMDA_B = 0xdcc4ff;
+  const nmda = lodSet('nmda', pastel(0xffffff), nNmda + (ad ? 1 : 0));
   root.add(nmda.mesh);
   mkPart('nmda', 'NMDA receptors', 'nmda', [nmda.mesh], 'synapse');
-  const mg = new InstSet(new THREE.SphereGeometry(0.042, 12, 10), phys(0xb7c2cf, { r: 0.25, metal: 0.4, cc: 0.4, sh: 0 }), nNmda);
+  const mg = new InstSet(new THREE.SphereGeometry(0.014, 14, 10), phys(0xb7c2cf, { r: 0.25, metal: 0.4, cc: 0.4, sh: 0 }), nNmda);
   root.add(mg.mesh);
   mkPart('mg', 'Magnesium block (Mg²⁺)', 'mg', [mg.mesh]);
 
@@ -313,16 +329,19 @@ function build(ctx) {
     mkPart('nmdaIn', 'Internalised NMDA receptor', 'nmdaIn', [nmdaIn]);
   }
   const CK = new THREE.Vector3(-0.25 * HS, TOP - 0.76 * HS, -0.22);
-  const ckLayout = camkiiLayout();
-  const ckSet = new InstSet(new THREE.SphereGeometry(0.048, 12, 9), phys(0xffffff, { r: 0.35, cc: 0.4, sh: 0 }), ckLayout.length + 1);
-  root.add(ckSet.mesh);
-  mkPart('camkii', 'CaMKII', 'camkii', [ckSet.mesh]);
+  const ckLay = camkiiLayout(6.4);
+  const ckHub = lodSet('hub', pastel(0xffffff), 1);
+  const ckKin = lodSet('kinase', pastel(0xffffff), ckLay.length);
+  const rod = rodGeometry(0.42); rod.scale(NM, NM, NM);
+  const ckStalk = new InstSet(rod, pastelMaterial(0xc9d8d1, {}), ckLay.length);   // the linker between hub and kinase: its length is the moving part
+  root.add(ckHub.mesh, ckKin.mesh, ckStalk.mesh);
+  mkPart('camkii', 'CaMKII', 'camkii', [ckHub.mesh, ckKin.mesh, ckStalk.mesh]);
 
   // ---- particles ----
   const nGlu = ad ? 8 : 26;
-  const gluSet = new InstSet(new THREE.SphereGeometry(0.03, 9, 7), std(0x2fa36a, { em: 0x0c4d2c, ei: 0.45 }), nGlu);
-  const caSet = new InstSet(new THREE.SphereGeometry(0.036, 10, 8), std(0xf0b429, { em: 0x8a5a00, ei: 0.4 }), 12 + (ad ? 4 : 10));
-  const naSet = new InstSet(new THREE.SphereGeometry(0.032, 10, 8), std(0x8aa4bd, { em: 0x2a3d52, ei: 0.3 }), nAmpa * 2);
+  const gluSet = new InstSet(new THREE.SphereGeometry(0.02, 9, 7), std(0x2fa36a, { em: 0x0c4d2c, ei: 0.45 }), nGlu);
+  const caSet = new InstSet(new THREE.SphereGeometry(0.023, 10, 8), std(0xf0b429, { em: 0x8a5a00, ei: 0.4 }), 12 + (ad ? 4 : 10));
+  const naSet = new InstSet(new THREE.SphereGeometry(0.021, 10, 8), std(0x8aa4bd, { em: 0x2a3d52, ei: 0.3 }), nAmpa * 2);
   root.add(gluSet.mesh, caSet.mesh, naSet.mesh);
   // glutamate lives in the vesicles too
   parts.push({ id: 'glu', name: 'Glutamate', body: 'm_glutamate', text: txt('glu', ad), objects: [gluSet.mesh, dotsInV.mesh], sources: [KANDEL] });
@@ -357,9 +376,11 @@ function build(ctx) {
     if (Math.hypot(x, z) < 1.25) cleftPos.push([x, y, z]);
   }
   // which glutamate dots bind which receptors
-  const aSites = ampaPos.map(([x, z]) => [x + 0.05, TOP + 0.06, z]);
-  const nSites = nmdaXZ.map(([x, z]) => [x + 0.05, TOP + 0.06, z]);
-  const eaatMouth = eaatSites.map(s => [s.x + s.dx * 0.1, s.y + 0.03, s.z + s.dz * 0.1]);
+  // glutamate binds in the clamshell of a ligand-binding domain: a point just above subunit A's domain, turned with the receptor
+  const bindSite = (x, z, yaw, [lx, ly, lz]) => [x + (lx * Math.cos(yaw) + lz * Math.sin(yaw)) * NM, TOP - MID + ly * NM, z + (-lx * Math.sin(yaw) + lz * Math.cos(yaw)) * NM];
+  const aSites = ampaPos.map(([x, z], i) => bindSite(x, z, i * 0.9, [2.3, 8.2, 1.0]));
+  const nSites = nmdaXZ.map(([x, z], i) => bindSite(x, z, i * 1.3, [2.5, 8.6, 1.1]));
+  const eaatMouth = eaatSites.map(s => [s.mx + s.dx * 0.06, s.y + 0.03, s.mz + s.dz * 0.06]);
   const glu = Array.from({ length: nGlu }, (_, j) => {
     const g = { tRel: 2.75 + 0.5 * (j / nGlu), C: cleftPos[j], site: null, tb: 0, E: eaatMouth[j % nEaat], tUp: 10.5 + 0.3 * (j / nGlu) };
     if (j < nAmpa) { g.site = aSites[j]; g.tb = 4.55 + 0.05 * j; } else if (j < nAmpa + nNmda) { g.site = nSites[j - nAmpa]; g.tb = 6.55 + 0.1 * (j - nAmpa); }
@@ -376,7 +397,9 @@ function build(ctx) {
   const jit = (i, t, a) => [wobble(i, t, 0) * a, wobble(i, t, 1) * a, wobble(i, t, 2) * a];
 
   // ---- per-frame update: everything is a pure function of the timeline time t ----
-  function update(t) {
+  const lodCentre = new THREE.Vector3(0, 0, -0.2);
+  function update(t, dt, state, camera) {
+    if (camera) { const d = camera.position.distanceTo(lodCentre); for (const l of lods) l.update(d); }
     // pulse
     const pu = lin(t, 0.1, 1.4);
     pulse.visible = pu > 0 && pu < 1;
@@ -389,9 +412,9 @@ function build(ctx) {
     // channels
     const gO = seg(t, 1.3, 1.7) * (1 - seg(t, 3.4, 3.9));
     chan.forEach(([x, z], c) => {
-      vg.setDir(c, x, BOT, z, 0, -1, 0, 1);
-      vg.colorLerp(c, 0xb7791f, 0xffd24d, gO);
-      gates.set(c, x + 0.05 * gO, BOT - 0.04, z, 1, 1, 1, 0, 0, 0.35 * gO);
+      vg.setDir(c, x, BOT + MID, z, 0, -1, 0, 1);
+      vg.colorLerp(c, 0xe3be8c, 0xffd966, gO);
+      gates.set(c, x + 0.05 * gO, BOT + MID - 6.2 * NM, z - 1.2 * NM, 1, 1, 1, 0, 0, 0.35 * gO);   // a lens over the outer mouth of the pore, hinged at one edge
     });
     vg.flush(); gates.flush();
     // calcium into the terminal
@@ -413,7 +436,7 @@ function build(ctx) {
       const u = seg(t, p.t0, p.t0 + 1.0);
       const j = jit(40 + i, t, 0.035 * seg(t, p.t0 + 0.9, p.t0 + 1.3));
       let x = p.x, y, z = p.z;
-      if (u < 0.5) y = lerp(TOP + 0.14, TOP - 0.05, u * 2); else { y = lerp(TOP - 0.05, p.end[1], (u - 0.5) * 2); x = lerp(p.x, p.end[0], (u - 0.5) * 2); z = lerp(p.z, p.end[2], (u - 0.5) * 2); }
+      if (u < 0.5) y = lerp(TOP + 0.1, TOP - 0.05, u * 2); else { y = lerp(TOP - 0.05, p.end[1], (u - 0.5) * 2); x = lerp(p.x, p.end[0], (u - 0.5) * 2); z = lerp(p.z, p.end[2], (u - 0.5) * 2); }
       caSet.set(nOff + i, x + j[0], y + j[1], z + j[2], s);
     });
     caSet.flush();
@@ -424,7 +447,7 @@ function build(ctx) {
       const u = seg(t, p.t0, p.t0 + 1.1);
       const j = jit(80 + i, t, 0.03 * seg(t, p.t0 + 1.0, p.t0 + 1.4));
       let x = p.x, y, z = p.z;
-      if (u < 0.5) y = lerp(TOP + 0.16, TOP - 0.05, u * 2); else { y = lerp(TOP - 0.05, p.end[1], (u - 0.5) * 2); x = lerp(p.x, p.end[0], (u - 0.5) * 2); z = lerp(p.z, p.end[2], (u - 0.5) * 2); }
+      if (u < 0.5) y = lerp(TOP + 0.1, TOP - 0.05, u * 2); else { y = lerp(TOP - 0.05, p.end[1], (u - 0.5) * 2); x = lerp(p.x, p.end[0], (u - 0.5) * 2); z = lerp(p.z, p.end[2], (u - 0.5) * 2); }
       naSet.set(i, x + j[0], y + j[1], z + j[2], s);
     });
     naSet.flush();
@@ -450,7 +473,7 @@ function build(ctx) {
     // SNARE complexes zip up and vanish under the fusing vesicle
     for (let v = 0; v < nDocked; v++) {
       const k = v === fi ? 1 - 0.92 * f : 1;
-      snares.set(v, docked[v][0], BOT + 0.07, docked[v][1], 1, k, 1, 0, v * 1.3, 0);
+      snares.set(v, docked[v][0], BOT + 0.07, docked[v][1], 1, 0.83 * k, 1, 0, v * 1.3, 0);
     }
     snares.flush();
     // glutamate released into the cleft
@@ -473,7 +496,7 @@ function build(ctx) {
     // AMPA receptors
     const aO = seg(t, 5.0, 5.5) * (1 - seg(t, 10.4, 11.1));
     ampaPos.forEach(([x, z], i) => {
-      ampa.set(i, x, TOP, z, 1 + 0.16 * aO, 1 + 0.05 * aO, 1 + 0.16 * aO, 0, i * 0.9, 0);
+      ampa.set(i, x, TOP - MID, z, 1 + 0.06 * aO, 1 + 0.02 * aO, 1 + 0.06 * aO, 0, i * 0.9 + 0.3 * aO, 0);   // binding twists the four subunits open
       ampa.colorLerp(i, AMPA_A, AMPA_B, aO);
     });
     // endosome and the receptor it delivers (healthy only)
@@ -485,31 +508,33 @@ function build(ctx) {
     endoMat.opacity = 0.5 * (1 - 0.7 * flat);
     const pIns = goes ? seg(t, 9.8, 10.4) * (1 - seg(t, 11.0, 11.7)) : 0;
     const sx0 = ex, sy0 = ey - 0.04, sz0 = ez;
-    ampa.set(nAmpa, lerp(sx0, EM.x, pIns), lerp(sy0, TOP, pIns), lerp(sz0, EM.z, pIns), lerp(0.7, 1 + 0.16 * aO, pIns), lerp(0.7, 1 + 0.05 * aO, pIns), lerp(0.7, 1 + 0.16 * aO, pIns), 0, 0.5, 0);
+    ampa.set(nAmpa, lerp(sx0, EM.x, pIns), lerp(sy0, TOP - MID, pIns), lerp(sz0, EM.z, pIns), lerp(0.7, 1 + 0.06 * aO, pIns), lerp(0.7, 1 + 0.02 * aO, pIns), lerp(0.7, 1 + 0.06 * aO, pIns), 0, 0.5, 0);
     ampa.colorLerp(nAmpa, AMPA_A, AMPA_B, aO * pIns);
     ampa.flush();
     // NMDA receptors and their magnesium blocks
     const nO = seg(t, 7.3, 7.8) * (1 - seg(t, 10.6, 11.1));
     nmdaXZ.forEach(([x, z], i) => {
-      nmda.set(i, x, TOP, z, 1 + 0.12 * nO, 1 + 0.04 * nO, 1 + 0.12 * nO, 0, i * 1.3, 0);
+      nmda.set(i, x, TOP - MID, z, 1 + 0.05 * nO, 1 + 0.02 * nO, 1 + 0.05 * nO, 0, i * 1.3 + 0.25 * nO, 0);
       nmda.colorLerp(i, NMDA_A, NMDA_B, nO);
       const out = seg(t, 6.8, 7.6) * (1 - seg(t, 10.8, 11.8));
       const jj = jit(400 + i, t, 0.025 * out);
-      mg.set(i, lerp(x, x - 0.15, out) + jj[0], lerp(TOP + 0.045, TOP + 0.09, out) + jj[1], lerp(z, z - 0.1, out) + jj[2], 1);
+      mg.set(i, lerp(x, x - 0.15, out) + jj[0], lerp(TOP + 0.0, TOP + 0.06, out) + jj[1], lerp(z, z - 0.1, out) + jj[2], 1);
     });
     if (ad) { nmda.set(nNmda, nmdaIn.position.x, nmdaIn.position.y - 0.02, nmdaIn.position.z, 0.8, 0.8, 0.8, Math.PI, 0.4, 0); nmda.colorLerp(nNmda, NMDA_A, NMDA_B, 0); }
     mg.flush(); nmda.flush();
     // CaMKII
     const k = goes ? seg(t, 8.8, 9.4) * (1 - seg(t, 11.0, 11.8)) : 0;
-    const sc = 1 + 0.22 * k, ang = k * (t - 8.8) * 1.2;
-    ckLayout.forEach(([x, y, z], i) => {
-      const c = Math.cos(ang), s = Math.sin(ang);
-      ckSet.set(i, CK.x + (x * c - z * s) * sc, CK.y + y * sc, CK.z + (x * s + z * c) * sc, sc);
-      ckSet.colorLerp(i, 0x7f948a, 0x30c673, k);
+    // switched on, the twelve kinase domains swing out from the hub on their linkers and the ring turns
+    const R = lerp(6.4, 9.0, k), ang = k * (t - 8.8) * 1.2, ca = Math.cos(ang), sa = Math.sin(ang);
+    ckLay.forEach(({ dir: [dx0, dy, dz0] }, i) => {
+      const dx = dx0 * ca + dz0 * sa, dz = -dx0 * sa + dz0 * ca;
+      ckKin.setDir(i, CK.x + dx * R * NM, CK.y + dy * R * NM, CK.z + dz * R * NM, dx, dy, dz, 1);
+      ckKin.colorLerp(i, 0xbccfc5, 0x57d894, k);
+      ckStalk.setDir(i, CK.x + dx * 3.8 * NM, CK.y + dy * 3.8 * NM, CK.z + dz * 3.8 * NM, dx, dy, dz, 1, R - 5.1, 1);
     });
-    ckSet.set(ckLayout.length, CK.x, CK.y, CK.z, 1.1 * sc);
-    ckSet.colorLerp(ckLayout.length, 0x5d7168, 0x1c8f50, k);
-    ckSet.flush();
+    ckHub.set(0, CK.x, CK.y, CK.z, 1, 1, 1, 0, ang, 0);
+    ckHub.colorLerp(0, 0xa9bfb4, 0x86d6ae, k);
+    ckKin.flush(); ckStalk.flush(); ckHub.flush();
     // amyloid-β jostles
     if (abSet) { abBase.forEach((p, i) => { const j = jit(500 + i, t, 0.012); abSet.set(i, p[0] + j[0], p[1] + j[1], p[2] + j[2]); }); abSet.flush(); }
   }

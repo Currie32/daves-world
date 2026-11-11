@@ -29,9 +29,13 @@ src/lib/explorer/
   transition.js      pure maths: camera/scale mapping between parent anchor and child scene
   engine.js          renderer, camera, controls, render loop, transitions (two scenes + render-target cross-fade), picking
   kit/               reusable parts: membrane (lathe/tube with bilayer rim, cut-away), vesicle, receptor (tetramer),
-                     ions/particles (Brownian jitter), protein blobs, neuron grower (soma + branching dendrites),
-                     spine (mushroom/thin/stubby), bouton
-  places/            brain.js, hippocampus.js, neurons.js, dendrite.js, synapse.js
+                     ions/particles (Brownian jitter), neuron grower (soma + branching dendrites),
+                     spine (mushroom/thin/stubby), bouton;
+                     blobs.js (organic protein surfaces: seeded random-walk "pseudo-residues" in an envelope, wrapped by
+                     marching cubes on a summed Gaussian field, soft occlusion in vertex colours, pastel rim-light material),
+                     proteins.js (the protein shapes written as envelopes, in nm, at two levels of detail; LodSwitch swaps
+                     them by camera distance), lipids.js (lipid tails, cholesterol, water, sugar chains)
+  places/            brain.js, hippocampus.js, neurons.js, dendrite.js, synapse.js, actionPotential.js, membrane.js
 src/components/explorer/   React UI: Breadcrumb, ScaleBar, PartCard, Timeline, StepList, LayerToggle
 src/pages/BodyExplorer.jsx full-viewport page; lazy-loaded (React.lazy) so three.js stays out of the main bundle
 ```
@@ -129,6 +133,10 @@ Levels and content. Upper levels may be simple, but they must be correctly arran
 - a smaller spine head.
 
 Part text states what changed. Mark mechanisms that are uncertain as uncertain, in line with the atlas.
+
+**Proteins are drawn as organic blobs at true size** (`kit/blobs.js`, `kit/proteins.js`): an AMPA receptor is about 16.7 nm tall and 10.6 nm wide (its four subunits each have a transmembrane bundle, a ligand-binding domain and an amino-terminal domain around a central pore). Each shape is generated once from a seed and envelope, in a low and a high detail version made from the same residues; places switch between them by camera distance (`update(t, dt, state, camera)`). Moving sub-parts (a gate, an inactivation ball, CaMKII kinase domains and their linkers) are separate small blobs. Shapes are our own description, not structure files.
+
+**Level 6b, the cell membrane** (`places/membrane.js`, child of the synapse, about 25 nm across, 1 unit = 2.5 nm): the spine membrane cut open so the bilayer shows edge-on. Every phospholipid (head sphere, two tails, one kinked) and cholesterol is an instanced molecule on a hexagonal lattice; the outer face is mostly phosphatidylcholine and sphingomyelin, the inner face phosphatidylserine and phosphatidylethanolamine; N-glycans and gangliosides use the SNFG sugar symbols. Lipids jiggle, tails flex, lipids drift sideways (a smooth, nearly incompressible flow), and one lipid flips between leaflets and back (rare in life; drawn once). An AMPA receptor and a K+ leak channel are cut through the middle to show their pores; a peripheral protein clings to the inner face. The text says animal cells have a membrane, not a cell wall. Reached from the synapse step "AMPA receptors open".
 
 ## Stage B (later; design now, don't build yet)
 

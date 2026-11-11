@@ -1,7 +1,9 @@
 // Level 6: an action potential on the axon membrane, driven by the Hodgkin-Huxley model.
 // Scene units: 1 unit is 100 nm. An unmyelinated axon 0.6 um across, seen side-on and cut open
 // along its length (the front half, z > 0, is removed). The membrane is a lipid bilayer drawn as
-// five bands (about 6 nm), with voltage-gated Na+ and K+ channels and a few Na+/K+ pumps embedded.
+// five bands (5 nm), with voltage-gated Na+ and K+ channels and a few Na+/K+ pumps embedded. The
+// proteins are organic blobs (kit/proteins.js) in a low and a high detail version, switched by
+// the camera distance.
 //
 // What is real and what is not:
 //  - The voltage, m, h and n at every position and time come from the Hodgkin-Huxley cable in
@@ -16,17 +18,20 @@
 import * as THREE from 'three';
 import { register } from '../registry.js';
 import { phys, std } from '../kit/materials.js';
-import { at, mergeGeos } from '../kit/tube.js';
 import { InstSet } from '../kit/instances.js';
+import { moleculeLods, LodSwitch } from '../kit/proteins.js';
+import { pastelMaterial } from '../kit/blobs.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { cachedCable, crossingTime, HH } from '../models/hh.js';
 
 const RO = 3.0;                          // outer surface of the membrane (axon radius, 0.3 um)
-const RM = RO - 0.03;                    // middle of the bilayer
+const RM = RO - 0.025;                   // middle of the bilayer (5 nm thick)
 const XL = 10;                           // the patch runs from -XL to +XL (2 um)
 const XE = 0;                            // where the electrode is (scene x)
 const HALF = Math.PI / 2;
 const CS = 1.6;                          // channels and pumps are drawn this much larger than life, so they show at the default view
+const NMU = 0.01;                        // scene units per nanometre
+const LOD_NEAR = 10;                     // camera closer than this (to the middle of the patch): detailed shapes
 
 // ---------- the model: one precomputed cable, shared by every build ----------
 const CABLE = { length: 1500, N: 150, diameter: 0.6, dt: 0.0005, tEnd: 12, T: 6.3, sampleDt: 0.05, stimulus: { amp: 400, start: 0.3, dur: 0.5, nodes: 4 } };
@@ -126,6 +131,7 @@ const CLOSE = SPOT(XE, RM - 0.7, -0.3, 0.8);       // the membrane edge-on besid
 
 export const apTimeline = {
   duration: 27.4,
+  title: 'How the pulse travels',
   steps: [
     { id: 'rest', t0: 0, t1: 3.4, title: 'Resting membrane (−65 mV)',
       text: 'At rest the inside of the axon is about −65 mV compared with the outside (blue). The Na⁺/K⁺ pump keeps Na⁺ low and K⁺ high inside, and almost all the voltage-gated channels are shut. The real spike lasts about 1 ms, so everything here is slowed down thousands of times.',
@@ -161,39 +167,7 @@ export const apTimeline = {
 };
 
 // ---------- geometry ----------
-const cap = (r, len, seg = 3, rad = 6) => new THREE.CapsuleGeometry(r, len, seg, rad);
 const sph = (r, w = 8, h = 6) => new THREE.SphereGeometry(r, w, h);
-
-// low-poly on purpose: there are hundreds of each, and the GPU draws every instance
-const cyl = (r, len) => new THREE.CylinderGeometry(r, r, len, 5, 1, true);
-function naGeometry() {
-  const parts = [];
-  for (let k = 0; k < 4; k++) {
-    const a = k * HALF + Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
-    parts.push(at(cyl(0.019, 0.09), c * 0.034, 0, s * 0.034));
-    parts.push(at(sph(0.027, 5, 3), c * 0.03, 0.062, s * 0.03, 0, 0, 0, 1, 0.8, 1));
-  }
-  return mergeGeos(parts);
-}
-function kGeometry() {
-  const parts = [];
-  for (let k = 0; k < 4; k++) {
-    const a = k * HALF + Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
-    parts.push(at(cyl(0.014, 0.085), c * 0.024, 0, s * 0.024));
-  }
-  parts.push(at(new THREE.TorusGeometry(0.027, 0.01, 3, 6), 0, 0.052, 0, HALF));
-  return mergeGeos(parts);
-}
-function pumpGeometry() {
-  return mergeGeos([
-    at(cap(0.04, 0.06, 3, 7), 0, 0.01, 0),
-    at(sph(0.058, 9, 6), 0, -0.078, 0, 0, 0, 0, 1, 0.8, 1),
-    at(sph(0.03, 7, 5), 0.008, 0.108, 0),
-    at(cap(0.02, 0.09, 2, 5), 0.06, 0.02, 0.01),
-  ]);
-}
-const flap = (w, t) => { const g = new THREE.BoxGeometry(w, t, w); g.translate(0, 0, w / 2); return g; };
-
 // A half-tube band between radii r0 and r1 (the back half, z <= 0), cut open along z = 0.
 // Each vertex remembers its column (ix), so the heads can be coloured along the axon.
 function band(r0, r1, nx = 120, na = 20) {
@@ -235,8 +209,8 @@ const smoothstep = u => u * u * (3 - 2 * u);
 const lerp = (a, b, u) => a + (b - a) * u;
 
 const BLOCK = 0.25;          // seconds of timeline between fresh random draws for each channel
-const N_NA = 520, N_K = 170, N_PUMP = 26;
-const NA_CLOSED = 0xb4bcc8, NA_OPEN = 0x14d6b4, K_CLOSED = 0xc7b4d6, K_OPEN = 0xd02ff0, BALL_FREE = 0xc9b88f, BALL_PLUG = 0xe0892b;
+const N_NA = 320, N_K = 110, N_PUMP = 26;
+const NA_CLOSED = 0xc3d0e6, NA_OPEN = 0x2fe0c0, K_CLOSED = 0xd8cbea, K_OPEN = 0xd24df5, BALL_FREE = 0xd9ccaa, BALL_PLUG = 0xe8892b;
 
 function build(ctx) {
   const { rng } = ctx;
@@ -247,8 +221,8 @@ function build(ctx) {
 
   // ---- the membrane: five bands, outermost first ----
   const bands = [
-    ['oh', RO - 0.012, RO, true], ['ot', RO - 0.028, RO - 0.012, false], ['ml', RO - 0.032, RO - 0.028, false],
-    ['it', RO - 0.048, RO - 0.032, false], ['ih', RO - 0.06, RO - 0.048, true],
+    ['oh', RO - 0.01, RO, true], ['ot', RO - 0.0235, RO - 0.01, false], ['ml', RO - 0.0265, RO - 0.0235, false],
+    ['it', RO - 0.04, RO - 0.0265, false], ['ih', RO - 0.05, RO - 0.04, true],
   ];
   const tailCol = { ot: 0xf0d89a, ml: 0xa8884a, it: 0xe9cf8c };
   const bandMeshes = {};
@@ -293,25 +267,33 @@ function build(ctx) {
     q.premultiply(new THREE.Quaternion().setFromAxisAngle(u, roll));
     return { x, a, u, q, P: new THREE.Vector3(x, RM * u.y, RM * u.z) };
   };
-  const pumps = Array.from({ length: N_PUMP }, () => { const s = spot(0.22); return frame(s.x, s.a, rng.range(0, 6.28)); });
-  const nas = Array.from({ length: N_NA }, () => { const s = spot(0.13); return frame(s.x, s.a, rng.range(0, 6.28)); });
-  const ks = Array.from({ length: N_K }, () => { const s = spot(0.11); return frame(s.x, s.a, rng.range(0, 6.28)); });
+  const pumps = Array.from({ length: N_PUMP }, () => { const s = spot(0.2); return frame(s.x, s.a, rng.range(0, 6.28)); });
+  const nas = Array.from({ length: N_NA }, () => { const s = spot(0.19); return frame(s.x, s.a, rng.range(0, 6.28)); });
+  const ks = Array.from({ length: N_K }, () => { const s = spot(0.17); return frame(s.x, s.a, rng.range(0, 6.28)); });
   const lookup = c => { c.L = M.loc(c.x); };
   [...nas, ...ks, ...pumps].forEach(lookup);
   nas.forEach((c, i) => { c.id = i; c.u1 = rng.next(); c.u2 = rng.next(); });
   ks.forEach((c, i) => { c.id = 10000 + i; c.u1 = rng.next(); });
 
-  const white = o => std(0xffffff, { r: 0.5, ...o });
-  const big = g => g.scale(CS, CS, CS);
-  const naBody = new InstSet(big(naGeometry()), white(), N_NA, 14), naGate = new InstSet(big(flap(0.044, 0.006)), std(0x3a3a3a, { r: 0.6 }), N_NA, 14);
-  const naBall = new InstSet(big(sph(0.02, 5, 3)), white(), N_NA, 14);
-  const kBody = new InstSet(big(kGeometry()), white(), N_K, 14), kGate = new InstSet(big(flap(0.032, 0.005)), std(0x3a3a3a, { r: 0.6 }), N_K, 14);
-  const pumpBody = new InstSet(big(pumpGeometry()), white(), N_PUMP, 14);
+  // proteins: organic blobs, two levels of detail each, drawn CS times life size
+  const GS = NMU * CS;
+  const lods = [];
+  const lodSet = (name, count, mat = pastelMaterial(0xffffff, { vertexColors: true })) => {
+    const geos = moleculeLods(name, { scale: GS });
+    const set = new InstSet(geos.lo, mat, count, 14);
+    lods.push(new LodSwitch(set.mesh, geos, LOD_NEAR));
+    return set;
+  };
+  const gateMat = () => pastelMaterial(0x6a6f7a, { vertexColors: true });
+  const naBody = lodSet('nav', N_NA), naGate = lodSet('gate', N_NA, gateMat());
+  const naBall = lodSet('ball', N_NA);
+  const kBody = lodSet('kv', N_K), kGate = lodSet('gateSmall', N_K, gateMat());
+  const pumpBody = lodSet('pump', N_PUMP);
   root.add(naBody.mesh, naGate.mesh, naBall.mesh, kBody.mesh, kGate.mesh, pumpBody.mesh);
 
   // ions: two per channel, three Na+ out and two K+ in per pump
-  const ionNa = new InstSet(sph(0.042, 5, 3), std(0x8fb2e0, { r: 0.3, em: 0x6f98d0, ei: 0.6 }), N_NA * 2 + N_PUMP * 3, 14);
-  const ionK = new InstSet(sph(0.042, 5, 3), std(0x9b59d0, { r: 0.3, em: 0x8a3fc8, ei: 0.6 }), N_K * 2 + N_PUMP * 2, 14);
+  const ionNa = new InstSet(sph(0.042, 6, 4), std(0x8fb2e0, { r: 0.3, em: 0x6f98d0, ei: 0.6 }), N_NA * 2 + N_PUMP * 3, 14);
+  const ionK = new InstSet(sph(0.042, 6, 4), std(0x9b59d0, { r: 0.3, em: 0x8a3fc8, ei: 0.6 }), N_K * 2 + N_PUMP * 2, 14);
   root.add(ionNa.mesh, ionK.mesh);
 
   // static bodies
@@ -325,7 +307,7 @@ function build(ctx) {
   };
   nas.forEach((c, i) => putLocal(naBody, i, c, 0, 0, 0)); naBody.flush();
   ks.forEach((c, i) => putLocal(kBody, i, c, 0, 0, 0)); kBody.flush();
-  const gMat = new THREE.Color(0x5fa55a);
+  const gMat = new THREE.Color(0x9bd994);
   pumps.forEach((c, i) => { putLocal(pumpBody, i, c, 0, 0, 0); pumpBody.mesh.setColorAt(i, gMat); }); pumpBody.flush();
 
   // the electrode: a glass micropipette through the top of the membrane
@@ -379,7 +361,9 @@ function build(ctx) {
     const w = 0.014 * Math.sin(wob);
     set.set(i, c.P.x + w, c.P.y + c.u.y * d, c.P.z + c.u.z * d, sc * e);
   };
-  function update(tl) {
+  const lodCentre = new THREE.Vector3(0, RM - 0.5, -0.8);
+  function update(tl, dt, state, camera) {
+    if (camera) { const d = camera.position.distanceTo(lodCentre); for (const l of lods) l.update(d); }
     const ms = M.msAt(tl), T = M.tloc(ms);
     if (Math.abs(ms - lastMs) > 1e-5) { lastMs = ms; recolour(T); }
     const k = Math.floor(tl / BLOCK), f = smoothstep(tl / BLOCK - k);
@@ -391,9 +375,9 @@ function build(ctx) {
       const a = lerp(stateAt(c, 0, k, T0, M.res.m, 3), stateAt(c, 0, k + 1, T1, M.res.m, 3), f);
       const h = lerp(stateAt(c, 1, k, T0, M.res.h, 1), stateAt(c, 1, k + 1, T1, M.res.h, 1), f);
       const open = a * h;
-      putLocal(naGate, i, c, 0, -0.052, -0.022, rx(a * 1.45));
-      const bx = lerp(0.062, 0, h), by = lerp(-0.1, -0.066, h), bz = lerp(0.04, 0, h);
-      putLocal(naBall, i, c, bx, by, bz);
+      putLocal(naGate, i, c, 0, -0.033, -0.015, rx(a * 1.45));   // the activation gate: a lens at the inner mouth of the pore, hinged at one edge
+      const pl = 1 - h;                                          // 1: the inactivation ball has swung in and plugs the pore
+      putLocal(naBall, i, c, lerp(0.046, 0, pl), lerp(-0.074, -0.043, pl), lerp(0.028, 0, pl));
       naBody.mesh.setColorAt(i, _c.copy(cNaC).lerp(cNaO, open));
       naBall.mesh.setColorAt(i, _c.copy(cBP).lerp(cBF, h));
       for (let j = 0; j < 2; j++) {
@@ -407,7 +391,7 @@ function build(ctx) {
     for (let i = 0; i < N_K; i++) {
       const c = ks[i];
       const o = lerp(stateAt(c, 0, k, T0, M.res.n, 4), stateAt(c, 0, k + 1, T1, M.res.n, 4), f);
-      putLocal(kGate, i, c, 0, -0.05, -0.016, rx(o * 1.45));
+      putLocal(kGate, i, c, 0, -0.033, -0.012, rx(o * 1.45));
       kBody.mesh.setColorAt(i, _c.copy(cKC).lerp(cKO, o));
       for (let j = 0; j < 2; j++) {
         const idx = i * 2 + j;

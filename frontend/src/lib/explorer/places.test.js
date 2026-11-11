@@ -6,22 +6,25 @@ import { createRng } from './rng.js';
 import * as kit from './kit/index.js';
 import { stateAt } from './timeline.js';
 
-const ids = ['brain', 'hippocampus', 'neurons', 'dendrite', 'synapse', 'actionPotential'];
+const chain = ['brain', 'hippocampus', 'neurons', 'dendrite', 'synapse', 'actionPotential'];
+const ids = [...chain, 'membrane'];
 
 describe('place registry', () => {
-  it('has the six levels, a single root and no problems', () => {
+  it('has the seven levels, a single root and no problems', () => {
     expect(registry.all().map(p => p.id).sort()).toEqual([...ids].sort());
     expect(registry.validate()).toEqual([]);
     expect(registry.root().id).toBe('brain');
   });
   it('every place is reachable from brain, in order', () => {
-    expect(registry.path('actionPotential')).toEqual(ids);
+    expect(registry.path('actionPotential')).toEqual(chain);
+    expect(registry.path('membrane')).toEqual([...chain.slice(0, 5), 'membrane']);
     expect(registry.children('dendrite').map(p => p.id)).toEqual(['synapse']);
-    expect(registry.children('synapse').map(p => p.id)).toEqual(['actionPotential']);
+    expect(registry.children('synapse').map(p => p.id).sort()).toEqual(['actionPotential', 'membrane']);
   });
   it('spans shrink with depth and anchors sit inside a sensible radius', () => {
-    const spans = ids.map(id => registry.get(id).span);
+    const spans = chain.map(id => registry.get(id).span);
     for (let i = 1; i < spans.length; i++) expect(spans[i]).toBeLessThan(spans[i - 1]);
+    expect(registry.get('membrane').span).toBeLessThan(registry.get('synapse').span);
     for (const id of ids.slice(1)) expect(registry.get(id).anchor.radius).toBeGreaterThan(0.03);
   });
 });
@@ -140,3 +143,108 @@ describe('action potential place', () => {
   });
 });
 
+
+describe('cell membrane place', () => {
+  const p = registry.get('membrane');
+  const build = () => p.build({ THREE, rng: createRng(p.id), kit, layer: null });
+  it('is about 25 nm across, hangs off the synapse and is linked from a synapse step', () => {
+    expect(p.parent).toBe('synapse');
+    expect(p.span).toBeGreaterThan(20e-9); expect(p.span).toBeLessThan(30e-9);
+    const link = registry.get('synapse').timeline.steps.find(s => s.goTo === 'membrane');
+    expect(link).toBeTruthy();
+    expect(registry.get(link.goTo)).toBe(p);
+  });
+  it('has the parts the steps need, with unique ids, names, short cards and sources', () => {
+    const b = build(), seen = new Set();
+    for (const id of ['pc', 'sm', 'ps', 'pe', 'bilayer', 'tails', 'chol', 'ampa', 'k2p', 'peripheral', 'glyco', 'water', 'flip']) expect(b.parts.some(x => x.id === id)).toBe(true);
+    for (const part of b.parts) {
+      expect(seen.has(part.id)).toBe(false); seen.add(part.id);
+      expect(part.name).toBeTruthy(); expect(part.objects.length).toBeGreaterThan(0);
+      expect(part.text.length).toBeGreaterThan(20);
+      expect(part.text.split(/(?<=[.!?])\s+/).length).toBeLessThanOrEqual(4);
+      expect(part.sources.length).toBeGreaterThan(0);
+      for (const s of part.sources) expect(typeof s.cite).toBe('string');
+    }
+  });
+  it('timeline: five steps cover the loop; highlights, focus spots and labels name real parts; every step is sourced', () => {
+    const b = build(), ids = new Set(b.parts.map(x => x.id));
+    expect(p.timeline.steps.length).toBe(5);
+    expect(p.timeline.steps[0].t0).toBe(0);
+    expect(p.timeline.steps.at(-1).t1).toBe(p.timeline.duration);
+    for (let i = 0; i < p.timeline.steps.length; i++) {
+      const s = p.timeline.steps[i];
+      expect(s.t1).toBeGreaterThan(s.t0);
+      if (i) expect(s.t0).toBe(p.timeline.steps[i - 1].t1);
+      expect(s.highlight.length).toBeGreaterThan(0);
+      s.highlight.forEach(h => expect(ids.has(h)).toBe(true));
+      (s.focusOn || []).forEach(f => expect(typeof f === 'object' ? f.r > 0 && f.at.length === 3 : ids.has(f)).toBe(true));
+      (s.labels || []).forEach(l => expect(ids.has(l.part)).toBe(true));
+      expect(s.sources.length).toBeGreaterThan(0);
+      expect(stateAt(p.timeline, s.t0).step.id).toBe(s.id);
+    }
+    expect(p.timeline.steps.map(s => s.id)).toEqual(['sea', 'why', 'chol', 'mosaic', 'coat']);
+  });
+  it('says that animal cells have a membrane, not a cell wall', () => {
+    expect(p.text).toMatch(/not a cell wall/);
+    expect(p.timeline.steps[0].text).toMatch(/not a cell wall/);
+  });
+  it('draws individual lipids with tails and cholesterol, and an asymmetric bilayer about 5 nm thick', () => {
+    const b = build(), get = id => b.parts.find(x => x.id === id).objects;
+    const count = id => get(id).reduce((n, o) => n + o.count, 0);
+    const heads = count('pc') + count('sm') + count('ps') + count('pe');
+    expect(heads).toBeGreaterThan(400);
+    expect(count('tails')).toBeGreaterThan(heads * 1.9);   // two tails per lipid
+    expect(count('chol')).toBeGreaterThan(50);
+    const ys = o => { const a = o.instanceMatrix.array, out = []; for (let i = 0; i < o.count; i++) out.push(a[i * 16 + 13] / 0.4); return out; };   // nm
+    const out = ys(get('sm')[0]), inn = ys(get('ps')[0]);   // sphingomyelin is outer-face only, phosphatidylserine inner-face only
+    expect(Math.min(...out)).toBeGreaterThan(1.5); expect(Math.max(...inn)).toBeLessThan(-1.5);
+    const thickness = Math.max(...out) - Math.min(...inn) + 0.84;
+    expect(thickness).toBeGreaterThan(4); expect(thickness).toBeLessThan(5.6);
+  });
+  it('the AMPA receptor in it is at true size (about 16 nm tall)', () => {
+    const b = build(), ampa = b.parts.find(x => x.id === 'ampa').objects[0];
+    ampa.geometry.computeBoundingBox();
+    const h = (ampa.geometry.boundingBox.max.y - ampa.geometry.boundingBox.min.y) / 0.4;
+    expect(h).toBeGreaterThan(15); expect(h).toBeLessThan(17.5);
+  });
+  it('the animation is a pure function of time, and loops with no seam (t = 0 equals t = 30)', () => {
+    const b = build();
+    const snap = () => { const m = []; b.root.traverse(o => { if (o.isInstancedMesh) m.push(Array.from(o.instanceMatrix.array.slice(0, 160))); }); return m; };
+    b.update(9, 0.016, null); const a = snap();
+    b.update(20, 0.016, null); b.update(2, 0.016, null); b.update(9, 0.016, null);
+    const c = snap();
+    a.forEach((arr, i) => arr.forEach((v, j) => expect(c[i][j]).toBeCloseTo(v, 4)));
+    b.update(0, 0, null); const z0 = snap(); b.update(30, 0, null); const z30 = snap();
+    z0.forEach((arr, i) => arr.forEach((v, j) => expect(z30[i][j]).toBeCloseTo(v, 3)));
+  });
+  it('one lipid flips to the other leaflet and back, only during the last step', () => {
+    const b = build(), head = b.parts.find(x => x.id === 'flip').objects[0];
+    const y = t => { b.update(t, 0, null); return head.instanceMatrix.array[13] / 0.4; };
+    expect(y(10)).toBeGreaterThan(1.5);          // outer leaflet
+    expect(y(26.8)).toBeLessThan(-1.5);          // inner leaflet
+    expect(y(30)).toBeGreaterThan(1.5);          // back where it started
+  });
+  it('lipids move: a lipid head is not in the same place a second later', () => {
+    const b = build(), heads = b.parts.find(x => x.id === 'sm').objects[0];
+    b.update(3, 0, null); const a = Array.from(heads.instanceMatrix.array.slice(0, 16 * 20));
+    b.update(3.7, 0, null); const c = Array.from(heads.instanceMatrix.array.slice(0, 16 * 20));
+    let moved = 0; for (let i = 0; i < 20; i++) if (Math.hypot(a[i * 16 + 12] - c[i * 16 + 12], a[i * 16 + 14] - c[i * 16 + 14]) > 0.005) moved++;
+    expect(moved).toBeGreaterThan(10);
+  });
+});
+
+describe('protein detail follows the camera', () => {
+  it('synapse and action potential switch to detailed geometry when the camera is near', () => {
+    for (const id of ['synapse', 'actionPotential']) {
+      const pl = registry.get(id), b = pl.build({ THREE, rng: createRng(pl.id), kit, layer: null });
+      const meshes = []; b.root.traverse(o => { if (o.isInstancedMesh && o.userData.altGeometries) meshes.push(o); });
+      expect(meshes.length).toBeGreaterThan(2);
+      const tris = () => meshes.reduce((n, m) => n + kit.triangleCount(m.geometry), 0);
+      const far = { position: new THREE.Vector3(0, 0, 400) }, near = { position: new THREE.Vector3(0, 2, 1) };
+      b.update(3, 0.016, null, far); const lo = tris();
+      b.update(3, 0.016, null, near); const hi = tris();
+      expect(hi).toBeGreaterThan(lo * 2);
+      b.update(3, 0.016, null, far); expect(tris()).toBe(lo);
+    }
+  });
+});
