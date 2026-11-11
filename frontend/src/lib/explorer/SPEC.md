@@ -15,6 +15,7 @@ The Living Body Atlas (`/science`, `public/body-atlas/index.html`) stays as the 
 - **Sourced.** Parts and timeline steps carry `sources: [{ cite, note? }]`, shown in the part card. Never invent a citation.
 - **Quantitatively real, eventually.** Stage A movement is scripted. Later, places can be driven by validated models (the Rust physiology engine in `science/`, under its citation and validation rules), so disease effects come out of the model rather than being drawn in.
 - **Open.** The goal is a project anyone can use and contribute to, for education, research and, once validated, diagnosis. Keep formats documented and diffable, and keep content data-driven. Clinical use needs validation and regulatory clearance; until then the explorer is labelled educational.
+- **Picture first, text second.** Each step must be understandable from the scene alone: what you see, plus 2–4 labels in the scene (and live labels where a value changes). The caption adds detail; it never carries the explanation. Check every step with the caption hidden.
 - **One idea per step.** Detail lives in the scene. Explanation comes in small steps (timeline steps and part cards), each readable in under 30 seconds.
 - **Diseases are layers**, like the traffic layer in Google Maps. Turn one on and every level shows its changes. Stage A only builds the layer at the synapse.
 
