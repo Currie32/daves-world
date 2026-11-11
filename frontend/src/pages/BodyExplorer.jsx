@@ -129,9 +129,9 @@ export default function BodyExplorer() {
         <>
           <Breadcrumb path={st.path} onGo={id => api.goTo(id)} />
           <ScaleBar scale={st.scale} up={!!st.timeline} />
-          {st.timeline && <StepCaption timeline={st.timeline} layer={st.layer} />}
+          {st.timeline && <StepCaption timeline={st.timeline} layer={st.layer} stopAtSteps={st.stopAtSteps} />}
           {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
-          <Timeline timeline={st.timeline} api={api} sheetOpen={sheet} />
+          <Timeline timeline={st.timeline} api={api} sheetOpen={sheet} stopAtSteps={st.stopAtSteps} />
           <aside className={`bx-panel${sheet ? '' : ' collapsed'}`} aria-label="Details">
             <button type="button" className="bx-handle" onClick={() => setSheet(v => !v)} aria-expanded={sheet}>
               <span>{st.selected ? st.selected.name : st.place.name}</span><span aria-hidden="true">{sheet ? '▾' : '▴'}</span>

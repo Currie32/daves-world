@@ -130,7 +130,8 @@ export function createEngine(container, opts = {}) {
   // ---------- state ----------
   let current = null;            // { id, place }
   let layer = opts.layer || 'healthy';   // 'healthy' | 'alzheimers' | 'side'
-  let focus = opts.focus ?? true;        // fade everything except the current step's parts (and the selection)
+  let focus = opts.focus ?? true;
+  let stopAtSteps = opts.stopAtSteps ?? true;   // pause after each step (guided reading)        // fade everything except the current step's parts (and the selection)
   let timeline = null;
   let selectedId = null, hoverId = null;
   let tr = null;                 // transition in progress
@@ -169,7 +170,7 @@ export function createEngine(container, opts = {}) {
       path: registry.path(p.id).map(id => ({ id, name: registry.get(id).name })),
       place: { id: p.id, name: p.name, text: p.text || '', body: p.body || null, span: p.span, sources: p.sources || [] },
       children: registry.children(p.id).map(c => ({ id: c.id, name: c.name })),
-      layer, hasLayers: !!p.layers, focus,
+      layer, hasLayers: !!p.layers, focus, stopAtSteps,
       selected: selectedId ? partInfo(selectedId) : null,
       timeline: timeline ? {
         t: timeline.t, duration: timeline.duration, playing: timeline.playing, speed: timeline.speed,
@@ -216,13 +217,49 @@ export function createEngine(container, opts = {}) {
   function setCam(pos, target) {
     camera.position.copy(pos); controls.target.copy(target); camera.lookAt(target); controls.update();
   }
+
+  // ---------- where a part is: visible instances only (hidden ones sit at the origin with scale 0) ----------
+  const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _sv = new THREE.Vector3(), _pv = new THREE.Vector3();
+  function instWorld(o, i, out) {
+    o.getMatrixAt(i, _m4); _m4.decompose(out, _q, _sv);
+    if (_sv.x < 1e-7) return false;
+    out.applyMatrix4(o.matrixWorld); return true;
+  }
+  function partBox(part, box) {
+    box.makeEmpty();
+    for (const o of part.objects) {
+      o.updateWorldMatrix(true, true);
+      if (o.isInstancedMesh) {
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        const r = o.geometry.boundingSphere.radius;
+        for (let i = 0; i < o.count; i++) if (instWorld(o, i, _pv)) { box.expandByPoint(_pv.clone().addScalar(r * _sv.x)); box.expandByPoint(_pv.addScalar(-2 * r * _sv.x)); }
+      } else { _b2.setFromObject(o); if (!_b2.isEmpty()) box.union(_b2); }
+    }
+    return box;
+  }
+  // a point on a part to hang a label on: the visible instance nearest `near`, or the object's centre
+  function partAnchor(part, near) {
+    let best = null, bd = Infinity;
+    for (const o of part.objects) {
+      o.updateWorldMatrix(true, true);
+      if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) if (instWorld(o, i, _pv)) { const d = _pv.distanceToSquared(near); if (d < bd) { bd = d; best = { o, i }; } } }
+      else if (!best) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); best = { o, i: -1 }; }
+    }
+    return best;
+  }
+  function anchorPos(a, out) {
+    if (a.i >= 0) return instWorld(a.o, a.i, out);
+    if (!a.o.visible) return false;
+    out.copy(a.o.geometry.boundingSphere.center).applyMatrix4(a.o.matrixWorld); return true;
+  }
   // where to look for a step: frame its focusOn (or highlighted) parts, keeping the current viewing direction
   const _box = new THREE.Box3(), _b2 = new THREE.Box3();
   function stepPose(step) {
     const inst = getInstance(current.id, variants()[0][0]);
     const ids = step.focusOn || step.highlight || [];
     _box.makeEmpty();
-    for (const id of ids) { const part = inst.parts.get(id); if (!part) continue; for (const o of part.objects) { o.updateWorldMatrix(true, true); _b2.setFromObject(o); if (!_b2.isEmpty()) _box.union(_b2); } }
+    const _pb = new THREE.Box3();
+    for (const id of ids) { const part = inst.parts.get(id); if (part && !partBox(part, _pb).isEmpty()) _box.union(_pb); }
     if (_box.isEmpty()) return null;
     const c = _box.getCenter(new THREE.Vector3()), r = Math.max(_box.getSize(new THREE.Vector3()).length() / 2, 1e-6);
     const lim = place().camera || {};
@@ -260,7 +297,7 @@ export function createEngine(container, opts = {}) {
     selectedId = null; hoverId = null; tip.style.opacity = 0;
     variants().forEach(([v]) => getInstance(id, v));
     timeline = p.timeline ? new Timeline(p.timeline) : null;
-    if (timeline) timeline.setSpeed(0.5);   // 1× is fast for a first look
+    if (timeline) { timeline.setSpeed(0.5); timeline.stopAtSteps = stopAtSteps; }   // 1× is fast for a first look
     fly = null; guideStep = -1; enteredAt = performance.now();
     if (timeline && (reduced || o.paused)) timeline.pause();
     applyLimits(p);
@@ -525,6 +562,50 @@ export function createEngine(container, opts = {}) {
     }
   }
 
+
+  // ---------- labels on the parts that matter in the current step ----------
+  const stepLabelSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  stepLabelSvg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;';
+  overlay.appendChild(stepLabelSvg);
+  let stepLabels = [], stepLabelKey = null;
+  const _lp = new THREE.Vector3();
+  function clearStepLabels() { for (const l of stepLabels) { l.el.remove(); l.line.remove(); } stepLabels = []; }
+  function updateStepLabels(show) {
+    const key = show && timeline && place().timeline ? `${current.id}:${timeline.state().stepIndex}:${layer}` : null;
+    if (key !== stepLabelKey) {
+      clearStepLabels(); stepLabelKey = key;
+      if (key) {
+        const step = place().timeline.steps[timeline.state().stepIndex], inst = mainInstance();
+        (step.labels || []).forEach((L, k) => {
+          const part = inst.parts.get(L.part); if (!part) return;
+          const el = document.createElement('div');
+          el.textContent = L.text || part.name;
+          el.style.cssText = 'position:absolute;left:0;top:0;background:rgba(255,255,255,0.93);border:1px solid rgba(0,0,0,0.12);color:#2a2320;font:600 13px/1.25 var(--font-body,sans-serif);padding:4px 9px;border-radius:7px;box-shadow:0 1px 6px rgba(0,0,0,0.14);white-space:nowrap;opacity:0;transition:opacity .3s;';
+          overlay.appendChild(el);
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('stroke', 'rgba(40,30,25,0.65)'); line.setAttribute('stroke-width', '1.3');
+          stepLabelSvg.appendChild(line);
+          stepLabels.push({ L, part, el, line, a: null, side: L.side || (k % 2 ? 1 : -1), up: L.up ?? (k < 2 ? -1 : 1) });
+        });
+      }
+    }
+    if (!stepLabels.length) return;
+    const vs = variants(), vw = vs[0][2] * size.w;
+    for (const l of stepLabels) {
+      if (!l.a || !anchorPos(l.a, _lp)) l.a = partAnchor(l.part, controls.target);
+      if (!l.a || !anchorPos(l.a, _lp)) { l.el.style.opacity = 0; l.line.setAttribute('opacity', 0); continue; }
+      const v = _lp.project(camera);
+      const vis = v.z < 1 && Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.98;
+      const x = (v.x * 0.5 + 0.5) * vw, y = (-v.y * 0.5 + 0.5) * size.h;
+      const lx = x + l.side * 70, ly = y + l.up * 46;
+      const w = l.el.offsetWidth, h = l.el.offsetHeight;
+      l.el.style.transform = `translate(${Math.round(l.side > 0 ? lx : lx - w)}px, ${Math.round(ly - h / 2)}px)`;
+      l.el.style.opacity = vis ? 1 : 0;
+      l.line.setAttribute('x1', x); l.line.setAttribute('y1', y); l.line.setAttribute('x2', lx); l.line.setAttribute('y2', ly);
+      l.line.setAttribute('opacity', vis ? 1 : 0);
+    }
+  }
+
   function renderFrame(now) {
     const t = now / 1000;
     if (tr) return renderTransition(t);
@@ -538,6 +619,7 @@ export function createEngine(container, opts = {}) {
       drawScene(inst.scene, camera, Math.round(vx * size.w), 0, Math.round(vw * size.w), size.h);
     }
     updateLabels(true);
+    updateStepLabels(focus);
   }
 
   function renderTransition(tNow) {
@@ -545,7 +627,7 @@ export function createEngine(container, opts = {}) {
     const ph = TR.phaseAt(e, tr.kind, tr.speed);
     if (ph.phase === 'done') return finishTransition();
     const aspect = size.w / size.h;
-    updateLabels(false);
+    updateLabels(false); updateStepLabels(false);
     if (tr.kind === 'in') {
       if (ph.phase === 'fly') {
         const pose = lerpPose(tr.camFrom, tr.camEnd, TR.easeInOut(ph.u));
@@ -675,6 +757,7 @@ export function createEngine(container, opts = {}) {
     setSpeed(s) { if (timeline) { timeline.setSpeed(s); emit(true); } },
     step(dir) { if (timeline) { dir > 0 ? timeline.next() : timeline.prev(); emit(true); } },
     goToStep(i) { if (timeline) { timeline.goToStep(i); emit(true); } },
+    setStopAtSteps(on) { stopAtSteps = !!on; if (timeline) timeline.stopAtSteps = stopAtSteps; emit(true); },
     setFocus(on) { focus = !!on; guideStep = -1; if (!focus) fly = null; emit(true); },
     setLayer(name) {
       if (!['healthy', 'alzheimers', 'side'].includes(name)) return;

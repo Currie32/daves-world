@@ -1,6 +1,6 @@
 const SPEEDS = [0.25, 0.5, 1];
 
-export default function Timeline({ timeline, api, sheetOpen }) {
+export default function Timeline({ timeline, api, sheetOpen, stopAtSteps }) {
   if (!timeline) return null;
   const { t, duration, playing, speed, steps } = timeline;
   return (
@@ -17,6 +17,8 @@ export default function Timeline({ timeline, api, sheetOpen }) {
         <input type="range" min={0} max={duration} step={0.01} value={t} aria-label="Time in the cycle"
           onPointerDown={() => api.pause()} onChange={e => api.setTime(parseFloat(e.target.value))} />
       </div>
+      <button type="button" className={`bx-seg${stopAtSteps ? ' on' : ''}`} aria-pressed={!!stopAtSteps} onClick={() => api.setStopAtSteps(!stopAtSteps)}
+        title="Pause at the end of each step until you press play">Pause each step</button>
       <div className="bx-speeds" role="group" aria-label="Speed">
         {SPEEDS.map(s => (
           <button key={s} type="button" className={`bx-seg${speed === s ? ' on' : ''}`} aria-pressed={speed === s} onClick={() => api.setSpeed(s)}>{s}&times;</button>

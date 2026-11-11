@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createRng, mulberry32, hashSeed } from './rng.js';
 import { makeNoise3 } from './kit/noise.js';
-import { Timeline, stateAt, stepIndexAt, nextStepStart, prevStepStart, wrap } from './timeline.js';
+import { Timeline, stateAt, stepIndexAt, nextStepStart, prevStepStart, wrap, stepEndCrossed } from './timeline.js';
 import * as T from './transition.js';
 
 describe('rng', () => {
@@ -135,5 +135,34 @@ describe('transition maths', () => {
     expect(T.formatLength(5e-6)).toBe('5 µm');
     expect(T.formatLength(0.02)).toBe('2 cm');
     expect(T.formatLength(200e-9)).toBe('200 nm');
+  });
+});
+
+describe('timeline: stop at the end of each step', () => {
+  const def = { duration: 6, steps: [{ id: 'a', t0: 0, t1: 2 }, { id: 'b', t0: 2, t1: 4 }, { id: 'c', t0: 4, t1: 6 }] };
+  it('finds the step end crossed in a frame, or null', () => {
+    expect(stepEndCrossed(def, 1.9, 2.1)).toBe(2);
+    expect(stepEndCrossed(def, 0.5, 1.5)).toBeNull();
+    expect(stepEndCrossed(def, 5.9, 6.2)).toBe(6);       // the loop end
+    expect(stepEndCrossed(def, 1.9, 2.1, 2)).toBeNull(); // already paused there
+  });
+  it('pauses just before a step end, then plays through it on resume', () => {
+    const tl = new Timeline(def); tl.stopAtSteps = true;
+    tl.setTime(1.9); tl.advance(0.3);
+    expect(tl.playing).toBe(false);
+    expect(tl.state().stepIndex).toBe(0);                 // still showing the finished step
+    tl.play(); tl.advance(0.3);
+    expect(tl.playing).toBe(true);
+    expect(tl.state().stepIndex).toBe(1);
+    tl.advance(2);                                          // runs to the end of step b
+    expect(tl.playing).toBe(false);
+    expect(tl.state().stepIndex).toBe(1);
+  });
+  it('wraps at the end of the loop', () => {
+    const tl = new Timeline(def); tl.stopAtSteps = true;
+    tl.setTime(5.95); tl.advance(0.2);
+    expect(tl.playing).toBe(false); expect(tl.state().stepIndex).toBe(2);
+    tl.play(); tl.advance(0.2);
+    expect(tl.state().stepIndex).toBe(0);
   });
 });

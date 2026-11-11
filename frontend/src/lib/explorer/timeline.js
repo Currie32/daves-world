@@ -3,6 +3,7 @@
 
 export function wrap(t, duration) {
   if (!(duration > 0)) return 0;
+  if (t >= 0 && t < duration) return t;   // exact, so a step's own t0 never rounds into the previous step
   return ((t % duration) + duration) % duration;
 }
 
@@ -40,6 +41,18 @@ export function prevStepStart(def, t) {
 
 export const SPEEDS = [0.25, 0.5, 1];
 
+// The end time of a step that lies in (t0, t1] (moving forward, before wrapping), or null.
+// `held` is an end we are already paused at, which may be crossed.
+export function stepEndCrossed(def, t0, t1, held = null) {
+  const D = def.duration, base = Math.floor(t0 / D) * D;
+  let best = null;
+  for (const k of [0, D]) for (const s of def.steps) {
+    const e = base + k + s.t1;
+    if (e > t0 + 1e-9 && e <= t1 && (held === null || Math.abs(wrap(e, D) - wrap(held, D)) > 1e-6) && (best === null || e < best)) best = e;
+  }
+  return best;
+}
+
 // A small stateful player around the pure functions.
 export class Timeline {
   constructor(def) {
@@ -47,14 +60,23 @@ export class Timeline {
     this.t = 0;
     this.playing = true;
     this.speed = 1;
+    this.stopAtSteps = false;   // pause at the end of each step until play is pressed again
+    this._held = null;          // the step end we are paused at (crossing it again is allowed)
   }
   get duration() { return this.def.duration; }
   state() { return stateAt(this.def, this.t); }
   advance(dt) {
-    if (this.playing) this.t = wrap(this.t + dt * this.speed, this.def.duration);
+    if (!this.playing) return this.t;
+    const t1 = this.t + dt * this.speed;
+    if (this.stopAtSteps) {
+      const end = stepEndCrossed(this.def, this.t, t1, this._held);
+      if (end !== null) { this.t = wrap(end - 1e-4, this.def.duration); this._held = end; this.playing = false; return this.t; }
+    }
+    if (this._held !== null && Math.abs(wrap(t1, this.def.duration) - wrap(this._held, this.def.duration)) > 0.05) this._held = null;
+    this.t = wrap(t1, this.def.duration);
     return this.t;
   }
-  setTime(t) { this.t = wrap(t, this.def.duration); }
+  setTime(t) { this.t = wrap(t, this.def.duration); this._held = null; }
   play() { this.playing = true; }
   pause() { this.playing = false; }
   toggle() { this.playing = !this.playing; return this.playing; }
@@ -63,8 +85,8 @@ export class Timeline {
   goToStep(i) {
     const n = this.def.steps.length;
     this.t = this.def.steps[((i % n) + n) % n].t0;
-    this.playing = false;
+    this.playing = false; this._held = null;
   }
-  next() { this.t = nextStepStart(this.def, this.t); }
-  prev() { this.t = prevStepStart(this.def, this.t); }
+  next() { this.t = nextStepStart(this.def, this.t); this._held = null; }
+  prev() { this.t = prevStepStart(this.def, this.t); this._held = null; }
 }
