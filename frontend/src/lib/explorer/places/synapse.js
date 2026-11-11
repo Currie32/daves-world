@@ -80,6 +80,7 @@ export const synapseTimeline = {
     { id: 'ap', t0: 0, t1: 1.2, title: 'An action potential arrives',
       text: 'A brief electrical pulse (glowing ring) runs down the axon into the bouton. For about 1 ms the inside of the membrane swings from about −70 mV to +30 mV.',
       ad: 'The pulse itself is drawn the same in Alzheimer\'s.',
+      goTo: 'actionPotential',
       highlight: ['ap', 'bouton'], focusOn: ['bouton'], labels: [{ part: 'ap', text: 'action potential' }, { part: 'bouton', text: 'presynaptic bouton' }] },
     { id: 'ca-in', t0: 1.2, t1: 2.2, title: 'Calcium channels open',
       text: 'The voltage change opens voltage-gated calcium channels at the active zone. Calcium ions (gold) rush in, because there is about 10,000 times more calcium outside the cell than inside.',

@@ -6,17 +6,18 @@ import { createRng } from './rng.js';
 import * as kit from './kit/index.js';
 import { stateAt } from './timeline.js';
 
-const ids = ['brain', 'hippocampus', 'neurons', 'dendrite', 'synapse'];
+const ids = ['brain', 'hippocampus', 'neurons', 'dendrite', 'synapse', 'actionPotential'];
 
 describe('place registry', () => {
-  it('has the five levels, a single root and no problems', () => {
+  it('has the six levels, a single root and no problems', () => {
     expect(registry.all().map(p => p.id).sort()).toEqual([...ids].sort());
     expect(registry.validate()).toEqual([]);
     expect(registry.root().id).toBe('brain');
   });
   it('every place is reachable from brain, in order', () => {
-    expect(registry.path('synapse')).toEqual(ids);
+    expect(registry.path('actionPotential')).toEqual(ids);
     expect(registry.children('dendrite').map(p => p.id)).toEqual(['synapse']);
+    expect(registry.children('synapse').map(p => p.id)).toEqual(['actionPotential']);
   });
   it('spans shrink with depth and anchors sit inside a sensible radius', () => {
     const spans = ids.map(id => registry.get(id).span);
@@ -85,3 +86,57 @@ describe('places build', () => {
     }
   });
 });
+
+describe('action potential place', () => {
+  const p = registry.get('actionPotential');
+  const build = () => p.build({ THREE, rng: createRng(p.id), kit, layer: null });
+  it('timeline steps cover the cycle and name real parts (highlight, focus, labels)', () => {
+    const b = build();
+    const ids = new Set(b.parts.map(x => x.id));
+    expect(p.timeline.steps[0].t0).toBe(0);
+    expect(p.timeline.steps.at(-1).t1).toBe(p.timeline.duration);
+    for (let i = 0; i < p.timeline.steps.length; i++) {
+      const s = p.timeline.steps[i];
+      expect(s.t1).toBeGreaterThan(s.t0);
+      if (i) expect(s.t0).toBe(p.timeline.steps[i - 1].t1);
+      s.highlight.forEach(h => expect(ids.has(h)).toBe(true));
+      (s.focusOn || []).forEach(f => expect(typeof f === 'object' ? f.r > 0 && f.at.length === 3 : ids.has(f)).toBe(true));
+      (s.labels || []).forEach(l => expect(ids.has(l.part)).toBe(true));
+      expect(s.sources.length).toBeGreaterThan(0);
+    }
+  });
+  it('is reachable from the synapse, which links to it from step 1', () => {
+    expect(registry.get('synapse').timeline.steps[0].goTo).toBe('actionPotential');
+    expect(registry.get(registry.get('synapse').timeline.steps[0].goTo)).toBe(p);
+  });
+  it('describes live panels with a cursor that follows the timeline', () => {
+    const b = build();
+    const panels = Array.isArray(b.panel) ? b.panel : [b.panel];
+    expect(panels.length).toBeGreaterThan(0);
+    for (const q of panels) {
+      expect(q.kind).toBe('trace');
+      expect(q.series.length).toBeGreaterThan(0);
+      expect(q.cursorAt(0)).toBeCloseTo(0, 6);
+      expect(q.cursorAt(p.timeline.duration)).toBeLessThanOrEqual(q.xRange[1] + 1e-6);
+      expect(q.cursorAt(10)).toBeGreaterThan(q.cursorAt(5));
+    }
+  });
+  it('the animation is a pure function of time (same state for the same t, in any order)', () => {
+    const b = build();
+    const snap = () => { const m = []; b.root.traverse(o => { if (o.isInstancedMesh) m.push(Array.from(o.instanceMatrix.array.slice(0, 64)), o.instanceColor ? Array.from(o.instanceColor.array.slice(0, 30)) : []); }); return m; };
+    b.update(9, 0.016, null); const a = snap();
+    b.update(20, 0.016, null); b.update(2, 0.016, null); b.update(9, 0.016, null);
+    const c = snap();
+    a.forEach((arr, i) => arr.forEach((v, j) => expect(c[i][j]).toBeCloseTo(v, 5)));
+  });
+  it('Na+ channels open at the spike and the membrane colours by voltage', () => {
+    const b = build();
+    const ball = b.parts.find(x => x.id === 'ball').objects[0], nav = b.parts.find(x => x.id === 'nav').objects[0];
+    const open = () => { let n = 0; const ic = nav.instanceColor.array; for (let i = 0; i < nav.count; i++) if (ic[i * 3 + 1] - ic[i * 3] > 0.3) n++; return n; };   // the open colour is teal (green well above red)
+    b.update(0.5, 0.016, null); const rest = open();
+    b.update(10, 0.016, null); const spike = open();
+    expect(spike).toBeGreaterThan(rest + 10);
+    expect(ball.count).toBe(nav.count);
+  });
+});
+

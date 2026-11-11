@@ -162,6 +162,11 @@ export function createEngine(container, opts = {}) {
     return p ? { id: p.id, name: p.name, text: p.text, body: p.body || null, sources: p.sources || [] } : null;
   }
 
+  // optional live panels a place can ask the page to draw (see components/explorer/TracePanel.jsx).
+  // A panel is { kind, id, ... static description ..., cursorAt(timelineT) -> number }.
+  const panelList = () => { const b = mainInstance().built.panel; return !b ? [] : Array.isArray(b) ? b : [b]; };
+  const panelDescs = () => panelList().map(({ cursorAt, ...rest }) => rest);   // eslint-disable-line no-unused-vars
+
   function snapshot() {
     const p = place();
     const tls = timeline ? timeline.state() : null;
@@ -175,8 +180,9 @@ export function createEngine(container, opts = {}) {
       timeline: timeline ? {
         t: timeline.t, duration: timeline.duration, playing: timeline.playing, speed: timeline.speed,
         stepIndex: tls.stepIndex, u: tls.u,
-        steps: p.timeline.steps.map(s => ({ id: s.id, title: s.title, text: s.text, ad: s.ad || null, sources: s.sources || [], t0: s.t0, t1: s.t1 })),
+        steps: p.timeline.steps.map(s => ({ id: s.id, title: s.title, text: s.text, ad: s.ad || null, goTo: s.goTo || null, sources: s.sources || [], t0: s.t0, t1: s.t1 })),
       } : null,
+      panels: panelDescs(),
       scale: scaleInfo,
       transitioning: !!tr,
     };
@@ -259,7 +265,10 @@ export function createEngine(container, opts = {}) {
     const ids = step.focusOn || step.highlight || [];
     _box.makeEmpty();
     const _pb = new THREE.Box3();
-    for (const id of ids) { const part = inst.parts.get(id); if (part && !partBox(part, _pb).isEmpty()) _box.union(_pb); }
+    for (const id of ids) {
+      if (id && typeof id === 'object') { _pb.setFromCenterAndSize(V3(id.at), new THREE.Vector3(1, 1, 1).multiplyScalar(2 * id.r)); _box.union(_pb); continue; }   // a spot: { at: [x, y, z], r }
+      const part = inst.parts.get(id); if (part && !partBox(part, _pb).isEmpty()) _box.union(_pb);
+    }
     if (_box.isEmpty()) return null;
     const c = _box.getCenter(new THREE.Vector3()), r = Math.max(_box.getSize(new THREE.Vector3()).length() / 2, 1e-6);
     const lim = place().camera || {};
@@ -465,7 +474,7 @@ export function createEngine(container, opts = {}) {
     const matFocus = new Map();
     for (const [pid, part] of inst.parts) {
       if (!part._mats) continue;
-      for (const mat of part._mats) matFocus.set(mat, (matFocus.get(mat) || false) || !fading || keep.has(pid));
+      for (const mat of part._mats) matFocus.set(mat, (matFocus.get(mat) || false) || !fading || keep.has(pid) || !!part.noFade);
     }
     for (const [mat, kept] of matFocus) {
       const u = mat.userData;
@@ -774,6 +783,8 @@ export function createEngine(container, opts = {}) {
     info() { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, scenes: cache.size }; },
     isTransitioning: () => !!tr,
     partIds: () => [...mainInstance().parts.keys()],
+    // live panel data for the page: [{ ...description, cursor }] (cursor from the timeline now)
+    getPanels() { const tl = timeline ? timeline.t : 0; return panelList().map(p => ({ ...p, cursor: p.cursorAt ? p.cursorAt(tl) : null })); },
     cameraPose: () => ({ pos: arr(camera.position), target: arr(controls.target) }),
     dispose() {
       cancelAnimationFrame(raf);

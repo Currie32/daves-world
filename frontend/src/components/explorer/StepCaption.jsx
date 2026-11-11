@@ -1,11 +1,14 @@
 // The current timeline step, written over the scene so you can follow along without looking away.
-export default function StepCaption({ timeline, layer, stopAtSteps }) {
+export default function StepCaption({ timeline, layer, stopAtSteps, onGoTo }) {
   const s = timeline.steps[timeline.stepIndex];
   if (!s) return null;
   return (
     <div className="bx-card bx-caption" aria-live="polite">
       <b>{timeline.stepIndex + 1} · {s.title}</b>{s.text}
       {layer !== 'healthy' && s.ad && <div style={{ color: '#8a2b1e', marginTop: 4 }}><b style={{ color: '#8a2b1e' }}>Alzheimer&rsquo;s:</b>{s.ad}</div>}
+      {s.goTo && onGoTo && (
+        <div style={{ marginTop: 4 }}><button type="button" className="bx-link" style={{ fontWeight: 600 }} onClick={() => onGoTo(s.goTo)}>Zoom in to see how &rsaquo;</button></div>
+      )}
       {stopAtSteps && !timeline.playing && <div style={{ marginTop: 4, fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>Press ▶ or Space for the next step</div>}
     </div>
   );

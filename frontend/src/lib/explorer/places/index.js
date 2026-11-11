@@ -4,3 +4,4 @@ import './hippocampus.js';
 import './neurons.js';
 import './dendrite.js';
 import './synapse.js';
+import './actionPotential.js';

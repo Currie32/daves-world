@@ -7,6 +7,7 @@ import StepList from '../components/explorer/StepList';
 import Timeline from '../components/explorer/Timeline';
 import LayerToggle from '../components/explorer/LayerToggle';
 import StepCaption from '../components/explorer/StepCaption';
+import TracePanel from '../components/explorer/TracePanel';
 
 const CSS = `
 .bx-root{position:relative;width:100%;height:calc(100dvh - 116px);min-height:460px;overflow:hidden;background:linear-gradient(#f4f1ec,#d8d2c8);font-family:var(--font-body);color:var(--color-text);}
@@ -46,6 +47,8 @@ const CSS = `
 .bx-scrub{position:relative;flex:1;height:22px;min-width:80px;}
 .bx-scrub input{position:relative;width:100%;margin:0;height:22px;accent-color:var(--color-accent);background:transparent;}
 .bx-speeds{display:flex;gap:3px;}
+.bx-traces{position:absolute;left:12px;top:56px;z-index:3;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+.bx-trace{pointer-events:auto;}
 .bx-handle{display:none;}
 .bx-dup{display:none;}
 .bx-steptext .bx-sources{margin-top:0;}
@@ -61,8 +64,9 @@ const CSS = `
   .bx-timeline{left:8px;right:8px;bottom:calc(46px + 8px);flex-wrap:wrap;gap:4px;padding:0.35rem 0.45rem;}
   .bx-timeline.sheetopen{bottom:calc(44% + 8px);}
   .bx-scrub{order:5;flex-basis:100%;}
-  .bx-scale{top:52px;bottom:auto;left:auto;right:12px;}
+  .bx-scale,.bx-scale.up{top:52px;bottom:auto;left:auto;right:12px;}
   .bx-caption{display:none;}
+  .bx-traces{top:84px;left:8px;transform:scale(0.78);transform-origin:top left;}
   .bx-dup{display:block;}
   .bx-btn{width:30px;height:28px;}
 }
@@ -129,7 +133,12 @@ export default function BodyExplorer() {
         <>
           <Breadcrumb path={st.path} onGo={id => api.goTo(id)} />
           <ScaleBar scale={st.scale} up={!!st.timeline} />
-          {st.timeline && <StepCaption timeline={st.timeline} layer={st.layer} stopAtSteps={st.stopAtSteps} />}
+          {st.timeline && <StepCaption timeline={st.timeline} layer={st.layer} stopAtSteps={st.stopAtSteps} onGoTo={id => api.goTo(id)} />}
+          {st.panels && st.panels.length > 0 && (
+            <div className="bx-traces">
+              {st.panels.filter(p => p.kind === 'trace').map(p => <TracePanel key={`${st.placeId}:${p.id}`} api={api} desc={p} />)}
+            </div>
+          )}
           {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
           <Timeline timeline={st.timeline} api={api} sheetOpen={sheet} stopAtSteps={st.stopAtSteps} />
           <aside className={`bx-panel${sheet ? '' : ' collapsed'}`} aria-label="Details">
@@ -137,7 +146,7 @@ export default function BodyExplorer() {
               <span>{st.selected ? st.selected.name : st.place.name}</span><span aria-hidden="true">{sheet ? '▾' : '▴'}</span>
             </button>
             <PartCard selected={st.selected} place={st.place} onClear={() => api.select(null)} compact={!!st.timeline} />
-            <StepList timeline={st.timeline} layer={st.layer} onStep={i => api.goToStep(i)} />
+            <StepList timeline={st.timeline} layer={st.layer} onStep={i => api.goToStep(i)} onGoTo={id => api.goTo(id)} />
           </aside>
         </>
       )}
