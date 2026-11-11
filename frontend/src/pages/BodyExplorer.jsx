@@ -21,7 +21,7 @@ const CSS = `
 .bx-link:hover{text-decoration:underline;}
 .bx-scale{position:absolute;left:12px;bottom:12px;padding:0.35rem 0.6rem;z-index:3;text-align:center;}
 .bx-scale.up{bottom:calc(var(--dock,0px) + 8px);}
-.bx-caption{padding:0.55rem 0.8rem;font-size:0.92rem;line-height:1.45;}
+.bx-caption{padding:0.55rem 0.8rem;font-size:0.92rem;line-height:1.45;min-height:8.2em;box-sizing:border-box;}   /* steady height: the 3D view above does not jump between steps */
 .bx-caption b{color:var(--color-accent);margin-right:0.35rem;}
 .bx-about summary{cursor:pointer;font:600 0.82rem var(--font-body);color:var(--color-text-muted);}
 .bx-layers{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:0.3rem 0.45rem;display:flex;align-items:center;gap:4px;z-index:3;}

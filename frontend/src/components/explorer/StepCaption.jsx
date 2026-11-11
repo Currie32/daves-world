@@ -9,7 +9,8 @@ export default function StepCaption({ timeline, layer, stopAtSteps, onGoTo }) {
       {s.goTo && onGoTo && (
         <div style={{ marginTop: 4 }}><button type="button" className="bx-link" style={{ fontWeight: 600 }} onClick={() => onGoTo(s.goTo)}>Zoom in to see how &rsaquo;</button></div>
       )}
-      {stopAtSteps && !timeline.playing && <div style={{ marginTop: 4, fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>Press ▶ or Space for the next step</div>}
+      {/* always laid out, only shown when paused, so the caption (and the 3D view above it) never changes height */}
+      {stopAtSteps && <div style={{ marginTop: 4, fontSize: '0.78rem', color: 'var(--color-text-muted)', visibility: timeline.playing ? 'hidden' : 'visible' }}>Press ▶ or Space for the next step</div>}
     </div>
   );
 }

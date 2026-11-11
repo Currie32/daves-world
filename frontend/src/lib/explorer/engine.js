@@ -797,7 +797,8 @@ export function createEngine(container, opts = {}) {
     renderer.setSize(size.w, size.h, false);
     camera.aspect = size.w / size.h; camera.updateProjectionMatrix();
     invalidate(3);
-    if (current && !userMoved && !tr) { const pose = defaultPose(place(), size.w / size.h, fitAspect()); setCam(pose.pos, pose.target); }
+    // a resize only re-frames the default view; once you or the guide have moved the camera it stays put
+    if (current && !userMoved && !tr && guideStep < 0 && !fly) { const pose = defaultPose(place(), size.w / size.h, fitAspect()); setCam(pose.pos, pose.target); }
     dirty = true;
   }
   const ro = new ResizeObserver(resize); ro.observe(container);
