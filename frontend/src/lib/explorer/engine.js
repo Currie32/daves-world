@@ -259,20 +259,34 @@ export function createEngine(container, opts = {}) {
     }
     return box;
   }
-  // a point on a part to hang a label on: the visible instance nearest `near`, or the object's centre
-  function partAnchor(part, near) {
+  // a point on a part to hang a label on: the centre of the visible body of one instance (not its origin,
+  // which can sit off the shape), choosing the copy nearest the middle of the screen and facing the camera
+  const _cv = new THREE.Vector3(), _ndc = new THREE.Vector3();
+  function partAnchor(part) {
+    const o = part.objects.find(x => x.isMesh) || part.objects[0];
+    if (!o) return null;
+    o.updateWorldMatrix(true, true);
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    if (!o.isInstancedMesh) return { o, i: -1 };
     let best = null, bd = Infinity;
-    for (const o of part.objects) {
-      o.updateWorldMatrix(true, true);
-      if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) if (instWorld(o, i, _pv)) { const d = _pv.distanceToSquared(near); if (d < bd) { bd = d; best = { o, i }; } } }
-      else if (!best) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); best = { o, i: -1 }; }
+    for (let i = 0; i < o.count; i++) {
+      if (!anchorPos({ o, i }, _cv)) continue;
+      _ndc.copy(_cv).project(camera);
+      if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.8 || Math.abs(_ndc.y) > 0.75) continue;
+      const d = _ndc.x * _ndc.x + _ndc.y * _ndc.y + 0.6 * _cv.distanceTo(camera.position) / Math.max(camera.position.distanceTo(controls.target), 1e-6);
+      if (d < bd) { bd = d; best = { o, i }; }
     }
     return best;
   }
   function anchorPos(a, out) {
-    if (a.i >= 0) return instWorld(a.o, a.i, out);
+    const c = a.o.geometry.boundingSphere.center;
+    if (a.i >= 0) {
+      a.o.getMatrixAt(a.i, _m4); _m4.decompose(_pv, _q, _sv);
+      if (_sv.x < 1e-7) return false;
+      out.copy(c).applyMatrix4(_m4).applyMatrix4(a.o.matrixWorld); return true;
+    }
     if (!a.o.visible) return false;
-    out.copy(a.o.geometry.boundingSphere.center).applyMatrix4(a.o.matrixWorld); return true;
+    out.copy(c).applyMatrix4(a.o.matrixWorld); return true;
   }
   // where to look for a step: frame its focusOn (or highlighted) parts, keeping the current viewing direction
   const _box = new THREE.Box3(), _b2 = new THREE.Box3();
@@ -482,6 +496,7 @@ export function createEngine(container, opts = {}) {
     if (timeline && inst.place.timeline) {
       const st = stateAt(inst.place.timeline, timeline.t);
       (st.step.highlight || []).forEach(i => stepIds.add(i));
+      (st.step.labels || []).forEach(L => stepIds.add(L.part));
     }
     const pulse = timeline && timeline.playing ? 0.2 + 0.1 * Math.sin(t * 5) : 0.25;
     // focus: parts in the current step (plus the selected one) stay solid; the rest fade so they don't hide them
@@ -627,7 +642,7 @@ export function createEngine(container, opts = {}) {
     if (!stepLabels.length) return;
     const vs = variants(), vw = vs[0][2] * size.w;
     for (const l of stepLabels) {
-      if (!l.a || !anchorPos(l.a, _lp)) l.a = partAnchor(l.part, controls.target);
+      if (fly || !l.a || !anchorPos(l.a, _lp)) l.a = partAnchor(l.part);   // re-pick while the camera is still flying in
       if (!l.a || !anchorPos(l.a, _lp)) { l.el.style.opacity = 0; l.line.setAttribute('opacity', 0); continue; }
       const v = _lp.project(camera);
       const vis = v.z < 1 && Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.98;
@@ -646,12 +661,13 @@ export function createEngine(container, opts = {}) {
     }
   }
   // fixed orientation labels for a place ("outside the cell", "inside the axon"...), muted, no leader
-  let regionEls = [], regionKey = null;
+  let regionEls = [], regionKey = null, liveEls = [];
   const _rp = new THREE.Vector3();
   function updateRegions(show) {
     const key = show ? `${current.id}` : null;
     if (key !== regionKey) {
       regionEls.forEach(r => r.el.remove()); regionEls = []; regionKey = key;
+      liveEls.forEach(el => el.remove()); liveEls = [];
       if (key) for (const R of place().regions || []) {
         const el = document.createElement('div');
         el.textContent = R.text;
@@ -659,6 +675,24 @@ export function createEngine(container, opts = {}) {
         overlay.appendChild(el); regionEls.push({ R, el });
       }
     }
+    // live marks a place updates every frame (e.g. a label riding on the action potential)
+    const live = show ? (mainInstance().built.marks || []) : [];
+    while (liveEls.length < live.length) {
+      const el = document.createElement('div');
+      el.style.cssText = 'position:absolute;left:0;top:0;max-width:260px;white-space:normal;color:#fff;background:rgba(150,45,20,0.9);font:600 12.5px/1.3 var(--font-body,sans-serif);padding:5px 9px;border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,0.18);pointer-events:none;';
+      overlay.appendChild(el); liveEls.push(el);
+    }
+    liveEls.forEach((el, i) => {
+      const m = live[i];
+      if (!m) { el.style.opacity = 0; return; }
+      if (el.textContent !== m.text) el.textContent = m.text;
+      el.style.background = m.strong ? 'rgba(150,45,20,0.9)' : 'rgba(30,55,120,0.88)';
+      _rp.set(...m.at).project(camera);
+      const vw0 = variants()[0][2] * size.w;
+      const x = Math.min(Math.max((_rp.x * 0.5 + 0.5) * vw0 - el.offsetWidth / 2, 6), vw0 - el.offsetWidth - 6), y = (-_rp.y * 0.5 + 0.5) * size.h;
+      el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+      el.style.opacity = _rp.z < 1 && Math.abs(_rp.y) < 0.9 ? 1 : 0;
+    });
     const vw = variants()[0][2] * size.w;
     for (const { R, el } of regionEls) {
       _rp.set(...R.at).project(camera);

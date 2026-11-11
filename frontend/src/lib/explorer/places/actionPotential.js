@@ -210,7 +210,7 @@ const lerp = (a, b, u) => a + (b - a) * u;
 
 const BLOCK = 0.25;          // seconds of timeline between fresh random draws for each channel
 const N_NA = 320, N_K = 110, N_PUMP = 26;
-const NA_CLOSED = 0xc3d0e6, NA_OPEN = 0x2fe0c0, K_CLOSED = 0xd8cbea, K_OPEN = 0xd24df5, BALL_FREE = 0xd9ccaa, BALL_PLUG = 0xe8892b;
+const NA_CLOSED = 0x3f9e8c, NA_OPEN = 0x2fe0c0, K_CLOSED = 0xd8cbea, K_OPEN = 0xd24df5, BALL_FREE = 0xd9ccaa, BALL_PLUG = 0xe8892b;
 
 function build(ctx) {
   const { rng } = ctx;
@@ -362,10 +362,23 @@ function build(ctx) {
     set.set(i, c.P.x + w, c.P.y + c.u.y * d, c.P.z + c.u.z * d, sc * e);
   };
   const lodCentre = new THREE.Vector3(0, RM - 0.5, -0.8);
+  // live labels that ride on the wave, so the colour explains itself
+  const marks = [];
+  function updateMarks(T) {
+    marks.length = 0;
+    let xp = null, vp = -1e9, xu = null, vu = 1e9;
+    for (let j = 0; j <= 120; j++) {
+      const x = -XL + (2 * XL) * j / 120, v = M.bil(M.res.V, T, M.loc(x));
+      if (v > vp) { vp = v; xp = x; }
+      if (v < vu) { vu = v; xu = x; }
+    }
+    if (vp > -40) marks.push({ at: [xp, 1.3, -2.2], text: `Action potential here (${Math.round(vp)} mV): Na⁺ channels open, Na⁺ rushes in, inside turns positive`, strong: true });
+    if (vu < -69 && xu !== null && (xp === null || Math.abs(xu - xp) > 2.5)) marks.push({ at: [xu, 1.3, -2.2], text: `Undershoot (${Math.round(vu)} mV): K⁺ flowing out, below rest` });
+  }
   function update(tl, dt, state, camera) {
     if (camera) { const d = camera.position.distanceTo(lodCentre); for (const l of lods) l.update(d); }
     const ms = M.msAt(tl), T = M.tloc(ms);
-    if (Math.abs(ms - lastMs) > 1e-5) { lastMs = ms; recolour(T); }
+    if (Math.abs(ms - lastMs) > 1e-5) { lastMs = ms; recolour(T); updateMarks(T); }
     const k = Math.floor(tl / BLOCK), f = smoothstep(tl / BLOCK - k);
     const T0 = M.tloc(M.msAt(k * BLOCK)), T1 = M.tloc(M.msAt((k + 1) * BLOCK));
     const phase = tl / 0.9;
@@ -419,7 +432,7 @@ function build(ctx) {
       yTicks: Array.from({ length: Math.floor(Math.ceil(Math.max(...tr.gNa, ...tr.gK) / 5) * 5 / 10) + 1 }, (_, i) => i * 10),
       series: [{ label: 'g Na', color: '#19a58c', x: tr.t, y: tr.gNa }, { label: 'g K', color: '#a02fc0', x: tr.t, y: tr.gK }], cursorAt: tl => M.msAt(tl), height: 112 },
   ];
-  return { root, parts, update, setLayer() {}, panel };
+  return { root, parts, update, setLayer() {}, panel, marks };
 }
 
 register({
