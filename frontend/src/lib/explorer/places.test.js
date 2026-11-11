@@ -7,10 +7,10 @@ import * as kit from './kit/index.js';
 import { stateAt } from './timeline.js';
 
 const chain = ['brain', 'hippocampus', 'neurons', 'dendrite', 'synapse', 'actionPotential'];
-const ids = [...chain, 'membrane'];
+const ids = [...chain, 'membrane', 'ampa'];
 
 describe('place registry', () => {
-  it('has the seven levels, a single root and no problems', () => {
+  it('has the eight levels, a single root and no problems', () => {
     expect(registry.all().map(p => p.id).sort()).toEqual([...ids].sort());
     expect(registry.validate()).toEqual([]);
     expect(registry.root().id).toBe('brain');
@@ -19,7 +19,7 @@ describe('place registry', () => {
     expect(registry.path('actionPotential')).toEqual(chain);
     expect(registry.path('membrane')).toEqual([...chain.slice(0, 5), 'membrane']);
     expect(registry.children('dendrite').map(p => p.id)).toEqual(['synapse']);
-    expect(registry.children('synapse').map(p => p.id).sort()).toEqual(['actionPotential', 'membrane']);
+    expect(registry.children('synapse').map(p => p.id).sort()).toEqual(['actionPotential', 'ampa', 'membrane']);
   });
   it('spans shrink with depth and anchors sit inside a sensible radius', () => {
     const spans = chain.map(id => registry.get(id).span);
@@ -230,6 +230,76 @@ describe('cell membrane place', () => {
     b.update(3.7, 0, null); const c = Array.from(heads.instanceMatrix.array.slice(0, 16 * 20));
     let moved = 0; for (let i = 0; i < 20; i++) if (Math.hypot(a[i * 16 + 12] - c[i * 16 + 12], a[i * 16 + 14] - c[i * 16 + 14]) > 0.005) moved++;
     expect(moved).toBeGreaterThan(10);
+  });
+});
+
+describe('AMPA receptor place', () => {
+  const p = registry.get('ampa');
+  const build = () => p.build({ THREE, rng: createRng(p.id), kit, layer: null });
+  it('hangs off the synapse, is about 25 nm across, and the synapse links to it from "AMPA receptors open"', () => {
+    expect(p.parent).toBe('synapse');
+    expect(p.span).toBeGreaterThan(20e-9); expect(p.span).toBeLessThan(30e-9);
+    const st = registry.get('synapse').timeline.steps;
+    expect(st.find(s => s.id === 'ampa-open').goTo).toBe('ampa');
+    expect(st.find(s => s.id === 'depol').goTo).toBe('membrane');
+  });
+  it('has the parts the cards need, with unique ids, short cards and sources', () => {
+    const b = build(), seen = new Set();
+    for (const id of ['atd', 'lbd', 'site', 'm3', 'm2', 'tmd', 'ctail', 'tarp', 'glu', 'na', 'bilayer']) expect(b.parts.some(x => x.id === id), id).toBe(true);
+    for (const part of b.parts) {
+      expect(seen.has(part.id)).toBe(false); seen.add(part.id);
+      expect(part.sources.length).toBeGreaterThan(0);
+    }
+  });
+  it('six steps cover the loop; highlights, focus spots and labels name real parts', () => {
+    const b = build(), ids = new Set(b.parts.map(x => x.id));
+    expect(p.timeline.steps.length).toBe(6);
+    expect(p.timeline.steps[0].t0).toBe(0);
+    expect(p.timeline.steps.at(-1).t1).toBe(p.timeline.duration);
+    p.timeline.steps.forEach((s, i) => {
+      expect(s.t1).toBeGreaterThan(s.t0);
+      if (i) expect(s.t0).toBe(p.timeline.steps[i - 1].t1);
+      expect(s.highlight.length).toBeGreaterThan(0);
+      s.highlight.forEach(h => expect(ids.has(h), h).toBe(true));
+      (s.focusOn || []).forEach(f => expect(typeof f === 'object' ? f.r > 0 && f.at.length === 3 : ids.has(f)).toBe(true));
+      (s.labels || []).forEach(l => expect(ids.has(l.part), l.part).toBe(true));
+      expect(s.sources.length).toBeGreaterThan(0);
+      expect(stateAt(p.timeline, s.t0).step.id).toBe(s.id);
+    });
+  });
+  it('the receptor is 15 to 17.5 nm tall (measured on the built geometry, scaled back to nm)', () => {
+    const b = build(), box = new THREE.Box3();
+    for (const id of ['atd', 'lbd', 'm3', 'm2', 'tmd', 'ctail']) for (const o of b.parts.find(x => x.id === id).objects) {
+      o.geometry.computeBoundingBox();
+      const bb = o.geometry.boundingBox.clone(); if (o.parent && o.parent.parent) bb.applyMatrix4(o.matrix);
+      box.union(bb);
+    }
+    const h = box.max.y - box.min.y;
+    expect(h).toBeGreaterThan(15); expect(h).toBeLessThan(17.5);
+  });
+  it('loops with no seam (t = 0 equals t = 24) and is a pure function of time', () => {
+    const b = build();
+    const snap = () => { const m = []; b.root.traverse(o => { if (o.isInstancedMesh) m.push(Array.from(o.instanceMatrix.array.slice(0, 96))); else if (o.isMesh && !o.matrixAutoUpdate) m.push(o.matrix.elements.slice()); else if (o.isMesh && o.geometry.index && !o.geometry.attributes.color) m.push(Array.from(o.geometry.attributes.position.array.slice(0, 90))); }); return m; };
+    b.update(9, 0.016, null); const a = snap();
+    b.update(20, 0.016, null); b.update(2, 0.016, null); b.update(9, 0.016, null);
+    const c = snap();
+    a.forEach((arr, i) => arr.forEach((v, j) => expect(c[i][j]).toBeCloseTo(v, 4)));
+    b.update(0, 0, null); const z0 = snap(); b.update(24, 0, null); const z24 = snap();
+    z0.forEach((arr, i) => arr.forEach((v, j) => expect(z24[i][j]).toBeCloseTo(v, 3)));
+  });
+  it('the gate opens and the clamshells close in the right order, and ions only pass an open gate', async () => {
+    const { ampaState } = await import('./models/ampa.js');
+    expect(ampaState(1)).toMatchObject({ closed: 0, gate: 0, intact: 1 });
+    expect(ampaState(9.2).closed).toBeGreaterThan(0.3); expect(ampaState(9.2).gate).toBe(0);
+    expect(ampaState(16)).toMatchObject({ closed: 1, gate: 1, intact: 1 });
+    const d = ampaState(20.6); expect(d.closed).toBe(1); expect(d.intact).toBe(0); expect(d.gate).toBeLessThan(0.5);
+    const b = build(), na = b.parts.find(x => x.id === 'na').objects[0];
+    const shown = t => { b.update(t, 0, null); let n = 0; for (let i = 0; i < na.count; i++) if (na.instanceMatrix.array[i * 16] > 0.01) n++; return n; };
+    expect(shown(1)).toBe(0); expect(shown(5)).toBe(0); expect(shown(16)).toBeGreaterThan(0); expect(shown(22.5)).toBe(0);
+  });
+  it('describes a panel whose cursor follows the timeline', () => {
+    const b = build(), q = b.panel[0];
+    expect(q.kind).toBe('trace'); expect(q.cursorAt(0)).toBe(0); expect(q.cursorAt(12)).toBe(12);
   });
 });
 

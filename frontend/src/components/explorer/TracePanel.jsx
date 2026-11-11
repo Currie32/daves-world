@@ -78,8 +78,8 @@ export default function TracePanel({ api, desc }) {
 
   return (
     <div className="bx-card bx-trace" role="img" aria-label={`${desc.title}: ${desc.yLabel} against ${desc.xLabel}`}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px 0', fontSize: '0.74rem', fontWeight: 600 }}>
-        <span style={{ flex: 1 }}>{desc.title}</span>
+      <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '2px 8px', padding: '4px 10px 0', fontSize: '0.74rem', fontWeight: 600 }}>
+        <span style={{ flexBasis: '100%' }}>{desc.title}</span>
         {desc.series.map(s => <span key={s.label} style={{ color: s.color, whiteSpace: 'nowrap' }}>&#9632; {s.label}</span>)}
       </div>
       <canvas ref={ref} style={{ width: W, height: H, display: 'block' }} />

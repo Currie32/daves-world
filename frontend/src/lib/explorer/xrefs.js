@@ -1,6 +1,6 @@
 // Standard biomedical identifiers for explorer places and parts, so our data links to the wider
 // ecosystem: UBERON (anatomy), CL (cell types), GO (cellular components and processes), ChEBI
-// (molecules), MONDO (diseases). Every id was checked against the EBI Ontology Lookup Service
+// (molecules), MONDO (diseases), PR (proteins). Every id was checked against the EBI Ontology Lookup Service
 // (https://www.ebi.ac.uk/ols4) by exact label match on 2026-11-10; the label is kept next to each id
 // so a reader can verify it. Never add an id from memory — look it up.
 //
@@ -84,6 +84,19 @@ export const XREFS = {
   'membrane/glyco': [['GO:0030112', 'glycocalyx']],
   'membrane/bilayer': [['GO:0005886', 'plasma membrane']],
 
+  // AMPA receptor (every id looked up in the EBI OLS by exact label, 2026-11-10)
+  ampa: [['GO:0032281', 'AMPA glutamate receptor complex'], ['GO:0004971', 'AMPA glutamate receptor activity'], ['GO:0099094', 'ligand-gated monoatomic cation channel activity']],
+  'ampa/site': [['GO:0016595', 'glutamate binding']],
+  'ampa/m3': [['GO:0022836', 'gated channel activity']],
+  'ampa/m2': [['GO:0005261', 'monoatomic cation channel activity']],
+  'ampa/tmd': [['GO:0034702', 'monoatomic ion channel complex']],
+  'ampa/ctail': [['GO:0009898', 'cytoplasmic side of plasma membrane']],
+  'ampa/tarp': [['PR:000004951', 'voltage-dependent calcium channel gamma-2 subunit']],
+  'ampa/glu': [['CHEBI:29985', 'L-glutamate(1-)'], ['CHEBI:14321', 'glutamate(1-)']],
+  'ampa/na': [['CHEBI:29101', 'sodium(1+)']],
+  'ampa/k': [['CHEBI:29103', 'potassium(1+)']],
+  'ampa/bilayer': [['GO:0005886', 'plasma membrane']],
+
   // disease layers and processes
   'layer/alzheimers': [['MONDO:0004975', 'Alzheimer disease']],
   'process/ltp': [['GO:0060291', 'long-term synaptic potentiation']],
@@ -95,6 +108,7 @@ export const PREFIX_URL = {
   GO: id => `http://purl.obolibrary.org/obo/${id.replace(':', '_')}`,
   CHEBI: id => `http://purl.obolibrary.org/obo/${id.replace(':', '_')}`,
   MONDO: id => `http://purl.obolibrary.org/obo/${id.replace(':', '_')}`,
+  PR: id => `http://purl.obolibrary.org/obo/${id.replace(':', '_')}`,
 };
 export const xrefUrl = id => PREFIX_URL[id.split(':')[0]]?.(id) ?? null;
 export const xrefsFor = (placeId, partId) => XREFS[partId ? `${placeId}/${partId}` : placeId] || [];

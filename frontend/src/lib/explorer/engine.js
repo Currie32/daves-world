@@ -618,9 +618,11 @@ export function createEngine(container, opts = {}) {
       const x = (v.x * 0.5 + 0.5) * vw, y = (-v.y * 0.5 + 0.5) * size.h;
       const lx = x + l.side * 70, ly = y + l.up * 46;
       const w = l.el.offsetWidth, h = l.el.offsetHeight;
-      l.el.style.transform = `translate(${Math.round(l.side > 0 ? lx : lx - w)}px, ${Math.round(ly - h / 2)}px)`;
+      // keep the label box inside the view (the leader line still points at the part)
+      const bx = Math.min(Math.max(l.side > 0 ? lx : lx - w, 6), vw - w - 6), by = Math.min(Math.max(ly - h / 2, 6), size.h - h - 6);
+      l.el.style.transform = `translate(${Math.round(bx)}px, ${Math.round(by)}px)`;
       l.el.style.opacity = vis ? 1 : 0;
-      l.line.setAttribute('x1', x); l.line.setAttribute('y1', y); l.line.setAttribute('x2', lx); l.line.setAttribute('y2', ly);
+      l.line.setAttribute('x1', x); l.line.setAttribute('y1', y); l.line.setAttribute('x2', Math.min(Math.max(lx, bx), bx + w)); l.line.setAttribute('y2', Math.min(Math.max(ly, by), by + h));
       l.line.setAttribute('opacity', vis ? 1 : 0);
     }
   }

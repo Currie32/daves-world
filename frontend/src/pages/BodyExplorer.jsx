@@ -47,8 +47,9 @@ const CSS = `
 .bx-scrub{position:relative;flex:1;height:22px;min-width:80px;}
 .bx-scrub input{position:relative;width:100%;margin:0;height:22px;accent-color:var(--color-accent);background:transparent;}
 .bx-speeds{display:flex;gap:3px;}
-.bx-traces{position:absolute;left:12px;top:56px;z-index:3;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
-.bx-trace{pointer-events:auto;}
+.bx-traces{display:flex;flex-direction:column;gap:6px;padding:0.5rem 0.4rem;}
+.bx-trace{background:none;border:none;box-shadow:none;backdrop-filter:none;}
+.bx-trace canvas{max-width:100%;}
 .bx-handle{display:none;}
 .bx-dup{display:none;}
 .bx-steptext .bx-sources{margin-top:0;}
@@ -66,7 +67,6 @@ const CSS = `
   .bx-scrub{order:5;flex-basis:100%;}
   .bx-scale,.bx-scale.up{top:52px;bottom:auto;left:auto;right:12px;}
   .bx-caption{display:none;}
-  .bx-traces{top:84px;left:8px;transform:scale(0.78);transform-origin:top left;}
   .bx-dup{display:block;}
   .bx-btn{width:30px;height:28px;}
 }
@@ -134,11 +134,6 @@ export default function BodyExplorer() {
           <Breadcrumb path={st.path} onGo={id => api.goTo(id)} />
           <ScaleBar scale={st.scale} up={!!st.timeline} />
           {st.timeline && <StepCaption timeline={st.timeline} layer={st.layer} stopAtSteps={st.stopAtSteps} onGoTo={id => api.goTo(id)} />}
-          {st.panels && st.panels.length > 0 && (
-            <div className="bx-traces">
-              {st.panels.filter(p => p.kind === 'trace').map(p => <TracePanel key={`${st.placeId}:${p.id}`} api={api} desc={p} />)}
-            </div>
-          )}
           {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
           <Timeline timeline={st.timeline} api={api} sheetOpen={sheet} stopAtSteps={st.stopAtSteps} />
           <aside className={`bx-panel${sheet ? '' : ' collapsed'}`} aria-label="Details">
@@ -146,6 +141,11 @@ export default function BodyExplorer() {
               <span>{st.selected ? st.selected.name : st.place.name}</span><span aria-hidden="true">{sheet ? '▾' : '▴'}</span>
             </button>
             <PartCard selected={st.selected} place={st.place} onClear={() => api.select(null)} compact={!!st.timeline} />
+            {st.panels && st.panels.length > 0 && (
+              <section className="bx-block bx-traces" aria-label="Live measurements">
+                {st.panels.filter(p => p.kind === 'trace').map(p => <TracePanel key={`${st.placeId}:${p.id}`} api={api} desc={p} />)}
+              </section>
+            )}
             <StepList timeline={st.timeline} layer={st.layer} onStep={i => api.goToStep(i)} onGoTo={id => api.goTo(id)} />
           </aside>
         </>

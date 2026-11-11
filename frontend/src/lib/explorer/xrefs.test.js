@@ -6,7 +6,7 @@ import './places/index.js';
 import { createRng } from './rng.js';
 import * as kit from './kit/index.js';
 
-const FORMAT = /^(UBERON|CL|GO|CHEBI|MONDO):\d+$/;
+const FORMAT = /^(UBERON|CL|GO|CHEBI|MONDO|PR):\d+$/;
 
 describe('standard identifiers', () => {
   it('every id is well formed, has a label, and resolves to a URL', () => {

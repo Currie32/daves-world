@@ -20,6 +20,8 @@ const NM = 1 / 150;                // scene units per nanometre: proteins are dr
 const MID = 0.0225;                // half the drawn membrane thickness: proteins are centred on the middle of the bilayer
 // where the cell membrane level hangs: on the spine membrane, beside the receptors
 export const MEMBRANE_ANCHOR = [0.02, TOP - MID, -0.02];
+// where the AMPA receptor level hangs: on one receptor in the spine membrane (the third healthy receptor, present in both variants)
+export const AMPA_ANCHOR = [-0.14, TOP - MID, -0.1];
 const LOD_NEAR = 6;                // closer than this (scene units) the detailed protein shapes are used
 const VR = 0.133;                  // vesicle radius (about 40 nm)
 
@@ -102,11 +104,12 @@ export const synapseTimeline = {
     { id: 'ampa-open', t0: 4.6, t1: 5.6, title: 'AMPA receptors open',
       text: 'Glutamate binds AMPA receptors on the spine. Each receptor is an ion channel; binding twists it open.',
       ad: 'A smaller spine head carries fewer AMPA receptors.',
-      goTo: 'membrane',
+      goTo: 'ampa',
       highlight: ['ampa', 'glu'], focusOn: ['ampa'], labels: [{ part: 'ampa', text: 'AMPA receptor' }, { part: 'glu', text: 'glutamate bound' }], sources: [KANDEL] },
     { id: 'depol', t0: 5.6, t1: 6.6, title: 'Sodium flows in',
       text: 'Sodium ions (grey-blue) pour in through the open AMPA receptors. Their positive charge makes the inside of the spine less negative (depolarised).',
       ad: 'Less sodium enters, so the spine depolarises less.',
+      goTo: 'membrane',
       highlight: ['na', 'ampa', 'spine'], focusOn: ['ampa'], labels: [{ part: 'na', text: 'Na⁺ flowing in' }, { part: 'spine', text: 'spine depolarises' }], sources: [KANDEL] },
     { id: 'mg-out', t0: 6.6, t1: 7.6, title: 'The magnesium block lifts',
       text: 'At rest a magnesium ion plugs each NMDA receptor. The depolarisation pushes it out of the pore.',
