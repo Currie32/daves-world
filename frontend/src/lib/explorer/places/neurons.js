@@ -95,6 +95,12 @@ function build(ctx) {
 register({
   id: 'neurons', name: 'CA1 neurons', parent: 'hippocampus',
   text: 'About 300 micrometres of CA1 tissue: four pyramidal neurons, two astrocytes and a capillary. The picture is turned so the apical dendrites point up, and the neurons are shortened to fit. Zoom into the marker on an oblique branch to see its spines.',
+  what: 'about 300 µm of CA1 tissue: four pyramidal neurons (their cell bodies at the bottom, apical dendrites reaching up), two star-shaped astrocytes and a blood vessel. The thin axons (blue-purple) carry each neuron\'s output away.',
+  legend: { title: 'Colours', items: [['#d495c4', 'neuron: cell body and dendrites'], ['#b8a0dc', 'axon'], ['#7fc4aa', 'astrocyte'], ['#f0a898', 'capillary (blood vessel)']] },
+  labels: [
+    { part: 'neuron', text: 'pyramidal neuron: cell body', side: 1, up: 1 }, { part: 'apical', text: 'apical dendrite (input)', side: -1, up: -1 },
+    { part: 'axon', text: 'axon (output)', side: 1, up: 1 }, { part: 'astrocyte', text: 'astrocyte', side: -1, up: 1 }, { part: 'capillary', text: 'capillary', side: 1, up: -1 },
+  ],
   span: VIEWS.neurons.span,
   camera: { ...VIEWS.neurons.camera, minDist: 1.5, maxDist: 44 },
   anchor: anchorFor('hippocampus', 'neurons', CA1_ANCHOR),

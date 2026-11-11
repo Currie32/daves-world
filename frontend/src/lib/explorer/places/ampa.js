@@ -26,6 +26,7 @@ import { ampaPartLods, glutamateGeometry, HINGE, LINKER_FROM, M3_TOP, M3_BOTTOM,
 import { tailGeometry, cholesterolGeometry } from '../kit/lipids.js';
 import { seg, wobble, TAU } from '../kit/anim.js';
 import { ampaState, openCurve, AMPA_T, EV } from '../models/ampa.js';
+import { FlowArrows } from '../kit/flow.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { AMPA_ANCHOR } from './synapse.js';
 
@@ -75,34 +76,34 @@ export const ampaTimeline = {
   title: 'How the receptor opens',
   steps: [
     { id: 'rest', t0: 0, t1: 3.5, title: 'Resting: the gate is shut',
-      text: 'With no glutamate around, the receptor is shut. The four clamshells of the middle layer are open, and the four M3 helices are bundled tightly at the top of the pore, so no ions can pass. Everything is drawn at true size, about 16 nm tall; the two front subunits are transparent so you can see inside.',
+      text: 'With no glutamate around, the receptor is shut: the four M3 helices are bundled tightly at the top of the pore, so no ions can pass. It is drawn at true size (about 16 nm tall); the two front subunits are transparent so you can see inside.',
       highlight: ['atd', 'lbd', 'm3', 'tmd', 'm2'], focusOn: [SP_OVERVIEW],
-      labels: [{ part: 'atd', text: 'amino-terminal domains', up: -1 }, { part: 'lbd', text: 'ligand-binding domains', side: 1, up: -1 }, { part: 'm3', text: 'M3 gate (shut)', side: -1, up: 1 }, { part: 'tmd', text: 'in the membrane', side: 1, up: 1 }],
+      labels: [{ part: 'atd', text: 'amino-terminal domains (top layer)', up: -1 }, { part: 'lbd', text: 'ligand-binding domains\n(where glutamate will bind)', side: 1, up: -1 }, { part: 'm3', text: 'M3 gate: shut, bundled\n(orange)', side: -1, up: 1 }, { part: 'tmd', text: 'helices crossing the membrane', side: 1, up: 1 }],
       sources: [SOBOLEVSKY, DURR] },
     { id: 'bind', t0: 3.5, t1: 8, title: 'Glutamate binds',
-      text: 'A pulse of glutamate crosses the cleft above. Each molecule wanders by random thermal motion until it finds the pocket between the two lobes of a clamshell, and settles in. The molecules are drawn about 1.8 times life size.',
+      text: 'A pulse of glutamate crosses the cleft above. Each molecule wanders by random thermal motion until it finds a pocket between the two lobes of a clamshell. Drawn about 1.8 times life size.',
       highlight: ['glu', 'site', 'lbd'], focusOn: [{ at: [0, 6.6 * K, -0.3 * K], r: 1.9 }],
-      labels: [{ part: 'glu', text: 'glutamate', up: -1, side: 1 }, { part: 'site', text: 'binding site', side: -1, up: 1 }],
+      labels: [{ part: 'glu', text: 'glutamate drifting in', up: -1, side: 1 }, { part: 'site', text: 'binding pocket (glowing)', side: -1, up: 1 }],
       sources: [ARMSTRONG, TRAYNELIS] },
     { id: 'close', t0: 8, t1: 11, title: 'The clamshells close',
-      text: 'Glutamate acts like a bridge between the two lobes: the lower lobe swings up and the clamshell closes around it. As it swings, the lower lobes of a dimer move apart from each other. The closure is a few ångströms in life; here it is exaggerated so it is easy to see.',
+      text: 'Glutamate acts like a bridge between the two lobes. As the lower lobes swing up, the lower lobes of a pair move apart from each other. The closure is a few ångströms in life; it is exaggerated here.',
       highlight: ['lbd', 'site', 'glu'], focusOn: [{ at: [1.4 * K, 6.0 * K, -2.3 * K], r: 1.1 }],
-      labels: [{ part: 'lbd', text: 'clamshell closing', up: -1, side: 1 }, { part: 'glu', text: 'glutamate held inside', up: 1, side: 1 }],
+      labels: [{ part: 'lbd', text: 'clamshell closing\naround the glutamate', up: -1, side: 1 }, { part: 'glu', text: 'glutamate held inside', up: 1, side: 1 }],
       sources: [ARMSTRONG, SOBOLEVSKY] },
     { id: 'open', t0: 11, t1: 14, title: 'The gate opens',
-      text: 'The moving lower lobes pull on the linkers, and the linkers pull the four M3 helices apart. The bundle at the top of the pore splays open like an iris. Watch the cord go from slack to taut.',
+      text: 'The lower lobes pull on the linkers, which pull the four M3 helices apart: the bundle splays open like an iris. Watch the cord go from slack to taut.',
       highlight: ['linker', 'm3', 'lbd'], focusOn: [{ at: [0.4 * K, 2.6 * K, -0.4 * K], r: 1.7 }],
-      labels: [{ part: 'linker', text: 'linker pulled taut', up: -1, side: 1 }, { part: 'm3', text: 'M3 gate opening', up: 1, side: -1 }],
+      labels: [{ part: 'linker', text: 'linker (cord) pulled taut', up: -1, side: 1 }, { part: 'm3', text: 'M3 gate splaying open', up: 1, side: -1 }],
       sources: [SOBOLEVSKY, DURR] },
     { id: 'flow', t0: 14, t1: 19, title: 'Ions flow',
-      text: 'With the gate open, Na⁺ flows in one ion at a time: down through the cleft between the pairs, past the gate and through the narrowest part, the selectivity filter at the M2 loop. A little K⁺ flows out the other way. Ions are drawn about 3 times their size.',
+      text: 'With the gate open, Na⁺ flows in one ion at a time, down between the pairs and past the gate. A little K⁺ flows out the other way: the pore passes both, and more Na⁺ comes in than K⁺ goes out. Ions are drawn about 3 times their size.',
       highlight: ['na', 'k', 'm2', 'm3'], focusOn: [{ at: [0, 2.2 * K, -0.3 * K], r: 2.0 }],
-      labels: [{ part: 'na', text: 'Na⁺ flowing in', up: -1, side: 1 }, { part: 'm2', text: 'selectivity filter', up: 1, side: -1 }, { part: 'k', text: 'K⁺ flowing out', up: 1, side: 1 }],
+      labels: [{ part: 'na', text: 'Na⁺ (blue) flowing in ↓', up: -1, side: 1 }, { part: 'm2', text: 'narrowest part of the pore\n(selectivity filter)', up: 1, side: -1 }, { part: 'k', text: 'K⁺ (purple) flowing out ↑', up: 1, side: 1 }],
       sources: [TRAYNELIS, SOBOLEVSKY] },
     { id: 'desens', t0: 19, t1: 24, title: 'Desensitisation: shut again, then reset',
-      text: 'If glutamate stays, the receptor shuts again on its own. The D1 lobes of each dimer let go of each other, the lower lobes relax together and the linkers go slack, so the gate closes even though glutamate is still bound. When the glutamate leaves, the clamshells reopen and the receptor resets, ready for another pulse.',
+      text: 'If glutamate stays, the receptor shuts again on its own: the linkers go slack, so the gate closes even though glutamate is still bound. When the glutamate leaves, the clamshells reopen and the receptor resets, ready for another pulse.',
       highlight: ['lbd', 'm3', 'linker', 'glu'], focusOn: [{ at: [0, 5.0 * K, -0.3 * K], r: 2.0 }],
-      labels: [{ part: 'lbd', text: 'dimer interface separating', up: -1, side: 1 }, { part: 'm3', text: 'gate shut again', up: 1, side: -1 }],
+      labels: [{ part: 'lbd', text: 'two lobes letting go of each other\n(dimer interface separating)', up: -1, side: 1 }, { part: 'm3', text: 'gate shut again (glutamate still bound)', up: 1, side: -1 }],
       sources: [SUN, DURR, TRAYNELIS] },
   ],
 };
@@ -228,6 +229,9 @@ function build(ctx) {
   const naSet = new InstSet(new THREE.SphereGeometry(ION_R, 12, 8), ionMat(0x8fb2e0, 0x6f98d0), N_NA, 16);
   const kSet = new InstSet(new THREE.SphereGeometry(ION_R * 1.2, 12, 8), ionMat(0x9b59d0, 0x8a3fc8), N_K, 16);
   world.add(siteSet.mesh, gluSet.mesh, naSet.mesh, kSet.mesh);
+  // comet tails: which way the ions and glutamate are going (nm units; the world group scales them)
+  const tailSet = (n, color, em) => { const a = new FlowArrows(n, { color, em, length: 1.7, radius: 0.3, op: 0.7, bounds: 30 }); world.add(a.mesh); return a; };
+  const arrNa = tailSet(N_NA, 0xbfd6ff, 0x5f8ee0), arrK = tailSet(N_K, 0xe0b0ff, 0xa030e0), arrGlu = tailSet(4, 0xa8e8bd, 0x1f8f55);
   const naP = [pathSampler(NA_PATH(1)), pathSampler(NA_PATH(-1))];
   const kP = [pathSampler(NA_PATH(-1).slice().reverse()), pathSampler(NA_PATH(1).slice().reverse())];
 
@@ -290,6 +294,8 @@ function build(ctx) {
   mk('glu', 'Glutamate', [gluSet.mesh]);
   mk('na', 'Sodium ions (Na⁺)', [naSet.mesh]);
   mk('k', 'Potassium ions (K⁺)', [kSet.mesh]);
+  // ion labels hang on an ion that is in or just at the pore (world units: 1 unit = 2 nm)
+  { const inPore = v => 0.6 * Math.abs(v.y - 0.9); parts.find(x => x.id === 'na').anchorPenalty = inPore; parts.find(x => x.id === 'k').anchorPenalty = inPore; }
   mk('bilayer', 'Lipid bilayer (the cell membrane)', [heads.mesh, tailSat.mesh, tailUn.mesh, cholSet.mesh, bracket]);
 
   // ---------- per-frame update: a pure function of the loop time ----------
@@ -336,7 +342,7 @@ function build(ctx) {
 
   const GLU_FROM = [[4.2, 6.2, 3.0], [-3.8, 5.4, 3.6], [-4.4, 6.8, -2.8], [3.9, 5.8, -3.4]];
   const naGate = naP.map(p => p.uGate), kGate = kP.map(p => p.uGate);
-  const pv = new THREE.Vector3();
+  const pv = new THREE.Vector3(), tg = new THREE.Vector3();
   function update(tt, dt, state, camera) {
     const t = wrap(tt), s = ampaState(t);
     if (camera) { const d = camera.position.distanceTo(root.position.clone().set(0, 2.1, 0)); for (const l of lods) l.update(d); }
@@ -353,22 +359,28 @@ function build(ctx) {
       const y = sw[1] + (1 - a) * g0[1] + b * g0[1] * 0.9 + amp * wobble(k, t, 1);
       const z = sw[2] + (1 - a) * g0[2] + b * g0[2] * 0.9 + amp * wobble(k, t, 2);
       gluSet.set(k, x, y, z, sc, sc, sc, 0.9 * Math.sin(W * 3 * t + k), 1.3 * Math.sin(W * 2 * t + 2 * k) + k, 0.7 * Math.cos(W * 3 * t + k));
+      // a tail while it drifts in to its pocket (heading to the pocket) or away from it (leaving)
+      const arriving = (1 - a) * smooth(tA - 0.1, tA + 0.5, t) - 0.0, leaving = b * (1 - smooth(23.0 + 0.1 * k, 23.85, t));
+      const hv = arriving > 0.15 ? -1 : leaving > 0.15 ? 1 : 0;   // -1 towards the pocket, +1 away from it
+      arrGlu.set(k, x, y, z, hv * g0[0] || 0, hv * g0[1], hv * g0[2], hv ? Math.min(1, Math.max(arriving, leaving) * 1.5) * sc / GLU_SCALE : 0);
     }
-    siteSet.flush(); gluSet.flush();
+    siteSet.flush(); gluSet.flush(); arrGlu.flush();
     // ions: only ions that reach the gate while it is open appear, so nothing passes a shut gate
-    const flow = (set, N, period, paths, gates, dir, rad) => {
+    const flow = (set, arrows, N, period, paths, gates, dir, rad) => {
       for (let i = 0; i < N; i++) {
         const ph = t / period + i / N, n = Math.floor(ph), u = ph - n, tb = t - u * period;
         const gt = tb + gates[i % 2] * period, w = smooth(0.72, 0.98, ampaState(gt).gate);
-        if (w < 0.01) { set.hide(i); continue; }
+        if (w < 0.01) { set.hide(i); arrows.hide(i); continue; }
         paths[i % 2].curve.getPointAt(Math.min(0.9999, u), pv);
         const e = Math.sin(Math.PI * u) ** 0.5 * w, jit = 0.07 * (1 - Math.min(1, Math.abs(pv.y - 0.5) / 5));
         set.set(i, pv.x + rad * dir + jit * wobble(i + 3, t, 0), pv.y + jit * wobble(i + 3, t, 1), pv.z + jit * wobble(i + 3, t, 2), e, e, e);
+        paths[i % 2].curve.getTangentAt(Math.min(0.9999, u), tg);
+        arrows.set(i, pv.x + rad * dir, pv.y, pv.z, tg.x, tg.y, tg.z, e);
       }
-      set.flush();
+      set.flush(); arrows.flush();
     };
-    flow(naSet, N_NA, P_NA, naP, naGate, 1, 0.12);
-    flow(kSet, N_K, P_K, kP, kGate, -1, 0.1);
+    flow(naSet, arrNa, N_NA, P_NA, naP, naGate, 1, 0.12);
+    flow(kSet, arrK, N_K, P_K, kP, kGate, -1, 0.1);
     // lipids
     writeLipids(t);
     // glow on the gate and the filter while open
@@ -417,6 +429,13 @@ function build(ctx) {
 register({
   id: 'ampa', name: 'AMPA receptor', parent: 'synapse',
   text: 'One AMPA receptor, 25 nm across, at true size and cut open: four subunits, each with an amino-terminal domain, a clamshell that binds glutamate, and helices in the membrane around a central pore. Press play, or step through the six stages: glutamate binds, the clamshells close, the gate opens, ions flow, and the receptor desensitises. The two front subunits are drawn transparent; movements, glutamate and ions are enlarged so they show.',
+  what: 'one AMPA receptor cut open through the middle. The cell membrane runs across the middle: the outside of the cell (the cleft, where glutamate arrives) is above and the inside of the spine below. The two front subunits are drawn transparent so the whole receptor and its pore show.',
+  legend: { title: 'Colours', items: [['#b9cdf6', 'amino-terminal domains'], ['#c9bff2', 'clamshell, upper lobe'], ['#e3b9ee', 'clamshell, lower lobe'], ['#f0a95a', 'M3 gate helices'], ['#e77d93', 'M2 pore loop'], ['#8fb9ea', 'M1 and M4 helices'], ['#d9c9a2', 'linkers'], ['#b5dba9', 'TARP'], ['#8fb2e0', 'Na⁺'], ['#9b59d0', 'K⁺']] },
+  regions: [
+    { at: [-6, 5.2, 0], text: 'outside the cell (the cleft)', steps: ['rest', 'bind', 'open', 'flow', 'desens'] },
+    { at: [-6, -3.4, 0], text: 'inside the spine', steps: ['rest', 'open', 'flow', 'desens'] },
+    { at: [-3, 4.6, 0], text: 'outside the cell', steps: ['close'] },
+  ],
   span: VIEWS.ampa.span,
   anchor: anchorFor('synapse', 'ampa', AMPA_ANCHOR),
   camera: { ...VIEWS.ampa.camera, minDist: 1.0, maxDist: 40 },

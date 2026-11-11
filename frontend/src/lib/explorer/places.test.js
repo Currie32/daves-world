@@ -318,3 +318,43 @@ describe('protein detail follows the camera', () => {
     }
   });
 });
+
+describe('action potential: ion labels match the way the ions move', () => {
+  const p = registry.get('actionPotential');
+  const b = p.build({ THREE, rng: createRng(p.id), kit, layer: null });
+  const RM = 3.0 - 0.025;
+  // +1: towards the axon's middle (in), -1: away from it (out), as the label says
+  const WAY = { na: -1, naPump: 1, k: 1, kPump: -1 };
+  const read = (part) => {
+    const out = [], m = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+    for (const o of part.objects) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.decompose(v, q, s); out.push({ r: Math.hypot(v.y, v.z), vis: s.x >= 0.6, v: v.clone() }); }
+    return out;
+  };
+  it('every label on an ion part rings an ion that moves the way the label says (radial change over 0.2 s)', () => {
+    let checked = 0;
+    for (const step of p.timeline.steps) {
+      const tm = (step.t0 + step.t1) / 2;
+      for (const L of step.labels || []) {
+        if (!(L.part in WAY)) continue;
+        const part = b.parts.find(x => x.id === L.part);
+        b.update(tm, 0.016, null); const a = read(part);
+        b.update(tm + 0.2, 0.016, null); const c = read(part);
+        // the copy the engine would pick: fully visible, lowest penalty
+        let best = -1, bp = Infinity;
+        a.forEach((x, i) => { if (!x.vis || !c[i].vis) return; const pen = part.anchorPenalty ? part.anchorPenalty(x.v) : 0; if (pen < bp) { bp = pen; best = i; } });
+        if (best < 0) continue;
+        expect(Math.sign(c[best].r - a[best].r) * WAY[L.part] > 0 || Math.abs(c[best].r - a[best].r) < 1e-4).toBe(true);
+        // and the visible ions as a whole move that way
+        let sum = 0, n = 0; a.forEach((x, i) => { if (x.vis && c[i].vis) { sum += c[i].r - x.r; n++; } });
+        if (n) expect(Math.sign(sum) * WAY[L.part]).toBeGreaterThanOrEqual(0);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(2);
+  });
+  it('the channel ion parts hold no pump ions', () => {
+    const count = id => b.parts.find(x => x.id === id).objects.reduce((n, o) => n + o.count, 0);
+    expect(count('na')).toBe(320 * 3); expect(count('k')).toBe(110 * 3);
+    expect(count('naPump')).toBe(26 * 3); expect(count('kPump')).toBe(26 * 2);
+  });
+});

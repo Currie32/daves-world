@@ -11,6 +11,7 @@ import { at, mergeGeos, tubeGeometry, smoothPoints } from '../kit/tube.js';
 import { InstSet } from '../kit/instances.js';
 import { moleculeLods, moleculeGeometry, rodGeometry, LodSwitch, camkiiLayout } from '../kit/proteins.js';
 import { pastelMaterial } from '../kit/blobs.js';
+import { FlowArrows } from '../kit/flow.js';
 import { seg, lin, lerp, wobble, CYCLE } from '../kit/anim.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { SYNAPSE_ANCHOR } from './dendrite.js';
@@ -35,14 +36,17 @@ const TXT = {
   snare: ['SNARE proteins on the vesicle and on the membrane zip together, pulling the two membranes into fusion. Calcium-sensing synaptotagmin (not drawn) tells them when.'],
   mito: ['Mitochondria make ATP, which the terminal needs to refill vesicles and pump calcium back out. The folded inner membrane (cristae) is cut open here.'],
   cleft: ['The synaptic cleft is the gap between the two cells. It is only about 20 nm wide (drawn to true scale; zoom in to see it). Glutamate crosses it in a fraction of a millisecond.'],
-  glu: ['Glutamate is the main excitatory neurotransmitter in the brain. The green dots are enlarged many times: a real molecule is under 1 nm and would be invisible. It binds receptors for about a millisecond and is then cleared away.',
+  glu: ['Glutamate released into the cleft (green). It is the main excitatory neurotransmitter in the brain. The dots are enlarged many times: a real molecule is under 1 nm and would be invisible. It binds receptors for about a millisecond and is then cleared away.',
     'Less glutamate is released per signal in this layer. Amyloid-β is also thought to slow its clearance, leaving more of it outside the synapse (uncertain).'],
   ampa: ['AMPA receptors are four-part ion channels, about 16 nm tall and 11 nm wide, drawn at true size. When glutamate binds, the four subunits twist and the pore opens: sodium flows in and depolarises the spine within about a millisecond.',
     'Fewer AMPA receptors here, matching the smaller spine head. The size of this loss in people is uncertain.'],
   nmda: ['NMDA receptors need two things at once: glutamate bound, and a spine that is already depolarised. At rest a magnesium ion plugs the pore; once it is pushed out, calcium can enter.',
     'Fewer NMDA receptors stay on the surface: amyloid-β oligomers are thought to make cells pull them inside. Whether this happens in people to the same degree is uncertain.'],
   mg: ['A magnesium ion (Mg²⁺) plugs the NMDA receptor pore at the resting voltage. Depolarisation pushes it out. The ion is drawn enlarged (a real one is about 0.2 nm).'],
-  ca: ['Calcium ions (Ca²⁺, gold). In the terminal they trigger release; in the spine they are the signal that starts strengthening. Ions are enlarged (a real ion is about 0.2 nm) and jiggle randomly (Brownian motion).'],
+  ca: ['Calcium ions (Ca²⁺, gold) in the bouton. They enter through the open channels and trigger release. Ions are enlarged (a real ion is about 0.2 nm) and jiggle randomly (Brownian motion).'],
+  caSp: ['Calcium ions (Ca²⁺, gold) in the spine. They enter through open NMDA receptors and are the signal that starts strengthening. Enlarged like the other ions.'],
+  gluVes: ['Glutamate packed inside the synaptic vesicles (small green dots). Each vesicle holds thousands of molecules; only a few dots are drawn.'],
+  ampaNew: ['A new AMPA receptor delivered from the recycling endosome to the membrane during strengthening. In life added receptors stay; the loop removes it so it can replay.'],
   na: ['Sodium ions (Na⁺) flowing in through open AMPA receptors. Their positive charge depolarises the spine. Enlarged like the other ions.'],
   psd: ['The postsynaptic density is a dense protein scaffold under the spine membrane. It holds the receptors in place and links them to signalling enzymes. About 30 nm thick in life.'],
   spine: ['A mushroom-shaped dendritic spine. The head receives the signal and the thin neck keeps it apart from the shaft. Head size tracks synaptic strength. The neck is shorter and the dendrite shaft narrower than real ones, to keep the synapse in view.',
@@ -85,56 +89,56 @@ export const synapseTimeline = {
   title: 'One signal, step by step',
   steps: [
     { id: 'ap', t0: 0, t1: 1.2, title: 'An action potential arrives',
-      text: 'A brief electrical pulse (glowing ring) runs down the axon into the bouton. For about 1 ms the inside of the membrane swings from about −70 mV to +30 mV.',
+      text: 'The glowing ring is a brief electrical pulse. For about 1 ms the inside of the membrane swings from about −70 mV to +30 mV as it runs down the axon into the bouton.',
       ad: 'The pulse itself is drawn the same in Alzheimer\'s.',
       goTo: 'actionPotential',
-      highlight: ['ap', 'bouton'], focusOn: ['bouton'], labels: [{ part: 'ap', text: 'action potential' }, { part: 'bouton', text: 'presynaptic bouton' }] },
+      highlight: ['ap', 'bouton'], focusOn: ['bouton'], labels: [{ part: 'ap', text: 'electrical pulse (action potential)\ntravelling down into the bouton ↓' }, { part: 'bouton', text: 'bouton: the tip of the sending neuron', side: 1, up: -1 }] },
     { id: 'ca-in', t0: 1.2, t1: 2.2, title: 'Calcium channels open',
-      text: 'The voltage change opens voltage-gated calcium channels at the active zone. Calcium ions (gold) rush in, because there is about 10,000 times more calcium outside the cell than inside.',
+      text: 'The voltage change opens voltage-gated calcium channels at the active zone. There is about 10,000 times more calcium outside the cell than inside, so calcium ions rush in.',
       ad: 'Calcium entry is drawn the same here. In models amyloid-β can change it, but that is uncertain.',
-      highlight: ['vgcc', 'ca'], focusOn: ['vgcc'], labels: [{ part: 'vgcc', text: 'voltage-gated Ca²⁺ channel' }, { part: 'ca', text: 'Ca²⁺ flowing in' }] },
+      highlight: ['vgcc', 'ca'], focusOn: ['vgcc'], labels: [{ part: 'vgcc', text: 'Ca²⁺ channel (opens)' }, { part: 'ca', text: 'Ca²⁺ (gold) flowing in ↓', side: 1, up: 1 }] },
     { id: 'fuse', t0: 2.2, t1: 3.2, title: 'A vesicle fuses',
-      text: 'Calcium binds the sensor protein on a docked vesicle, and the SNARE proteins zip up and pull the vesicle membrane into the cell membrane. It opens like a pore.',
+      text: 'Calcium binds a sensor protein (synaptotagmin, not drawn) on a docked vesicle. The SNARE proteins then zip up and pull the vesicle membrane into the cell membrane, which opens like a pore.',
       ad: 'Fewer vesicles are docked and ready.',
-      highlight: ['snare', 'vesicles'], focusOn: ['snare'], labels: [{ part: 'snare', text: 'SNARE proteins' }, { part: 'vesicles', text: 'docked vesicle' }], sources: [{ cite: 'Südhof, Annual Review of Neuroscience, 2004' }] },
+      highlight: ['snare', 'vesicles'], focusOn: ['snare'], labels: [{ part: 'snare', text: 'SNARE proteins zip up' }, { part: 'vesicles', text: 'vesicle merging with the membrane', side: 1, up: -1 }, { part: 'glu', text: 'glutamate (green) escaping ↓', side: -1, up: 1 }], sources: [{ cite: 'Südhof, Annual Review of Neuroscience, 2004' }] },
     { id: 'cross', t0: 3.2, t1: 4.6, title: 'Glutamate crosses the cleft',
-      text: 'Thousands of glutamate molecules spill out and spread across the 20 nm synaptic cleft. In life this takes about a microsecond; here it is slowed down enormously.',
-      ad: 'Less glutamate is released, and amyloid-β oligomers sit in the cleft.',
-      highlight: ['glu', 'cleft'], focusOn: ['ampa', 'snare'], labels: [{ part: 'glu', text: 'glutamate' }, { part: 'cleft', text: 'synaptic cleft (20 nm)' }] },
+      text: 'Thousands of glutamate molecules spill out and spread across the 20 nm gap. In life this takes about a microsecond; here it is slowed down enormously.',
+      ad: 'Less glutamate is released, and amyloid-β oligomers (red) sit in the cleft.',
+      highlight: ['glu', 'cleft'], focusOn: ['ampa', 'snare'], labels: [{ part: 'glu', text: 'glutamate (green) crossing ↓' }, { part: 'cleft', text: 'synaptic cleft (20 nm)', side: 1, up: 1 }, { part: 'ampa', text: 'receptors waiting on the spine', side: -1, up: 1 }] },
     { id: 'ampa-open', t0: 4.6, t1: 5.6, title: 'AMPA receptors open',
-      text: 'Glutamate binds AMPA receptors on the spine. Each receptor is an ion channel; binding twists it open.',
+      text: 'Each AMPA receptor is an ion channel. Binding glutamate twists its four parts apart, which opens the pore (zoom in to see how).',
       ad: 'A smaller spine head carries fewer AMPA receptors.',
       goTo: 'ampa',
-      highlight: ['ampa', 'glu'], focusOn: ['ampa'], labels: [{ part: 'ampa', text: 'AMPA receptor' }, { part: 'glu', text: 'glutamate bound' }], sources: [KANDEL] },
+      highlight: ['ampa', 'glu'], focusOn: ['ampa'], labels: [{ part: 'ampa', text: 'AMPA receptor: twists open (turns lighter)' }, { part: 'glu', text: 'glutamate bound to it', side: 1, up: -1 }], sources: [KANDEL] },
     { id: 'depol', t0: 5.6, t1: 6.6, title: 'Sodium flows in',
-      text: 'Sodium ions (grey-blue) pour in through the open AMPA receptors. Their positive charge makes the inside of the spine less negative (depolarised).',
+      text: 'The open AMPA receptors let sodium in. Sodium is positive, so the inside of the spine becomes less negative (depolarised), by a few tens of millivolts. Zoom in to see the membrane the channel sits in.',
       ad: 'Less sodium enters, so the spine depolarises less.',
       goTo: 'membrane',
-      highlight: ['na', 'ampa', 'spine'], focusOn: ['ampa'], labels: [{ part: 'na', text: 'Na⁺ flowing in' }, { part: 'spine', text: 'spine depolarises' }], sources: [KANDEL] },
+      highlight: ['na', 'ampa', 'spine'], focusOn: ['ampa'], labels: [{ part: 'na', text: 'Na⁺ (grey-blue) flowing in ↓' }, { part: 'spine', text: 'spine glows orange as the inside\nturns less negative', side: 1, up: 1 }], sources: [KANDEL] },
     { id: 'mg-out', t0: 6.6, t1: 7.6, title: 'The magnesium block lifts',
-      text: 'At rest a magnesium ion plugs each NMDA receptor. The depolarisation pushes it out of the pore.',
+      text: 'At rest a magnesium ion plugs each NMDA receptor, even with glutamate bound. The depolarisation (positive charge arriving in the spine) pushes the plug out of the pore.',
       ad: 'Some NMDA receptors have been pulled inside the spine.',
-      highlight: ['mg', 'nmda'], focusOn: ['nmda'], labels: [{ part: 'mg', text: 'Mg²⁺ leaving the pore' }, { part: 'nmda', text: 'NMDA receptor' }], sources: [{ cite: 'Nowak et al., Nature, 1984' }] },
+      highlight: ['mg', 'nmda'], focusOn: ['nmda'], labels: [{ part: 'mg', text: 'Mg²⁺ plug pushed out ↖' }, { part: 'nmda', text: 'NMDA receptor (was blocked)', side: 1, up: 1 }], sources: [{ cite: 'Nowak et al., Nature, 1984' }] },
     { id: 'nmda-ca', t0: 7.6, t1: 8.6, title: 'Calcium enters the spine',
-      text: 'With glutamate bound and the plug gone, NMDA receptors let calcium into the spine. The NMDA receptor only opens when both happen, so it detects when the two cells are active together.',
+      text: 'The NMDA receptor opens only when both things happen: glutamate bound and the spine depolarised. That makes it a detector for the two cells being active together.',
       ad: 'Less calcium enters.',
-      highlight: ['nmda', 'ca'], focusOn: ['nmda'], labels: [{ part: 'nmda', text: 'open NMDA receptor' }, { part: 'ca', text: 'Ca²⁺ entering' }], sources: [{ cite: 'Nowak et al., Nature, 1984' }] },
+      highlight: ['nmda', 'caSp'], focusOn: ['nmda'], labels: [{ part: 'nmda', text: 'NMDA receptor (open)' }, { part: 'caSp', text: 'Ca²⁺ (gold) entering the spine ↓', side: 1, up: 1 }], sources: [{ cite: 'Nowak et al., Nature, 1984' }] },
     { id: 'camkii', t0: 8.6, t1: 9.4, title: 'CaMKII switches on',
-      text: 'Calcium (with the protein calmodulin) switches on CaMKII, a ring of 12 enzyme units that can keep itself switched on after the calcium has gone.',
+      text: 'Calcium (with the protein calmodulin) switches on CaMKII, a ring of 12 enzyme units. Once on, it can keep itself on after the calcium has gone.',
       ad: 'CaMKII stays inactive (a simplification; uncertain).',
-      highlight: ['camkii', 'ca'], focusOn: ['camkii'], labels: [{ part: 'camkii', text: 'CaMKII' }], sources: [{ cite: 'Lisman, Schulman & Cline, Nature Reviews Neuroscience, 2002' }] },
+      highlight: ['camkii', 'caSp'], focusOn: [{ at: [-0.05, TOP - 0.6, -0.2], r: 0.28 }], labels: [{ part: 'camkii', text: 'CaMKII: grey when off,\ngreen when switched on' }, { part: 'caSp', text: 'Ca²⁺ inside the spine', side: 1, up: -1 }], sources: [{ cite: 'Lisman, Schulman & Cline, Nature Reviews Neuroscience, 2002' }] },
     { id: 'insert', t0: 9.4, t1: 10.5, title: 'New AMPA receptors are added',
-      text: 'CaMKII triggers a recycling endosome to deliver more AMPA receptors into the membrane, so the next signal will be stronger. This is long-term potentiation (LTP). Real added receptors stay; the loop removes them so it can replay.',
+      text: 'Active CaMKII triggers the endosome to deliver spare receptors into the membrane, so the next signal will be stronger (long-term potentiation, LTP). Real added receptors stay; the loop removes them so it can replay.',
       ad: 'No receptors are added, so there is no strengthening.',
-      highlight: ['endo', 'ampa'], focusOn: ['endo'], labels: [{ part: 'endo', text: 'recycling endosome' }, { part: 'ampa', text: 'new AMPA receptor' }], sources: [{ cite: 'Malenka & Bear, Neuron, 2004', note: 'LTP and LTD: an embarrassment of riches' }] },
+      highlight: ['endo', 'ampaNew'], focusOn: [{ at: [0.05, TOP - 0.35, -0.2], r: 0.3 }], labels: [{ part: 'endo', text: 'recycling endosome:\na store of spare receptors' }, { part: 'ampaNew', text: 'new AMPA receptor delivered ↑', side: 1, up: 1 }], sources: [{ cite: 'Malenka & Bear, Neuron, 2004', note: 'LTP and LTD: an embarrassment of riches' }] },
     { id: 'uptake', t0: 10.5, t1: 11.3, title: 'The astrocyte clears glutamate',
-      text: 'EAAT transporters on the astrocyte pull glutamate out of the cleft, which ends the signal and stops it spreading to neighbouring synapses.',
+      text: 'Ending the signal matters: left alone, glutamate would keep the receptors firing and spill over to neighbouring synapses. Transporters on the astrocyte pull it in.',
       ad: 'Amyloid-β is thought to slow glutamate uptake (uncertain; drawn the same here).',
-      highlight: ['eaat', 'astro', 'glu'], focusOn: ['eaat'], labels: [{ part: 'eaat', text: 'EAAT transporter' }, { part: 'astro', text: 'astrocyte' }], sources: [{ cite: 'Danbolt, Progress in Neurobiology, 2001' }] },
+      highlight: ['eaat', 'astro', 'glu'], focusOn: [{ at: [1.7, 0, 0], r: 0.6 }], labels: [{ part: 'eaat', text: 'EAAT transporter' }, { part: 'glu', text: 'glutamate (green) pulled in →', side: -1, up: 1 }, { part: 'astro', text: 'astrocyte process', side: 1, up: 1 }], sources: [{ cite: 'Danbolt, Progress in Neurobiology, 2001' }] },
     { id: 'recycle', t0: 11.3, t1: 12.0, title: 'The vesicle is recycled',
-      text: 'The vesicle membrane is pulled back into the bouton (endocytosis) and refilled with glutamate, ready for another signal.',
+      text: 'The empty vesicle is pinched back off the membrane (endocytosis) and refilled with glutamate by pumps, ready for another signal.',
       ad: 'Drawn the same.',
-      highlight: ['vesicles'], focusOn: ['vesicles'], labels: [{ part: 'vesicles', text: 'recycled vesicle' }] },
+      highlight: ['vesicles', 'gluVes'], focusOn: [{ at: [0.02, BOT + 0.3, -0.18], r: 0.4 }], labels: [{ part: 'vesicles', text: 'vesicle pulled back into the bouton ↑' }, { part: 'gluVes', text: 'refilling with glutamate', side: 1, up: 1 }] },
   ],
 };
 
@@ -304,9 +308,11 @@ function build(ctx) {
   const nAmpa = ampaXZ.length;
   const ampaPos = ampaXZ.map(([x, z]) => [x * HS, z]);
   const AMPA_A = 0x93a9ee, AMPA_B = 0xc4d8ff;
-  const ampa = lodSet('ampa', pastel(0xffffff), nAmpa + 1);
-  root.add(ampa.mesh);
+  const ampa = lodSet('ampa', pastel(0xffffff), nAmpa);
+  const ampaN = lodSet('ampa', pastel(0xffffff), 1);   // the receptor the endosome delivers
+  root.add(ampa.mesh, ampaN.mesh);
   mkPart('ampa', 'AMPA receptors', 'ampa', [ampa.mesh], 'synapse');
+  mkPart('ampaNew', 'Newly delivered AMPA receptor', 'ampaNew', [ampaN.mesh], 'synapse');
   const nmdaXZ = ad ? [[0.06, -0.42]] : [[0.0, -0.38], [-0.04, -0.06]];
   const nNmda = nmdaXZ.length;
   const NMDA_A = 0xb494e4, NMDA_B = 0xdcc4ff;
@@ -342,13 +348,19 @@ function build(ctx) {
 
   // ---- particles ----
   const nGlu = ad ? 8 : 26;
-  const gluSet = new InstSet(new THREE.SphereGeometry(0.02, 9, 7), std(0x2fa36a, { em: 0x0c4d2c, ei: 0.45 }), nGlu);
-  const caSet = new InstSet(new THREE.SphereGeometry(0.023, 10, 8), std(0xf0b429, { em: 0x8a5a00, ei: 0.4 }), 12 + (ad ? 4 : 10));
-  const naSet = new InstSet(new THREE.SphereGeometry(0.021, 10, 8), std(0x8aa4bd, { em: 0x2a3d52, ei: 0.3 }), nAmpa * 2);
-  root.add(gluSet.mesh, caSet.mesh, naSet.mesh);
+  const gluSet = new InstSet(new THREE.SphereGeometry(0.027, 9, 7), std(0x2fa36a, { em: 0x0c4d2c, ei: 0.45 }), nGlu);
+  const caSet = new InstSet(new THREE.SphereGeometry(0.032, 10, 8), std(0xf0b429, { em: 0x8a5a00, ei: 0.4 }), 12);
+  const caSp = new InstSet(new THREE.SphereGeometry(0.032, 10, 8), std(0xf0b429, { em: 0x8a5a00, ei: 0.4 }), 10);   // Ca2+ in the spine (through the NMDA receptors)
+  const naSet = new InstSet(new THREE.SphereGeometry(0.03, 10, 8), std(0x8aa4bd, { em: 0x2a3d52, ei: 0.3 }), nAmpa * 2);
+  root.add(gluSet.mesh, caSet.mesh, caSp.mesh, naSet.mesh);
+  // comet tails that show which way each flow goes (see kit/flow.js)
+  const tail = (n, color, em, o = {}) => { const a = new FlowArrows(n, { color, em, length: 0.16, radius: 0.024, op: 0.65, bounds: 14, ...o }); root.add(a.mesh); return a; };
+  const arrCa = tail(12, 0xffe08a, 0xc08a00), arrCaSp = tail(10, 0xffe08a, 0xc08a00), arrNa = tail(nAmpa * 2, 0xbfd6ff, 0x5f8ee0), arrGlu = tail(nGlu, 0x9be8bd, 0x1f8f55), arrMg = tail(nNmda, 0xdfe6ee, 0x8091a8);
   // glutamate lives in the vesicles too
-  parts.push({ id: 'glu', name: 'Glutamate', body: 'm_glutamate', text: txt('glu', ad), objects: [gluSet.mesh, dotsInV.mesh], sources: [KANDEL] });
-  mkPart('ca', 'Calcium ions (Ca²⁺)', 'ca', [caSet.mesh]);
+  parts.push({ id: 'glu', name: 'Glutamate in the cleft', body: 'm_glutamate', text: txt('glu', ad), objects: [gluSet.mesh], sources: [KANDEL] });
+  parts.push({ id: 'gluVes', name: 'Glutamate inside the vesicles', text: txt('gluVes', ad), objects: [dotsInV.mesh], sources: [KANDEL] });
+  mkPart('ca', 'Calcium ions (Ca²⁺) in the bouton', 'ca', [caSet.mesh]);
+  mkPart('caSp', 'Calcium ions (Ca²⁺) in the spine', 'caSp', [caSp.mesh]);
   mkPart('na', 'Sodium ions (Na⁺)', 'na', [naSet.mesh]);
 
   // AP pulse ring that travels down the terminal membrane
@@ -373,6 +385,14 @@ function build(ctx) {
 
   // ---- scripted motion data ----
   const fx = docked[fi][0], fz = docked[fi][1];
+  // where a label may hang: on the copy that shows the thing (the fusing vesicle, an ion on its way through a channel, glutamate in the cleft)
+  const part = id => parts.find(x => x.id === id);
+  part('vesicles').anchorPenalty = v => 2 * Math.hypot(v.x - fx, v.y - (BOT + 0.2), v.z - fz);
+  part('gluVes').anchorPenalty = v => 2 * Math.hypot(v.x - fx, v.y - (BOT + 0.2), v.z - fz); part('gluVes').anchorMinScale = 0.25;
+  part('ca').anchorPenalty = v => 3 * Math.abs(v.y - (BOT + 0.08));
+  part('caSp').anchorPenalty = v => 3 * Math.abs(v.y - (TOP - 0.1));
+  part('na').anchorPenalty = v => 3 * Math.abs(v.y - (TOP - 0.1));
+  part('glu').anchorPenalty = v => 3 * Math.max(0, Math.abs(v.y) - 0.07);
   const cleftPos = [];
   while (cleftPos.length < nGlu) {
     const x = (rng.next() - 0.5) * 2.2, z = -0.1 - rng.next() * 0.9, y = TOP + 0.02 + rng.next() * (BOT - TOP - 0.04);
@@ -424,36 +444,38 @@ function build(ctx) {
     caIons.forEach((p, i) => {
       const u = seg(t, p.t0, p.t0 + 1.0);
       const s = seg(t, p.t0, p.t0 + 0.08) * (1 - seg(t, 4.6 + 0.15 * p.k, 5.4));
-      if (s <= 0.001) { caSet.hide(i); return; }
+      if (s <= 0.001) { caSet.hide(i); arrCa.hide(i); return; }
       const j = jit(i, t, 0.03 * seg(t, p.t0 + 0.9, p.t0 + 1.2));
       const y0 = BOT - 0.1, y1 = BOT + 0.08;
       let x = p.x, y, z = p.z;
       if (u < 0.5) y = lerp(y0, y1, u * 2); else { y = lerp(y1, p.end[1], (u - 0.5) * 2); x = lerp(p.x, p.end[0], (u - 0.5) * 2); z = lerp(p.z, p.end[2], (u - 0.5) * 2); }
       caSet.set(i, x + j[0], y + j[1], z + j[2], s);
+      arrCa.set(i, x, y, z, 0, -1, 0, s * (1 - seg(t, p.t0 + 0.9, p.t0 + 1.15)) * seg(t, p.t0 + 0.05, p.t0 + 0.2));
     });
     // calcium into the spine through NMDA receptors
-    const nOff = caIons.length;
     caIn.forEach((p, i) => {
       const s = seg(t, p.t0, p.t0 + 0.08) * (1 - seg(t, 10.4, 11.3));
-      if (s <= 0.001) { caSet.hide(nOff + i); return; }
+      if (s <= 0.001) { caSp.hide(i); arrCaSp.hide(i); return; }
       const u = seg(t, p.t0, p.t0 + 1.0);
       const j = jit(40 + i, t, 0.035 * seg(t, p.t0 + 0.9, p.t0 + 1.3));
       let x = p.x, y, z = p.z;
       if (u < 0.5) y = lerp(TOP + 0.1, TOP - 0.05, u * 2); else { y = lerp(TOP - 0.05, p.end[1], (u - 0.5) * 2); x = lerp(p.x, p.end[0], (u - 0.5) * 2); z = lerp(p.z, p.end[2], (u - 0.5) * 2); }
-      caSet.set(nOff + i, x + j[0], y + j[1], z + j[2], s);
+      caSp.set(i, x + j[0], y + j[1], z + j[2], s);
+      arrCaSp.set(i, x, y, z, 0, -1, 0, s * (1 - seg(t, p.t0 + 0.9, p.t0 + 1.2)) * seg(t, p.t0 + 0.05, p.t0 + 0.2));
     });
-    caSet.flush();
+    caSet.flush(); caSp.flush(); arrCa.flush(); arrCaSp.flush();
     // sodium into the spine through AMPA receptors
     naIons.forEach((p, i) => {
       const s = seg(t, p.t0, p.t0 + 0.08) * (1 - seg(t, 9.2, 10.2));
-      if (s <= 0.001) { naSet.hide(i); return; }
+      if (s <= 0.001) { naSet.hide(i); arrNa.hide(i); return; }
       const u = seg(t, p.t0, p.t0 + 1.1);
       const j = jit(80 + i, t, 0.03 * seg(t, p.t0 + 1.0, p.t0 + 1.4));
       let x = p.x, y, z = p.z;
       if (u < 0.5) y = lerp(TOP + 0.1, TOP - 0.05, u * 2); else { y = lerp(TOP - 0.05, p.end[1], (u - 0.5) * 2); x = lerp(p.x, p.end[0], (u - 0.5) * 2); z = lerp(p.z, p.end[2], (u - 0.5) * 2); }
       naSet.set(i, x + j[0], y + j[1], z + j[2], s);
+      arrNa.set(i, x, y, z, 0, -1, 0, s * (1 - seg(t, p.t0 + 1.0, p.t0 + 1.3)) * seg(t, p.t0 + 0.05, p.t0 + 0.2));
     });
-    naSet.flush();
+    naSet.flush(); arrNa.flush();
     // depolarisation glow on the spine
     const gl = seg(t, 5.4, 6.6) * (1 - seg(t, 9.6, 10.6)) * (ad ? 0.6 : 1);
     for (const m of glowMats) setEmissive(m, 0xff8a3d, 0.42 * gl);
@@ -480,21 +502,31 @@ function build(ctx) {
     }
     snares.flush();
     // glutamate released into the cleft
-    glu.forEach((g, j) => {
-      if (t < g.tRel) { gluSet.hide(j); return; }
-      const aJ = seg(t, g.tRel + 0.5, g.tRel + 0.9);
-      const jj = jit(300 + j, t, 0.04 * aJ);
-      const e0 = seg(t, g.tRel, g.tRel + 0.55);
+    const gp = { x: 0, y: 0, z: 0, s: 0 }, gq = { x: 0, y: 0, z: 0, s: 0 };
+    const gluPose = (g, j, tt, o, jitter) => {
+      if (tt < g.tRel) { o.s = 0; return; }
+      const aJ = seg(tt, g.tRel + 0.5, g.tRel + 0.9);
+      const jj = jitter ? jit(300 + j, tt, 0.04 * aJ) : [0, 0, 0];
+      const e0 = seg(tt, g.tRel, g.tRel + 0.55);
       let x = lerp(fx, g.C[0], e0) + jj[0], y = lerp(BOT - 0.005, g.C[1], e0) + jj[1], z = lerp(fz, g.C[2], e0) + jj[2];
       if (g.site) {
-        const eB = seg(t, g.tb, g.tb + 0.7);
+        const eB = seg(tt, g.tb, g.tb + 0.7);
         x = lerp(x, g.site[0], eB); y = lerp(y, g.site[1], eB); z = lerp(z, g.site[2], eB);
       }
-      const eU = seg(t, g.tUp, g.tUp + 0.85);
+      const eU = seg(tt, g.tUp, g.tUp + 0.85);
       x = lerp(x, g.E[0], eU); y = lerp(y, g.E[1], eU); z = lerp(z, g.E[2], eU);
-      const s = seg(t, g.tRel, g.tRel + 0.1) * (1 - seg(t, g.tUp + 0.65, g.tUp + 0.85));
-      if (s <= 0.001) gluSet.hide(j); else gluSet.set(j, x, y, z, s);
+      o.x = x; o.y = y; o.z = z; o.s = seg(tt, g.tRel, g.tRel + 0.1) * (1 - seg(tt, g.tUp + 0.65, g.tUp + 0.85));
+    };
+    glu.forEach((g, j) => {
+      gluPose(g, j, t, gp, true);
+      if (gp.s <= 0.001) { gluSet.hide(j); arrGlu.hide(j); return; }
+      gluSet.set(j, gp.x, gp.y, gp.z, gp.s);
+      // a tail shows where it is heading: the smooth path a moment later minus the smooth path now
+      gluPose(g, j, t, gp, false); gluPose(g, j, t + 0.08, gq, false);
+      const dx = gq.x - gp.x, dy = gq.y - gp.y, dz = gq.z - gp.z, sp = Math.hypot(dx, dy, dz) / 0.08;
+      arrGlu.set(j, gp.x, gp.y, gp.z, dx, dy, dz, sp > 0.15 ? Math.min(1, sp / 0.6) * gp.s : 0);
     });
+    arrGlu.flush();
     gluSet.flush();
     // AMPA receptors
     const aO = seg(t, 5.0, 5.5) * (1 - seg(t, 10.4, 11.1));
@@ -511,9 +543,9 @@ function build(ctx) {
     endoMat.opacity = 0.5 * (1 - 0.7 * flat);
     const pIns = goes ? seg(t, 9.8, 10.4) * (1 - seg(t, 11.0, 11.7)) : 0;
     const sx0 = ex, sy0 = ey - 0.04, sz0 = ez;
-    ampa.set(nAmpa, lerp(sx0, EM.x, pIns), lerp(sy0, TOP - MID, pIns), lerp(sz0, EM.z, pIns), lerp(0.7, 1 + 0.06 * aO, pIns), lerp(0.7, 1 + 0.02 * aO, pIns), lerp(0.7, 1 + 0.06 * aO, pIns), 0, 0.5, 0);
-    ampa.colorLerp(nAmpa, AMPA_A, AMPA_B, aO * pIns);
-    ampa.flush();
+    ampaN.set(0, lerp(sx0, EM.x, pIns), lerp(sy0, TOP - MID, pIns), lerp(sz0, EM.z, pIns), lerp(0.7, 1 + 0.06 * aO, pIns), lerp(0.7, 1 + 0.02 * aO, pIns), lerp(0.7, 1 + 0.06 * aO, pIns), 0, 0.5, 0);
+    ampaN.colorLerp(0, AMPA_A, AMPA_B, aO * pIns);
+    ampa.flush(); ampaN.flush();
     // NMDA receptors and their magnesium blocks
     const nO = seg(t, 7.3, 7.8) * (1 - seg(t, 10.6, 11.1));
     nmdaXZ.forEach(([x, z], i) => {
@@ -522,7 +554,10 @@ function build(ctx) {
       const out = seg(t, 6.8, 7.6) * (1 - seg(t, 10.8, 11.8));
       const jj = jit(400 + i, t, 0.025 * out);
       mg.set(i, lerp(x, x - 0.15, out) + jj[0], lerp(TOP + 0.0, TOP + 0.06, out) + jj[1], lerp(z, z - 0.1, out) + jj[2], 1);
+      const mvng = Math.sin(Math.PI * lin(t, 6.8, 7.6));   // moving only while it is being pushed out
+      arrMg.set(i, lerp(x, x - 0.15, out), lerp(TOP, TOP + 0.06, out), lerp(z, z - 0.1, out), -0.15, 0.06, -0.1, mvng > 0.1 ? mvng : 0);
     });
+    arrMg.flush();
     if (ad) { nmda.set(nNmda, nmdaIn.position.x, nmdaIn.position.y - 0.02, nmdaIn.position.z, 0.8, 0.8, 0.8, Math.PI, 0.4, 0); nmda.colorLerp(nNmda, NMDA_A, NMDA_B, 0); }
     mg.flush(); nmda.flush();
     // CaMKII
@@ -559,6 +594,16 @@ register({
   anchor: anchorFor('dendrite', 'synapse', SYNAPSE_ANCHOR),
   camera: { ...VIEWS.synapse.camera, minDist: 0.35, maxDist: 24 },
   limits: { minAzimuth: -1.15, maxAzimuth: 1.15, minPolar: 1.22, maxPolar: 1.92 },   // stay near side-on: the 20 nm cleft only shows edge-on
+  what: 'a glutamatergic synapse sliced open. The sending neuron\'s bouton is above, the receiving neuron\'s spine below, and the narrow gap between them is the cleft. An astrocyte (a support cell) wraps around the gap. Each step highlights one stage of a single signal; coloured tails show which way things move.',
+  legend: { title: 'What the colours are', items: [['#e5a0a6', 'sending neuron'], ['#d495c4', 'receiving neuron'], ['#86c2b0', 'astrocyte'], ['#2fa36a', 'glutamate'], ['#f0b429', 'Ca²⁺'], ['#8aa4bd', 'Na⁺'], ['#93a9ee', 'AMPA receptor'], ['#b494e4', 'NMDA receptor'], ['#b7c2cf', 'Mg²⁺ plug']] },
+  regions: [
+    { at: [-1.15, BOT + 0.8, 0], text: 'sending neuron', steps: ['ap', 'ca-in', 'fuse', 'cross', 'uptake', 'recycle'] },
+    { at: [-1.1, TOP - 0.8, 0], text: 'receiving neuron (spine)', steps: ['ap', 'ca-in', 'cross', 'ampa-open', 'depol', 'mg-out', 'uptake'] },
+    { at: [1.55, 0, 0.05], text: 'cleft', steps: ['ca-in', 'fuse', 'cross', 'ampa-open'] },
+    { at: [3.4, 0.75, 0], text: 'astrocyte', steps: ['uptake', 'recycle'] },
+    { at: [-0.9, TOP - 0.95, -0.2], text: 'inside the spine', steps: ['depol', 'mg-out', 'nmda-ca', 'camkii', 'insert'] },
+    { at: [0.9, TOP + 0.35, 0], text: 'cleft (outside the cells)', steps: ['mg-out', 'nmda-ca'] },
+  ],
   layers: ['alzheimers'],
   fitWidth: 7,
   build,

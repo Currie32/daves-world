@@ -278,6 +278,7 @@ export function createEngine(container, opts = {}) {
     let best = null, bd = Infinity;
     for (let i = 0; i < o.count; i++) {
       if (!anchorPos({ o, i }, _cv)) continue;
+      if (part.anchorPenalty && _sv.x < (part.anchorMinScale ?? 0.9)) continue;   // an ion that is nearly gone is a poor place for a ring
       _ndc.copy(_cv).project(camera);
       if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.8 || Math.abs(_ndc.y) > 0.75) continue;
       const d = _ndc.x * _ndc.x + _ndc.y * _ndc.y + 0.6 * _cv.distanceTo(camera.position) / Math.max(camera.position.distanceTo(controls.target), 1e-6) + (part.anchorPenalty ? part.anchorPenalty(_cv) : 0);   // a part can steer its label to the right copy (e.g. an ion that is inside the pore)
@@ -571,13 +572,14 @@ export function createEngine(container, opts = {}) {
     if (!rtA || rtA.width !== w || rtA.height !== h) { rtA && rtA.dispose(); rtB && rtB.dispose(); rtA = makeRT(w, h); rtB = makeRT(w, h); }
   }
 
+  const guided = () => !!(focus && timeline && place().timeline);
   function updateMarkers(inst, cam) {
     const dist = cam.position.distanceTo(controls.target);
     for (const m of inst.markers) {
       const r = m.child.anchor.radius;
       const s = Math.max(r * 3.4, dist * 0.06) * (1 + 0.08 * Math.sin(performance.now() / 420));
       m.sprite.scale.set(s, s, 1);
-      m.sprite.material.opacity = Math.min(0.95, Math.max(0.22, dist / (r * 14)));
+      m.sprite.material.opacity = Math.min(0.95, Math.max(0.22, dist / (r * 14))) * (guided() ? 0.25 : 1);   // while a step is being shown the glow must not hide what it explains
     }
   }
   const labelEls = new Map();
@@ -609,7 +611,7 @@ export function createEngine(container, opts = {}) {
       for (let k = 0; k < 6 && placed.some(r => x + 14 < r.x + r.w && x + 14 + w > r.x && y - 12 < r.y + r.h && y - 12 + h > r.y); k++) y += h + 4;
       if (vis) placed.push({ x: x + 14, y: y - 12, w, h });
       el.style.transform = `translate(${x + 14}px, ${y - 12}px)`;
-      el.style.opacity = vis ? 1 : 0;
+      el.style.opacity = vis ? (guided() ? 0.4 : 1) : 0;
       el.style.pointerEvents = vis ? 'auto' : 'none';
     }
   }
@@ -623,16 +625,18 @@ export function createEngine(container, opts = {}) {
   const _lp = new THREE.Vector3();
   function clearStepLabels() { for (const l of stepLabels) { l.el.remove(); l.line.remove(); l.line.ring && l.line.ring.remove(); } stepLabels = []; }
   function updateStepLabels(show) {
-    const key = show && timeline && place().timeline ? `${current.id}:${timeline.state().stepIndex}:${layer}` : null;
+    // labels come from the current timeline step, or, in a place without a timeline, from place.labels ({ part | at, text, side, up })
+    const hasTl = !!(timeline && place().timeline);
+    const key = show && hasTl ? `${current.id}:${timeline.state().stepIndex}:${layer}` : show && place().labels ? `${current.id}:place:${layer}` : null;
     if (key !== stepLabelKey) {
       clearStepLabels(); stepLabelKey = key;
       if (key) {
-        const step = place().timeline.steps[timeline.state().stepIndex], inst = mainInstance();
-        (step.labels || []).forEach((L, k) => {
-          const part = inst.parts.get(L.part); if (!part) return;
+        const list = hasTl ? place().timeline.steps[timeline.state().stepIndex].labels : place().labels, inst = mainInstance();
+        (list || []).forEach((L, k) => {
+          const part = L.part ? inst.parts.get(L.part) : null; if (L.part && !part) return;
           const el = document.createElement('div');
           el.textContent = L.text || part.name;
-          el.style.cssText = 'position:absolute;left:0;top:0;background:rgba(255,255,255,0.93);border:1px solid rgba(0,0,0,0.12);color:#2a2320;font:600 13px/1.25 var(--font-body,sans-serif);padding:4px 9px;border-radius:7px;box-shadow:0 1px 6px rgba(0,0,0,0.14);white-space:nowrap;opacity:0;transition:opacity .3s;';
+          el.style.cssText = 'position:absolute;left:0;top:0;background:rgba(255,255,255,0.93);border:1px solid rgba(0,0,0,0.12);color:#2a2320;font:600 13px/1.25 var(--font-body,sans-serif);padding:4px 9px;border-radius:7px;box-shadow:0 1px 6px rgba(0,0,0,0.14);white-space:pre;opacity:0;transition:opacity .3s;';
           overlay.appendChild(el);
           const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
           line.setAttribute('stroke', 'rgba(40,30,25,0.65)'); line.setAttribute('stroke-width', '1.3');
@@ -649,8 +653,11 @@ export function createEngine(container, opts = {}) {
     if (!stepLabels.length) return;
     const vs = variants(), vw = vs[0][2] * size.w;
     for (const l of stepLabels) {
-      if (fly || !l.a || !anchorPos(l.a, _lp)) l.a = partAnchor(l.part);   // re-pick while the camera is still flying in
-      if (!l.a || !anchorPos(l.a, _lp)) { l.el.style.opacity = 0; l.line.setAttribute('opacity', 0); continue; }
+      if (l.L.at) _lp.set(...l.L.at);   // a fixed point in the scene
+      else {
+        if (fly || !l.a || !anchorPos(l.a, _lp) || (l.part.anchorPenalty && _sv.x < 0.8 * (l.part.anchorMinScale ?? 0.9))) l.a = partAnchor(l.part) || l.a;   // re-pick while the camera is still flying in
+        if (!l.a || !anchorPos(l.a, _lp)) { l.el.style.opacity = 0; l.line.setAttribute('opacity', 0); continue; }
+      }
       const v = _lp.project(camera);
       const vis = v.z < 1 && Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.98;
       const x = (v.x * 0.5 + 0.5) * vw, y = (-v.y * 0.5 + 0.5) * size.h;
@@ -723,7 +730,7 @@ export function createEngine(container, opts = {}) {
       updateMarkers(inst, camera);
       drawScene(inst.scene, camera, Math.round(vx * size.w), 0, Math.round(vw * size.w), size.h);
     }
-    updateLabels(true);
+    updateLabels(!(focus && timeline));   // while a step is guided its labels own the scene; the caption carries the "Zoom in" link
     updateStepLabels(focus);
     updateRegions(true);
   }

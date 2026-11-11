@@ -123,6 +123,12 @@ function build(ctx) {
 register({
   id: 'hippocampus', name: 'Hippocampus', body: 'hippocampus', parent: 'brain',
   text: 'A cross-section (transverse slice) of the hippocampus, a few millimetres thick. The dentate gyrus (green) and the cornu ammonis (CA3, CA2, CA1) interlock like two C shapes, and the subiculum leads out. Signals run in a loop: entorhinal cortex, dentate gyrus, CA3, CA1, subiculum. Zoom into the marker in CA1 to see its neurons.',
+  what: 'a thin slice cut across the hippocampus, a few millimetres thick. Two interlocking C shapes (the dentate gyrus, green, and the CA fields, pink and orange) form a loop that signals run around. The pyramidal cell bodies are the dark dots.',
+  legend: { title: 'Colours', items: [['#4f8f78', 'dentate gyrus (granule cells)'], ['#d98fb5', 'CA3'], ['#e8b28a', 'CA2'], ['#e89a9a', 'CA1'], ['#f0c987', 'subiculum'], ['#6a3a68', 'pyramidal cell bodies']] },
+  labels: [
+    { text: 'dentate gyrus: the entry gate', at: [...at(DG, 0.3, 0), 0.3], side: 1, up: 1 }, { text: 'CA3', at: [...at(CA, 0.8, 0), 0.3], side: 1, up: -1 },
+    { text: 'CA1 (zoom in here)', at: [...at(CA, 0.3, 0), 0.3], side: -1, up: -1 }, { text: 'subiculum: the output', at: [...at(CA, 0.05, 0), 0.3], side: -1, up: 1 },
+  ],
   span: VIEWS.hippocampus.span,
   camera: { pos: [1.2, 1.1, 14], target: [0, 0.4, 0], minDist: 1.2, maxDist: 30 },
   anchor: anchorFor('brain', 'hippocampus', [1.3, -1.9, 1.15]),
