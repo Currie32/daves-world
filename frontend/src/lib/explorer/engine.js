@@ -186,7 +186,7 @@ export function createEngine(container, opts = {}) {
     return {
       placeId: p.id,
       path: registry.path(p.id).map(id => ({ id, name: registry.get(id).name })),
-      place: { id: p.id, name: p.name, text: p.text || '', body: p.body || null, span: p.span, sources: p.sources || [] },
+      place: { id: p.id, name: p.name, text: p.text || '', body: p.body || null, span: p.span, sources: p.sources || [], what: p.what || null, legend: p.legend || null },
       children: registry.children(p.id).map(c => ({ id: c.id, name: c.name })),
       layer, hasLayers: !!p.layers, focus, stopAtSteps,
       selected: selectedId ? partInfo(selectedId) : null,
@@ -599,7 +599,7 @@ export function createEngine(container, opts = {}) {
   overlay.appendChild(stepLabelSvg);
   let stepLabels = [], stepLabelKey = null;
   const _lp = new THREE.Vector3();
-  function clearStepLabels() { for (const l of stepLabels) { l.el.remove(); l.line.remove(); } stepLabels = []; }
+  function clearStepLabels() { for (const l of stepLabels) { l.el.remove(); l.line.remove(); l.line.ring && l.line.ring.remove(); } stepLabels = []; }
   function updateStepLabels(show) {
     const key = show && timeline && place().timeline ? `${current.id}:${timeline.state().stepIndex}:${layer}` : null;
     if (key !== stepLabelKey) {
@@ -615,6 +615,11 @@ export function createEngine(container, opts = {}) {
           const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
           line.setAttribute('stroke', 'rgba(40,30,25,0.65)'); line.setAttribute('stroke-width', '1.3');
           stepLabelSvg.appendChild(line);
+          // a ring around the thing the label points at, so small parts are easy to find
+          const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          ring.setAttribute('r', '13'); ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', '#c0622f'); ring.setAttribute('stroke-width', '2.2');
+          stepLabelSvg.appendChild(ring);
+          line.ring = ring;
           stepLabels.push({ L, part, el, line, a: null, side: L.side || (k % 2 ? 1 : -1), up: L.up ?? (k < 2 ? -1 : 1) });
         });
       }
@@ -635,6 +640,32 @@ export function createEngine(container, opts = {}) {
       l.el.style.opacity = vis ? 1 : 0;
       l.line.setAttribute('x1', x); l.line.setAttribute('y1', y); l.line.setAttribute('x2', Math.min(Math.max(lx, bx), bx + w)); l.line.setAttribute('y2', Math.min(Math.max(ly, by), by + h));
       l.line.setAttribute('opacity', vis ? 1 : 0);
+      l.line.ring.setAttribute('cx', x); l.line.ring.setAttribute('cy', y);
+      l.line.ring.setAttribute('r', (12 + 2 * Math.sin(performance.now() / 260)).toFixed(1));
+      l.line.ring.setAttribute('opacity', vis ? 0.9 : 0);
+    }
+  }
+  // fixed orientation labels for a place ("outside the cell", "inside the axon"...), muted, no leader
+  let regionEls = [], regionKey = null;
+  const _rp = new THREE.Vector3();
+  function updateRegions(show) {
+    const key = show ? `${current.id}` : null;
+    if (key !== regionKey) {
+      regionEls.forEach(r => r.el.remove()); regionEls = []; regionKey = key;
+      if (key) for (const R of place().regions || []) {
+        const el = document.createElement('div');
+        el.textContent = R.text;
+        el.style.cssText = 'position:absolute;left:0;top:0;color:rgba(40,30,25,0.78);font:600 12px/1.2 var(--font-body,sans-serif);letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,0.55);white-space:nowrap;pointer-events:none;';
+        overlay.appendChild(el); regionEls.push({ R, el });
+      }
+    }
+    const vw = variants()[0][2] * size.w;
+    for (const { R, el } of regionEls) {
+      _rp.set(...R.at).project(camera);
+      const vis = _rp.z < 1 && Math.abs(_rp.x) < 0.95 && Math.abs(_rp.y) < 0.95;
+      const x = (_rp.x * 0.5 + 0.5) * vw, y = (-_rp.y * 0.5 + 0.5) * size.h;
+      el.style.transform = `translate(${Math.round(x - el.offsetWidth / 2)}px, ${Math.round(y - el.offsetHeight / 2)}px)`;
+      el.style.opacity = vis && y > 90 ? 1 : 0;
     }
   }
 
@@ -652,6 +683,7 @@ export function createEngine(container, opts = {}) {
     }
     updateLabels(true);
     updateStepLabels(focus);
+    updateRegions(true);
   }
 
   function renderTransition(tNow) {
@@ -659,7 +691,7 @@ export function createEngine(container, opts = {}) {
     const ph = TR.phaseAt(e, tr.kind, tr.speed);
     if (ph.phase === 'done') return finishTransition();
     const aspect = size.w / size.h;
-    updateLabels(false); updateStepLabels(false);
+    updateLabels(false); updateStepLabels(false); updateRegions(false);
     if (tr.kind === 'in') {
       if (ph.phase === 'fly') {
         const pose = lerpPose(tr.camFrom, tr.camEnd, TR.easeInOut(ph.u));
@@ -821,6 +853,13 @@ export function createEngine(container, opts = {}) {
     setSpeed(s) { if (timeline) { timeline.setSpeed(s); emit(true); } },
     step(dir) { if (timeline) { dir > 0 ? timeline.next() : timeline.prev(); emit(true); } },
     goToStep(i) { if (timeline) { timeline.goToStep(i); emit(true); } },
+    // show an ancestor place for a moment, then fly back down through every level to here
+    flyFrom(ancestorId) {
+      const target = current.id;
+      if (!registry.path(target).includes(ancestorId) || ancestorId === target) return;
+      goTo(ancestorId, { instant: true });
+      setTimeout(() => goTo(target), 1400);
+    },
     setStopAtSteps(on) { stopAtSteps = !!on; if (timeline) timeline.stopAtSteps = stopAtSteps; emit(true); },
     setFocus(on) { focus = !!on; guideStep = -1; if (!focus) fly = null; emit(true); },
     setLayer(name) {

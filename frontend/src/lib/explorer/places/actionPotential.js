@@ -116,7 +116,7 @@ const TXT = {
   ball: ['A moving part of the Na⁺ channel (the "inactivation gate", drawn as a ball) plugs the pore a fraction of a millisecond after it opens. This stops the flow and is why a spike ends and cannot restart at once. The ball-and-chain picture is a classic simplification.'],
   kv: ['Voltage-gated K⁺ channels open more slowly than the Na⁺ channels. Open, they let K⁺ flow out of the axon, which pushes the voltage back down. Four subunits form the pore. Drawn 1.6 times life size.'],
   pump: ['The Na⁺/K⁺ pump uses ATP to push 3 Na⁺ out and 2 K⁺ in. It keeps Na⁺ low and K⁺ high inside, which is what the channels draw on. It is slow, so there are only a few here (drawn 1.6 times life size), and the Hodgkin-Huxley model does not include it.'],
-  na: ['Sodium ions (Na⁺, grey-blue) are far more concentrated outside the axon, so they rush in when Na⁺ channels open. Ions are enlarged many times (a real ion is about 0.2 nm), and only the ones crossing open channels are drawn.'],
+  na: ['Sodium ions (Na⁺, small pale-blue balls) are far more concentrated outside the axon, so they rush in when Na⁺ channels open. Ions are enlarged many times (a real ion is about 0.2 nm), and only the ones crossing open channels are drawn.'],
   k: ['Potassium ions (K⁺, purple) are concentrated inside the axon, so they flow out when K⁺ channels open. Ions are enlarged many times, and only the ones crossing open channels are drawn.'],
   electrode: ['A fine glass electrode records the voltage inside the axon at this one spot. The traces at top left show what it records, in real milliseconds. The picture around it is slowed down thousands of times, and the 2 µm patch stands for 1 mm of axon (length is squeezed about 500 times) so the wave shows.'],
 };
@@ -127,15 +127,15 @@ const SRC = {
 
 const SPOT = (x, y, z, r) => ({ at: [x, y, z], r });
 const OVERVIEW = SPOT(0, 0, -1.4, 1.8);
-const CLOSE = SPOT(XE, RM - 0.7, -0.3, 0.8);       // the membrane edge-on beside the electrode
+const CLOSE = SPOT(XE + 0.6, RM, -0.15, 0.32);    // the membrane edge-on at the cut, beside the electrode: channels span it, ions cross it
 
 export const apTimeline = {
   duration: 27.4,
   title: 'How the pulse travels',
   steps: [
     { id: 'rest', t0: 0, t1: 3.4, title: 'Resting membrane (−65 mV)',
-      text: 'At rest the inside of the axon is about −65 mV compared with the outside (blue). The Na⁺/K⁺ pump keeps Na⁺ low and K⁺ high inside, and almost all the voltage-gated channels are shut. The real spike lasts about 1 ms, so everything here is slowed down thousands of times.',
-      highlight: ['pump', 'bilayer'], focusOn: [OVERVIEW],
+      text: 'At rest the inside of the axon is about 65 mV more negative than the outside. The membrane is coloured by that voltage, so a resting membrane is blue. The Na⁺/K⁺ pump keeps Na⁺ low and K⁺ high inside, and almost all the voltage-gated channels are shut. The real spike lasts about 1 ms; here it is slowed down thousands of times.',
+      highlight: ['pump', 'bilayer'], focusOn: [CLOSE],
       labels: [{ part: 'pump', text: 'Na⁺/K⁺ pump' }, { part: 'nav', text: 'Na⁺ channel (closed)' }],
       sources: [HH52, KANDEL] },
     { id: 'threshold', t0: 3.4, t1: 6.8, title: 'Threshold is reached',
@@ -144,17 +144,17 @@ export const apTimeline = {
       labels: [{ part: 'nav', text: 'Na⁺ channels starting to open' }, { part: 'electrode', text: 'electrode', side: 1, up: -1 }],
       sources: [HH52, KANDEL] },
     { id: 'rise', t0: 6.8, t1: 11, title: 'Na⁺ channels open: the rising phase',
-      text: 'The Na⁺ channels swing open and Na⁺ rushes in (grey-blue), because there is far more outside. This pushes the inside from −55 mV up to about +40 mV in under half a millisecond, close to the Na⁺ equilibrium voltage of +50 mV.',
+      text: 'The Na⁺ channels swing open and sodium ions (small pale-blue balls) rush in, because there is far more sodium outside. This pushes the inside from −55 mV up to about +40 mV in under half a millisecond, close to the Na⁺ equilibrium voltage of +50 mV. Where this happens the membrane turns orange-red.',
       highlight: ['nav', 'na'], focusOn: [CLOSE],
       labels: [{ part: 'nav', text: 'open Na⁺ channel' }, { part: 'na', text: 'Na⁺ flowing in', side: 1, up: 1 }],
       sources: [HH52, CATTERALL] },
     { id: 'fall', t0: 11, t1: 16, title: 'Na⁺ channels inactivate, K⁺ channels open',
-      text: 'Within about a millisecond the inactivation gates (balls) plug the Na⁺ channels, and the slower K⁺ channels open. K⁺ flows out (purple), carrying positive charge away, so the voltage falls back towards −65 mV.',
+      text: 'Within about a millisecond each Na⁺ channel is plugged by its inactivation gate (an orange ball on a tether), and the slower K⁺ channels open. Potassium ions (small purple balls) flow out, carrying positive charge away, so the voltage falls back towards −65 mV.',
       highlight: ['ball', 'kv', 'k'], focusOn: [CLOSE],
       labels: [{ part: 'ball', text: 'inactivation gate plugs the pore' }, { part: 'kv', text: 'open K⁺ channel', side: 1, up: 1 }, { part: 'k', text: 'K⁺ flowing out', side: -1, up: 1 }],
       sources: [HH52, ARMSTRONG, DOYLE] },
     { id: 'undershoot', t0: 16, t1: 21.4, title: 'Undershoot and the refractory period',
-      text: 'The K⁺ channels close slowly, so for a few milliseconds the voltage dips below rest, to about −76 mV (blue). The Na⁺ channels are still plugged, so a second spike is hard or impossible for a short time: the refractory period.',
+      text: 'The K⁺ channels close slowly, so for a few milliseconds the voltage dips below rest, to about −76 mV (the membrane turns a deeper blue). The Na⁺ channels are still plugged, so a second spike is hard or impossible for a short time: the refractory period.',
       highlight: ['ball', 'kv'], focusOn: [OVERVIEW],
       labels: [{ part: 'ball', text: 'Na⁺ channels still inactivated' }, { part: 'kv', text: 'K⁺ channels closing', side: 1, up: 1 }],
       sources: [HH52, KANDEL] },
@@ -425,6 +425,14 @@ function build(ctx) {
 register({
   id: 'actionPotential', name: 'Action potential', body: 'axon', parent: 'synapse',
   text: 'An action potential on the axon membrane, cut open and seen side-on, driven by the Hodgkin-Huxley model. Channels open with the model\'s probabilities, and the membrane is coloured by voltage. The real spike lasts about 1 ms, so time is slowed thousands of times, and the 2 µm patch stands for 1 mm of axon (length is squeezed about 500 times) so that the travelling wave is visible.',
+  what: 'an axon sliced open along its length. The curved wall is its membrane, seen from inside the axon, studded with ion channels. The wall is coloured by the voltage across the membrane (key below), not by what is inside or outside. Along the top edge you see the membrane side-on, with the outside of the axon above it. The pulse sweeps from left to right.',
+  legend: { title: 'Membrane voltage (inside vs outside)', gradient: ['#2a62c9', '#7fb2e8', '#efe9dd', '#f3b25f', '#e0502a'], ticks: ['−70 mV (rest)', '−20', '+30 mV (peak)'] },
+  regions: [
+    { at: [-7.5, RO + 0.55, -0.2], text: 'outside the axon' },
+    { at: [-6.5, -0.6, -1.6], text: 'membrane, seen from inside' },
+    { at: [7.2, RO - 0.25, 0], text: 'membrane (cut edge)' },
+    { at: [5.5, -RO - 0.55, -0.2], text: 'pulse travels →' },
+  ],
   span: VIEWS.actionPotential.span,
   anchor: anchorFor('synapse', 'actionPotential', [0, 2.7, 0]),
   camera: { ...VIEWS.actionPotential.camera, minDist: 1.1, maxDist: 40 },

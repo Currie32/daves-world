@@ -7,6 +7,7 @@ import StepList from '../components/explorer/StepList';
 import Timeline from '../components/explorer/Timeline';
 import LayerToggle from '../components/explorer/LayerToggle';
 import StepCaption from '../components/explorer/StepCaption';
+import ContextMap from '../components/explorer/ContextMap';
 import TracePanel from '../components/explorer/TracePanel';
 
 const CSS = `
@@ -163,6 +164,7 @@ export default function BodyExplorer() {
               <span>{st.selected ? st.selected.name : st.place.name}</span><span aria-hidden="true">{sheet ? '▾' : '▴'}</span>
             </button>
             <PartCard selected={st.selected} place={st.place} onClear={() => api.select(null)} compact={!!st.timeline} />
+            <ContextMap placeId={st.placeId} onGo={id => api.goTo(id)} onFlyIn={() => api.flyFrom('neurons')} />
             {st.panels && st.panels.length > 0 && (
               <section className="bx-block bx-traces" aria-label="Live measurements">
                 {st.panels.filter(p => p.kind === 'trace').map(p => <TracePanel key={`${st.placeId}:${p.id}`} api={api} desc={p} />)}
