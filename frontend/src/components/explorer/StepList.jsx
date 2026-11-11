@@ -17,8 +17,8 @@ export default function StepList({ timeline, layer, onStep }) {
               </button>
               {on && (
                 <div className="bx-steptext">
-                  <p style={{ margin: 0 }}>{s.text}</p>
-                  {showAd && s.ad && <p style={{ margin: '0.4rem 0 0', color: '#8a2b1e' }}><strong>Alzheimer&rsquo;s:</strong> {s.ad}</p>}
+                  <p className="bx-dup" style={{ margin: 0 }}>{s.text}</p>
+                  {showAd && s.ad && <p className="bx-dup" style={{ margin: '0.4rem 0 0', color: '#8a2b1e' }}><strong>Alzheimer&rsquo;s:</strong> {s.ad}</p>}
                   <Sources sources={s.sources} />
                 </div>
               )}

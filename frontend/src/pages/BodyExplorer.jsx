@@ -6,6 +6,7 @@ import PartCard from '../components/explorer/PartCard';
 import StepList from '../components/explorer/StepList';
 import Timeline from '../components/explorer/Timeline';
 import LayerToggle from '../components/explorer/LayerToggle';
+import StepCaption from '../components/explorer/StepCaption';
 
 const CSS = `
 .bx-root{position:relative;width:100%;height:calc(100dvh - 116px);min-height:460px;overflow:hidden;background:linear-gradient(#f4f1ec,#d8d2c8);font-family:var(--font-body);color:var(--color-text);}
@@ -15,11 +16,16 @@ const CSS = `
 .bx-crumbs{position:absolute;left:12px;top:12px;padding:0.4rem 0.7rem;font-size:0.85rem;max-width:calc(100% - 200px);z-index:3;}
 .bx-link{background:none;border:none;padding:0;font:inherit;color:var(--color-accent);cursor:pointer;}
 .bx-link:hover{text-decoration:underline;}
-.bx-scale{position:absolute;right:12px;top:12px;padding:0.35rem 0.6rem;z-index:3;text-align:center;}
+.bx-scale{position:absolute;left:12px;bottom:12px;padding:0.35rem 0.6rem;z-index:3;text-align:center;}
+.bx-scale.up{bottom:68px;}
+.bx-caption{position:absolute;left:12px;right:min(364px,calc(38vw + 24px));bottom:68px;margin:0 auto;max-width:640px;padding:0.55rem 0.8rem;z-index:3;font-size:0.92rem;line-height:1.45;}
+.bx-caption b{color:var(--color-accent);margin-right:0.35rem;}
+.bx-caption.up{bottom:68px;}
+.bx-about summary{cursor:pointer;font:600 0.82rem var(--font-body);color:var(--color-text-muted);}
 .bx-layers{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:0.3rem 0.45rem;display:flex;align-items:center;gap:4px;z-index:3;}
 .bx-seg{border:1px solid var(--color-border);background:#fff;border-radius:999px;padding:0.2rem 0.65rem;font:600 0.76rem var(--font-body);cursor:pointer;color:var(--color-text);}
 .bx-seg.on{background:var(--color-accent);border-color:var(--color-accent);color:#fff;}
-.bx-panel{position:absolute;right:12px;top:68px;bottom:12px;width:min(340px,38vw);overflow:auto;z-index:3;display:flex;flex-direction:column;gap:10px;}
+.bx-panel{position:absolute;right:12px;top:12px;bottom:12px;width:min(340px,38vw);overflow:auto;z-index:3;display:flex;flex-direction:column;gap:10px;}
 .bx-block{padding:0.8rem 0.9rem;}
 .bx-panel .bx-block{background:rgba(255,255,255,0.94);border:1px solid var(--color-border);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.08);}
 .bx-open{display:inline-block;margin-top:0.55rem;font-size:0.84rem;font-weight:600;color:var(--color-accent);}
@@ -41,6 +47,8 @@ const CSS = `
 .bx-scrub input{position:relative;width:100%;margin:0;height:22px;accent-color:var(--color-accent);background:transparent;}
 .bx-speeds{display:flex;gap:3px;}
 .bx-handle{display:none;}
+.bx-dup{display:none;}
+.bx-steptext .bx-sources{margin-top:0;}
 @media (max-width:700px){
   .bx-root{height:calc(100dvh - 104px);}
   .bx-stage{right:0;bottom:0;}
@@ -53,6 +61,9 @@ const CSS = `
   .bx-timeline{left:8px;right:8px;bottom:calc(46px + 8px);flex-wrap:wrap;gap:4px;padding:0.35rem 0.45rem;}
   .bx-timeline.sheetopen{bottom:calc(44% + 8px);}
   .bx-scrub{order:5;flex-basis:100%;}
+  .bx-scale{top:52px;bottom:auto;left:auto;right:12px;}
+  .bx-caption{display:none;}
+  .bx-dup{display:block;}
   .bx-btn{width:30px;height:28px;}
 }
 `;
@@ -117,14 +128,15 @@ export default function BodyExplorer() {
       {st && api && (
         <>
           <Breadcrumb path={st.path} onGo={id => api.goTo(id)} />
-          <ScaleBar scale={st.scale} />
+          <ScaleBar scale={st.scale} up={!!st.timeline} />
+          {st.timeline && <StepCaption timeline={st.timeline} layer={st.layer} />}
           {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
           <Timeline timeline={st.timeline} api={api} sheetOpen={sheet} />
           <aside className={`bx-panel${sheet ? '' : ' collapsed'}`} aria-label="Details">
             <button type="button" className="bx-handle" onClick={() => setSheet(v => !v)} aria-expanded={sheet}>
               <span>{st.selected ? st.selected.name : st.place.name}</span><span aria-hidden="true">{sheet ? '▾' : '▴'}</span>
             </button>
-            <PartCard selected={st.selected} place={st.place} onClear={() => api.select(null)} />
+            <PartCard selected={st.selected} place={st.place} onClear={() => api.select(null)} compact={!!st.timeline} />
             <StepList timeline={st.timeline} layer={st.layer} onStep={i => api.goToStep(i)} />
           </aside>
         </>

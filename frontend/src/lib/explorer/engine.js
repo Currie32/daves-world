@@ -260,6 +260,7 @@ export function createEngine(container, opts = {}) {
     selectedId = null; hoverId = null; tip.style.opacity = 0;
     variants().forEach(([v]) => getInstance(id, v));
     timeline = p.timeline ? new Timeline(p.timeline) : null;
+    if (timeline) timeline.setSpeed(0.5);   // 1× is fast for a first look
     fly = null; guideStep = -1; enteredAt = performance.now();
     if (timeline && (reduced || o.paused)) timeline.pause();
     applyLimits(p);
