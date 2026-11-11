@@ -1,0 +1,100 @@
+// Standard biomedical identifiers for explorer places and parts, so our data links to the wider
+// ecosystem: UBERON (anatomy), CL (cell types), GO (cellular components and processes), ChEBI
+// (molecules), MONDO (diseases). Every id was checked against the EBI Ontology Lookup Service
+// (https://www.ebi.ac.uk/ols4) by exact label match on 2026-11-10; the label is kept next to each id
+// so a reader can verify it. Never add an id from memory — look it up.
+//
+// Keys are place ids or `placeId/partId`. Body-page ids (the atlas) share the same entries via `body`.
+
+export const XREFS = {
+  // places
+  brain: [['UBERON:0000955', 'brain']],
+  hippocampus: [['UBERON:0002421', 'hippocampal formation']],
+  neurons: [['UBERON:0003881', 'CA1 field of hippocampus']],
+  dendrite: [['GO:0030425', 'dendrite']],
+  synapse: [['GO:0098978', 'glutamatergic synapse'], ['GO:0045202', 'synapse']],
+  actionPotential: [['GO:0001508', 'action potential']],
+
+  // brain
+  'brain/frontal': [['UBERON:0016525', 'frontal lobe']],
+  'brain/parietal': [['UBERON:0001872', 'parietal lobe']],
+  'brain/temporal': [['UBERON:0001871', 'temporal lobe']],
+  'brain/occipital': [['UBERON:0002021', 'occipital lobe']],
+  'brain/cerebellum': [['UBERON:0002037', 'cerebellum']],
+  'brain/brainstem': [['UBERON:0002298', 'brainstem']],
+  'brain/hippocampus': [['UBERON:0002421', 'hippocampal formation']],
+  'brain/entorhinal': [['UBERON:0002728', 'entorhinal cortex']],
+
+  // hippocampus
+  'hippocampus/dentate': [['UBERON:0001885', 'dentate gyrus of hippocampal formation']],
+  'hippocampus/ca1': [['UBERON:0003881', 'CA1 field of hippocampus']],
+  'hippocampus/subiculum': [['UBERON:0002191', 'subiculum']],
+
+  // neurons
+  'neurons/neuron': [['CL:0000598', 'pyramidal neuron']],
+  'neurons/axon': [['GO:0030424', 'axon']],
+  'neurons/astrocyte': [['CL:0000127', 'astrocyte']],
+  'neurons/capillary': [['UBERON:0001982', 'capillary']],
+
+  'dendrite/dendrite': [['GO:0030425', 'dendrite']],
+  'dendrite/mushroom': [['GO:0043197', 'dendritic spine']],
+  'dendrite/thin': [['GO:0043197', 'dendritic spine']],
+  'dendrite/stubby': [['GO:0043197', 'dendritic spine']],
+  'dendrite/axon': [['GO:0030424', 'axon']],
+  'dendrite/bouton': [['GO:0043195', 'terminal bouton']],
+
+  // synapse
+  'synapse/bouton': [['GO:0043195', 'terminal bouton']],
+  'synapse/azone': [['GO:0048786', 'presynaptic active zone']],
+  'synapse/spine': [['GO:0043197', 'dendritic spine']],
+  'synapse/psd': [['GO:0014069', 'postsynaptic density']],
+  'synapse/cleft': [['GO:0043083', 'synaptic cleft']],
+  'synapse/astro': [['CL:0000127', 'astrocyte']],
+  'synapse/vesicles': [['GO:0008021', 'synaptic vesicle']],
+  'synapse/snare': [['GO:0031201', 'SNARE complex']],
+  'synapse/vgcc': [['GO:0005891', 'voltage-gated calcium channel complex']],
+  'synapse/mito': [['GO:0005739', 'mitochondrion']],
+  'synapse/ampa': [['GO:0032281', 'AMPA glutamate receptor complex']],
+  'synapse/nmda': [['GO:0017146', 'NMDA selective glutamate receptor complex']],
+  'synapse/nmdaIn': [['GO:0017146', 'NMDA selective glutamate receptor complex']],
+  'synapse/dend': [['GO:0030425', 'dendrite']],
+  'synapse/endo': [['GO:0005768', 'endosome']],
+  'synapse/actin': [['GO:0005884', 'actin filament']],
+  'synapse/mt': [['GO:0005874', 'microtubule']],
+  'synapse/glu': [['CHEBI:14321', 'glutamate(1-)']],
+  'synapse/ca': [['CHEBI:29108', 'calcium(2+)']],
+  'synapse/na': [['CHEBI:29101', 'sodium(1+)']],
+  'synapse/mg': [['CHEBI:18420', 'magnesium(2+)']],
+  'synapse/abeta': [['CHEBI:64645', 'amyloid-beta']],
+  'synapse/ap': [['GO:0001508', 'action potential']],
+
+  // action potential
+  'actionPotential/nav': [['GO:0001518', 'voltage-gated sodium channel complex']],
+  'actionPotential/kv': [['GO:0008076', 'voltage-gated potassium channel complex']],
+  'actionPotential/pump': [['GO:0005890', 'sodium:potassium-exchanging ATPase complex']],
+  'actionPotential/na': [['CHEBI:29101', 'sodium(1+)']],
+  'actionPotential/k': [['CHEBI:29103', 'potassium(1+)']],
+  'actionPotential/axon': [['GO:0030424', 'axon']],
+  'actionPotential/bilayer': [['GO:0005886', 'plasma membrane']],
+
+  // membrane (in progress)
+  'membrane/chol': [['CHEBI:16113', 'cholesterol']],
+  'membrane/pc': [['CHEBI:64482', 'phosphatidylcholine']],
+  'membrane/ps': [['CHEBI:18303', 'phosphatidyl-L-serine']],
+  'membrane/glyco': [['GO:0030112', 'glycocalyx']],
+  'membrane/bilayer': [['GO:0005886', 'plasma membrane']],
+
+  // disease layers and processes
+  'layer/alzheimers': [['MONDO:0004975', 'Alzheimer disease']],
+  'process/ltp': [['GO:0060291', 'long-term synaptic potentiation']],
+};
+
+export const PREFIX_URL = {
+  UBERON: id => `http://purl.obolibrary.org/obo/${id.replace(':', '_')}`,
+  CL: id => `http://purl.obolibrary.org/obo/${id.replace(':', '_')}`,
+  GO: id => `http://purl.obolibrary.org/obo/${id.replace(':', '_')}`,
+  CHEBI: id => `http://purl.obolibrary.org/obo/${id.replace(':', '_')}`,
+  MONDO: id => `http://purl.obolibrary.org/obo/${id.replace(':', '_')}`,
+};
+export const xrefUrl = id => PREFIX_URL[id.split(':')[0]]?.(id) ?? null;
+export const xrefsFor = (placeId, partId) => XREFS[partId ? `${placeId}/${partId}` : placeId] || [];

@@ -155,3 +155,39 @@ Part text states what changed. Mark mechanisms that are uncertain as uncertain, 
 - **Performance:** keep 60 fps on a laptop at the synapse level (side by side included). Use instanced meshes for repeated objects (vesicles, particles, receptors, spines) and dispose of geometry and materials for places that are no longer kept.
 - **No console errors.** The page works at phone width: the panels collapse into a bottom sheet.
 - **Styling:** match the site (`index.css` variables). The canvas background is a soft neutral that works in light mode.
+
+## Reuse and open source (agreed 2026-11-10)
+
+The goal is that anyone can take one piece of this (the 3D geometry, the physiology models, the disease cause-and-effect graphs, the body ontology) without the rest. Licence: MIT for everything, text and generated models included.
+
+**Rules**
+- **Knowledge is data.** Diseases, events, links, body parts, sources and parameters live in plain data files (JSON/YAML), each with a published schema. Code reads them, so they can be reused from any language.
+- **One package per job.** Dependencies flow one way only: the data and models depend on nothing, and rendering, React and the site sit on top.
+- **Stable ids, mapped to standards.** Every part, molecule, event, place and model has one id used everywhere. Where a standard exists it is mapped to it: UBERON (anatomy), CL (cell types), GO (cellular components and processes), ChEBI (molecules), MONDO (diseases).
+  - The mappings live in `xrefs.js` for now.
+  - **Every id is looked up** in the EBI Ontology Lookup Service and stored with its label, never written from memory.
+  - Tests check the format, label consistency, and that every key names a real place or part.
+- **Python is a first-class user.**
+  - The models come from the Rust engine, with Python bindings (PyO3/maturin) alongside WASM.
+  - The graphs and ontology are plain data, with a small Python loader and query package.
+- **Models share one interface:** inputs, outputs, units, cited parameters and validation tests. Any scene can plug in any model. Read and write CellML and SBML where possible.
+- **Every package** has a readme with a short example and semantic versioning. CI validates all data against the schemas and checks every cross-reference.
+
+**Planned packages**
+
+| Package | Contents | Depends on |
+|---|---|---|
+| `body-ontology` | parts, molecules, levels, part-of relations, standard ids, plain text, sources | nothing |
+| `disease-graphs` | each disease as a typed cause-and-effect graph (cause, feedback, brake, weakens, uncertain), with timing, evidence and sources | `body-ontology` ids |
+| `graph-tools` (JS and Python) | load, validate and query graphs; export to GraphML and Cytoscape | `disease-graphs` |
+| `physiology-models` (Rust to WASM, plus Python) | Hodgkin–Huxley, circulation, cardiac cells, each validated | nothing |
+| `geometry` (JS) | code-generated meshes (membranes, proteins, neurons, organs); glTF export | three |
+| `scenes` | places: contents, timelines, steps, labels, model hooks | `geometry`, `body-ontology` |
+| `explorer-engine` (JS) | zoomable viewer, transitions, picking, timeline player | `scenes` |
+| `ui` (React) | panels, atlas pages, disease-map viewer | all of the above |
+| `site` | Dave's World pages | `ui` |
+
+**Stages**
+1. **Now.** Keep the explorer folders clean and one-way: `models/` (pure, no three), `kit/` (geometry), `places/` (scenes) and `engine.js`. Add xrefs as parts are added.
+2. **When the atlas prototype phase ends.** Move the atlas's diseases, events, links and body pages out of `body-atlas/index.html` into `body-ontology` and `disease-graphs` data files with schemas and a checker, and render the atlas from them.
+3. **On moving to its own repo.** Turn the folders into packages, add CI, publish to npm and PyPI (Python bindings for the Rust engine, plus a graph loader), and write a contributor guide.
