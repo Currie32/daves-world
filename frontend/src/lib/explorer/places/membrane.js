@@ -74,6 +74,7 @@ export const membraneTimeline = {
   steps: [
     { id: 'sea', t0: 0, t1: 6, title: 'A sea of lipids',
       text: 'Zoom far enough in and the boundary of a cell is a sea of molecules, in a view only 25 nm across. Animal cells have a membrane, not a cell wall (plants, fungi and bacteria have walls); it is their only barrier, and every molecule in it keeps moving.',
+      goTo: 'neuronCell', goToLabel: 'See the whole cell \u203a',
       highlight: ['pc', 'sm', 'ps', 'pe', 'tails', 'chol', 'bilayer'], focusOn: [OVERVIEW],
       labels: [{ part: 'pc', text: 'outer face (towards the cleft)' }, { part: 'ps', text: 'inner face (towards the inside of the spine)', up: 1 }, { part: 'bilayer', text: 'about 5 nm thick', side: 1, up: 1 }, { part: 'tails', text: 'every ball with two tails\nis one lipid molecule', side: 1, up: -1 }],
       sources: [ALBERTS, GORTER] },
@@ -381,6 +382,7 @@ function build(ctx) {
 
 register({
   id: 'membrane', name: 'Cell membrane', parent: 'synapse',
+  link: { id: 'neuronCell', label: 'See the whole cell \u203a' },   // shown in the place card: this patch is one 25 nm piece of the membrane that wraps the whole neuron
   text: 'The cell membrane of the spine, 25 nm across, at true scale and cut open so the two layers of lipid show edge-on. Every phospholipid and cholesterol is drawn as a molecule, with two kinds of protein floating among them and a coat of sugar chains on the outside. Animal cells have a membrane, not a cell wall. Press play, or step through the five stages.',
   what: 'the cell membrane of the spine, sliced open so you see its two layers edge-on, like a textbook figure. The outside of the cell (the cleft) is above and the inside of the spine below. Each ball with two tails is one lipid molecule.',
   legend: { title: 'Colours', items: [['#f6bf9c', 'phosphatidylcholine'], ['#ee9bb4', 'sphingomyelin'], ['#c7a0e6', 'phosphatidylserine'], ['#a4d8c8', 'phosphatidylethanolamine'], ['#f4dc62', 'cholesterol'], ['#f6e6bb', 'fatty-acid tails'], ['#93a9ee', 'AMPA receptor'], ['#f3a0b0', 'K⁺ leak channel']] },

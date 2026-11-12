@@ -175,7 +175,7 @@ export default function BodyExplorer() {
             <button type="button" className="bx-handle" onClick={() => setSheet(v => !v)} aria-expanded={sheet}>
               <span>{st.selected ? st.selected.name : st.place.name}</span><span aria-hidden="true">{sheet ? '▾' : '▴'}</span>
             </button>
-            <PartCard selected={st.selected} place={st.place} onClear={() => api.select(null)} compact={!!st.timeline} />
+            <PartCard selected={st.selected} place={st.place} onClear={() => api.select(null)} compact={!!st.timeline} onGoTo={id => api.goTo(id)} />
             <ContextMap placeId={st.placeId} onGo={id => api.goTo(id)} onFlyIn={() => api.flyFrom('neurons')} />
             {st.panels && st.panels.length > 0 && (
               <section className="bx-block bx-traces" aria-label="Live measurements">

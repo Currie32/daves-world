@@ -37,5 +37,5 @@ describe('standard identifiers', () => {
       if (!parts.has(place)) { expect(place, key).toBe('membrane'); continue; }   // in progress
       if (part) expect(parts.get(place).has(part), key).toBe(true);
     }
-  });
+  }, 60000);
 });

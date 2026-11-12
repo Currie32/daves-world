@@ -4,6 +4,7 @@
 
 const SPOTS = {
   neurons: { x: 104, y: 120, r: 92, note: 'the whole neuron' },
+  neuronCell: { x: 104, y: 187, r: 17, lab: [190, 176], note: 'the cell body (soma) of the neuron, cut open' },
   dendrite: { x: 150, y: 70, r: 22, note: 'one dendrite branch' },
   synapse: { x: 171, y: 56, r: 9, note: 'one synapse on that branch' },
   actionPotential: { x: 192, y: 52, r: 9, note: 'the incoming axon, just before the synapse' },
@@ -52,8 +53,8 @@ export default function ContextMap({ placeId, onGo, onFlyIn }) {
         {/* you are here */}
         <circle cx={s.x} cy={s.y} r={s.r} fill="rgba(192,98,47,0.12)" stroke="#c0622f" strokeWidth="2.2" />
         {s.r < 30 && <>
-          <path d={`M${s.x + s.r * 0.7} ${s.y + s.r * 0.7} L${s.x + 30} ${s.y + 52}`} stroke="#c0622f" strokeWidth="1.5" />
-          <text x={s.x + 32} y={s.y + 64} fontSize="11.5" fontWeight="700" fill="#c0622f" fontFamily="var(--font-body, sans-serif)">you are here</text>
+          <path d={s.lab ? `M${s.x + s.r} ${s.y - 6} L${s.lab[0] - 2} ${s.lab[1] - 4}` : `M${s.x + s.r * 0.7} ${s.y + s.r * 0.7} L${s.x + 30} ${s.y + 52}`} stroke="#c0622f" strokeWidth="1.5" />
+          <text x={s.lab ? s.lab[0] : s.x + 32} y={s.lab ? s.lab[1] : s.y + 64} fontSize="11.5" fontWeight="700" fill="#c0622f" fontFamily="var(--font-body, sans-serif)">you are here</text>
         </>}
       </svg>
       <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>Marked: {s.note}. Click a part of the drawing to go there. Not to scale.</p>
