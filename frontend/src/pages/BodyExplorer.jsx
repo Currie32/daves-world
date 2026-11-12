@@ -9,7 +9,9 @@ import LayerToggle from '../components/explorer/LayerToggle';
 import StepCaption from '../components/explorer/StepCaption';
 import ContextMap from '../components/explorer/ContextMap';
 import TracePanel from '../components/explorer/TracePanel';
-import BehindStep from '../components/explorer/BehindStep';
+import HowItWorks from '../components/explorer/HowItWorks';
+import HowButton from '../components/explorer/HowButton';
+import { modelsForStep } from '../knowledge';
 import { splitStepId } from '../knowledge/steps.js';
 
 const CSS = `
@@ -87,6 +89,7 @@ export default function BodyExplorer() {
   const [st, setSt] = useState(null);
   const [sheet, setSheet] = useState(false);
   const [error, setError] = useState(null);
+  const [how, setHow] = useState(false);   // the "How the model works" panel
   const pendingStep = useRef(null);   // a step in another place to open once we have flown there
   // the 3D view ends where the caption and timeline begin, so text never covers the scene
   const hasTimeline = !!(st && st.timeline);
@@ -157,8 +160,13 @@ export default function BodyExplorer() {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { if (st && st.selected) setSheet(true); }, [st && st.selected && st.selected.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const curStep = st && st.timeline ? st.timeline.steps[st.timeline.stepIndex] : null;
+  const howOpen = how && !!curStep && modelsForStep(curStep).length > 0;
+  // the 3D view narrows when the panel opens or closes: re-frame the current step for the new width
+  useEffect(() => { if (!api) return undefined; const id = setTimeout(() => api.setFocus(api.getState().focus), 450); return () => clearTimeout(id); }, [howOpen, api]);
+
   return (
-    <div className="bx-root" ref={root} role="application" aria-label="Body Explorer: a zoomable 3D body">
+    <div className={`bx-root${howOpen ? ' how' : ''}`} ref={root} role="application" aria-label="Body Explorer: a zoomable 3D body">
       <style>{CSS}</style>
       <div className="bx-stage">
         <div className="bx-canvas" ref={holder} />
@@ -189,7 +197,7 @@ export default function BodyExplorer() {
           {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
           {st.timeline && (
             <div className={`bx-dock${sheet ? ' sheetopen' : ''}`} ref={dock}>
-              <StepCaption timeline={st.timeline} layer={st.layer} stopAtSteps={st.stopAtSteps} onGoTo={id => api.goTo(id)} onStepLink={goStep} />
+              <StepCaption timeline={st.timeline} layer={st.layer} stopAtSteps={st.stopAtSteps} onGoTo={id => api.goTo(id)} onStepLink={goStep} onHow={() => setHow(true)} />
               <Timeline timeline={st.timeline} api={api} sheetOpen={sheet} stopAtSteps={st.stopAtSteps} />
             </div>
           )}
@@ -205,8 +213,9 @@ export default function BodyExplorer() {
               </section>
             )}
             <StepList timeline={st.timeline} layer={st.layer} onStep={i => api.goToStep(i)} onGoTo={id => api.goTo(id)} onStepLink={goStep} />
-            {st.timeline && <BehindStep step={st.timeline.steps[st.timeline.stepIndex]} />}
+            {curStep && modelsForStep(curStep).length > 0 && <section className="bx-block"><HowButton step={curStep} onOpen={() => setHow(true)} /></section>}
           </aside>
+          <HowItWorks open={howOpen} onClose={() => setHow(false)} st={st} api={api} step={curStep} />
         </>
       )}
     </div>

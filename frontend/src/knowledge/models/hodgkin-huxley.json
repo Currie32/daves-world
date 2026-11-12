@@ -400,7 +400,12 @@
           "unit": "mV",
           "decimals": 1
         }
-      ]
+      ],
+      "band": {
+        "min": 30,
+        "max": 45,
+        "unit": "mV"
+      }
     },
     {
       "id": "undershoot",
@@ -417,7 +422,12 @@
           "unit": "mV",
           "decimals": 1
         }
-      ]
+      ],
+      "band": {
+        "min": -90,
+        "max": -70,
+        "unit": "mV"
+      }
     },
     {
       "id": "spike-width",
@@ -434,7 +444,12 @@
           "unit": "ms",
           "decimals": 2
         }
-      ]
+      ],
+      "band": {
+        "min": 0.5,
+        "max": 2.5,
+        "unit": "ms"
+      }
     },
     {
       "id": "subthreshold",
@@ -506,7 +521,14 @@
           "unit": "m/s",
           "decimals": 1
         }
-      ]
+      ],
+      "compare": {
+        "value": 18.8,
+        "tolerancePercent": 30,
+        "unit": "m/s",
+        "measuredKey": "velocity_m_per_s",
+        "label": "Hodgkin and Huxley (computed)"
+      }
     },
     {
       "id": "spike-keeps-size",
@@ -557,7 +579,14 @@
           "label": "ratio",
           "decimals": 2
         }
-      ]
+      ],
+      "compare": {
+        "value": 2,
+        "tolerancePercent": 15,
+        "unit": "times",
+        "measuredKey": "ratio",
+        "label": "square-root law"
+      }
     },
     {
       "id": "deterministic-cable",

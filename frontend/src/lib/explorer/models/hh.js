@@ -70,9 +70,9 @@ export function restingPotential() {
 export const V_REST = restingPotential();
 
 // rates in one object (used by the single-compartment RK4)
-function deriv(s, I, phi, out) {
+function deriv(s, I, phi, out, kNa = 1, kK = 1) {
   const V = s[0], m = s[1], h = s[2], n = s[3];
-  const INa = HH.gNa * m * m * m * h * (V - HH.ENa), IK = HH.gK * n * n * n * n * (V - HH.EK), IL = HH.gL * (V - HH.EL);
+  const INa = kNa * HH.gNa * m * m * m * h * (V - HH.ENa), IK = kK * HH.gK * n * n * n * n * (V - HH.EK), IL = HH.gL * (V - HH.EL);
   out[0] = (I - INa - IK - IL) / HH.Cm;
   out[1] = phi * (alphaM(V) * (1 - m) - betaM(V) * m);
   out[2] = phi * (alphaH(V) * (1 - h) - betaH(V) * h);
@@ -83,9 +83,10 @@ const stimAt = (st, t) => (st && t >= st.start && t < st.start + st.dur ? st.amp
 
 // Single compartment (a patch of membrane, no spatial spread), classical RK4 with a fixed step.
 //   opts: { tEnd (ms), dt (ms, default 0.005), V0 (mV, default rest), T (C, default 6.3),
-//           stimulus: { amp (uA/cm2), start (ms), dur (ms) } }
+//           stimulus: { amp (uA/cm2), start (ms), dur (ms) },
+//           gNaScale, gKScale (default 1): multiply the maximum conductances, e.g. 0.5 for half the channels (used by the 'try it' sliders) }
 // Returns { t, V, m, h, n, INa, IK, IL } (Float64Arrays, one sample per step, including t = 0).
-export function simulatePoint({ tEnd = 50, dt = 0.005, V0 = V_REST, T = HH.T0, stimulus = null } = {}) {
+export function simulatePoint({ tEnd = 50, dt = 0.005, V0 = V_REST, T = HH.T0, stimulus = null, gNaScale = 1, gKScale = 1 } = {}) {
   const phi = tempFactor(T), N = Math.round(tEnd / dt) + 1;
   const out = { t: new Float64Array(N), V: new Float64Array(N), m: new Float64Array(N), h: new Float64Array(N), n: new Float64Array(N), INa: new Float64Array(N), IK: new Float64Array(N), IL: new Float64Array(N) };
   const ss = steadyState(V0);
@@ -94,18 +95,18 @@ export function simulatePoint({ tEnd = 50, dt = 0.005, V0 = V_REST, T = HH.T0, s
   for (let i = 0; i < N; i++) {
     const t = i * dt;
     out.t[i] = t; out.V[i] = s[0]; out.m[i] = s[1]; out.h[i] = s[2]; out.n[i] = s[3];
-    out.INa[i] = HH.gNa * s[1] ** 3 * s[2] * (s[0] - HH.ENa);
-    out.IK[i] = HH.gK * s[3] ** 4 * (s[0] - HH.EK);
+    out.INa[i] = gNaScale * HH.gNa * s[1] ** 3 * s[2] * (s[0] - HH.ENa);
+    out.IK[i] = gKScale * HH.gK * s[3] ** 4 * (s[0] - HH.EK);
     out.IL[i] = HH.gL * (s[0] - HH.EL);
     // the stimulus is a square pulse; evaluate it at the middle of the step
     const I = stimAt(stimulus, t + dt / 2);
-    deriv(s, I, phi, k1);
+    deriv(s, I, phi, k1, gNaScale, gKScale);
     for (let j = 0; j < 4; j++) tmp[j] = s[j] + 0.5 * dt * k1[j];
-    deriv(tmp, I, phi, k2);
+    deriv(tmp, I, phi, k2, gNaScale, gKScale);
     for (let j = 0; j < 4; j++) tmp[j] = s[j] + 0.5 * dt * k2[j];
-    deriv(tmp, I, phi, k3);
+    deriv(tmp, I, phi, k3, gNaScale, gKScale);
     for (let j = 0; j < 4; j++) tmp[j] = s[j] + dt * k3[j];
-    deriv(tmp, I, phi, k4);
+    deriv(tmp, I, phi, k4, gNaScale, gKScale);
     for (let j = 0; j < 4; j++) s[j] += dt / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]);
   }
   return out;

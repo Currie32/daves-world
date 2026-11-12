@@ -996,6 +996,8 @@ export function createEngine(container, opts = {}) {
   // ---------- public API ----------
   const api = {
     goTo, up, select,
+    // tint a part as if the pointer were over it (used by the model panel's equation terms); null clears it
+    highlight(id) { setHover(id && mainInstance().parts.has(id) ? id : null); emit(true); },
     setTime(t) { if (timeline) { timeline.setTime(t); emit(true); } },
     play() { if (timeline) { timeline.play(); emit(true); } },
     pause() { if (timeline) { timeline.pause(); emit(true); } },

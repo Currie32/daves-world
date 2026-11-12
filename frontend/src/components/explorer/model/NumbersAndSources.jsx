@@ -1,10 +1,7 @@
-import { useState } from 'react';
-import { createPortal } from 'react-dom';
-import './knowledge.css';
-import Katex from './Katex';
-import { SourceLine } from './Sources';
-import StatusBadge from './StatusBadge';
-import { getSource, shortCite, modelsForStep, results } from '../../knowledge';
+import '../knowledge.css';
+import Katex from '../Katex';
+import { SourceLine } from '../Sources';
+import { getSource, shortCite, results } from '../../../knowledge';
 
 // A link to a source in the registry: "Hodgkin & Huxley 1952", going to its DOI (or plain text for a book).
 function SrcLink({ id }) {
@@ -95,11 +92,11 @@ function Validation({ model }) {
   );
 }
 
-function ModelContent({ model, step }) {
+// "All the numbers and sources": the plain, compact reference for people who want every value, equation and citation.
+export default function NumbersAndSources({ model, step }) {
   const ids = [...new Set([...(step.sourceIds || []), ...model.sources])];
   return (
     <div className="bx-inner">
-      <h4 style={{ marginTop: '0.4rem' }}>The model</h4>
       <p><b>{model.name}.</b> {model.summary}</p>
       <p style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>Code: <code>{model.code}</code></p>
       <Equations model={model} />
@@ -115,34 +112,3 @@ function ModelContent({ model, step }) {
   );
 }
 
-// "Behind this step": the model that produces what the step shows. Only for steps that have models.
-export default function BehindStep({ step }) {
-  const [big, setBig] = useState(false);
-  const ms = modelsForStep(step);
-  if (!step || !ms.length) return null;
-  const model = ms[0];
-  return (
-    <section className="bx-block" aria-label="Behind this step">
-      <details className="bx-behind">
-        <summary>Behind this step <StatusBadge status={model.status} /></summary>
-        <div className="bx-tools">
-          <button type="button" onClick={() => setBig(true)}>Open full size</button>
-        </div>
-        <ModelContent model={model} step={step} />
-      </details>
-      {big && createPortal(
-        <>
-          <div className="bx-backdrop" onClick={() => setBig(false)} />
-          <div className="bx-behind bx-behind-full" role="dialog" aria-label={`Behind this step: ${model.name}`}>
-            <div className="bx-inner" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <h3 style={{ fontFamily: 'var(--font-display)', margin: 0, flex: 1 }}>Behind this step <StatusBadge status={model.status} /></h3>
-              <button type="button" className="bx-x" onClick={() => setBig(false)} aria-label="Close">&times;</button>
-            </div>
-            <ModelContent model={model} step={step} />
-          </div>
-        </>,
-        document.body
-      )}
-    </section>
-  );
-}

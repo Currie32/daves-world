@@ -74,13 +74,14 @@ function model() {
     return a + (b - a) * T.ft;
   };
   // traces at the electrode
-  const tr = Array.from(res.t), Ve = [], gNa = [], gK = [];
+  const tr = Array.from(res.t), Ve = [], gNa = [], gK = [], mm = [], hh = [], nn = [];
   for (let it = 0; it < res.nt; it++) {
     Ve.push(V(it));
     gNa.push(HH.gNa * res.m[it * nx + ie] ** 3 * res.h[it * nx + ie]);
     gK.push(HH.gK * res.n[it * nx + ie] ** 4);
+    mm.push(res.m[it * nx + ie]); hh.push(res.h[it * nx + ie]); nn.push(res.n[it * nx + ie]);   // the gates at the electrode (for the model panel)
   }
-  return (MODEL = { res, ev, msAt, loc, tloc, bil, traces: { t: tr, V: Ve, gNa, gK } });
+  return (MODEL = { res, ev, msAt, loc, tloc, bil, traces: { t: tr, V: Ve, gNa, gK, m: mm, h: hh, n: nn } });
 }
 export const apModel = model;
 
