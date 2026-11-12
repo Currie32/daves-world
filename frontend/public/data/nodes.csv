@@ -1,0 +1,409 @@
+id,kind,label,status,doi,url
+source:alberts-2014,source,"Alberts B et al. (2014) Molecular Biology of the Cell, 6th edition",,,
+source:amaral-witter-1989,source,Amaral DG et al. (1989) The three-dimensional organization of the hippocampal formation: A review of anatomical data,,10.1016/0306-4522(89)90424-7,https://doi.org/10.1016/0306-4522(89)90424-7
+source:araque-1999,source,"Araque A et al. (1999) Tripartite synapses: glia, the unacknowledged partner",,10.1016/s0166-2236(98)01349-6,https://doi.org/10.1016/s0166-2236(98)01349-6
+source:armstrong-bezanilla-1977,source,Armstrong CM et al. (1977) Inactivation of the sodium channel. II. Gating current experiments,,10.1085/jgp.70.5.567,https://doi.org/10.1085/jgp.70.5.567
+source:armstrong-gouaux-2000,source,Armstrong N et al. (2000) Mechanisms for activation and antagonism of an AMPA-sensitive glutamate receptor: crystal structures of the GluR2 ligand binding core,,10.1016/s0896-6273(00)00094-5,https://doi.org/10.1016/s0896-6273(00)00094-5
+source:bourne-harris-2008,source,Bourne JN et al. (2008) Balancing Structure and Function at Hippocampal Dendritic Spines,,10.1146/annurev.neuro.31.060407.125646,https://doi.org/10.1146/annurev.neuro.31.060407.125646
+source:braak-braak-1991,source,Braak H et al. (1991) Neuropathological stageing of Alzheimer-related changes,,10.1007/bf00308809,https://doi.org/10.1007/bf00308809
+source:bretscher-1972,source,BRETSCHER MS (1972) Asymmetrical lipid bilayer structure for biological membranes,,10.1038/newbio236011a0,https://doi.org/10.1038/newbio236011a0
+source:catterall-2012,source,"Catterall WA (2012) Voltage-gated sodium channels at 60: structure, function and pathophysiology",,10.1113/jphysiol.2011.224204,https://doi.org/10.1113/jphysiol.2011.224204
+source:chen-2000,source,Chen L et al. (2000) Stargazin regulates synaptic targeting of AMPA receptors by two distinct mechanisms,,10.1038/35050030,https://doi.org/10.1038/35050030
+source:danbolt-2001,source,Danbolt NC (2001) Glutamate uptake,,10.1016/s0301-0082(00)00067-8,https://doi.org/10.1016/s0301-0082(00)00067-8
+source:dayan-abbott-2001,source,Dayan P et al. (2001) Theoretical Neuroscience,,,
+source:doyle-1998,source,Doyle DA et al. (1998) The structure of the potassium channel: molecular basis of K+ conduction and selectivity,,10.1126/science.280.5360.69,https://doi.org/10.1126/science.280.5360.69
+source:durr-2014,source,"Dürr K et al. (2014) Structure and dynamics of AMPA receptor GluA2 in resting, pre-open, and desensitized states",,10.1016/j.cell.2014.07.023,https://doi.org/10.1016/j.cell.2014.07.023
+source:goldstein-2001,source,Goldstein SAN et al. (2001) Potassium leak channels and the KCNK family of two-p-domain subunits,,10.1038/35058574,https://doi.org/10.1038/35058574
+source:gorter-grendel-1925,source,Gorter E et al. (1925) On bimolecular layers of lipoids on the chromocytes of the blood,,10.1084/jem.41.4.439,https://doi.org/10.1084/jem.41.4.439
+source:hodgkin-huxley-1939,source,HODGKIN AL et al. (1939) Action potentials recorded from inside a nerve fibre,,10.1038/144710a0,https://doi.org/10.1038/144710a0
+source:hodgkin-huxley-1952,source,Hodgkin AL et al. (1952) A quantitative description of membrane current and its application to conduction and excitation in nerve,,10.1113/jphysiol.1952.sp004764,https://doi.org/10.1113/jphysiol.1952.sp004764
+source:kandel-2021,source,"Kandel ER et al. (2021) Principles of Neural Science, 6th edition",,,
+source:kornberg-mcconnell-1971,source,Kornberg RD et al. (1971) Inside-outside transitions of phospholipids in vesicle membranes,,10.1021/bi00783a003,https://doi.org/10.1021/bi00783a003
+source:lisman-2002,source,Lisman J et al. (2002) The molecular basis of CaMKII function in synaptic and behavioural memory,,10.1038/nrn753,https://doi.org/10.1038/nrn753
+source:malenka-bear-2004,source,Malenka RC et al. (2004) LTP and LTD,,10.1016/j.neuron.2004.09.012,https://doi.org/10.1016/j.neuron.2004.09.012
+source:miller-long-2012,source,Miller AN et al. (2012) Crystal structure of the human two-pore domain potassium channel K2P1,,10.1126/science.1213274,https://doi.org/10.1126/science.1213274
+source:morth-2007,source,Morth JP et al. (2007) Crystal structure of the sodium–potassium pump,,10.1038/nature06419,https://doi.org/10.1038/nature06419
+source:nowak-1984,source,Nowak L et al. (1984) Magnesium gates glutamate-activated channels in mouse central neurones,,10.1038/307462a0,https://doi.org/10.1038/307462a0
+source:ohvo-rekila-2002,source,Ohvo-Rekilä H (2002) Cholesterol interactions with phospholipids in membranes,,10.1016/s0163-7827(01)00020-0,https://doi.org/10.1016/s0163-7827(01)00020-0
+source:shankar-2008,source,Shankar GM et al. (2008) Amyloid-β protein dimers isolated directly from Alzheimer's brains impair synaptic plasticity and memory,,10.1038/nm1782,https://doi.org/10.1038/nm1782
+source:singer-nicolson-1972,source,Singer SJ et al. (1972) The fluid mosaic model of the structure of cell membranes,,10.1126/science.175.4023.720,https://doi.org/10.1126/science.175.4023.720
+source:snyder-2005,source,Snyder EM et al. (2005) Regulation of NMDA receptor trafficking by amyloid-β,,10.1038/nn1503,https://doi.org/10.1038/nn1503
+source:sobolevsky-2009,source,"Sobolevsky AI et al. (2009) X-ray structure, symmetry and mechanism of an AMPA-subtype glutamate receptor",,10.1038/nature08624,https://doi.org/10.1038/nature08624
+source:sudhof-2004,source,Südhof TC (2004) The synaptic vesicle cycle,,10.1146/annurev.neuro.26.041002.131412,https://doi.org/10.1146/annurev.neuro.26.041002.131412
+source:sun-2002,source,Sun Y et al. (2002) Mechanism of glutamate receptor desensitization,,10.1038/417245a,https://doi.org/10.1038/417245a
+source:traynelis-2010,source,"Traynelis SF et al. (2010) Glutamate Receptor Ion Channels: Structure, Regulation, and Function",,10.1124/pr.109.002451,https://doi.org/10.1124/pr.109.002451
+source:twomey-2016,source,Twomey EC et al. (2016) Elucidation of AMPA receptor–stargazin complexes by cryo–electron microscopy,,10.1126/science.aaf8411,https://doi.org/10.1126/science.aaf8411
+source:van-meer-2008,source,van Meer G et al. (2008) Membrane lipids: where they are and how they behave,,10.1038/nrm2330,https://doi.org/10.1038/nrm2330
+source:varki-2015,source,Varki A et al. (2015) Symbol Nomenclature for Graphical Representations of Glycans,,10.1093/glycob/cwv091,https://doi.org/10.1093/glycob/cwv091
+source:varki-2022,source,"Varki A et al. (2022) Essentials of Glycobiology, 4th edition",,,
+model:hodgkin-huxley,model,Hodgkin-Huxley model of the action potential,sourced,,
+place:brain,place,Brain,,,
+xref:UBERON:0000955,xref,brain,,,http://purl.obolibrary.org/obo/UBERON_0000955
+place:hippocampus,place,Hippocampus,,,
+xref:UBERON:0002421,xref,hippocampal formation,,,http://purl.obolibrary.org/obo/UBERON_0002421
+place:neurons,place,CA1 neurons,,,
+xref:UBERON:0003881,xref,CA1 field of hippocampus,,,http://purl.obolibrary.org/obo/UBERON_0003881
+place:dendrite,place,Dendrite,,,
+xref:GO:0030425,xref,dendrite,,,http://purl.obolibrary.org/obo/GO_0030425
+place:synapse,place,Synapse,,,
+xref:GO:0098978,xref,glutamatergic synapse,,,http://purl.obolibrary.org/obo/GO_0098978
+xref:GO:0045202,xref,synapse,,,http://purl.obolibrary.org/obo/GO_0045202
+place:actionPotential,place,Action potential,,,
+xref:GO:0001508,xref,action potential,,,http://purl.obolibrary.org/obo/GO_0001508
+place:membrane,place,Cell membrane,,,
+place:ampa,place,AMPA receptor,,,
+xref:GO:0032281,xref,AMPA glutamate receptor complex,,,http://purl.obolibrary.org/obo/GO_0032281
+xref:GO:0004971,xref,AMPA glutamate receptor activity,,,http://purl.obolibrary.org/obo/GO_0004971
+xref:GO:0099094,xref,ligand-gated monoatomic cation channel activity,,,http://purl.obolibrary.org/obo/GO_0099094
+part:brain/frontal,part,Frontal lobe,,,
+xref:UBERON:0016525,xref,frontal lobe,,,http://purl.obolibrary.org/obo/UBERON_0016525
+part:brain/parietal,part,Parietal lobe,,,
+xref:UBERON:0001872,xref,parietal lobe,,,http://purl.obolibrary.org/obo/UBERON_0001872
+part:brain/temporal,part,Temporal lobe,,,
+xref:UBERON:0001871,xref,temporal lobe,,,http://purl.obolibrary.org/obo/UBERON_0001871
+part:brain/occipital,part,Occipital lobe,,,
+xref:UBERON:0002021,xref,occipital lobe,,,http://purl.obolibrary.org/obo/UBERON_0002021
+part:brain/cerebellum,part,Cerebellum,,,
+xref:UBERON:0002037,xref,cerebellum,,,http://purl.obolibrary.org/obo/UBERON_0002037
+part:brain/brainstem,part,Brainstem,,,
+xref:UBERON:0002298,xref,brainstem,,,http://purl.obolibrary.org/obo/UBERON_0002298
+part:brain/hippocampus,part,Hippocampus,,,
+part:brain/entorhinal,part,Entorhinal cortex,,,
+xref:UBERON:0002728,xref,entorhinal cortex,,,http://purl.obolibrary.org/obo/UBERON_0002728
+part:brain/lateral-sulcus,part,Lateral sulcus,,,
+part:brain/central-sulcus,part,Central sulcus,,,
+part:hippocampus/so,part,Stratum oriens,,,
+part:hippocampus/sr,part,Stratum radiatum,,,
+part:hippocampus/slm,part,Stratum lacunosum-moleculare,,,
+part:hippocampus/subiculum,part,Subiculum,,,
+xref:UBERON:0002191,xref,subiculum,,,http://purl.obolibrary.org/obo/UBERON_0002191
+part:hippocampus/ca1,part,CA1,,,
+part:hippocampus/ca2,part,CA2,,,
+part:hippocampus/ca3,part,CA3,,,
+part:hippocampus/sp,part,Stratum pyramidale,,,
+part:hippocampus/dentate,part,Dentate gyrus,,,
+xref:UBERON:0001885,xref,dentate gyrus of hippocampal formation,,,http://purl.obolibrary.org/obo/UBERON_0001885
+part:hippocampus/hilus,part,Hilus,,,
+part:hippocampus/tissue,part,Surrounding tissue,,,
+part:neurons/neuron,part,CA1 pyramidal neuron,,,
+xref:CL:0000598,xref,pyramidal neuron,,,http://purl.obolibrary.org/obo/CL_0000598
+part:neurons/apical,part,Apical dendrite,,,
+part:neurons/oblique,part,Oblique branches,,,
+part:neurons/basal,part,Basal dendrites,,,
+part:neurons/axon,part,Axon,,,
+xref:GO:0030424,xref,axon,,,http://purl.obolibrary.org/obo/GO_0030424
+part:neurons/astrocyte,part,Astrocyte,,,
+xref:CL:0000127,xref,astrocyte,,,http://purl.obolibrary.org/obo/CL_0000127
+part:neurons/capillary,part,Capillary,,,
+xref:UBERON:0001982,xref,capillary,,,http://purl.obolibrary.org/obo/UBERON_0001982
+part:neurons/rbc,part,Red blood cells,,,
+part:dendrite/dendrite,part,Dendrite,,,
+part:dendrite/mushroom,part,Mushroom spines,,,
+xref:GO:0043197,xref,dendritic spine,,,http://purl.obolibrary.org/obo/GO_0043197
+part:dendrite/thin,part,Thin spines,,,
+part:dendrite/stubby,part,Stubby spines,,,
+part:dendrite/axon,part,Passing axons,,,
+part:dendrite/bouton,part,Axonal boutons,,,
+xref:GO:0043195,xref,terminal bouton,,,http://purl.obolibrary.org/obo/GO_0043195
+part:synapse/bouton,part,Presynaptic bouton,,,
+part:synapse/azone,part,Active zone,,,
+xref:GO:0048786,xref,presynaptic active zone,,,http://purl.obolibrary.org/obo/GO_0048786
+part:synapse/spine,part,Spine (smaller head),,,
+part:synapse/dend,part,Dendrite shaft,,,
+part:synapse/mt,part,Microtubules,,,
+xref:GO:0005874,xref,microtubule,,,http://purl.obolibrary.org/obo/GO_0005874
+part:synapse/actin,part,Actin filaments,,,
+xref:GO:0005884,xref,actin filament,,,http://purl.obolibrary.org/obo/GO_0005884
+part:synapse/psd,part,Postsynaptic density,,,
+xref:GO:0014069,xref,postsynaptic density,,,http://purl.obolibrary.org/obo/GO_0014069
+part:synapse/cleft,part,Synaptic cleft,,,
+xref:GO:0043083,xref,synaptic cleft,,,http://purl.obolibrary.org/obo/GO_0043083
+part:synapse/astro,part,Astrocyte process,,,
+part:synapse/eaat,part,EAAT transporters,,,
+part:synapse/vesicles,part,Synaptic vesicles,,,
+xref:GO:0008021,xref,synaptic vesicle,,,http://purl.obolibrary.org/obo/GO_0008021
+part:synapse/snare,part,SNARE proteins,,,
+xref:GO:0031201,xref,SNARE complex,,,http://purl.obolibrary.org/obo/GO_0031201
+part:synapse/vgcc,part,Voltage-gated Ca²⁺ channels,,,
+xref:GO:0005891,xref,voltage-gated calcium channel complex,,,http://purl.obolibrary.org/obo/GO_0005891
+part:synapse/mito,part,Mitochondrion,,,
+xref:GO:0005739,xref,mitochondrion,,,http://purl.obolibrary.org/obo/GO_0005739
+part:synapse/ampa,part,AMPA receptors,,,
+part:synapse/ampaNew,part,Newly delivered AMPA receptor,,,
+part:synapse/nmda,part,NMDA receptors,,,
+xref:GO:0017146,xref,NMDA selective glutamate receptor complex,,,http://purl.obolibrary.org/obo/GO_0017146
+part:synapse/mg,part,Magnesium block (Mg²⁺),,,
+xref:CHEBI:18420,xref,magnesium(2+),,,http://purl.obolibrary.org/obo/CHEBI_18420
+part:synapse/endo,part,Recycling endosome,,,
+xref:GO:0005768,xref,endosome,,,http://purl.obolibrary.org/obo/GO_0005768
+part:synapse/nmdaIn,part,Internalised NMDA receptor,,,
+part:synapse/camkii,part,CaMKII,,,
+part:synapse/glu,part,Glutamate in the cleft,,,
+xref:CHEBI:14321,xref,glutamate(1-),,,http://purl.obolibrary.org/obo/CHEBI_14321
+part:synapse/gluVes,part,Glutamate inside the vesicles,,,
+part:synapse/ca,part,Calcium ions (Ca²⁺) in the bouton,,,
+xref:CHEBI:29108,xref,calcium(2+),,,http://purl.obolibrary.org/obo/CHEBI_29108
+part:synapse/caSp,part,Calcium ions (Ca²⁺) in the spine,,,
+part:synapse/na,part,Sodium ions (Na⁺),,,
+xref:CHEBI:29101,xref,sodium(1+),,,http://purl.obolibrary.org/obo/CHEBI_29101
+part:synapse/ap,part,Action potential,,,
+part:synapse/abeta,part,Amyloid-β oligomers,,,
+xref:CHEBI:64645,xref,amyloid-beta,,,http://purl.obolibrary.org/obo/CHEBI_64645
+part:actionPotential/bilayer,part,Lipid bilayer,,,
+xref:GO:0005886,xref,plasma membrane,,,http://purl.obolibrary.org/obo/GO_0005886
+part:actionPotential/axon,part,Axon,,,
+part:actionPotential/electrode,part,Recording electrode (lab probe),,,
+part:actionPotential/nav,part,Voltage-gated Na⁺ channel,,,
+xref:GO:0001518,xref,voltage-gated sodium channel complex,,,http://purl.obolibrary.org/obo/GO_0001518
+part:actionPotential/ball,part,Na⁺ inactivation gate,,,
+part:actionPotential/kv,part,Voltage-gated K⁺ channel,,,
+xref:GO:0008076,xref,voltage-gated potassium channel complex,,,http://purl.obolibrary.org/obo/GO_0008076
+part:actionPotential/pump,part,Na⁺/K⁺ pump,,,
+xref:GO:0005890,xref,sodium:potassium-exchanging ATPase complex,,,http://purl.obolibrary.org/obo/GO_0005890
+part:actionPotential/na,part,Sodium ions (Na⁺),,,
+part:actionPotential/k,part,Potassium ions (K⁺),,,
+xref:CHEBI:29103,xref,potassium(1+),,,http://purl.obolibrary.org/obo/CHEBI_29103
+part:actionPotential/naPump,part,Na⁺ pumped out,,,
+part:actionPotential/kPump,part,K⁺ pumped in,,,
+part:membrane/pc,part,Phosphatidylcholine heads (PC),,,
+xref:CHEBI:64482,xref,phosphatidylcholine,,,http://purl.obolibrary.org/obo/CHEBI_64482
+part:membrane/sm,part,Sphingomyelin heads,,,
+part:membrane/ps,part,Phosphatidylserine heads (PS),,,
+xref:CHEBI:18303,xref,phosphatidyl-L-serine,,,http://purl.obolibrary.org/obo/CHEBI_18303
+part:membrane/pe,part,Phosphatidylethanolamine heads (PE),,,
+part:membrane/tails,part,Fatty-acid tails,,,
+part:membrane/chol,part,Cholesterol,,,
+xref:CHEBI:16113,xref,cholesterol,,,http://purl.obolibrary.org/obo/CHEBI_16113
+part:membrane/flip,part,A lipid flipping between the two layers,,,
+part:membrane/ampa,part,AMPA receptor,,,
+part:membrane/k2p,part,K⁺ leak channel (K2P),,,
+part:membrane/peripheral,part,Peripheral membrane protein,,,
+part:membrane/glyco,part,Sugar coat (glycocalyx),,,
+xref:GO:0030112,xref,glycocalyx,,,http://purl.obolibrary.org/obo/GO_0030112
+part:membrane/bilayer,part,Lipid bilayer (the cell membrane),,,
+part:membrane/water,part,Water molecules,,,
+part:ampa/atd,part,Amino-terminal domains (ATD),,,
+part:ampa/lbd,part,"Ligand-binding domains (LBD, clamshells)",,,
+part:ampa/site,part,Glutamate binding site,,,
+xref:GO:0016595,xref,glutamate binding,,,http://purl.obolibrary.org/obo/GO_0016595
+part:ampa/linker,part,Linkers (LBD to gate),,,
+part:ampa/m3,part,M3 helices (the gate),,,
+xref:GO:0022836,xref,gated channel activity,,,http://purl.obolibrary.org/obo/GO_0022836
+part:ampa/m2,part,M2 pore loop (selectivity filter),,,
+xref:GO:0005261,xref,monoatomic cation channel activity,,,http://purl.obolibrary.org/obo/GO_0005261
+part:ampa/tmd,part,"Transmembrane domain (M1, M4)",,,
+xref:GO:0034702,xref,monoatomic ion channel complex,,,http://purl.obolibrary.org/obo/GO_0034702
+part:ampa/ctail,part,C-terminal tails,,,
+xref:GO:0009898,xref,cytoplasmic side of plasma membrane,,,http://purl.obolibrary.org/obo/GO_0009898
+part:ampa/tarp,part,TARP (stargazin-like) auxiliary protein,,,
+xref:PR:000004951,xref,voltage-dependent calcium channel gamma-2 subunit,,,http://purl.obolibrary.org/obo/PR_000004951
+part:ampa/glu,part,Glutamate,,,
+xref:CHEBI:29985,xref,L-glutamate(1-),,,http://purl.obolibrary.org/obo/CHEBI_29985
+part:ampa/na,part,Sodium ions (Na⁺),,,
+part:ampa/k,part,Potassium ions (K⁺),,,
+part:ampa/bilayer,part,Lipid bilayer (the cell membrane),,,
+body-page:kidney,body-page,Kidney,,,/science#/part/kidney
+body-page:nephron,body-page,Nephron,,,/science#/part/nephron
+body-page:glomerulus,body-page,Glomerulus,,,/science#/part/glomerulus
+body-page:tubule,body-page,Renal tubule,,,/science#/part/tubule
+body-page:tubulecell,body-page,Tubular epithelial cell,,,/science#/part/tubulecell
+body-page:macula,body-page,Macula densa,,,/science#/part/macula
+body-page:cduct,body-page,Collecting duct,,,/science#/part/cduct
+body-page:intima,body-page,Tunica intima,,,/science#/part/intima
+body-page:media,body-page,Tunica media,,,/science#/part/media
+body-page:adventitia,body-page,Tunica adventitia,,,/science#/part/adventitia
+body-page:capsule,body-page,Renal capsule,,,/science#/part/capsule
+body-page:sinus,body-page,Renal sinus,,,/science#/part/sinus
+body-page:perirenal,body-page,Perirenal fat,,,/science#/part/perirenal
+body-page:cortex,body-page,Renal cortex,,,/science#/part/cortex
+body-page:medulla,body-page,Renal medulla,,,/science#/part/medulla
+body-page:henle,body-page,Loop of Henle,,,/science#/part/henle
+body-page:afferent,body-page,Afferent arteriole,,,/science#/part/afferent
+body-page:jgcells,body-page,Juxtaglomerular cells,,,/science#/part/jgcells
+body-page:macrophage,body-page,Macrophage,,,/science#/part/macrophage
+body-page:m_lipo,body-page,Lipoproteins,,,/science#/part/m_lipo
+body-page:m_lpl,body-page,Lipoprotein lipase,,,/science#/part/m_lpl
+body-page:m_aqp2,body-page,Aquaporin-2,,,/science#/part/m_aqp2
+body-page:sr,body-page,Sarcoplasmic reticulum,,,/science#/part/sr
+body-page:smallartery,body-page,Arteriole,,,/science#/part/smallartery
+body-page:endothelium,body-page,Endothelium,,,/science#/part/endothelium
+body-page:smc,body-page,Vascular smooth muscle cell,,,/science#/part/smc
+body-page:aorta,body-page,Aorta,,,/science#/part/aorta
+body-page:lv,body-page,Left ventricle,,,/science#/part/lv
+body-page:myocyte,body-page,Cardiomyocyte,,,/science#/part/myocyte
+body-page:fattissue,body-page,Adipose tissue,,,/science#/part/fattissue
+body-page:fatcell,body-page,Adipocyte,,,/science#/part/fatcell
+body-page:adrenal,body-page,Adrenal gland,,,/science#/part/adrenal
+body-page:pituitary,body-page,Hypothalamus and pituitary,,,/science#/part/pituitary
+body-page:baro,body-page,Baroreceptors,,,/science#/part/baro
+body-page:m_renin,body-page,Renin,,,/science#/part/m_renin
+body-page:m_angii,body-page,Angiotensin II,,,/science#/part/m_angii
+body-page:m_aldo,body-page,Aldosterone,,,/science#/part/m_aldo
+body-page:m_no,body-page,Nitric oxide,,,/science#/part/m_no
+body-page:m_adh,body-page,Vasopressin (antidiuretic hormone),,,/science#/part/m_adh
+body-page:m_leptin,body-page,Leptin,,,/science#/part/m_leptin
+body-page:m_np,body-page,"Natriuretic peptides (ANP, BNP)",,,/science#/part/m_np
+body-page:brain,body-page,Brain,,,/science#/part/brain
+body-page:neocortex,body-page,Neocortex,,,/science#/part/neocortex
+body-page:hippocampus,body-page,Hippocampus,,,/science#/part/hippocampus
+body-page:entorhinal,body-page,Entorhinal cortex,,,/science#/part/entorhinal
+body-page:ventricles,body-page,Ventricles,,,/science#/part/ventricles
+body-page:neuron,body-page,Neuron,,,/science#/part/neuron
+body-page:synapse,body-page,Synapse,,,/science#/part/synapse
+body-page:axon,body-page,Axon,,,/science#/part/axon
+body-page:microtubule,body-page,Microtubule,,,/science#/part/microtubule
+body-page:microglia,body-page,Microglia,,,/science#/part/microglia
+body-page:astrocyte,body-page,Astrocyte,,,/science#/part/astrocyte
+body-page:glymphatic,body-page,Glymphatic system,,,/science#/part/glymphatic
+body-page:pvs,body-page,Perivascular space,,,/science#/part/pvs
+body-page:aqp4,body-page,Aquaporin-4,,,/science#/part/aqp4
+body-page:mlv,body-page,Meningeal lymphatic vessels,,,/science#/part/mlv
+body-page:bbb,body-page,Blood–brain barrier,,,/science#/part/bbb
+body-page:m_app,body-page,APP (amyloid precursor protein),,,/science#/part/m_app
+body-page:m_secretase,body-page,β- and γ-secretase,,,/science#/part/m_secretase
+body-page:m_abeta,body-page,Amyloid-β,,,/science#/part/m_abeta
+body-page:m_tau,body-page,Tau,,,/science#/part/m_tau
+body-page:m_apoe,body-page,APOE (apolipoprotein E),,,/science#/part/m_apoe
+body-page:carotid,body-page,Carotid artery,,,/science#/part/carotid
+body-page:mca,body-page,Middle cerebral artery,,,/science#/part/mca
+body-page:leftatrium,body-page,Left atrium,,,/science#/part/leftatrium
+body-page:platelet,body-page,Platelet,,,/science#/part/platelet
+body-page:neutrophil,body-page,Neutrophil,,,/science#/part/neutrophil
+body-page:mitochondrion,body-page,Mitochondrion,,,/science#/part/mitochondrion
+body-page:m_glutamate,body-page,Glutamate,,,/science#/part/m_glutamate
+body-page:m_nakpump,body-page,Sodium–potassium pump,,,/science#/part/m_nakpump
+disease-event:hypertension/compress,disease-event,Perirenal fat compresses the kidneys,,,/science#/disease/hypertension/node/compress
+disease-event:hypertension/tubeflow,disease-event,Renal tubules compressed,,,/science#/disease/hypertension/node/tubeflow
+disease-event:hypertension/macula,disease-event,Macula densa triggers renin release,,,/science#/disease/hypertension/node/macula
+disease-event:hypertension/setpoint,disease-event,Pressure natriuresis shifts,,,/science#/disease/hypertension/node/setpoint
+disease-event:hypertension/kidney,disease-event,Kidneys retain salt and water,,,/science#/disease/hypertension/node/kidney
+disease-event:hypertension/na,disease-event,Tubular epithelial cells keep more sodium,,,/science#/disease/hypertension/node/na
+disease-event:hypertension/water,disease-event,Collecting ducts keep more water,,,/science#/disease/hypertension/node/water
+disease-event:hypertension/adh,disease-event,Vasopressin (ADH) and thirst,,,/science#/disease/hypertension/node/adh
+disease-event:hypertension/aldo,disease-event,Aldosterone rises,,,/science#/disease/hypertension/node/aldo
+disease-event:hypertension/renin,disease-event,Renin released,,,/science#/disease/hypertension/node/renin
+disease-event:hypertension/angi,disease-event,Renin makes angiotensin I,,,/science#/disease/hypertension/node/angi
+disease-event:hypertension/ace,disease-event,ACE makes angiotensin II,,,/science#/disease/hypertension/node/ace
+disease-event:hypertension/angii,disease-event,Angiotensin II rises,,,/science#/disease/hypertension/node/angii
+disease-event:hypertension/glom,disease-event,Glomeruli scarred,,,/science#/disease/hypertension/node/glom
+disease-event:hypertension/ckd,disease-event,Chronic kidney disease,,,/science#/disease/hypertension/node/ckd
+disease-event:hypertension/narrow,disease-event,Arterioles narrow,,,/science#/disease/hypertension/node/narrow
+disease-event:hypertension/remodel,disease-event,Arteriole walls thicken,,,/science#/disease/hypertension/node/remodel
+disease-event:hypertension/smcgrow,disease-event,Vascular smooth muscle remodels,,,/science#/disease/hypertension/node/smcgrow
+disease-event:hypertension/smc,disease-event,Vascular smooth muscle contracts,,,/science#/disease/hypertension/node/smc
+disease-event:hypertension/ca,disease-event,Calcium rises in vascular smooth muscle,,,/science#/disease/hypertension/node/ca
+disease-event:hypertension/mlck,disease-event,Calcium activates myosin,,,/science#/disease/hypertension/node/mlck
+disease-event:hypertension/no,disease-event,Less nitric oxide,,,/science#/disease/hypertension/node/no
+disease-event:hypertension/endo,disease-event,Endothelium damaged,,,/science#/disease/hypertension/node/endo
+disease-event:hypertension/et1,disease-event,Endothelin rises,,,/science#/disease/hypertension/node/et1
+disease-event:hypertension/ros,disease-event,Oxidative stress,,,/science#/disease/hypertension/node/ros
+disease-event:hypertension/plaque,disease-event,Atherosclerotic plaque,,,/science#/disease/hypertension/node/plaque
+disease-event:hypertension/immune,disease-event,Macrophages and T cells move in,,,/science#/disease/hypertension/node/immune
+disease-event:hypertension/resist,disease-event,Peripheral resistance rises,,,/science#/disease/hypertension/node/resist
+disease-event:hypertension/heartload,disease-event,Left ventricular afterload rises,,,/science#/disease/hypertension/node/heartload
+disease-event:hypertension/lvh,disease-event,Left ventricle thickens,,,/science#/disease/hypertension/node/lvh
+disease-event:hypertension/myo,disease-event,Cardiomyocytes enlarge,,,/science#/disease/hypertension/node/myo
+disease-event:hypertension/fibrosis,disease-event,Myocardial fibrosis,,,/science#/disease/hypertension/node/fibrosis
+disease-event:hypertension/hf,disease-event,Heart failure,,,/science#/disease/hypertension/node/hf
+disease-event:hypertension/la,disease-event,Left atrium enlarges,,,/science#/disease/hypertension/node/la
+disease-event:hypertension/anp,disease-event,Natriuretic peptides (brake),,,/science#/disease/hypertension/node/anp
+disease-event:hypertension/aortawall,disease-event,Aortic wall stiffens,,,/science#/disease/hypertension/node/aortawall
+disease-event:hypertension/stiffaorta,disease-event,Stiff aorta,,,/science#/disease/hypertension/node/stiffaorta
+disease-event:hypertension/aneurysm,disease-event,Aortic aneurysm or dissection,,,/science#/disease/hypertension/node/aneurysm
+disease-event:hypertension/reset,disease-event,Baroreceptors reset,,,/science#/disease/hypertension/node/reset
+disease-event:hypertension/symp,disease-event,Sympathetic nerves more active,,,/science#/disease/hypertension/node/symp
+disease-event:hypertension/fatstore,disease-event,Adipocytes take up fat,,,/science#/disease/hypertension/node/fatstore
+disease-event:hypertension/fatgrow,disease-event,Adipocytes enlarge,,,/science#/disease/hypertension/node/fatgrow
+disease-event:hypertension/fatinflame,disease-event,Adipose tissue inflamed,,,/science#/disease/hypertension/node/fatinflame
+disease-event:hypertension/leptin,disease-event,Leptin rises,,,/science#/disease/hypertension/node/leptin
+disease-event:hypertension/adipokines,disease-event,Adipose tissue releases adipokines,,,/science#/disease/hypertension/node/adipokines
+disease-event:hypertension/weight,disease-event,Excess weight,,,/science#/disease/hypertension/node/weight
+disease-event:alzheimers/ad_apoe,disease-event,APOE ε4 (common risk variant),,,/science#/disease/alzheimers/node/ad_apoe
+disease-event:alzheimers/ad_familial,disease-event,"Familial forms (APP, PSEN1, PSEN2)",,,/science#/disease/alzheimers/node/ad_familial
+disease-event:alzheimers/ad_trem2,disease-event,Other risk genes (e.g. TREM2),,,/science#/disease/alzheimers/node/ad_trem2
+disease-event:alzheimers/ad_app,disease-event,APP is cut into amyloid-β,,,/science#/disease/alzheimers/node/ad_app
+disease-event:alzheimers/ad_clear,disease-event,Amyloid-β clearance falls,,,/science#/disease/alzheimers/node/ad_clear
+disease-event:alzheimers/ad_abeta,disease-event,Amyloid-β builds up,,,/science#/disease/alzheimers/node/ad_abeta
+disease-event:alzheimers/ad_oligo,disease-event,Amyloid-β forms oligomers,,,/science#/disease/alzheimers/node/ad_oligo
+disease-event:alzheimers/ad_ptau,disease-event,Tau becomes hyperphosphorylated,,,/science#/disease/alzheimers/node/ad_ptau
+disease-event:alzheimers/ad_tauspread,disease-event,Tau seeds spread between neurons,,,/science#/disease/alzheimers/node/ad_tauspread
+disease-event:alzheimers/ad_cyto,disease-event,Inflammatory signals rise,,,/science#/disease/alzheimers/node/ad_cyto
+disease-event:alzheimers/ad_synfail,disease-event,Synapses work less well,,,/science#/disease/alzheimers/node/ad_synfail
+disease-event:alzheimers/ad_mt,disease-event,Microtubules fall apart,,,/science#/disease/alzheimers/node/ad_mt
+disease-event:alzheimers/ad_transport,disease-event,Axonal transport fails,,,/science#/disease/alzheimers/node/ad_transport
+disease-event:alzheimers/ad_micro,disease-event,Microglia gather around plaques,,,/science#/disease/alzheimers/node/ad_micro
+disease-event:alzheimers/ad_astro,disease-event,Astrocytes become reactive,,,/science#/disease/alzheimers/node/ad_astro
+disease-event:alzheimers/ad_synloss,disease-event,Synapses are lost,,,/science#/disease/alzheimers/node/ad_synloss
+disease-event:alzheimers/ad_ndeath,disease-event,Neurons die,,,/science#/disease/alzheimers/node/ad_ndeath
+disease-event:alzheimers/ad_plaques,disease-event,Amyloid plaques form,,,/science#/disease/alzheimers/node/ad_plaques
+disease-event:alzheimers/ad_tangles,disease-event,Neurofibrillary tangles form,,,/science#/disease/alzheimers/node/ad_tangles
+disease-event:alzheimers/ad_caa,disease-event,Amyloid in artery walls (CAA),,,/science#/disease/alzheimers/node/ad_caa
+disease-event:alzheimers/ad_bbb,disease-event,Blood–brain barrier leaks,,,/science#/disease/alzheimers/node/ad_bbb
+disease-event:alzheimers/ad_braak12,disease-event,Tangles in the entorhinal cortex (Braak I–II),,,/science#/disease/alzheimers/node/ad_braak12
+disease-event:alzheimers/ad_braak34,disease-event,Tangles reach the limbic system (Braak III–IV),,,/science#/disease/alzheimers/node/ad_braak34
+disease-event:alzheimers/ad_braak56,disease-event,Tangles spread across the cortex (Braak V–VI),,,/science#/disease/alzheimers/node/ad_braak56
+disease-event:alzheimers/ad_hipshrink,disease-event,Hippocampus shrinks,,,/science#/disease/alzheimers/node/ad_hipshrink
+disease-event:alzheimers/ad_brainshrink,disease-event,Brain shrinks,,,/science#/disease/alzheimers/node/ad_brainshrink
+disease-event:alzheimers/ad_sleep,disease-event,Deep sleep falls,,,/science#/disease/alzheimers/node/ad_sleep
+disease-event:alzheimers/ad_memnet,disease-event,Memory network fails,,,/science#/disease/alzheimers/node/ad_memnet
+disease-event:alzheimers/ad_reserve,disease-event,Cognitive reserve (brake),,,/science#/disease/alzheimers/node/ad_reserve
+disease-event:alzheimers/ad_bleed,disease-event,Brain bleeds,,,/science#/disease/alzheimers/node/ad_bleed
+disease-event:alzheimers/ad_hbp,disease-event,High blood pressure (mid-life),,,/science#/disease/alzheimers/node/ad_hbp
+disease-event:alzheimers/ad_tbi,disease-event,Head injury,,,/science#/disease/alzheimers/node/ad_tbi
+disease-event:alzheimers/ad_edu,disease-event,Less education,,,/science#/disease/alzheimers/node/ad_edu
+disease-event:stroke/st_plaque,disease-event,Plaque in a neck artery (beforehand),,,/science#/disease/stroke/node/st_plaque
+disease-event:stroke/st_laclot,disease-event,Clot in the left atrium (beforehand),,,/science#/disease/stroke/node/st_laclot
+disease-event:stroke/st_svd,disease-event,Damaged small brain arteries (beforehand),,,/science#/disease/stroke/node/st_svd
+disease-event:stroke/st_caa,disease-event,Amyloid in brain artery walls (beforehand),,,/science#/disease/stroke/node/st_caa
+disease-event:stroke/st_thrombus,disease-event,A clot forms on a ruptured plaque,,,/science#/disease/stroke/node/st_thrombus
+disease-event:stroke/st_embolus,disease-event,The clot travels to the brain,,,/science#/disease/stroke/node/st_embolus
+disease-event:stroke/st_occlusion,disease-event,A brain artery is blocked,,,/science#/disease/stroke/node/st_occlusion
+disease-event:stroke/st_lacune,disease-event,A tiny deep artery closes (lacunar stroke),,,/science#/disease/stroke/node/st_lacune
+disease-event:stroke/st_rupture,disease-event,A brain artery bursts,,,/science#/disease/stroke/node/st_rupture
+disease-event:stroke/st_haematoma,disease-event,Blood collects in the brain,,,/science#/disease/stroke/node/st_haematoma
+disease-event:stroke/st_expand,disease-event,The bleed grows,,,/science#/disease/stroke/node/st_expand
+disease-event:stroke/st_iron,disease-event,Blood breakdown harms the brain,,,/science#/disease/stroke/node/st_iron
+disease-event:stroke/st_collateral,disease-event,Collateral arteries help (brake),,,/science#/disease/stroke/node/st_collateral
+disease-event:stroke/st_silent,disease-event,Neurons stop signalling,,,/science#/disease/stroke/node/st_silent
+disease-event:stroke/st_symptoms,disease-event,Sudden stroke symptoms (FAST),,,/science#/disease/stroke/node/st_symptoms
+disease-event:stroke/st_energy,disease-event,Brain cells run out of energy,,,/science#/disease/stroke/node/st_energy
+disease-event:stroke/st_pumps,disease-event,Ion pumps fail; cells swell,,,/science#/disease/stroke/node/st_pumps
+disease-event:stroke/st_glutamate,disease-event,Glutamate floods the synapses,,,/science#/disease/stroke/node/st_glutamate
+disease-event:stroke/st_calcium,disease-event,Calcium overload,,,/science#/disease/stroke/node/st_calcium
+disease-event:stroke/st_radicals,disease-event,Enzymes and free radicals damage the cell,,,/science#/disease/stroke/node/st_radicals
+disease-event:stroke/st_mito,disease-event,Mitochondria fail,,,/science#/disease/stroke/node/st_mito
+disease-event:stroke/st_core,disease-event,The core dies,,,/science#/disease/stroke/node/st_core
+disease-event:stroke/st_penumbra,disease-event,The penumbra: tissue at risk,,,/science#/disease/stroke/node/st_penumbra
+disease-event:stroke/st_sd,disease-event,Waves of spreading depolarisation,,,/science#/disease/stroke/node/st_sd
+disease-event:stroke/st_infarct,disease-event,The infarct grows into the penumbra,,,/science#/disease/stroke/node/st_infarct
+disease-event:stroke/st_microglia,disease-event,Microglia activate,,,/science#/disease/stroke/node/st_microglia
+disease-event:stroke/st_neutro,disease-event,Neutrophils enter from the blood,,,/science#/disease/stroke/node/st_neutro
+disease-event:stroke/st_bbb,disease-event,Blood–brain barrier breaks down,,,/science#/disease/stroke/node/st_bbb
+disease-event:stroke/st_oedema,disease-event,The brain swells,,,/science#/disease/stroke/node/st_oedema
+disease-event:stroke/st_icp,disease-event,Pressure inside the skull rises,,,/science#/disease/stroke/node/st_icp
+disease-event:stroke/st_herniation,disease-event,Brain herniation,,,/science#/disease/stroke/node/st_herniation
+disease-event:stroke/st_scar,disease-event,A scar and cavity form,,,/science#/disease/stroke/node/st_scar
+disease-event:stroke/st_rewire,disease-event,The brain rewires (recovery),,,/science#/disease/stroke/node/st_rewire
+disease-event:stroke/st_disability,disease-event,Lasting disability,,,/science#/disease/stroke/node/st_disability
+disease-event:stroke/st_dementia,disease-event,Post-stroke dementia,,,/science#/disease/stroke/node/st_dementia
+disease-event:stroke/st_af,disease-event,Atrial fibrillation,,,/science#/disease/stroke/node/st_af
+disease-event:stroke/st_hbp,disease-event,High blood pressure,,,/science#/disease/stroke/node/st_hbp
+disease-event:stroke/st_smoke,disease-event,Smoking,,,/science#/disease/stroke/node/st_smoke
+step:actionPotential/rest,step,Resting membrane (−65 mV),sourced,,
+step:actionPotential/threshold,step,Threshold is reached,sourced,,
+step:actionPotential/rise,step,Na⁺ channels open: the rising phase,sourced,,
+step:actionPotential/fall,step,"Na⁺ channels inactivate, K⁺ channels open",sourced,,
+step:actionPotential/undershoot,step,Undershoot and the refractory period,sourced,,
+step:actionPotential/travel,step,The wave travels on; the pump restores the balance,sourced,,
+step:synapse/ap,step,An action potential arrives,draft,,
+step:synapse/ca-in,step,Calcium channels open,draft,,
+step:synapse/fuse,step,A vesicle fuses,draft,,
+step:synapse/cross,step,Glutamate crosses the cleft,draft,,
+step:synapse/ampa-open,step,AMPA receptors open,draft,,
+step:synapse/depol,step,Sodium flows in,draft,,
+step:synapse/mg-out,step,The magnesium block lifts,draft,,
+step:synapse/nmda-ca,step,Calcium enters the spine,draft,,
+step:synapse/camkii,step,CaMKII switches on,draft,,
+step:synapse/insert,step,New AMPA receptors are added,draft,,
+step:synapse/uptake,step,The astrocyte clears glutamate,draft,,
+step:synapse/recycle,step,The vesicle is recycled,draft,,

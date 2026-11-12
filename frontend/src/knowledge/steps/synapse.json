@@ -1,0 +1,18 @@
+{
+  "place": "synapse",
+  "note": "The chain of the synapse's own steps. Step 1 (the action potential arrives) leads down into the action potential place, and that place's last step leads back to step 2. Steps stay 'draft' until each claim in them has a source in the registry.",
+  "steps": [
+    { "id": "synapse/ap", "title": "An action potential arrives", "prev": null, "next": "actionPotential/rest", "models": [], "sources": [], "status": "draft" },
+    { "id": "synapse/ca-in", "title": "Calcium channels open", "prev": "actionPotential/travel", "next": "synapse/fuse", "models": [], "sources": [], "status": "draft" },
+    { "id": "synapse/fuse", "title": "A vesicle fuses", "prev": "synapse/ca-in", "next": "synapse/cross", "models": [], "sources": ["sudhof-2004"], "status": "draft" },
+    { "id": "synapse/cross", "title": "Glutamate crosses the cleft", "prev": "synapse/fuse", "next": "synapse/ampa-open", "models": [], "sources": [], "status": "draft" },
+    { "id": "synapse/ampa-open", "title": "AMPA receptors open", "prev": "synapse/cross", "next": "synapse/depol", "models": [], "sources": ["kandel-2021"], "status": "draft" },
+    { "id": "synapse/depol", "title": "Sodium flows in", "prev": "synapse/ampa-open", "next": "synapse/mg-out", "models": [], "sources": ["kandel-2021"], "status": "draft" },
+    { "id": "synapse/mg-out", "title": "The magnesium block lifts", "prev": "synapse/depol", "next": "synapse/nmda-ca", "models": [], "sources": ["nowak-1984"], "status": "draft" },
+    { "id": "synapse/nmda-ca", "title": "Calcium enters the spine", "prev": "synapse/mg-out", "next": "synapse/camkii", "models": [], "sources": ["nowak-1984"], "status": "draft" },
+    { "id": "synapse/camkii", "title": "CaMKII switches on", "prev": "synapse/nmda-ca", "next": "synapse/insert", "models": [], "sources": ["lisman-2002"], "status": "draft" },
+    { "id": "synapse/insert", "title": "New AMPA receptors are added", "prev": "synapse/camkii", "next": "synapse/uptake", "models": [], "sources": ["malenka-bear-2004"], "status": "draft" },
+    { "id": "synapse/uptake", "title": "The astrocyte clears glutamate", "prev": "synapse/insert", "next": "synapse/recycle", "models": [], "sources": ["danbolt-2001"], "status": "draft" },
+    { "id": "synapse/recycle", "title": "The vesicle is recycled", "prev": "synapse/uptake", "next": null, "models": [], "sources": [], "status": "draft" }
+  ]
+}

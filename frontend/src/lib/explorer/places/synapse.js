@@ -15,6 +15,7 @@ import { FlowArrows } from '../kit/flow.js';
 import { seg, lin, lerp, wobble, CYCLE } from '../kit/anim.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { SYNAPSE_ANCHOR } from './dendrite.js';
+import { attachKnowledge } from '../../../knowledge/steps.js';
 
 const BOT = 0.065, TOP = -0.065;   // presynaptic and postsynaptic membrane: cleft 0.13 units = 20 nm
 const NM = 1 / 150;                // scene units per nanometre: proteins are drawn at true size (an AMPA receptor is about 16 nm tall)
@@ -87,7 +88,8 @@ const txt = (k, ad) => (ad && TXT[k][1]) || TXT[k][0];
 export const synapseTimeline = {
   duration: CYCLE,
   title: 'One signal, step by step',
-  steps: [
+  // prev / next / models / status come from src/knowledge/steps/synapse.json
+  steps: attachKnowledge('synapse', [
     { id: 'ap', t0: 0, t1: 1.2, title: 'An action potential arrives',
       text: 'The glowing ring is a brief electrical pulse. For about 1 ms the inside of the membrane swings from about −70 mV to +30 mV as it runs down the axon into the bouton.',
       ad: 'The pulse itself is drawn the same in Alzheimer\'s.',
@@ -139,7 +141,7 @@ export const synapseTimeline = {
       text: 'The empty vesicle is pinched back off the membrane (endocytosis) and refilled with glutamate by pumps, ready for another signal.',
       ad: 'Drawn the same.',
       highlight: ['vesicles', 'gluVes'], focusOn: [{ at: [0.02, BOT + 0.3, -0.18], r: 0.4 }], labels: [{ part: 'vesicles', text: 'vesicle pulled back into the bouton ↑' }, { part: 'gluVes', text: 'refilling with glutamate', side: 1, up: 1 }] },
-  ],
+  ]),
 };
 
 // radius of the bouton profile at a given y (upper, monotone part), for the travelling pulse

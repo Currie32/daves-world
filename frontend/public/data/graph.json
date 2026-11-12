@@ -1,0 +1,5812 @@
+{
+ "format": "daves-world-knowledge-graph",
+ "version": 1,
+ "note": "Nodes and directed edges. A step's prev is the inverse of next and is not repeated. See src/knowledge/KNOWLEDGE.md.",
+ "nodes": [
+  {
+   "id": "source:alberts-2014",
+   "kind": "source",
+   "label": "Alberts B et al. (2014) Molecular Biology of the Cell, 6th edition",
+   "type": "book",
+   "authors": [
+    "Alberts B",
+    "Johnson A",
+    "Lewis J",
+    "Morgan D",
+    "Raff M",
+    "Roberts K",
+    "Walter P"
+   ],
+   "title": "Molecular Biology of the Cell, 6th edition",
+   "container": "Garland Science",
+   "year": 2014,
+   "doi": null,
+   "url": null,
+   "verified": null
+  },
+  {
+   "id": "source:amaral-witter-1989",
+   "kind": "source",
+   "label": "Amaral DG et al. (1989) The three-dimensional organization of the hippocampal formation: A review of anatomical data",
+   "type": "article",
+   "authors": [
+    "Amaral DG",
+    "Witter MP"
+   ],
+   "title": "The three-dimensional organization of the hippocampal formation: A review of anatomical data",
+   "container": "Neuroscience",
+   "year": 1989,
+   "volume": "31",
+   "pages": "571-591",
+   "doi": "10.1016/0306-4522(89)90424-7",
+   "url": "https://doi.org/10.1016/0306-4522(89)90424-7",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:araque-1999",
+   "kind": "source",
+   "label": "Araque A et al. (1999) Tripartite synapses: glia, the unacknowledged partner",
+   "type": "article",
+   "authors": [
+    "Araque A",
+    "Parpura V",
+    "Sanzgiri RP",
+    "Haydon PG"
+   ],
+   "title": "Tripartite synapses: glia, the unacknowledged partner",
+   "container": "Trends in Neurosciences",
+   "year": 1999,
+   "volume": "22",
+   "pages": "208-215",
+   "doi": "10.1016/s0166-2236(98)01349-6",
+   "url": "https://doi.org/10.1016/s0166-2236(98)01349-6",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:armstrong-bezanilla-1977",
+   "kind": "source",
+   "label": "Armstrong CM et al. (1977) Inactivation of the sodium channel. II. Gating current experiments",
+   "type": "article",
+   "authors": [
+    "Armstrong CM",
+    "Bezanilla F"
+   ],
+   "title": "Inactivation of the sodium channel. II. Gating current experiments",
+   "container": "Journal of General Physiology",
+   "year": 1977,
+   "volume": "70",
+   "pages": "567-590",
+   "doi": "10.1085/jgp.70.5.567",
+   "url": "https://doi.org/10.1085/jgp.70.5.567",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:armstrong-gouaux-2000",
+   "kind": "source",
+   "label": "Armstrong N et al. (2000) Mechanisms for activation and antagonism of an AMPA-sensitive glutamate receptor: crystal structures of the GluR2 ligand binding core",
+   "type": "article",
+   "authors": [
+    "Armstrong N",
+    "Gouaux E"
+   ],
+   "title": "Mechanisms for activation and antagonism of an AMPA-sensitive glutamate receptor: crystal structures of the GluR2 ligand binding core",
+   "container": "Neuron",
+   "year": 2000,
+   "volume": "28",
+   "pages": "165-181",
+   "doi": "10.1016/s0896-6273(00)00094-5",
+   "url": "https://doi.org/10.1016/s0896-6273(00)00094-5",
+   "verified": "2026-11-11"
+  },
+  {
+   "id": "source:bourne-harris-2008",
+   "kind": "source",
+   "label": "Bourne JN et al. (2008) Balancing Structure and Function at Hippocampal Dendritic Spines",
+   "type": "article",
+   "authors": [
+    "Bourne JN",
+    "Harris KM"
+   ],
+   "title": "Balancing Structure and Function at Hippocampal Dendritic Spines",
+   "container": "Annual Review of Neuroscience",
+   "year": 2008,
+   "volume": "31",
+   "pages": "47-67",
+   "doi": "10.1146/annurev.neuro.31.060407.125646",
+   "url": "https://doi.org/10.1146/annurev.neuro.31.060407.125646",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:braak-braak-1991",
+   "kind": "source",
+   "label": "Braak H et al. (1991) Neuropathological stageing of Alzheimer-related changes",
+   "type": "article",
+   "authors": [
+    "Braak H",
+    "Braak E"
+   ],
+   "title": "Neuropathological stageing of Alzheimer-related changes",
+   "container": "Acta Neuropathologica",
+   "year": 1991,
+   "volume": "82",
+   "pages": "239-259",
+   "doi": "10.1007/bf00308809",
+   "url": "https://doi.org/10.1007/bf00308809",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:bretscher-1972",
+   "kind": "source",
+   "label": "BRETSCHER MS (1972) Asymmetrical lipid bilayer structure for biological membranes",
+   "type": "article",
+   "authors": [
+    "BRETSCHER MS"
+   ],
+   "title": "Asymmetrical lipid bilayer structure for biological membranes",
+   "container": "Nature New Biology",
+   "year": 1972,
+   "volume": "236",
+   "pages": "11-12",
+   "doi": "10.1038/newbio236011a0",
+   "url": "https://doi.org/10.1038/newbio236011a0",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:catterall-2012",
+   "kind": "source",
+   "label": "Catterall WA (2012) Voltage-gated sodium channels at 60: structure, function and pathophysiology",
+   "type": "article",
+   "authors": [
+    "Catterall WA"
+   ],
+   "title": "Voltage-gated sodium channels at 60: structure, function and pathophysiology",
+   "container": "Journal of Physiology",
+   "year": 2012,
+   "volume": "590",
+   "pages": "2577-2589",
+   "doi": "10.1113/jphysiol.2011.224204",
+   "url": "https://doi.org/10.1113/jphysiol.2011.224204",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:chen-2000",
+   "kind": "source",
+   "label": "Chen L et al. (2000) Stargazin regulates synaptic targeting of AMPA receptors by two distinct mechanisms",
+   "type": "article",
+   "authors": [
+    "Chen L",
+    "Chetkovich DM",
+    "Petralia RS",
+    "Sweeney NT",
+    "Kawasaki Y",
+    "Wenthold RJ",
+    "Bredt DS",
+    "Nicoll RA"
+   ],
+   "title": "Stargazin regulates synaptic targeting of AMPA receptors by two distinct mechanisms",
+   "container": "Nature",
+   "year": 2000,
+   "volume": "408",
+   "pages": "936-943",
+   "doi": "10.1038/35050030",
+   "url": "https://doi.org/10.1038/35050030",
+   "verified": "2026-11-11"
+  },
+  {
+   "id": "source:danbolt-2001",
+   "kind": "source",
+   "label": "Danbolt NC (2001) Glutamate uptake",
+   "type": "article",
+   "authors": [
+    "Danbolt NC"
+   ],
+   "title": "Glutamate uptake",
+   "container": "Progress in Neurobiology",
+   "year": 2001,
+   "volume": "65",
+   "pages": "1-105",
+   "doi": "10.1016/s0301-0082(00)00067-8",
+   "url": "https://doi.org/10.1016/s0301-0082(00)00067-8",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:dayan-abbott-2001",
+   "kind": "source",
+   "label": "Dayan P et al. (2001) Theoretical Neuroscience",
+   "type": "book",
+   "authors": [
+    "Dayan P",
+    "Abbott LF"
+   ],
+   "title": "Theoretical Neuroscience",
+   "container": "MIT Press",
+   "year": 2001,
+   "doi": null,
+   "url": null,
+   "verified": null
+  },
+  {
+   "id": "source:doyle-1998",
+   "kind": "source",
+   "label": "Doyle DA et al. (1998) The structure of the potassium channel: molecular basis of K+ conduction and selectivity",
+   "type": "article",
+   "authors": [
+    "Doyle DA",
+    "Cabral JM",
+    "Pfuetzner RA",
+    "Kuo A",
+    "Gulbis JM",
+    "Cohen SL",
+    "Chait BT",
+    "MacKinnon R"
+   ],
+   "title": "The structure of the potassium channel: molecular basis of K+ conduction and selectivity",
+   "container": "Science",
+   "year": 1998,
+   "volume": "280",
+   "pages": "69-77",
+   "doi": "10.1126/science.280.5360.69",
+   "url": "https://doi.org/10.1126/science.280.5360.69",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:durr-2014",
+   "kind": "source",
+   "label": "Dürr K et al. (2014) Structure and dynamics of AMPA receptor GluA2 in resting, pre-open, and desensitized states",
+   "type": "article",
+   "authors": [
+    "Dürr K",
+    "Chen L",
+    "Stein R",
+    "De Zorzi R",
+    "Folea I",
+    "Walz T",
+    "Mchaourab H",
+    "Gouaux E"
+   ],
+   "title": "Structure and dynamics of AMPA receptor GluA2 in resting, pre-open, and desensitized states",
+   "container": "Cell",
+   "year": 2014,
+   "volume": "158",
+   "pages": "778-792",
+   "doi": "10.1016/j.cell.2014.07.023",
+   "url": "https://doi.org/10.1016/j.cell.2014.07.023",
+   "verified": "2026-11-11"
+  },
+  {
+   "id": "source:goldstein-2001",
+   "kind": "source",
+   "label": "Goldstein SAN et al. (2001) Potassium leak channels and the KCNK family of two-p-domain subunits",
+   "type": "article",
+   "authors": [
+    "Goldstein SAN",
+    "Bockenhauer D",
+    "O'Kelly I",
+    "Zilberberg N"
+   ],
+   "title": "Potassium leak channels and the KCNK family of two-p-domain subunits",
+   "container": "Nature Reviews Neuroscience",
+   "year": 2001,
+   "volume": "2",
+   "pages": "175-184",
+   "doi": "10.1038/35058574",
+   "url": "https://doi.org/10.1038/35058574",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:gorter-grendel-1925",
+   "kind": "source",
+   "label": "Gorter E et al. (1925) On bimolecular layers of lipoids on the chromocytes of the blood",
+   "type": "article",
+   "authors": [
+    "Gorter E",
+    "Grendel F"
+   ],
+   "title": "On bimolecular layers of lipoids on the chromocytes of the blood",
+   "container": "Journal of Experimental Medicine",
+   "year": 1925,
+   "volume": "41",
+   "pages": "439-443",
+   "doi": "10.1084/jem.41.4.439",
+   "url": "https://doi.org/10.1084/jem.41.4.439",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:hodgkin-huxley-1939",
+   "kind": "source",
+   "label": "HODGKIN AL et al. (1939) Action potentials recorded from inside a nerve fibre",
+   "type": "article",
+   "authors": [
+    "HODGKIN AL",
+    "HUXLEY AF"
+   ],
+   "title": "Action potentials recorded from inside a nerve fibre",
+   "container": "Nature",
+   "year": 1939,
+   "volume": "144",
+   "pages": "710-711",
+   "doi": "10.1038/144710a0",
+   "url": "https://doi.org/10.1038/144710a0",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:hodgkin-huxley-1952",
+   "kind": "source",
+   "label": "Hodgkin AL et al. (1952) A quantitative description of membrane current and its application to conduction and excitation in nerve",
+   "type": "article",
+   "authors": [
+    "Hodgkin AL",
+    "Huxley AF"
+   ],
+   "title": "A quantitative description of membrane current and its application to conduction and excitation in nerve",
+   "container": "Journal of Physiology",
+   "year": 1952,
+   "volume": "117",
+   "pages": "500-544",
+   "doi": "10.1113/jphysiol.1952.sp004764",
+   "url": "https://doi.org/10.1113/jphysiol.1952.sp004764",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:kandel-2021",
+   "kind": "source",
+   "label": "Kandel ER et al. (2021) Principles of Neural Science, 6th edition",
+   "type": "book",
+   "authors": [
+    "Kandel ER",
+    "Koester JD",
+    "Mack SH",
+    "Siegelbaum SA"
+   ],
+   "title": "Principles of Neural Science, 6th edition",
+   "container": "McGraw-Hill",
+   "year": 2021,
+   "doi": null,
+   "url": null,
+   "verified": null
+  },
+  {
+   "id": "source:kornberg-mcconnell-1971",
+   "kind": "source",
+   "label": "Kornberg RD et al. (1971) Inside-outside transitions of phospholipids in vesicle membranes",
+   "type": "article",
+   "authors": [
+    "Kornberg RD",
+    "McConnell HM"
+   ],
+   "title": "Inside-outside transitions of phospholipids in vesicle membranes",
+   "container": "Biochemistry",
+   "year": 1971,
+   "volume": "10",
+   "pages": "1111-1120",
+   "doi": "10.1021/bi00783a003",
+   "url": "https://doi.org/10.1021/bi00783a003",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:lisman-2002",
+   "kind": "source",
+   "label": "Lisman J et al. (2002) The molecular basis of CaMKII function in synaptic and behavioural memory",
+   "type": "article",
+   "authors": [
+    "Lisman J",
+    "Schulman H",
+    "Cline H"
+   ],
+   "title": "The molecular basis of CaMKII function in synaptic and behavioural memory",
+   "container": "Nature Reviews Neuroscience",
+   "year": 2002,
+   "volume": "3",
+   "pages": "175-190",
+   "doi": "10.1038/nrn753",
+   "url": "https://doi.org/10.1038/nrn753",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:malenka-bear-2004",
+   "kind": "source",
+   "label": "Malenka RC et al. (2004) LTP and LTD",
+   "type": "article",
+   "authors": [
+    "Malenka RC",
+    "Bear MF"
+   ],
+   "title": "LTP and LTD",
+   "container": "Neuron",
+   "year": 2004,
+   "volume": "44",
+   "pages": "5-21",
+   "doi": "10.1016/j.neuron.2004.09.012",
+   "url": "https://doi.org/10.1016/j.neuron.2004.09.012",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:miller-long-2012",
+   "kind": "source",
+   "label": "Miller AN et al. (2012) Crystal structure of the human two-pore domain potassium channel K2P1",
+   "type": "article",
+   "authors": [
+    "Miller AN",
+    "Long SB"
+   ],
+   "title": "Crystal structure of the human two-pore domain potassium channel K2P1",
+   "container": "Science",
+   "year": 2012,
+   "volume": "335",
+   "pages": "432-436",
+   "doi": "10.1126/science.1213274",
+   "url": "https://doi.org/10.1126/science.1213274",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:morth-2007",
+   "kind": "source",
+   "label": "Morth JP et al. (2007) Crystal structure of the sodium–potassium pump",
+   "type": "article",
+   "authors": [
+    "Morth JP",
+    "Pedersen BP",
+    "Toustrup-Jensen MS",
+    "Sørensen TLM",
+    "Petersen J",
+    "Andersen JP",
+    "Vilsen B",
+    "Nissen P"
+   ],
+   "title": "Crystal structure of the sodium–potassium pump",
+   "container": "Nature",
+   "year": 2007,
+   "volume": "450",
+   "pages": "1043-1049",
+   "doi": "10.1038/nature06419",
+   "url": "https://doi.org/10.1038/nature06419",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:nowak-1984",
+   "kind": "source",
+   "label": "Nowak L et al. (1984) Magnesium gates glutamate-activated channels in mouse central neurones",
+   "type": "article",
+   "authors": [
+    "Nowak L",
+    "Bregestovski P",
+    "Ascher P",
+    "Herbet A",
+    "Prochiantz A"
+   ],
+   "title": "Magnesium gates glutamate-activated channels in mouse central neurones",
+   "container": "Nature",
+   "year": 1984,
+   "volume": "307",
+   "pages": "462-465",
+   "doi": "10.1038/307462a0",
+   "url": "https://doi.org/10.1038/307462a0",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:ohvo-rekila-2002",
+   "kind": "source",
+   "label": "Ohvo-Rekilä H (2002) Cholesterol interactions with phospholipids in membranes",
+   "type": "article",
+   "authors": [
+    "Ohvo-Rekilä H"
+   ],
+   "title": "Cholesterol interactions with phospholipids in membranes",
+   "container": "Progress in Lipid Research",
+   "year": 2002,
+   "volume": "41",
+   "pages": "66-97",
+   "doi": "10.1016/s0163-7827(01)00020-0",
+   "url": "https://doi.org/10.1016/s0163-7827(01)00020-0",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:shankar-2008",
+   "kind": "source",
+   "label": "Shankar GM et al. (2008) Amyloid-β protein dimers isolated directly from Alzheimer's brains impair synaptic plasticity and memory",
+   "type": "article",
+   "authors": [
+    "Shankar GM",
+    "Li S",
+    "Mehta TH",
+    "Garcia-Munoz A",
+    "Shepardson NE",
+    "Smith I",
+    "Brett FM",
+    "Farrell MA",
+    "Rowan MJ",
+    "Lemere CA",
+    "Regan CM",
+    "Walsh DM",
+    "Sabatini BL",
+    "Selkoe DJ"
+   ],
+   "title": "Amyloid-β protein dimers isolated directly from Alzheimer's brains impair synaptic plasticity and memory",
+   "container": "Nature Medicine",
+   "year": 2008,
+   "volume": "14",
+   "pages": "837-842",
+   "doi": "10.1038/nm1782",
+   "url": "https://doi.org/10.1038/nm1782",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:singer-nicolson-1972",
+   "kind": "source",
+   "label": "Singer SJ et al. (1972) The fluid mosaic model of the structure of cell membranes",
+   "type": "article",
+   "authors": [
+    "Singer SJ",
+    "Nicolson GL"
+   ],
+   "title": "The fluid mosaic model of the structure of cell membranes",
+   "container": "Science",
+   "year": 1972,
+   "volume": "175",
+   "pages": "720-731",
+   "doi": "10.1126/science.175.4023.720",
+   "url": "https://doi.org/10.1126/science.175.4023.720",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:snyder-2005",
+   "kind": "source",
+   "label": "Snyder EM et al. (2005) Regulation of NMDA receptor trafficking by amyloid-β",
+   "type": "article",
+   "authors": [
+    "Snyder EM",
+    "Nong Y",
+    "Almeida CG",
+    "Paul S",
+    "Moran T",
+    "Choi EY",
+    "Nairn AC",
+    "Salter MW",
+    "Lombroso PJ",
+    "Gouras GK",
+    "Greengard P"
+   ],
+   "title": "Regulation of NMDA receptor trafficking by amyloid-β",
+   "container": "Nature Neuroscience",
+   "year": 2005,
+   "volume": "8",
+   "pages": "1051-1058",
+   "doi": "10.1038/nn1503",
+   "url": "https://doi.org/10.1038/nn1503",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:sobolevsky-2009",
+   "kind": "source",
+   "label": "Sobolevsky AI et al. (2009) X-ray structure, symmetry and mechanism of an AMPA-subtype glutamate receptor",
+   "type": "article",
+   "authors": [
+    "Sobolevsky AI",
+    "Rosconi MP",
+    "Gouaux E"
+   ],
+   "title": "X-ray structure, symmetry and mechanism of an AMPA-subtype glutamate receptor",
+   "container": "Nature",
+   "year": 2009,
+   "volume": "462",
+   "pages": "745-756",
+   "doi": "10.1038/nature08624",
+   "url": "https://doi.org/10.1038/nature08624",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:sudhof-2004",
+   "kind": "source",
+   "label": "Südhof TC (2004) The synaptic vesicle cycle",
+   "type": "article",
+   "authors": [
+    "Südhof TC"
+   ],
+   "title": "The synaptic vesicle cycle",
+   "container": "Annual Review of Neuroscience",
+   "year": 2004,
+   "volume": "27",
+   "pages": "509-547",
+   "doi": "10.1146/annurev.neuro.26.041002.131412",
+   "url": "https://doi.org/10.1146/annurev.neuro.26.041002.131412",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:sun-2002",
+   "kind": "source",
+   "label": "Sun Y et al. (2002) Mechanism of glutamate receptor desensitization",
+   "type": "article",
+   "authors": [
+    "Sun Y",
+    "Olson R",
+    "Horning M",
+    "Armstrong N",
+    "Mayer M",
+    "Gouaux E"
+   ],
+   "title": "Mechanism of glutamate receptor desensitization",
+   "container": "Nature",
+   "year": 2002,
+   "volume": "417",
+   "pages": "245-253",
+   "doi": "10.1038/417245a",
+   "url": "https://doi.org/10.1038/417245a",
+   "verified": "2026-11-11"
+  },
+  {
+   "id": "source:traynelis-2010",
+   "kind": "source",
+   "label": "Traynelis SF et al. (2010) Glutamate Receptor Ion Channels: Structure, Regulation, and Function",
+   "type": "article",
+   "authors": [
+    "Traynelis SF",
+    "Wollmuth LP",
+    "McBain CJ",
+    "Menniti FS",
+    "Vance KM",
+    "Ogden KK",
+    "Hansen KB",
+    "Yuan H",
+    "Myers SJ",
+    "Dingledine R"
+   ],
+   "title": "Glutamate Receptor Ion Channels: Structure, Regulation, and Function",
+   "container": "Pharmacological Reviews",
+   "year": 2010,
+   "volume": "62",
+   "pages": "405-496",
+   "doi": "10.1124/pr.109.002451",
+   "url": "https://doi.org/10.1124/pr.109.002451",
+   "verified": "2026-11-11"
+  },
+  {
+   "id": "source:twomey-2016",
+   "kind": "source",
+   "label": "Twomey EC et al. (2016) Elucidation of AMPA receptor–stargazin complexes by cryo–electron microscopy",
+   "type": "article",
+   "authors": [
+    "Twomey EC",
+    "Yelshanskaya MV",
+    "Grassucci RA",
+    "Frank J",
+    "Sobolevsky AI"
+   ],
+   "title": "Elucidation of AMPA receptor–stargazin complexes by cryo–electron microscopy",
+   "container": "Science",
+   "year": 2016,
+   "volume": "353",
+   "pages": "83-86",
+   "doi": "10.1126/science.aaf8411",
+   "url": "https://doi.org/10.1126/science.aaf8411",
+   "verified": "2026-11-11"
+  },
+  {
+   "id": "source:van-meer-2008",
+   "kind": "source",
+   "label": "van Meer G et al. (2008) Membrane lipids: where they are and how they behave",
+   "type": "article",
+   "authors": [
+    "van Meer G",
+    "Voelker DR",
+    "Feigenson GW"
+   ],
+   "title": "Membrane lipids: where they are and how they behave",
+   "container": "Nature Reviews Molecular Cell Biology",
+   "year": 2008,
+   "volume": "9",
+   "pages": "112-124",
+   "doi": "10.1038/nrm2330",
+   "url": "https://doi.org/10.1038/nrm2330",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:varki-2015",
+   "kind": "source",
+   "label": "Varki A et al. (2015) Symbol Nomenclature for Graphical Representations of Glycans",
+   "type": "article",
+   "authors": [
+    "Varki A",
+    "Cummings RD",
+    "Aebi M",
+    "Packer NH",
+    "Seeberger PH",
+    "Esko JD",
+    "Stanley P",
+    "Hart G",
+    "Darvill A",
+    "Kinoshita T",
+    "Prestegard JJ",
+    "Schnaar RL",
+    "Freeze HH",
+    "Marth JD",
+    "Bertozzi CR",
+    "Etzler ME",
+    "Frank M",
+    "Vliegenthart JF",
+    "Lütteke T",
+    "Perez S",
+    "Bolton E",
+    "Rudd P",
+    "Paulson J",
+    "Kanehisa M",
+    "Toukach P",
+    "Aoki-Kinoshita KF",
+    "Dell A",
+    "Narimatsu H",
+    "York W",
+    "Taniguchi N",
+    "Kornfeld S"
+   ],
+   "title": "Symbol Nomenclature for Graphical Representations of Glycans",
+   "container": "Glycobiology",
+   "year": 2015,
+   "volume": "25",
+   "pages": "1323-1324",
+   "doi": "10.1093/glycob/cwv091",
+   "url": "https://doi.org/10.1093/glycob/cwv091",
+   "verified": "2026-11-10"
+  },
+  {
+   "id": "source:varki-2022",
+   "kind": "source",
+   "label": "Varki A et al. (2022) Essentials of Glycobiology, 4th edition",
+   "type": "book",
+   "authors": [
+    "Varki A",
+    "Cummings RD",
+    "Esko JD",
+    "Stanley P",
+    "Hart GW",
+    "Aebi M",
+    "Mohnen D",
+    "Kinoshita T",
+    "Packer NH",
+    "Prestegard JH",
+    "Schnaar RL",
+    "Seeberger PH"
+   ],
+   "title": "Essentials of Glycobiology, 4th edition",
+   "container": "Cold Spring Harbor Laboratory Press",
+   "year": 2022,
+   "doi": null,
+   "url": null,
+   "verified": null
+  },
+  {
+   "id": "model:hodgkin-huxley",
+   "kind": "model",
+   "label": "Hodgkin-Huxley model of the action potential",
+   "status": "sourced",
+   "summary": "How a patch of axon membrane fires. Three kinds of gate (m and h for the Na+ channel, n for the K+ channel) open and close with the voltage across the membrane, and the ions that flow through them change that voltage. Joined end to end in a cable, patches pass the pulse along. This is the model the Body Explorer's action potential place runs: it is solved in the browser, and the voltage, m, h and n at every position and time come from it.",
+   "code": "frontend/src/lib/explorer/models/hh.js",
+   "limits": [
+    "The model is of the squid giant axon at 6.3 °C, not of a mammalian neuron. Mammalian axons have more kinds of channel and different kinetics. Hodgkin-Huxley is the classic, validated first model of the mechanism, not a model of the axons of the brain.",
+    "Ion concentrations are held constant, so each equilibrium voltage is fixed. In life one spike moves very few ions, but a long train of spikes changes the concentrations.",
+    "The Na+/K+ pump is not part of the model. The place draws pumps working, but they contribute nothing to the voltages shown.",
+    "One kind of Na+ channel and one kind of K+ channel only: no calcium channels, no other K+ channels, no Na+ channels with other kinetics.",
+    "The axon is a uniform, unbranched, unmyelinated cable sealed at both ends. There is no myelin, no node of Ranvier and no branch point.",
+    "Gating is deterministic and smooth. Real channels open and close at random; the place draws random channel states using the probabilities the model gives (m³h for Na+, n⁴ for K+), but the model itself has no noise.",
+    "The space outside the axon is not modelled (no resistance outside, no effect of neighbouring axons).",
+    "The place compresses space: a 2 µm patch stands for 1 mm of axon, and time is slowed thousands of times. This is a display choice, not part of the model. The graphs in the side panel are in real milliseconds."
+   ],
+   "parameters": [
+    {
+     "symbol": "C_m",
+     "name": "Membrane capacitance",
+     "value": 1,
+     "unit": "µF/cm²",
+     "source": "hodgkin-huxley-1952"
+    },
+    {
+     "symbol": "\\bar g_{Na}",
+     "name": "Maximum Na+ conductance",
+     "value": 120,
+     "unit": "mS/cm²",
+     "source": "hodgkin-huxley-1952"
+    },
+    {
+     "symbol": "\\bar g_K",
+     "name": "Maximum K+ conductance",
+     "value": 36,
+     "unit": "mS/cm²",
+     "source": "hodgkin-huxley-1952"
+    },
+    {
+     "symbol": "g_L",
+     "name": "Leak conductance",
+     "value": 0.3,
+     "unit": "mS/cm²",
+     "source": "hodgkin-huxley-1952"
+    },
+    {
+     "symbol": "E_{Na}",
+     "name": "Na+ equilibrium voltage",
+     "value": 50,
+     "unit": "mV",
+     "source": "hodgkin-huxley-1952"
+    },
+    {
+     "symbol": "E_K",
+     "name": "K+ equilibrium voltage",
+     "value": -77,
+     "unit": "mV",
+     "source": "hodgkin-huxley-1952"
+    },
+    {
+     "symbol": "E_L",
+     "name": "Leak equilibrium voltage",
+     "value": -54.387,
+     "unit": "mV",
+     "source": "hodgkin-huxley-1952"
+    },
+    {
+     "symbol": "R_a",
+     "name": "Axial resistivity",
+     "value": 35.4,
+     "unit": "Ω cm",
+     "source": "hodgkin-huxley-1952"
+    },
+    {
+     "symbol": "T_0",
+     "name": "Temperature at which the rates were measured",
+     "value": 6.3,
+     "unit": "°C",
+     "source": "hodgkin-huxley-1952"
+    },
+    {
+     "symbol": "Q_{10}",
+     "name": "Temperature factor per 10 °C",
+     "value": 3,
+     "unit": "1",
+     "source": "hodgkin-huxley-1952"
+    },
+    {
+     "symbol": "T",
+     "name": "Temperature used in the action potential place",
+     "value": 6.3,
+     "unit": "°C",
+     "source": "hodgkin-huxley-1952"
+    },
+    {
+     "symbol": "d",
+     "name": "Axon diameter used in the action potential place",
+     "value": 0.6,
+     "unit": "µm",
+     "source": "kandel-2021"
+    }
+   ],
+   "validation": [
+    {
+     "id": "rest-potential",
+     "claim": "The membrane rests at -65 mV, and a perturbed membrane settles back to it.",
+     "target": "-65 mV",
+     "tolerance": "within 1 mV",
+     "test": "the resting potential is -65 mV, and a perturbed membrane settles back to it",
+     "pass": true,
+     "measured": {
+      "V_REST": -64.99637933119206,
+      "V_after_100ms_from_minus75": -64.99637918019515
+     }
+    },
+    {
+     "id": "gates-at-rest",
+     "claim": "The gates at rest take the textbook steady-state values.",
+     "target": "m 0.0529, h 0.5961, n 0.3177",
+     "tolerance": "within 0.005",
+     "test": "textbook steady-state gates at rest (m 0.053, h 0.596, n 0.318)",
+     "pass": true,
+     "measured": {
+      "m": 0.05293248525724958,
+      "h": 0.5961207535084603,
+      "n": 0.3176769140606974
+     }
+    },
+    {
+     "id": "spike-peak",
+     "claim": "A pulse above threshold gives a spike that peaks between +30 and +45 mV.",
+     "target": "+30 to +45 mV",
+     "tolerance": "range fixed by this project before the first run",
+     "test": "a suprathreshold pulse gives a spike peaking between +30 and +45 mV",
+     "pass": true,
+     "measured": {
+      "peak": 39.06657652797204
+     }
+    },
+    {
+     "id": "undershoot",
+     "claim": "The spike undershoots below -70 mV.",
+     "target": "below -70 mV",
+     "tolerance": "limit fixed by this project before the first run",
+     "test": "the spike undershoots below -70 mV",
+     "pass": true,
+     "measured": {
+      "trough": -76.17231545784496
+     }
+    },
+    {
+     "id": "spike-width",
+     "claim": "The spike is 0.5 to 2.5 ms wide at half its height above rest.",
+     "target": "0.5 to 2.5 ms",
+     "tolerance": "range fixed by this project before the first run",
+     "test": "the spike width at half amplitude is 0.5 to 2.5 ms",
+     "pass": true,
+     "measured": {
+      "width_ms": 1.4543767354531232
+     }
+    },
+    {
+     "id": "subthreshold",
+     "claim": "A weak pulse gives no spike.",
+     "target": "peak stays below -50 mV",
+     "tolerance": "limit fixed by this project before the first run",
+     "test": "a subthreshold pulse gives no spike",
+     "pass": true,
+     "measured": {
+      "peak": -64.18458299569104
+     }
+    },
+    {
+     "id": "deterministic-point",
+     "claim": "The single-patch solver gives identical output on repeated runs.",
+     "target": "identical",
+     "tolerance": "exact",
+     "test": "is deterministic",
+     "pass": true,
+     "measured": {
+      "samples": 4001,
+      "max_abs_difference": 0
+     }
+    },
+    {
+     "id": "gates-bounded",
+     "claim": "The gating variables stay between 0 and 1.",
+     "target": "0 to 1",
+     "tolerance": "exact",
+     "test": "gating variables stay between 0 and 1",
+     "pass": true,
+     "measured": {
+      "min": 0.013532698910632234,
+      "max": 0.9936544063857402
+     }
+    },
+    {
+     "id": "conduction-velocity",
+     "claim": "A 476 µm axon at 18.5 °C conducts at the speed Hodgkin and Huxley computed.",
+     "target": "18.8 m/s",
+     "tolerance": "within 30%",
+     "test": "conduction velocity of a 476 um axon at 18.5 C is within 30% of 18.8 m/s",
+     "pass": true,
+     "measured": {
+      "velocity_m_per_s": 18.695592598471574
+     }
+    },
+    {
+     "id": "spike-keeps-size",
+     "claim": "The spike keeps its size as it travels.",
+     "target": "peak above +25 mV at 15 mm, and within 5 mV of that at 45 mm",
+     "tolerance": "limits fixed by this project before the first run",
+     "test": "the spike keeps its size as it travels",
+     "pass": true,
+     "measured": {
+      "peak_at_15mm": 25.522415161132812,
+      "peak_at_45mm": 25.581846237182617,
+      "difference": 0.05943107604980469
+     }
+    },
+    {
+     "id": "sqrt-diameter",
+     "claim": "Conduction speed grows as the square root of diameter: 4 times the diameter gives 2 times the speed.",
+     "target": "ratio 2",
+     "tolerance": "within 15%",
+     "test": "velocity scales as the square root of diameter (x4 diameter gives x2, within 15%)",
+     "pass": true,
+     "measured": {
+      "v_25um_m_per_s": 2.819719997344526,
+      "v_100um_m_per_s": 5.665173981362203,
+      "ratio": 2.0091264333683436
+     }
+    },
+    {
+     "id": "deterministic-cable",
+     "claim": "The cable solver gives identical output on repeated runs, and a cached run returns the same arrays.",
+     "target": "identical",
+     "tolerance": "exact",
+     "test": "is deterministic, and a cached run returns the same arrays",
+     "pass": true,
+     "measured": {
+      "samples": 2440,
+      "max_abs_difference": 0,
+      "cached_same_object": true
+     }
+    },
+    {
+     "id": "stability-guard",
+     "claim": "The cable solver refuses a time step that breaks its stability limit.",
+     "target": "throws an error",
+     "tolerance": "exact",
+     "test": "refuses a step that breaks the diffusion stability limit",
+     "pass": true,
+     "measured": {
+      "error": "dt 0.01 ms is too large for stability (limit 0.000007079999999999999 ms)"
+     }
+    },
+    {
+     "id": "published-parameters",
+     "claim": "The code uses the published parameters.",
+     "target": "C_m 1, gNa 120, gK 36, gL 0.3, ENa 50, EK -77, EL -54.387",
+     "tolerance": "exact",
+     "test": "uses the published parameters",
+     "pass": true,
+     "measured": {
+      "Cm": 1,
+      "gNa": 120,
+      "gK": 36,
+      "gL": 0.3,
+      "ENa": 50,
+      "EK": -77,
+      "EL": -54.387
+     }
+    }
+   ]
+  },
+  {
+   "id": "place:brain",
+   "kind": "place",
+   "label": "Brain",
+   "body": "brain"
+  },
+  {
+   "id": "xref:UBERON:0000955",
+   "kind": "xref",
+   "label": "brain",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0000955"
+  },
+  {
+   "id": "place:hippocampus",
+   "kind": "place",
+   "label": "Hippocampus",
+   "body": "hippocampus"
+  },
+  {
+   "id": "xref:UBERON:0002421",
+   "kind": "xref",
+   "label": "hippocampal formation",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002421"
+  },
+  {
+   "id": "place:neurons",
+   "kind": "place",
+   "label": "CA1 neurons",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0003881",
+   "kind": "xref",
+   "label": "CA1 field of hippocampus",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0003881"
+  },
+  {
+   "id": "place:dendrite",
+   "kind": "place",
+   "label": "Dendrite",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0030425",
+   "kind": "xref",
+   "label": "dendrite",
+   "url": "http://purl.obolibrary.org/obo/GO_0030425"
+  },
+  {
+   "id": "place:synapse",
+   "kind": "place",
+   "label": "Synapse",
+   "body": "synapse"
+  },
+  {
+   "id": "xref:GO:0098978",
+   "kind": "xref",
+   "label": "glutamatergic synapse",
+   "url": "http://purl.obolibrary.org/obo/GO_0098978"
+  },
+  {
+   "id": "xref:GO:0045202",
+   "kind": "xref",
+   "label": "synapse",
+   "url": "http://purl.obolibrary.org/obo/GO_0045202"
+  },
+  {
+   "id": "place:actionPotential",
+   "kind": "place",
+   "label": "Action potential",
+   "body": "axon"
+  },
+  {
+   "id": "xref:GO:0001508",
+   "kind": "xref",
+   "label": "action potential",
+   "url": "http://purl.obolibrary.org/obo/GO_0001508"
+  },
+  {
+   "id": "place:membrane",
+   "kind": "place",
+   "label": "Cell membrane",
+   "body": null
+  },
+  {
+   "id": "place:ampa",
+   "kind": "place",
+   "label": "AMPA receptor",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0032281",
+   "kind": "xref",
+   "label": "AMPA glutamate receptor complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0032281"
+  },
+  {
+   "id": "xref:GO:0004971",
+   "kind": "xref",
+   "label": "AMPA glutamate receptor activity",
+   "url": "http://purl.obolibrary.org/obo/GO_0004971"
+  },
+  {
+   "id": "xref:GO:0099094",
+   "kind": "xref",
+   "label": "ligand-gated monoatomic cation channel activity",
+   "url": "http://purl.obolibrary.org/obo/GO_0099094"
+  },
+  {
+   "id": "part:brain/frontal",
+   "kind": "part",
+   "label": "Frontal lobe",
+   "body": "neocortex"
+  },
+  {
+   "id": "xref:UBERON:0016525",
+   "kind": "xref",
+   "label": "frontal lobe",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0016525"
+  },
+  {
+   "id": "part:brain/parietal",
+   "kind": "part",
+   "label": "Parietal lobe",
+   "body": "neocortex"
+  },
+  {
+   "id": "xref:UBERON:0001872",
+   "kind": "xref",
+   "label": "parietal lobe",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0001872"
+  },
+  {
+   "id": "part:brain/temporal",
+   "kind": "part",
+   "label": "Temporal lobe",
+   "body": "neocortex"
+  },
+  {
+   "id": "xref:UBERON:0001871",
+   "kind": "xref",
+   "label": "temporal lobe",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0001871"
+  },
+  {
+   "id": "part:brain/occipital",
+   "kind": "part",
+   "label": "Occipital lobe",
+   "body": "neocortex"
+  },
+  {
+   "id": "xref:UBERON:0002021",
+   "kind": "xref",
+   "label": "occipital lobe",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002021"
+  },
+  {
+   "id": "part:brain/cerebellum",
+   "kind": "part",
+   "label": "Cerebellum",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0002037",
+   "kind": "xref",
+   "label": "cerebellum",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002037"
+  },
+  {
+   "id": "part:brain/brainstem",
+   "kind": "part",
+   "label": "Brainstem",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0002298",
+   "kind": "xref",
+   "label": "brainstem",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002298"
+  },
+  {
+   "id": "part:brain/hippocampus",
+   "kind": "part",
+   "label": "Hippocampus",
+   "body": "hippocampus"
+  },
+  {
+   "id": "part:brain/entorhinal",
+   "kind": "part",
+   "label": "Entorhinal cortex",
+   "body": "entorhinal"
+  },
+  {
+   "id": "xref:UBERON:0002728",
+   "kind": "xref",
+   "label": "entorhinal cortex",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002728"
+  },
+  {
+   "id": "part:brain/lateral-sulcus",
+   "kind": "part",
+   "label": "Lateral sulcus",
+   "body": null
+  },
+  {
+   "id": "part:brain/central-sulcus",
+   "kind": "part",
+   "label": "Central sulcus",
+   "body": null
+  },
+  {
+   "id": "part:hippocampus/so",
+   "kind": "part",
+   "label": "Stratum oriens",
+   "body": null
+  },
+  {
+   "id": "part:hippocampus/sr",
+   "kind": "part",
+   "label": "Stratum radiatum",
+   "body": null
+  },
+  {
+   "id": "part:hippocampus/slm",
+   "kind": "part",
+   "label": "Stratum lacunosum-moleculare",
+   "body": null
+  },
+  {
+   "id": "part:hippocampus/subiculum",
+   "kind": "part",
+   "label": "Subiculum",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0002191",
+   "kind": "xref",
+   "label": "subiculum",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002191"
+  },
+  {
+   "id": "part:hippocampus/ca1",
+   "kind": "part",
+   "label": "CA1",
+   "body": "hippocampus"
+  },
+  {
+   "id": "part:hippocampus/ca2",
+   "kind": "part",
+   "label": "CA2",
+   "body": null
+  },
+  {
+   "id": "part:hippocampus/ca3",
+   "kind": "part",
+   "label": "CA3",
+   "body": null
+  },
+  {
+   "id": "part:hippocampus/sp",
+   "kind": "part",
+   "label": "Stratum pyramidale",
+   "body": null
+  },
+  {
+   "id": "part:hippocampus/dentate",
+   "kind": "part",
+   "label": "Dentate gyrus",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0001885",
+   "kind": "xref",
+   "label": "dentate gyrus of hippocampal formation",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0001885"
+  },
+  {
+   "id": "part:hippocampus/hilus",
+   "kind": "part",
+   "label": "Hilus",
+   "body": null
+  },
+  {
+   "id": "part:hippocampus/tissue",
+   "kind": "part",
+   "label": "Surrounding tissue",
+   "body": null
+  },
+  {
+   "id": "part:neurons/neuron",
+   "kind": "part",
+   "label": "CA1 pyramidal neuron",
+   "body": "neuron"
+  },
+  {
+   "id": "xref:CL:0000598",
+   "kind": "xref",
+   "label": "pyramidal neuron",
+   "url": "http://purl.obolibrary.org/obo/CL_0000598"
+  },
+  {
+   "id": "part:neurons/apical",
+   "kind": "part",
+   "label": "Apical dendrite",
+   "body": null
+  },
+  {
+   "id": "part:neurons/oblique",
+   "kind": "part",
+   "label": "Oblique branches",
+   "body": null
+  },
+  {
+   "id": "part:neurons/basal",
+   "kind": "part",
+   "label": "Basal dendrites",
+   "body": null
+  },
+  {
+   "id": "part:neurons/axon",
+   "kind": "part",
+   "label": "Axon",
+   "body": "axon"
+  },
+  {
+   "id": "xref:GO:0030424",
+   "kind": "xref",
+   "label": "axon",
+   "url": "http://purl.obolibrary.org/obo/GO_0030424"
+  },
+  {
+   "id": "part:neurons/astrocyte",
+   "kind": "part",
+   "label": "Astrocyte",
+   "body": "astrocyte"
+  },
+  {
+   "id": "xref:CL:0000127",
+   "kind": "xref",
+   "label": "astrocyte",
+   "url": "http://purl.obolibrary.org/obo/CL_0000127"
+  },
+  {
+   "id": "part:neurons/capillary",
+   "kind": "part",
+   "label": "Capillary",
+   "body": "bbb"
+  },
+  {
+   "id": "xref:UBERON:0001982",
+   "kind": "xref",
+   "label": "capillary",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0001982"
+  },
+  {
+   "id": "part:neurons/rbc",
+   "kind": "part",
+   "label": "Red blood cells",
+   "body": null
+  },
+  {
+   "id": "part:dendrite/dendrite",
+   "kind": "part",
+   "label": "Dendrite",
+   "body": null
+  },
+  {
+   "id": "part:dendrite/mushroom",
+   "kind": "part",
+   "label": "Mushroom spines",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0043197",
+   "kind": "xref",
+   "label": "dendritic spine",
+   "url": "http://purl.obolibrary.org/obo/GO_0043197"
+  },
+  {
+   "id": "part:dendrite/thin",
+   "kind": "part",
+   "label": "Thin spines",
+   "body": null
+  },
+  {
+   "id": "part:dendrite/stubby",
+   "kind": "part",
+   "label": "Stubby spines",
+   "body": null
+  },
+  {
+   "id": "part:dendrite/axon",
+   "kind": "part",
+   "label": "Passing axons",
+   "body": "axon"
+  },
+  {
+   "id": "part:dendrite/bouton",
+   "kind": "part",
+   "label": "Axonal boutons",
+   "body": "synapse"
+  },
+  {
+   "id": "xref:GO:0043195",
+   "kind": "xref",
+   "label": "terminal bouton",
+   "url": "http://purl.obolibrary.org/obo/GO_0043195"
+  },
+  {
+   "id": "part:synapse/bouton",
+   "kind": "part",
+   "label": "Presynaptic bouton",
+   "body": "synapse"
+  },
+  {
+   "id": "part:synapse/azone",
+   "kind": "part",
+   "label": "Active zone",
+   "body": "synapse"
+  },
+  {
+   "id": "xref:GO:0048786",
+   "kind": "xref",
+   "label": "presynaptic active zone",
+   "url": "http://purl.obolibrary.org/obo/GO_0048786"
+  },
+  {
+   "id": "part:synapse/spine",
+   "kind": "part",
+   "label": "Spine (smaller head)",
+   "body": "synapse"
+  },
+  {
+   "id": "part:synapse/dend",
+   "kind": "part",
+   "label": "Dendrite shaft",
+   "body": null
+  },
+  {
+   "id": "part:synapse/mt",
+   "kind": "part",
+   "label": "Microtubules",
+   "body": "microtubule"
+  },
+  {
+   "id": "xref:GO:0005874",
+   "kind": "xref",
+   "label": "microtubule",
+   "url": "http://purl.obolibrary.org/obo/GO_0005874"
+  },
+  {
+   "id": "part:synapse/actin",
+   "kind": "part",
+   "label": "Actin filaments",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005884",
+   "kind": "xref",
+   "label": "actin filament",
+   "url": "http://purl.obolibrary.org/obo/GO_0005884"
+  },
+  {
+   "id": "part:synapse/psd",
+   "kind": "part",
+   "label": "Postsynaptic density",
+   "body": "synapse"
+  },
+  {
+   "id": "xref:GO:0014069",
+   "kind": "xref",
+   "label": "postsynaptic density",
+   "url": "http://purl.obolibrary.org/obo/GO_0014069"
+  },
+  {
+   "id": "part:synapse/cleft",
+   "kind": "part",
+   "label": "Synaptic cleft",
+   "body": "synapse"
+  },
+  {
+   "id": "xref:GO:0043083",
+   "kind": "xref",
+   "label": "synaptic cleft",
+   "url": "http://purl.obolibrary.org/obo/GO_0043083"
+  },
+  {
+   "id": "part:synapse/astro",
+   "kind": "part",
+   "label": "Astrocyte process",
+   "body": "astrocyte"
+  },
+  {
+   "id": "part:synapse/eaat",
+   "kind": "part",
+   "label": "EAAT transporters",
+   "body": null
+  },
+  {
+   "id": "part:synapse/vesicles",
+   "kind": "part",
+   "label": "Synaptic vesicles",
+   "body": "synapse"
+  },
+  {
+   "id": "xref:GO:0008021",
+   "kind": "xref",
+   "label": "synaptic vesicle",
+   "url": "http://purl.obolibrary.org/obo/GO_0008021"
+  },
+  {
+   "id": "part:synapse/snare",
+   "kind": "part",
+   "label": "SNARE proteins",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0031201",
+   "kind": "xref",
+   "label": "SNARE complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0031201"
+  },
+  {
+   "id": "part:synapse/vgcc",
+   "kind": "part",
+   "label": "Voltage-gated Ca²⁺ channels",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005891",
+   "kind": "xref",
+   "label": "voltage-gated calcium channel complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0005891"
+  },
+  {
+   "id": "part:synapse/mito",
+   "kind": "part",
+   "label": "Mitochondrion",
+   "body": "mitochondrion"
+  },
+  {
+   "id": "xref:GO:0005739",
+   "kind": "xref",
+   "label": "mitochondrion",
+   "url": "http://purl.obolibrary.org/obo/GO_0005739"
+  },
+  {
+   "id": "part:synapse/ampa",
+   "kind": "part",
+   "label": "AMPA receptors",
+   "body": "synapse"
+  },
+  {
+   "id": "part:synapse/ampaNew",
+   "kind": "part",
+   "label": "Newly delivered AMPA receptor",
+   "body": "synapse"
+  },
+  {
+   "id": "part:synapse/nmda",
+   "kind": "part",
+   "label": "NMDA receptors",
+   "body": "synapse"
+  },
+  {
+   "id": "xref:GO:0017146",
+   "kind": "xref",
+   "label": "NMDA selective glutamate receptor complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0017146"
+  },
+  {
+   "id": "part:synapse/mg",
+   "kind": "part",
+   "label": "Magnesium block (Mg²⁺)",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:18420",
+   "kind": "xref",
+   "label": "magnesium(2+)",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_18420"
+  },
+  {
+   "id": "part:synapse/endo",
+   "kind": "part",
+   "label": "Recycling endosome",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005768",
+   "kind": "xref",
+   "label": "endosome",
+   "url": "http://purl.obolibrary.org/obo/GO_0005768"
+  },
+  {
+   "id": "part:synapse/nmdaIn",
+   "kind": "part",
+   "label": "Internalised NMDA receptor",
+   "body": null
+  },
+  {
+   "id": "part:synapse/camkii",
+   "kind": "part",
+   "label": "CaMKII",
+   "body": null
+  },
+  {
+   "id": "part:synapse/glu",
+   "kind": "part",
+   "label": "Glutamate in the cleft",
+   "body": "m_glutamate"
+  },
+  {
+   "id": "xref:CHEBI:14321",
+   "kind": "xref",
+   "label": "glutamate(1-)",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_14321"
+  },
+  {
+   "id": "part:synapse/gluVes",
+   "kind": "part",
+   "label": "Glutamate inside the vesicles",
+   "body": null
+  },
+  {
+   "id": "part:synapse/ca",
+   "kind": "part",
+   "label": "Calcium ions (Ca²⁺) in the bouton",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:29108",
+   "kind": "xref",
+   "label": "calcium(2+)",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_29108"
+  },
+  {
+   "id": "part:synapse/caSp",
+   "kind": "part",
+   "label": "Calcium ions (Ca²⁺) in the spine",
+   "body": null
+  },
+  {
+   "id": "part:synapse/na",
+   "kind": "part",
+   "label": "Sodium ions (Na⁺)",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:29101",
+   "kind": "xref",
+   "label": "sodium(1+)",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_29101"
+  },
+  {
+   "id": "part:synapse/ap",
+   "kind": "part",
+   "label": "Action potential",
+   "body": null
+  },
+  {
+   "id": "part:synapse/abeta",
+   "kind": "part",
+   "label": "Amyloid-β oligomers",
+   "body": "m_abeta"
+  },
+  {
+   "id": "xref:CHEBI:64645",
+   "kind": "xref",
+   "label": "amyloid-beta",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_64645"
+  },
+  {
+   "id": "part:actionPotential/bilayer",
+   "kind": "part",
+   "label": "Lipid bilayer",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005886",
+   "kind": "xref",
+   "label": "plasma membrane",
+   "url": "http://purl.obolibrary.org/obo/GO_0005886"
+  },
+  {
+   "id": "part:actionPotential/axon",
+   "kind": "part",
+   "label": "Axon",
+   "body": "axon"
+  },
+  {
+   "id": "part:actionPotential/electrode",
+   "kind": "part",
+   "label": "Recording electrode (lab probe)",
+   "body": null
+  },
+  {
+   "id": "part:actionPotential/nav",
+   "kind": "part",
+   "label": "Voltage-gated Na⁺ channel",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0001518",
+   "kind": "xref",
+   "label": "voltage-gated sodium channel complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0001518"
+  },
+  {
+   "id": "part:actionPotential/ball",
+   "kind": "part",
+   "label": "Na⁺ inactivation gate",
+   "body": null
+  },
+  {
+   "id": "part:actionPotential/kv",
+   "kind": "part",
+   "label": "Voltage-gated K⁺ channel",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0008076",
+   "kind": "xref",
+   "label": "voltage-gated potassium channel complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0008076"
+  },
+  {
+   "id": "part:actionPotential/pump",
+   "kind": "part",
+   "label": "Na⁺/K⁺ pump",
+   "body": "m_nakpump"
+  },
+  {
+   "id": "xref:GO:0005890",
+   "kind": "xref",
+   "label": "sodium:potassium-exchanging ATPase complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0005890"
+  },
+  {
+   "id": "part:actionPotential/na",
+   "kind": "part",
+   "label": "Sodium ions (Na⁺)",
+   "body": null
+  },
+  {
+   "id": "part:actionPotential/k",
+   "kind": "part",
+   "label": "Potassium ions (K⁺)",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:29103",
+   "kind": "xref",
+   "label": "potassium(1+)",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_29103"
+  },
+  {
+   "id": "part:actionPotential/naPump",
+   "kind": "part",
+   "label": "Na⁺ pumped out",
+   "body": null
+  },
+  {
+   "id": "part:actionPotential/kPump",
+   "kind": "part",
+   "label": "K⁺ pumped in",
+   "body": null
+  },
+  {
+   "id": "part:membrane/pc",
+   "kind": "part",
+   "label": "Phosphatidylcholine heads (PC)",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:64482",
+   "kind": "xref",
+   "label": "phosphatidylcholine",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_64482"
+  },
+  {
+   "id": "part:membrane/sm",
+   "kind": "part",
+   "label": "Sphingomyelin heads",
+   "body": null
+  },
+  {
+   "id": "part:membrane/ps",
+   "kind": "part",
+   "label": "Phosphatidylserine heads (PS)",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:18303",
+   "kind": "xref",
+   "label": "phosphatidyl-L-serine",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_18303"
+  },
+  {
+   "id": "part:membrane/pe",
+   "kind": "part",
+   "label": "Phosphatidylethanolamine heads (PE)",
+   "body": null
+  },
+  {
+   "id": "part:membrane/tails",
+   "kind": "part",
+   "label": "Fatty-acid tails",
+   "body": null
+  },
+  {
+   "id": "part:membrane/chol",
+   "kind": "part",
+   "label": "Cholesterol",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:16113",
+   "kind": "xref",
+   "label": "cholesterol",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_16113"
+  },
+  {
+   "id": "part:membrane/flip",
+   "kind": "part",
+   "label": "A lipid flipping between the two layers",
+   "body": null
+  },
+  {
+   "id": "part:membrane/ampa",
+   "kind": "part",
+   "label": "AMPA receptor",
+   "body": "synapse"
+  },
+  {
+   "id": "part:membrane/k2p",
+   "kind": "part",
+   "label": "K⁺ leak channel (K2P)",
+   "body": null
+  },
+  {
+   "id": "part:membrane/peripheral",
+   "kind": "part",
+   "label": "Peripheral membrane protein",
+   "body": null
+  },
+  {
+   "id": "part:membrane/glyco",
+   "kind": "part",
+   "label": "Sugar coat (glycocalyx)",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0030112",
+   "kind": "xref",
+   "label": "glycocalyx",
+   "url": "http://purl.obolibrary.org/obo/GO_0030112"
+  },
+  {
+   "id": "part:membrane/bilayer",
+   "kind": "part",
+   "label": "Lipid bilayer (the cell membrane)",
+   "body": null
+  },
+  {
+   "id": "part:membrane/water",
+   "kind": "part",
+   "label": "Water molecules",
+   "body": null
+  },
+  {
+   "id": "part:ampa/atd",
+   "kind": "part",
+   "label": "Amino-terminal domains (ATD)",
+   "body": null
+  },
+  {
+   "id": "part:ampa/lbd",
+   "kind": "part",
+   "label": "Ligand-binding domains (LBD, clamshells)",
+   "body": null
+  },
+  {
+   "id": "part:ampa/site",
+   "kind": "part",
+   "label": "Glutamate binding site",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0016595",
+   "kind": "xref",
+   "label": "glutamate binding",
+   "url": "http://purl.obolibrary.org/obo/GO_0016595"
+  },
+  {
+   "id": "part:ampa/linker",
+   "kind": "part",
+   "label": "Linkers (LBD to gate)",
+   "body": null
+  },
+  {
+   "id": "part:ampa/m3",
+   "kind": "part",
+   "label": "M3 helices (the gate)",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0022836",
+   "kind": "xref",
+   "label": "gated channel activity",
+   "url": "http://purl.obolibrary.org/obo/GO_0022836"
+  },
+  {
+   "id": "part:ampa/m2",
+   "kind": "part",
+   "label": "M2 pore loop (selectivity filter)",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005261",
+   "kind": "xref",
+   "label": "monoatomic cation channel activity",
+   "url": "http://purl.obolibrary.org/obo/GO_0005261"
+  },
+  {
+   "id": "part:ampa/tmd",
+   "kind": "part",
+   "label": "Transmembrane domain (M1, M4)",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0034702",
+   "kind": "xref",
+   "label": "monoatomic ion channel complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0034702"
+  },
+  {
+   "id": "part:ampa/ctail",
+   "kind": "part",
+   "label": "C-terminal tails",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0009898",
+   "kind": "xref",
+   "label": "cytoplasmic side of plasma membrane",
+   "url": "http://purl.obolibrary.org/obo/GO_0009898"
+  },
+  {
+   "id": "part:ampa/tarp",
+   "kind": "part",
+   "label": "TARP (stargazin-like) auxiliary protein",
+   "body": null
+  },
+  {
+   "id": "xref:PR:000004951",
+   "kind": "xref",
+   "label": "voltage-dependent calcium channel gamma-2 subunit",
+   "url": "http://purl.obolibrary.org/obo/PR_000004951"
+  },
+  {
+   "id": "part:ampa/glu",
+   "kind": "part",
+   "label": "Glutamate",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:29985",
+   "kind": "xref",
+   "label": "L-glutamate(1-)",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_29985"
+  },
+  {
+   "id": "part:ampa/na",
+   "kind": "part",
+   "label": "Sodium ions (Na⁺)",
+   "body": null
+  },
+  {
+   "id": "part:ampa/k",
+   "kind": "part",
+   "label": "Potassium ions (K⁺)",
+   "body": null
+  },
+  {
+   "id": "part:ampa/bilayer",
+   "kind": "part",
+   "label": "Lipid bilayer (the cell membrane)",
+   "body": null
+  },
+  {
+   "id": "body-page:kidney",
+   "kind": "body-page",
+   "label": "Kidney",
+   "level": "organ",
+   "url": "/science#/part/kidney"
+  },
+  {
+   "id": "body-page:nephron",
+   "kind": "body-page",
+   "label": "Nephron",
+   "level": "tissue",
+   "url": "/science#/part/nephron"
+  },
+  {
+   "id": "body-page:glomerulus",
+   "kind": "body-page",
+   "label": "Glomerulus",
+   "level": "tissue",
+   "url": "/science#/part/glomerulus"
+  },
+  {
+   "id": "body-page:tubule",
+   "kind": "body-page",
+   "label": "Renal tubule",
+   "level": "tissue",
+   "url": "/science#/part/tubule"
+  },
+  {
+   "id": "body-page:tubulecell",
+   "kind": "body-page",
+   "label": "Tubular epithelial cell",
+   "level": "cell",
+   "url": "/science#/part/tubulecell"
+  },
+  {
+   "id": "body-page:macula",
+   "kind": "body-page",
+   "label": "Macula densa",
+   "level": "cell",
+   "url": "/science#/part/macula"
+  },
+  {
+   "id": "body-page:cduct",
+   "kind": "body-page",
+   "label": "Collecting duct",
+   "level": "tissue",
+   "url": "/science#/part/cduct"
+  },
+  {
+   "id": "body-page:intima",
+   "kind": "body-page",
+   "label": "Tunica intima",
+   "level": "tissue",
+   "url": "/science#/part/intima"
+  },
+  {
+   "id": "body-page:media",
+   "kind": "body-page",
+   "label": "Tunica media",
+   "level": "tissue",
+   "url": "/science#/part/media"
+  },
+  {
+   "id": "body-page:adventitia",
+   "kind": "body-page",
+   "label": "Tunica adventitia",
+   "level": "tissue",
+   "url": "/science#/part/adventitia"
+  },
+  {
+   "id": "body-page:capsule",
+   "kind": "body-page",
+   "label": "Renal capsule",
+   "level": "organ",
+   "url": "/science#/part/capsule"
+  },
+  {
+   "id": "body-page:sinus",
+   "kind": "body-page",
+   "label": "Renal sinus",
+   "level": "organ",
+   "url": "/science#/part/sinus"
+  },
+  {
+   "id": "body-page:perirenal",
+   "kind": "body-page",
+   "label": "Perirenal fat",
+   "level": "organ",
+   "url": "/science#/part/perirenal"
+  },
+  {
+   "id": "body-page:cortex",
+   "kind": "body-page",
+   "label": "Renal cortex",
+   "level": "organ",
+   "url": "/science#/part/cortex"
+  },
+  {
+   "id": "body-page:medulla",
+   "kind": "body-page",
+   "label": "Renal medulla",
+   "level": "organ",
+   "url": "/science#/part/medulla"
+  },
+  {
+   "id": "body-page:henle",
+   "kind": "body-page",
+   "label": "Loop of Henle",
+   "level": "tissue",
+   "url": "/science#/part/henle"
+  },
+  {
+   "id": "body-page:afferent",
+   "kind": "body-page",
+   "label": "Afferent arteriole",
+   "level": "tissue",
+   "url": "/science#/part/afferent"
+  },
+  {
+   "id": "body-page:jgcells",
+   "kind": "body-page",
+   "label": "Juxtaglomerular cells",
+   "level": "cell",
+   "url": "/science#/part/jgcells"
+  },
+  {
+   "id": "body-page:macrophage",
+   "kind": "body-page",
+   "label": "Macrophage",
+   "level": "cell",
+   "url": "/science#/part/macrophage"
+  },
+  {
+   "id": "body-page:m_lipo",
+   "kind": "body-page",
+   "label": "Lipoproteins",
+   "level": "molecule",
+   "url": "/science#/part/m_lipo"
+  },
+  {
+   "id": "body-page:m_lpl",
+   "kind": "body-page",
+   "label": "Lipoprotein lipase",
+   "level": "molecule",
+   "url": "/science#/part/m_lpl"
+  },
+  {
+   "id": "body-page:m_aqp2",
+   "kind": "body-page",
+   "label": "Aquaporin-2",
+   "level": "molecule",
+   "url": "/science#/part/m_aqp2"
+  },
+  {
+   "id": "body-page:sr",
+   "kind": "body-page",
+   "label": "Sarcoplasmic reticulum",
+   "level": "organelle",
+   "url": "/science#/part/sr"
+  },
+  {
+   "id": "body-page:smallartery",
+   "kind": "body-page",
+   "label": "Arteriole",
+   "level": "tissue",
+   "url": "/science#/part/smallartery"
+  },
+  {
+   "id": "body-page:endothelium",
+   "kind": "body-page",
+   "label": "Endothelium",
+   "level": "cell",
+   "url": "/science#/part/endothelium"
+  },
+  {
+   "id": "body-page:smc",
+   "kind": "body-page",
+   "label": "Vascular smooth muscle cell",
+   "level": "cell",
+   "url": "/science#/part/smc"
+  },
+  {
+   "id": "body-page:aorta",
+   "kind": "body-page",
+   "label": "Aorta",
+   "level": "organ",
+   "url": "/science#/part/aorta"
+  },
+  {
+   "id": "body-page:lv",
+   "kind": "body-page",
+   "label": "Left ventricle",
+   "level": "organ",
+   "url": "/science#/part/lv"
+  },
+  {
+   "id": "body-page:myocyte",
+   "kind": "body-page",
+   "label": "Cardiomyocyte",
+   "level": "cell",
+   "url": "/science#/part/myocyte"
+  },
+  {
+   "id": "body-page:fattissue",
+   "kind": "body-page",
+   "label": "Adipose tissue",
+   "level": "tissue",
+   "url": "/science#/part/fattissue"
+  },
+  {
+   "id": "body-page:fatcell",
+   "kind": "body-page",
+   "label": "Adipocyte",
+   "level": "cell",
+   "url": "/science#/part/fatcell"
+  },
+  {
+   "id": "body-page:adrenal",
+   "kind": "body-page",
+   "label": "Adrenal gland",
+   "level": "organ",
+   "url": "/science#/part/adrenal"
+  },
+  {
+   "id": "body-page:pituitary",
+   "kind": "body-page",
+   "label": "Hypothalamus and pituitary",
+   "level": "organ",
+   "url": "/science#/part/pituitary"
+  },
+  {
+   "id": "body-page:baro",
+   "kind": "body-page",
+   "label": "Baroreceptors",
+   "level": "tissue",
+   "url": "/science#/part/baro"
+  },
+  {
+   "id": "body-page:m_renin",
+   "kind": "body-page",
+   "label": "Renin",
+   "level": "molecule",
+   "url": "/science#/part/m_renin"
+  },
+  {
+   "id": "body-page:m_angii",
+   "kind": "body-page",
+   "label": "Angiotensin II",
+   "level": "molecule",
+   "url": "/science#/part/m_angii"
+  },
+  {
+   "id": "body-page:m_aldo",
+   "kind": "body-page",
+   "label": "Aldosterone",
+   "level": "molecule",
+   "url": "/science#/part/m_aldo"
+  },
+  {
+   "id": "body-page:m_no",
+   "kind": "body-page",
+   "label": "Nitric oxide",
+   "level": "molecule",
+   "url": "/science#/part/m_no"
+  },
+  {
+   "id": "body-page:m_adh",
+   "kind": "body-page",
+   "label": "Vasopressin (antidiuretic hormone)",
+   "level": "molecule",
+   "url": "/science#/part/m_adh"
+  },
+  {
+   "id": "body-page:m_leptin",
+   "kind": "body-page",
+   "label": "Leptin",
+   "level": "molecule",
+   "url": "/science#/part/m_leptin"
+  },
+  {
+   "id": "body-page:m_np",
+   "kind": "body-page",
+   "label": "Natriuretic peptides (ANP, BNP)",
+   "level": "molecule",
+   "url": "/science#/part/m_np"
+  },
+  {
+   "id": "body-page:brain",
+   "kind": "body-page",
+   "label": "Brain",
+   "level": "organ",
+   "url": "/science#/part/brain"
+  },
+  {
+   "id": "body-page:neocortex",
+   "kind": "body-page",
+   "label": "Neocortex",
+   "level": "organ",
+   "url": "/science#/part/neocortex"
+  },
+  {
+   "id": "body-page:hippocampus",
+   "kind": "body-page",
+   "label": "Hippocampus",
+   "level": "organ",
+   "url": "/science#/part/hippocampus"
+  },
+  {
+   "id": "body-page:entorhinal",
+   "kind": "body-page",
+   "label": "Entorhinal cortex",
+   "level": "organ",
+   "url": "/science#/part/entorhinal"
+  },
+  {
+   "id": "body-page:ventricles",
+   "kind": "body-page",
+   "label": "Ventricles",
+   "level": "organ",
+   "url": "/science#/part/ventricles"
+  },
+  {
+   "id": "body-page:neuron",
+   "kind": "body-page",
+   "label": "Neuron",
+   "level": "cell",
+   "url": "/science#/part/neuron"
+  },
+  {
+   "id": "body-page:synapse",
+   "kind": "body-page",
+   "label": "Synapse",
+   "level": "organelle",
+   "url": "/science#/part/synapse"
+  },
+  {
+   "id": "body-page:axon",
+   "kind": "body-page",
+   "label": "Axon",
+   "level": "organelle",
+   "url": "/science#/part/axon"
+  },
+  {
+   "id": "body-page:microtubule",
+   "kind": "body-page",
+   "label": "Microtubule",
+   "level": "organelle",
+   "url": "/science#/part/microtubule"
+  },
+  {
+   "id": "body-page:microglia",
+   "kind": "body-page",
+   "label": "Microglia",
+   "level": "cell",
+   "url": "/science#/part/microglia"
+  },
+  {
+   "id": "body-page:astrocyte",
+   "kind": "body-page",
+   "label": "Astrocyte",
+   "level": "cell",
+   "url": "/science#/part/astrocyte"
+  },
+  {
+   "id": "body-page:glymphatic",
+   "kind": "body-page",
+   "label": "Glymphatic system",
+   "level": "system",
+   "url": "/science#/part/glymphatic"
+  },
+  {
+   "id": "body-page:pvs",
+   "kind": "body-page",
+   "label": "Perivascular space",
+   "level": "tissue",
+   "url": "/science#/part/pvs"
+  },
+  {
+   "id": "body-page:aqp4",
+   "kind": "body-page",
+   "label": "Aquaporin-4",
+   "level": "molecule",
+   "url": "/science#/part/aqp4"
+  },
+  {
+   "id": "body-page:mlv",
+   "kind": "body-page",
+   "label": "Meningeal lymphatic vessels",
+   "level": "tissue",
+   "url": "/science#/part/mlv"
+  },
+  {
+   "id": "body-page:bbb",
+   "kind": "body-page",
+   "label": "Blood–brain barrier",
+   "level": "tissue",
+   "url": "/science#/part/bbb"
+  },
+  {
+   "id": "body-page:m_app",
+   "kind": "body-page",
+   "label": "APP (amyloid precursor protein)",
+   "level": "molecule",
+   "url": "/science#/part/m_app"
+  },
+  {
+   "id": "body-page:m_secretase",
+   "kind": "body-page",
+   "label": "β- and γ-secretase",
+   "level": "molecule",
+   "url": "/science#/part/m_secretase"
+  },
+  {
+   "id": "body-page:m_abeta",
+   "kind": "body-page",
+   "label": "Amyloid-β",
+   "level": "molecule",
+   "url": "/science#/part/m_abeta"
+  },
+  {
+   "id": "body-page:m_tau",
+   "kind": "body-page",
+   "label": "Tau",
+   "level": "molecule",
+   "url": "/science#/part/m_tau"
+  },
+  {
+   "id": "body-page:m_apoe",
+   "kind": "body-page",
+   "label": "APOE (apolipoprotein E)",
+   "level": "molecule",
+   "url": "/science#/part/m_apoe"
+  },
+  {
+   "id": "body-page:carotid",
+   "kind": "body-page",
+   "label": "Carotid artery",
+   "level": "organ",
+   "url": "/science#/part/carotid"
+  },
+  {
+   "id": "body-page:mca",
+   "kind": "body-page",
+   "label": "Middle cerebral artery",
+   "level": "organ",
+   "url": "/science#/part/mca"
+  },
+  {
+   "id": "body-page:leftatrium",
+   "kind": "body-page",
+   "label": "Left atrium",
+   "level": "organ",
+   "url": "/science#/part/leftatrium"
+  },
+  {
+   "id": "body-page:platelet",
+   "kind": "body-page",
+   "label": "Platelet",
+   "level": "cell",
+   "url": "/science#/part/platelet"
+  },
+  {
+   "id": "body-page:neutrophil",
+   "kind": "body-page",
+   "label": "Neutrophil",
+   "level": "cell",
+   "url": "/science#/part/neutrophil"
+  },
+  {
+   "id": "body-page:mitochondrion",
+   "kind": "body-page",
+   "label": "Mitochondrion",
+   "level": "organelle",
+   "url": "/science#/part/mitochondrion"
+  },
+  {
+   "id": "body-page:m_glutamate",
+   "kind": "body-page",
+   "label": "Glutamate",
+   "level": "molecule",
+   "url": "/science#/part/m_glutamate"
+  },
+  {
+   "id": "body-page:m_nakpump",
+   "kind": "body-page",
+   "label": "Sodium–potassium pump",
+   "level": "molecule",
+   "url": "/science#/part/m_nakpump"
+  },
+  {
+   "id": "disease-event:hypertension/compress",
+   "kind": "disease-event",
+   "label": "Perirenal fat compresses the kidneys",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/compress"
+  },
+  {
+   "id": "disease-event:hypertension/tubeflow",
+   "kind": "disease-event",
+   "label": "Renal tubules compressed",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/tubeflow"
+  },
+  {
+   "id": "disease-event:hypertension/macula",
+   "kind": "disease-event",
+   "label": "Macula densa triggers renin release",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/macula"
+  },
+  {
+   "id": "disease-event:hypertension/setpoint",
+   "kind": "disease-event",
+   "label": "Pressure natriuresis shifts",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/setpoint"
+  },
+  {
+   "id": "disease-event:hypertension/kidney",
+   "kind": "disease-event",
+   "label": "Kidneys retain salt and water",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/kidney"
+  },
+  {
+   "id": "disease-event:hypertension/na",
+   "kind": "disease-event",
+   "label": "Tubular epithelial cells keep more sodium",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/na"
+  },
+  {
+   "id": "disease-event:hypertension/water",
+   "kind": "disease-event",
+   "label": "Collecting ducts keep more water",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/water"
+  },
+  {
+   "id": "disease-event:hypertension/adh",
+   "kind": "disease-event",
+   "label": "Vasopressin (ADH) and thirst",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/adh"
+  },
+  {
+   "id": "disease-event:hypertension/aldo",
+   "kind": "disease-event",
+   "label": "Aldosterone rises",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/aldo"
+  },
+  {
+   "id": "disease-event:hypertension/renin",
+   "kind": "disease-event",
+   "label": "Renin released",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/renin"
+  },
+  {
+   "id": "disease-event:hypertension/angi",
+   "kind": "disease-event",
+   "label": "Renin makes angiotensin I",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/angi"
+  },
+  {
+   "id": "disease-event:hypertension/ace",
+   "kind": "disease-event",
+   "label": "ACE makes angiotensin II",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/ace"
+  },
+  {
+   "id": "disease-event:hypertension/angii",
+   "kind": "disease-event",
+   "label": "Angiotensin II rises",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/angii"
+  },
+  {
+   "id": "disease-event:hypertension/glom",
+   "kind": "disease-event",
+   "label": "Glomeruli scarred",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/glom"
+  },
+  {
+   "id": "disease-event:hypertension/ckd",
+   "kind": "disease-event",
+   "label": "Chronic kidney disease",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/ckd"
+  },
+  {
+   "id": "disease-event:hypertension/narrow",
+   "kind": "disease-event",
+   "label": "Arterioles narrow",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/narrow"
+  },
+  {
+   "id": "disease-event:hypertension/remodel",
+   "kind": "disease-event",
+   "label": "Arteriole walls thicken",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/remodel"
+  },
+  {
+   "id": "disease-event:hypertension/smcgrow",
+   "kind": "disease-event",
+   "label": "Vascular smooth muscle remodels",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/smcgrow"
+  },
+  {
+   "id": "disease-event:hypertension/smc",
+   "kind": "disease-event",
+   "label": "Vascular smooth muscle contracts",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/smc"
+  },
+  {
+   "id": "disease-event:hypertension/ca",
+   "kind": "disease-event",
+   "label": "Calcium rises in vascular smooth muscle",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/ca"
+  },
+  {
+   "id": "disease-event:hypertension/mlck",
+   "kind": "disease-event",
+   "label": "Calcium activates myosin",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/mlck"
+  },
+  {
+   "id": "disease-event:hypertension/no",
+   "kind": "disease-event",
+   "label": "Less nitric oxide",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/no"
+  },
+  {
+   "id": "disease-event:hypertension/endo",
+   "kind": "disease-event",
+   "label": "Endothelium damaged",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/endo"
+  },
+  {
+   "id": "disease-event:hypertension/et1",
+   "kind": "disease-event",
+   "label": "Endothelin rises",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/et1"
+  },
+  {
+   "id": "disease-event:hypertension/ros",
+   "kind": "disease-event",
+   "label": "Oxidative stress",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/ros"
+  },
+  {
+   "id": "disease-event:hypertension/plaque",
+   "kind": "disease-event",
+   "label": "Atherosclerotic plaque",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/plaque"
+  },
+  {
+   "id": "disease-event:hypertension/immune",
+   "kind": "disease-event",
+   "label": "Macrophages and T cells move in",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/immune"
+  },
+  {
+   "id": "disease-event:hypertension/resist",
+   "kind": "disease-event",
+   "label": "Peripheral resistance rises",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/resist"
+  },
+  {
+   "id": "disease-event:hypertension/heartload",
+   "kind": "disease-event",
+   "label": "Left ventricular afterload rises",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/heartload"
+  },
+  {
+   "id": "disease-event:hypertension/lvh",
+   "kind": "disease-event",
+   "label": "Left ventricle thickens",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/lvh"
+  },
+  {
+   "id": "disease-event:hypertension/myo",
+   "kind": "disease-event",
+   "label": "Cardiomyocytes enlarge",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/myo"
+  },
+  {
+   "id": "disease-event:hypertension/fibrosis",
+   "kind": "disease-event",
+   "label": "Myocardial fibrosis",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/fibrosis"
+  },
+  {
+   "id": "disease-event:hypertension/hf",
+   "kind": "disease-event",
+   "label": "Heart failure",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/hf"
+  },
+  {
+   "id": "disease-event:hypertension/la",
+   "kind": "disease-event",
+   "label": "Left atrium enlarges",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/la"
+  },
+  {
+   "id": "disease-event:hypertension/anp",
+   "kind": "disease-event",
+   "label": "Natriuretic peptides (brake)",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/anp"
+  },
+  {
+   "id": "disease-event:hypertension/aortawall",
+   "kind": "disease-event",
+   "label": "Aortic wall stiffens",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/aortawall"
+  },
+  {
+   "id": "disease-event:hypertension/stiffaorta",
+   "kind": "disease-event",
+   "label": "Stiff aorta",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/stiffaorta"
+  },
+  {
+   "id": "disease-event:hypertension/aneurysm",
+   "kind": "disease-event",
+   "label": "Aortic aneurysm or dissection",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/aneurysm"
+  },
+  {
+   "id": "disease-event:hypertension/reset",
+   "kind": "disease-event",
+   "label": "Baroreceptors reset",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/reset"
+  },
+  {
+   "id": "disease-event:hypertension/symp",
+   "kind": "disease-event",
+   "label": "Sympathetic nerves more active",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/symp"
+  },
+  {
+   "id": "disease-event:hypertension/fatstore",
+   "kind": "disease-event",
+   "label": "Adipocytes take up fat",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/fatstore"
+  },
+  {
+   "id": "disease-event:hypertension/fatgrow",
+   "kind": "disease-event",
+   "label": "Adipocytes enlarge",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/fatgrow"
+  },
+  {
+   "id": "disease-event:hypertension/fatinflame",
+   "kind": "disease-event",
+   "label": "Adipose tissue inflamed",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/fatinflame"
+  },
+  {
+   "id": "disease-event:hypertension/leptin",
+   "kind": "disease-event",
+   "label": "Leptin rises",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/leptin"
+  },
+  {
+   "id": "disease-event:hypertension/adipokines",
+   "kind": "disease-event",
+   "label": "Adipose tissue releases adipokines",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/adipokines"
+  },
+  {
+   "id": "disease-event:hypertension/weight",
+   "kind": "disease-event",
+   "label": "Excess weight",
+   "disease": "High blood pressure",
+   "url": "/science#/disease/hypertension/node/weight"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_apoe",
+   "kind": "disease-event",
+   "label": "APOE ε4 (common risk variant)",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_apoe"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_familial",
+   "kind": "disease-event",
+   "label": "Familial forms (APP, PSEN1, PSEN2)",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_familial"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_trem2",
+   "kind": "disease-event",
+   "label": "Other risk genes (e.g. TREM2)",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_trem2"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_app",
+   "kind": "disease-event",
+   "label": "APP is cut into amyloid-β",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_app"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_clear",
+   "kind": "disease-event",
+   "label": "Amyloid-β clearance falls",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_clear"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_abeta",
+   "kind": "disease-event",
+   "label": "Amyloid-β builds up",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_abeta"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_oligo",
+   "kind": "disease-event",
+   "label": "Amyloid-β forms oligomers",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_oligo"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_ptau",
+   "kind": "disease-event",
+   "label": "Tau becomes hyperphosphorylated",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_ptau"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_tauspread",
+   "kind": "disease-event",
+   "label": "Tau seeds spread between neurons",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_tauspread"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_cyto",
+   "kind": "disease-event",
+   "label": "Inflammatory signals rise",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_cyto"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_synfail",
+   "kind": "disease-event",
+   "label": "Synapses work less well",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_synfail"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_mt",
+   "kind": "disease-event",
+   "label": "Microtubules fall apart",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_mt"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_transport",
+   "kind": "disease-event",
+   "label": "Axonal transport fails",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_transport"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_micro",
+   "kind": "disease-event",
+   "label": "Microglia gather around plaques",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_micro"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_astro",
+   "kind": "disease-event",
+   "label": "Astrocytes become reactive",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_astro"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_synloss",
+   "kind": "disease-event",
+   "label": "Synapses are lost",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_synloss"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_ndeath",
+   "kind": "disease-event",
+   "label": "Neurons die",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_ndeath"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_plaques",
+   "kind": "disease-event",
+   "label": "Amyloid plaques form",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_plaques"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_tangles",
+   "kind": "disease-event",
+   "label": "Neurofibrillary tangles form",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_tangles"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_caa",
+   "kind": "disease-event",
+   "label": "Amyloid in artery walls (CAA)",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_caa"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_bbb",
+   "kind": "disease-event",
+   "label": "Blood–brain barrier leaks",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_bbb"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_braak12",
+   "kind": "disease-event",
+   "label": "Tangles in the entorhinal cortex (Braak I–II)",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_braak12"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_braak34",
+   "kind": "disease-event",
+   "label": "Tangles reach the limbic system (Braak III–IV)",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_braak34"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_braak56",
+   "kind": "disease-event",
+   "label": "Tangles spread across the cortex (Braak V–VI)",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_braak56"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_hipshrink",
+   "kind": "disease-event",
+   "label": "Hippocampus shrinks",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_hipshrink"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_brainshrink",
+   "kind": "disease-event",
+   "label": "Brain shrinks",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_brainshrink"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_sleep",
+   "kind": "disease-event",
+   "label": "Deep sleep falls",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_sleep"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_memnet",
+   "kind": "disease-event",
+   "label": "Memory network fails",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_memnet"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_reserve",
+   "kind": "disease-event",
+   "label": "Cognitive reserve (brake)",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_reserve"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_bleed",
+   "kind": "disease-event",
+   "label": "Brain bleeds",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_bleed"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_hbp",
+   "kind": "disease-event",
+   "label": "High blood pressure (mid-life)",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_hbp"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_tbi",
+   "kind": "disease-event",
+   "label": "Head injury",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_tbi"
+  },
+  {
+   "id": "disease-event:alzheimers/ad_edu",
+   "kind": "disease-event",
+   "label": "Less education",
+   "disease": "Alzheimer's disease",
+   "url": "/science#/disease/alzheimers/node/ad_edu"
+  },
+  {
+   "id": "disease-event:stroke/st_plaque",
+   "kind": "disease-event",
+   "label": "Plaque in a neck artery (beforehand)",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_plaque"
+  },
+  {
+   "id": "disease-event:stroke/st_laclot",
+   "kind": "disease-event",
+   "label": "Clot in the left atrium (beforehand)",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_laclot"
+  },
+  {
+   "id": "disease-event:stroke/st_svd",
+   "kind": "disease-event",
+   "label": "Damaged small brain arteries (beforehand)",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_svd"
+  },
+  {
+   "id": "disease-event:stroke/st_caa",
+   "kind": "disease-event",
+   "label": "Amyloid in brain artery walls (beforehand)",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_caa"
+  },
+  {
+   "id": "disease-event:stroke/st_thrombus",
+   "kind": "disease-event",
+   "label": "A clot forms on a ruptured plaque",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_thrombus"
+  },
+  {
+   "id": "disease-event:stroke/st_embolus",
+   "kind": "disease-event",
+   "label": "The clot travels to the brain",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_embolus"
+  },
+  {
+   "id": "disease-event:stroke/st_occlusion",
+   "kind": "disease-event",
+   "label": "A brain artery is blocked",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_occlusion"
+  },
+  {
+   "id": "disease-event:stroke/st_lacune",
+   "kind": "disease-event",
+   "label": "A tiny deep artery closes (lacunar stroke)",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_lacune"
+  },
+  {
+   "id": "disease-event:stroke/st_rupture",
+   "kind": "disease-event",
+   "label": "A brain artery bursts",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_rupture"
+  },
+  {
+   "id": "disease-event:stroke/st_haematoma",
+   "kind": "disease-event",
+   "label": "Blood collects in the brain",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_haematoma"
+  },
+  {
+   "id": "disease-event:stroke/st_expand",
+   "kind": "disease-event",
+   "label": "The bleed grows",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_expand"
+  },
+  {
+   "id": "disease-event:stroke/st_iron",
+   "kind": "disease-event",
+   "label": "Blood breakdown harms the brain",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_iron"
+  },
+  {
+   "id": "disease-event:stroke/st_collateral",
+   "kind": "disease-event",
+   "label": "Collateral arteries help (brake)",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_collateral"
+  },
+  {
+   "id": "disease-event:stroke/st_silent",
+   "kind": "disease-event",
+   "label": "Neurons stop signalling",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_silent"
+  },
+  {
+   "id": "disease-event:stroke/st_symptoms",
+   "kind": "disease-event",
+   "label": "Sudden stroke symptoms (FAST)",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_symptoms"
+  },
+  {
+   "id": "disease-event:stroke/st_energy",
+   "kind": "disease-event",
+   "label": "Brain cells run out of energy",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_energy"
+  },
+  {
+   "id": "disease-event:stroke/st_pumps",
+   "kind": "disease-event",
+   "label": "Ion pumps fail; cells swell",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_pumps"
+  },
+  {
+   "id": "disease-event:stroke/st_glutamate",
+   "kind": "disease-event",
+   "label": "Glutamate floods the synapses",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_glutamate"
+  },
+  {
+   "id": "disease-event:stroke/st_calcium",
+   "kind": "disease-event",
+   "label": "Calcium overload",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_calcium"
+  },
+  {
+   "id": "disease-event:stroke/st_radicals",
+   "kind": "disease-event",
+   "label": "Enzymes and free radicals damage the cell",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_radicals"
+  },
+  {
+   "id": "disease-event:stroke/st_mito",
+   "kind": "disease-event",
+   "label": "Mitochondria fail",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_mito"
+  },
+  {
+   "id": "disease-event:stroke/st_core",
+   "kind": "disease-event",
+   "label": "The core dies",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_core"
+  },
+  {
+   "id": "disease-event:stroke/st_penumbra",
+   "kind": "disease-event",
+   "label": "The penumbra: tissue at risk",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_penumbra"
+  },
+  {
+   "id": "disease-event:stroke/st_sd",
+   "kind": "disease-event",
+   "label": "Waves of spreading depolarisation",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_sd"
+  },
+  {
+   "id": "disease-event:stroke/st_infarct",
+   "kind": "disease-event",
+   "label": "The infarct grows into the penumbra",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_infarct"
+  },
+  {
+   "id": "disease-event:stroke/st_microglia",
+   "kind": "disease-event",
+   "label": "Microglia activate",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_microglia"
+  },
+  {
+   "id": "disease-event:stroke/st_neutro",
+   "kind": "disease-event",
+   "label": "Neutrophils enter from the blood",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_neutro"
+  },
+  {
+   "id": "disease-event:stroke/st_bbb",
+   "kind": "disease-event",
+   "label": "Blood–brain barrier breaks down",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_bbb"
+  },
+  {
+   "id": "disease-event:stroke/st_oedema",
+   "kind": "disease-event",
+   "label": "The brain swells",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_oedema"
+  },
+  {
+   "id": "disease-event:stroke/st_icp",
+   "kind": "disease-event",
+   "label": "Pressure inside the skull rises",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_icp"
+  },
+  {
+   "id": "disease-event:stroke/st_herniation",
+   "kind": "disease-event",
+   "label": "Brain herniation",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_herniation"
+  },
+  {
+   "id": "disease-event:stroke/st_scar",
+   "kind": "disease-event",
+   "label": "A scar and cavity form",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_scar"
+  },
+  {
+   "id": "disease-event:stroke/st_rewire",
+   "kind": "disease-event",
+   "label": "The brain rewires (recovery)",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_rewire"
+  },
+  {
+   "id": "disease-event:stroke/st_disability",
+   "kind": "disease-event",
+   "label": "Lasting disability",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_disability"
+  },
+  {
+   "id": "disease-event:stroke/st_dementia",
+   "kind": "disease-event",
+   "label": "Post-stroke dementia",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_dementia"
+  },
+  {
+   "id": "disease-event:stroke/st_af",
+   "kind": "disease-event",
+   "label": "Atrial fibrillation",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_af"
+  },
+  {
+   "id": "disease-event:stroke/st_hbp",
+   "kind": "disease-event",
+   "label": "High blood pressure",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_hbp"
+  },
+  {
+   "id": "disease-event:stroke/st_smoke",
+   "kind": "disease-event",
+   "label": "Smoking",
+   "disease": "Stroke",
+   "url": "/science#/disease/stroke/node/st_smoke"
+  },
+  {
+   "id": "step:actionPotential/rest",
+   "kind": "step",
+   "label": "Resting membrane (−65 mV)",
+   "status": "sourced"
+  },
+  {
+   "id": "step:actionPotential/threshold",
+   "kind": "step",
+   "label": "Threshold is reached",
+   "status": "sourced"
+  },
+  {
+   "id": "step:actionPotential/rise",
+   "kind": "step",
+   "label": "Na⁺ channels open: the rising phase",
+   "status": "sourced"
+  },
+  {
+   "id": "step:actionPotential/fall",
+   "kind": "step",
+   "label": "Na⁺ channels inactivate, K⁺ channels open",
+   "status": "sourced"
+  },
+  {
+   "id": "step:actionPotential/undershoot",
+   "kind": "step",
+   "label": "Undershoot and the refractory period",
+   "status": "sourced"
+  },
+  {
+   "id": "step:actionPotential/travel",
+   "kind": "step",
+   "label": "The wave travels on; the pump restores the balance",
+   "status": "sourced"
+  },
+  {
+   "id": "step:synapse/ap",
+   "kind": "step",
+   "label": "An action potential arrives",
+   "status": "draft"
+  },
+  {
+   "id": "step:synapse/ca-in",
+   "kind": "step",
+   "label": "Calcium channels open",
+   "status": "draft"
+  },
+  {
+   "id": "step:synapse/fuse",
+   "kind": "step",
+   "label": "A vesicle fuses",
+   "status": "draft"
+  },
+  {
+   "id": "step:synapse/cross",
+   "kind": "step",
+   "label": "Glutamate crosses the cleft",
+   "status": "draft"
+  },
+  {
+   "id": "step:synapse/ampa-open",
+   "kind": "step",
+   "label": "AMPA receptors open",
+   "status": "draft"
+  },
+  {
+   "id": "step:synapse/depol",
+   "kind": "step",
+   "label": "Sodium flows in",
+   "status": "draft"
+  },
+  {
+   "id": "step:synapse/mg-out",
+   "kind": "step",
+   "label": "The magnesium block lifts",
+   "status": "draft"
+  },
+  {
+   "id": "step:synapse/nmda-ca",
+   "kind": "step",
+   "label": "Calcium enters the spine",
+   "status": "draft"
+  },
+  {
+   "id": "step:synapse/camkii",
+   "kind": "step",
+   "label": "CaMKII switches on",
+   "status": "draft"
+  },
+  {
+   "id": "step:synapse/insert",
+   "kind": "step",
+   "label": "New AMPA receptors are added",
+   "status": "draft"
+  },
+  {
+   "id": "step:synapse/uptake",
+   "kind": "step",
+   "label": "The astrocyte clears glutamate",
+   "status": "draft"
+  },
+  {
+   "id": "step:synapse/recycle",
+   "kind": "step",
+   "label": "The vesicle is recycled",
+   "status": "draft"
+  }
+ ],
+ "edges": [
+  {
+   "source": "model:hodgkin-huxley",
+   "target": "source:hodgkin-huxley-1952",
+   "kind": "cites"
+  },
+  {
+   "source": "model:hodgkin-huxley",
+   "target": "source:dayan-abbott-2001",
+   "kind": "cites"
+  },
+  {
+   "source": "place:brain",
+   "target": "xref:UBERON:0000955",
+   "kind": "xref"
+  },
+  {
+   "source": "place:brain",
+   "target": "body-page:brain",
+   "kind": "described-by"
+  },
+  {
+   "source": "place:hippocampus",
+   "target": "place:brain",
+   "kind": "part-of"
+  },
+  {
+   "source": "place:hippocampus",
+   "target": "xref:UBERON:0002421",
+   "kind": "xref"
+  },
+  {
+   "source": "place:hippocampus",
+   "target": "body-page:hippocampus",
+   "kind": "described-by"
+  },
+  {
+   "source": "place:neurons",
+   "target": "place:hippocampus",
+   "kind": "part-of"
+  },
+  {
+   "source": "place:neurons",
+   "target": "xref:UBERON:0003881",
+   "kind": "xref"
+  },
+  {
+   "source": "place:dendrite",
+   "target": "place:neurons",
+   "kind": "part-of"
+  },
+  {
+   "source": "place:dendrite",
+   "target": "xref:GO:0030425",
+   "kind": "xref"
+  },
+  {
+   "source": "place:synapse",
+   "target": "place:dendrite",
+   "kind": "part-of"
+  },
+  {
+   "source": "place:synapse",
+   "target": "xref:GO:0098978",
+   "kind": "xref"
+  },
+  {
+   "source": "place:synapse",
+   "target": "xref:GO:0045202",
+   "kind": "xref"
+  },
+  {
+   "source": "place:synapse",
+   "target": "body-page:synapse",
+   "kind": "described-by"
+  },
+  {
+   "source": "place:actionPotential",
+   "target": "place:synapse",
+   "kind": "part-of"
+  },
+  {
+   "source": "place:actionPotential",
+   "target": "xref:GO:0001508",
+   "kind": "xref"
+  },
+  {
+   "source": "place:actionPotential",
+   "target": "body-page:axon",
+   "kind": "described-by"
+  },
+  {
+   "source": "place:membrane",
+   "target": "place:synapse",
+   "kind": "part-of"
+  },
+  {
+   "source": "place:ampa",
+   "target": "place:synapse",
+   "kind": "part-of"
+  },
+  {
+   "source": "place:ampa",
+   "target": "xref:GO:0032281",
+   "kind": "xref"
+  },
+  {
+   "source": "place:ampa",
+   "target": "xref:GO:0004971",
+   "kind": "xref"
+  },
+  {
+   "source": "place:ampa",
+   "target": "xref:GO:0099094",
+   "kind": "xref"
+  },
+  {
+   "source": "part:brain/frontal",
+   "target": "place:brain",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:brain/frontal",
+   "target": "xref:UBERON:0016525",
+   "kind": "xref"
+  },
+  {
+   "source": "part:brain/frontal",
+   "target": "body-page:neocortex",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:brain/parietal",
+   "target": "place:brain",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:brain/parietal",
+   "target": "xref:UBERON:0001872",
+   "kind": "xref"
+  },
+  {
+   "source": "part:brain/parietal",
+   "target": "body-page:neocortex",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:brain/temporal",
+   "target": "place:brain",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:brain/temporal",
+   "target": "xref:UBERON:0001871",
+   "kind": "xref"
+  },
+  {
+   "source": "part:brain/temporal",
+   "target": "body-page:neocortex",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:brain/occipital",
+   "target": "place:brain",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:brain/occipital",
+   "target": "xref:UBERON:0002021",
+   "kind": "xref"
+  },
+  {
+   "source": "part:brain/occipital",
+   "target": "body-page:neocortex",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:brain/cerebellum",
+   "target": "place:brain",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:brain/cerebellum",
+   "target": "xref:UBERON:0002037",
+   "kind": "xref"
+  },
+  {
+   "source": "part:brain/brainstem",
+   "target": "place:brain",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:brain/brainstem",
+   "target": "xref:UBERON:0002298",
+   "kind": "xref"
+  },
+  {
+   "source": "part:brain/hippocampus",
+   "target": "place:brain",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:brain/hippocampus",
+   "target": "xref:UBERON:0002421",
+   "kind": "xref"
+  },
+  {
+   "source": "part:brain/hippocampus",
+   "target": "body-page:hippocampus",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:brain/entorhinal",
+   "target": "place:brain",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:brain/entorhinal",
+   "target": "xref:UBERON:0002728",
+   "kind": "xref"
+  },
+  {
+   "source": "part:brain/entorhinal",
+   "target": "body-page:entorhinal",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:brain/lateral-sulcus",
+   "target": "place:brain",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:brain/central-sulcus",
+   "target": "place:brain",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/so",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/sr",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/slm",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/subiculum",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/subiculum",
+   "target": "xref:UBERON:0002191",
+   "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/ca1",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/ca1",
+   "target": "xref:UBERON:0003881",
+   "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/ca1",
+   "target": "body-page:hippocampus",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:hippocampus/ca2",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/ca3",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/sp",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/dentate",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/dentate",
+   "target": "xref:UBERON:0001885",
+   "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/hilus",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/tissue",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neurons/neuron",
+   "target": "place:neurons",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neurons/neuron",
+   "target": "xref:CL:0000598",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neurons/neuron",
+   "target": "body-page:neuron",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:neurons/apical",
+   "target": "place:neurons",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neurons/oblique",
+   "target": "place:neurons",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neurons/basal",
+   "target": "place:neurons",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neurons/axon",
+   "target": "place:neurons",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neurons/axon",
+   "target": "xref:GO:0030424",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neurons/axon",
+   "target": "body-page:axon",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:neurons/astrocyte",
+   "target": "place:neurons",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neurons/astrocyte",
+   "target": "xref:CL:0000127",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neurons/astrocyte",
+   "target": "body-page:astrocyte",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:neurons/capillary",
+   "target": "place:neurons",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neurons/capillary",
+   "target": "xref:UBERON:0001982",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neurons/capillary",
+   "target": "body-page:bbb",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:neurons/rbc",
+   "target": "place:neurons",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:dendrite/dendrite",
+   "target": "place:dendrite",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:dendrite/dendrite",
+   "target": "xref:GO:0030425",
+   "kind": "xref"
+  },
+  {
+   "source": "part:dendrite/mushroom",
+   "target": "place:dendrite",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:dendrite/mushroom",
+   "target": "xref:GO:0043197",
+   "kind": "xref"
+  },
+  {
+   "source": "part:dendrite/thin",
+   "target": "place:dendrite",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:dendrite/thin",
+   "target": "xref:GO:0043197",
+   "kind": "xref"
+  },
+  {
+   "source": "part:dendrite/stubby",
+   "target": "place:dendrite",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:dendrite/stubby",
+   "target": "xref:GO:0043197",
+   "kind": "xref"
+  },
+  {
+   "source": "part:dendrite/axon",
+   "target": "place:dendrite",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:dendrite/axon",
+   "target": "xref:GO:0030424",
+   "kind": "xref"
+  },
+  {
+   "source": "part:dendrite/axon",
+   "target": "body-page:axon",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:dendrite/bouton",
+   "target": "place:dendrite",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:dendrite/bouton",
+   "target": "xref:GO:0043195",
+   "kind": "xref"
+  },
+  {
+   "source": "part:dendrite/bouton",
+   "target": "body-page:synapse",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/bouton",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/bouton",
+   "target": "xref:GO:0043195",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/bouton",
+   "target": "body-page:synapse",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/azone",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/azone",
+   "target": "xref:GO:0048786",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/azone",
+   "target": "body-page:synapse",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/spine",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/spine",
+   "target": "xref:GO:0043197",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/spine",
+   "target": "body-page:synapse",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/dend",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/dend",
+   "target": "xref:GO:0030425",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/mt",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/mt",
+   "target": "xref:GO:0005874",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/mt",
+   "target": "body-page:microtubule",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/actin",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/actin",
+   "target": "xref:GO:0005884",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/psd",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/psd",
+   "target": "xref:GO:0014069",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/psd",
+   "target": "body-page:synapse",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/cleft",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/cleft",
+   "target": "xref:GO:0043083",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/cleft",
+   "target": "body-page:synapse",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/astro",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/astro",
+   "target": "xref:CL:0000127",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/astro",
+   "target": "body-page:astrocyte",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/eaat",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/vesicles",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/vesicles",
+   "target": "xref:GO:0008021",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/vesicles",
+   "target": "body-page:synapse",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/snare",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/snare",
+   "target": "xref:GO:0031201",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/vgcc",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/vgcc",
+   "target": "xref:GO:0005891",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/mito",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/mito",
+   "target": "xref:GO:0005739",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/mito",
+   "target": "body-page:mitochondrion",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/ampa",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/ampa",
+   "target": "xref:GO:0032281",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/ampa",
+   "target": "body-page:synapse",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/ampaNew",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/ampaNew",
+   "target": "body-page:synapse",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/nmda",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/nmda",
+   "target": "xref:GO:0017146",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/nmda",
+   "target": "body-page:synapse",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/mg",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/mg",
+   "target": "xref:CHEBI:18420",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/endo",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/endo",
+   "target": "xref:GO:0005768",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/nmdaIn",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/nmdaIn",
+   "target": "xref:GO:0017146",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/camkii",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/glu",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/glu",
+   "target": "xref:CHEBI:14321",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/glu",
+   "target": "body-page:m_glutamate",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:synapse/gluVes",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/ca",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/ca",
+   "target": "xref:CHEBI:29108",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/caSp",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/na",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/na",
+   "target": "xref:CHEBI:29101",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/ap",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/ap",
+   "target": "xref:GO:0001508",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/abeta",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:synapse/abeta",
+   "target": "xref:CHEBI:64645",
+   "kind": "xref"
+  },
+  {
+   "source": "part:synapse/abeta",
+   "target": "body-page:m_abeta",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:actionPotential/bilayer",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:actionPotential/bilayer",
+   "target": "xref:GO:0005886",
+   "kind": "xref"
+  },
+  {
+   "source": "part:actionPotential/axon",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:actionPotential/axon",
+   "target": "xref:GO:0030424",
+   "kind": "xref"
+  },
+  {
+   "source": "part:actionPotential/axon",
+   "target": "body-page:axon",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:actionPotential/electrode",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:actionPotential/nav",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:actionPotential/nav",
+   "target": "xref:GO:0001518",
+   "kind": "xref"
+  },
+  {
+   "source": "part:actionPotential/ball",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:actionPotential/kv",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:actionPotential/kv",
+   "target": "xref:GO:0008076",
+   "kind": "xref"
+  },
+  {
+   "source": "part:actionPotential/pump",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:actionPotential/pump",
+   "target": "xref:GO:0005890",
+   "kind": "xref"
+  },
+  {
+   "source": "part:actionPotential/pump",
+   "target": "body-page:m_nakpump",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:actionPotential/na",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:actionPotential/na",
+   "target": "xref:CHEBI:29101",
+   "kind": "xref"
+  },
+  {
+   "source": "part:actionPotential/k",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:actionPotential/k",
+   "target": "xref:CHEBI:29103",
+   "kind": "xref"
+  },
+  {
+   "source": "part:actionPotential/naPump",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:actionPotential/kPump",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:membrane/pc",
+   "target": "place:membrane",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:membrane/pc",
+   "target": "xref:CHEBI:64482",
+   "kind": "xref"
+  },
+  {
+   "source": "part:membrane/sm",
+   "target": "place:membrane",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:membrane/ps",
+   "target": "place:membrane",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:membrane/ps",
+   "target": "xref:CHEBI:18303",
+   "kind": "xref"
+  },
+  {
+   "source": "part:membrane/pe",
+   "target": "place:membrane",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:membrane/tails",
+   "target": "place:membrane",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:membrane/chol",
+   "target": "place:membrane",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:membrane/chol",
+   "target": "xref:CHEBI:16113",
+   "kind": "xref"
+  },
+  {
+   "source": "part:membrane/flip",
+   "target": "place:membrane",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:membrane/ampa",
+   "target": "place:membrane",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:membrane/ampa",
+   "target": "body-page:synapse",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:membrane/k2p",
+   "target": "place:membrane",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:membrane/peripheral",
+   "target": "place:membrane",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:membrane/glyco",
+   "target": "place:membrane",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:membrane/glyco",
+   "target": "xref:GO:0030112",
+   "kind": "xref"
+  },
+  {
+   "source": "part:membrane/bilayer",
+   "target": "place:membrane",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:membrane/bilayer",
+   "target": "xref:GO:0005886",
+   "kind": "xref"
+  },
+  {
+   "source": "part:membrane/water",
+   "target": "place:membrane",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/atd",
+   "target": "place:ampa",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/lbd",
+   "target": "place:ampa",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/site",
+   "target": "place:ampa",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/site",
+   "target": "xref:GO:0016595",
+   "kind": "xref"
+  },
+  {
+   "source": "part:ampa/linker",
+   "target": "place:ampa",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/m3",
+   "target": "place:ampa",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/m3",
+   "target": "xref:GO:0022836",
+   "kind": "xref"
+  },
+  {
+   "source": "part:ampa/m2",
+   "target": "place:ampa",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/m2",
+   "target": "xref:GO:0005261",
+   "kind": "xref"
+  },
+  {
+   "source": "part:ampa/tmd",
+   "target": "place:ampa",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/tmd",
+   "target": "xref:GO:0034702",
+   "kind": "xref"
+  },
+  {
+   "source": "part:ampa/ctail",
+   "target": "place:ampa",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/ctail",
+   "target": "xref:GO:0009898",
+   "kind": "xref"
+  },
+  {
+   "source": "part:ampa/tarp",
+   "target": "place:ampa",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/tarp",
+   "target": "xref:PR:000004951",
+   "kind": "xref"
+  },
+  {
+   "source": "part:ampa/glu",
+   "target": "place:ampa",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/glu",
+   "target": "xref:CHEBI:29985",
+   "kind": "xref"
+  },
+  {
+   "source": "part:ampa/glu",
+   "target": "xref:CHEBI:14321",
+   "kind": "xref"
+  },
+  {
+   "source": "part:ampa/na",
+   "target": "place:ampa",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/na",
+   "target": "xref:CHEBI:29101",
+   "kind": "xref"
+  },
+  {
+   "source": "part:ampa/k",
+   "target": "place:ampa",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/k",
+   "target": "xref:CHEBI:29103",
+   "kind": "xref"
+  },
+  {
+   "source": "part:ampa/bilayer",
+   "target": "place:ampa",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:ampa/bilayer",
+   "target": "xref:GO:0005886",
+   "kind": "xref"
+  },
+  {
+   "source": "disease-event:hypertension/compress",
+   "target": "body-page:perirenal",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/compress",
+   "target": "body-page:capsule",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/compress",
+   "target": "body-page:sinus",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/tubeflow",
+   "target": "body-page:tubule",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/tubeflow",
+   "target": "body-page:nephron",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/tubeflow",
+   "target": "body-page:capsule",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/macula",
+   "target": "body-page:macula",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/macula",
+   "target": "body-page:jgcells",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/macula",
+   "target": "body-page:afferent",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/setpoint",
+   "target": "body-page:kidney",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/kidney",
+   "target": "body-page:kidney",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/kidney",
+   "target": "body-page:tubulecell",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/na",
+   "target": "body-page:tubulecell",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/na",
+   "target": "body-page:m_aldo",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/water",
+   "target": "body-page:cduct",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/water",
+   "target": "body-page:m_aqp2",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/water",
+   "target": "body-page:m_adh",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/adh",
+   "target": "body-page:pituitary",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/adh",
+   "target": "body-page:m_adh",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/aldo",
+   "target": "body-page:adrenal",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/aldo",
+   "target": "body-page:m_aldo",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/renin",
+   "target": "body-page:m_renin",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/renin",
+   "target": "body-page:jgcells",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/angi",
+   "target": "body-page:m_renin",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/ace",
+   "target": "body-page:m_angii",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/angii",
+   "target": "body-page:m_angii",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/angii",
+   "target": "body-page:smc",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/glom",
+   "target": "body-page:glomerulus",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/ckd",
+   "target": "body-page:kidney",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/ckd",
+   "target": "body-page:nephron",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/narrow",
+   "target": "body-page:smallartery",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/narrow",
+   "target": "body-page:media",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/narrow",
+   "target": "body-page:smc",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/remodel",
+   "target": "body-page:smallartery",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/remodel",
+   "target": "body-page:media",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/smcgrow",
+   "target": "body-page:smc",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/smc",
+   "target": "body-page:smc",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/ca",
+   "target": "body-page:smc",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/ca",
+   "target": "body-page:sr",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/mlck",
+   "target": "body-page:smc",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/no",
+   "target": "body-page:m_no",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/no",
+   "target": "body-page:endothelium",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/endo",
+   "target": "body-page:endothelium",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/endo",
+   "target": "body-page:intima",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/et1",
+   "target": "body-page:endothelium",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/ros",
+   "target": "body-page:m_no",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/plaque",
+   "target": "body-page:endothelium",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/immune",
+   "target": "body-page:macrophage",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/immune",
+   "target": "body-page:smallartery",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/immune",
+   "target": "body-page:adventitia",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/resist",
+   "target": "body-page:smallartery",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/heartload",
+   "target": "body-page:lv",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/lvh",
+   "target": "body-page:lv",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/myo",
+   "target": "body-page:myocyte",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/fibrosis",
+   "target": "body-page:myocyte",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/hf",
+   "target": "body-page:lv",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/la",
+   "target": "body-page:lv",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/anp",
+   "target": "body-page:m_np",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/aortawall",
+   "target": "body-page:aorta",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/stiffaorta",
+   "target": "body-page:aorta",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/aneurysm",
+   "target": "body-page:aorta",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/reset",
+   "target": "body-page:baro",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/symp",
+   "target": "body-page:smallartery",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/fatstore",
+   "target": "body-page:fatcell",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/fatstore",
+   "target": "body-page:m_lipo",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/fatstore",
+   "target": "body-page:m_lpl",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/fatgrow",
+   "target": "body-page:fatcell",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/fatinflame",
+   "target": "body-page:fattissue",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/fatinflame",
+   "target": "body-page:macrophage",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/leptin",
+   "target": "body-page:m_leptin",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/leptin",
+   "target": "body-page:fattissue",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/adipokines",
+   "target": "body-page:fattissue",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/weight",
+   "target": "body-page:fattissue",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:hypertension/weight",
+   "target": "body-page:perirenal",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_apoe",
+   "target": "body-page:m_apoe",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_familial",
+   "target": "body-page:m_app",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_familial",
+   "target": "body-page:m_secretase",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_trem2",
+   "target": "body-page:microglia",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_app",
+   "target": "body-page:m_app",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_app",
+   "target": "body-page:m_secretase",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_app",
+   "target": "body-page:m_abeta",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_app",
+   "target": "body-page:neuron",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_clear",
+   "target": "body-page:m_abeta",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_clear",
+   "target": "body-page:bbb",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_clear",
+   "target": "body-page:microglia",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_abeta",
+   "target": "body-page:m_abeta",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_oligo",
+   "target": "body-page:m_abeta",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_oligo",
+   "target": "body-page:synapse",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_ptau",
+   "target": "body-page:m_tau",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_ptau",
+   "target": "body-page:microtubule",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_tauspread",
+   "target": "body-page:m_tau",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_tauspread",
+   "target": "body-page:neuron",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_cyto",
+   "target": "body-page:microglia",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_cyto",
+   "target": "body-page:astrocyte",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_synfail",
+   "target": "body-page:synapse",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_mt",
+   "target": "body-page:microtubule",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_mt",
+   "target": "body-page:axon",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_transport",
+   "target": "body-page:axon",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_transport",
+   "target": "body-page:microtubule",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_micro",
+   "target": "body-page:microglia",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_astro",
+   "target": "body-page:astrocyte",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_synloss",
+   "target": "body-page:synapse",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_synloss",
+   "target": "body-page:microglia",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_ndeath",
+   "target": "body-page:neuron",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_ndeath",
+   "target": "body-page:entorhinal",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_ndeath",
+   "target": "body-page:hippocampus",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_plaques",
+   "target": "body-page:m_abeta",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_plaques",
+   "target": "body-page:microglia",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_tangles",
+   "target": "body-page:m_tau",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_tangles",
+   "target": "body-page:neuron",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_caa",
+   "target": "body-page:smallartery",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_caa",
+   "target": "body-page:media",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_caa",
+   "target": "body-page:m_abeta",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_bbb",
+   "target": "body-page:bbb",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_bbb",
+   "target": "body-page:endothelium",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_bbb",
+   "target": "body-page:astrocyte",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_braak12",
+   "target": "body-page:entorhinal",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_braak34",
+   "target": "body-page:hippocampus",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_braak34",
+   "target": "body-page:entorhinal",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_braak56",
+   "target": "body-page:neocortex",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_braak56",
+   "target": "body-page:brain",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_hipshrink",
+   "target": "body-page:hippocampus",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_brainshrink",
+   "target": "body-page:neocortex",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_brainshrink",
+   "target": "body-page:ventricles",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_brainshrink",
+   "target": "body-page:brain",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_sleep",
+   "target": "body-page:m_abeta",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_sleep",
+   "target": "body-page:glymphatic",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_memnet",
+   "target": "body-page:hippocampus",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_memnet",
+   "target": "body-page:entorhinal",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_memnet",
+   "target": "body-page:neocortex",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_reserve",
+   "target": "body-page:synapse",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_reserve",
+   "target": "body-page:neocortex",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_bleed",
+   "target": "body-page:smallartery",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_hbp",
+   "target": "body-page:bbb",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_hbp",
+   "target": "body-page:smallartery",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_tbi",
+   "target": "body-page:m_tau",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:alzheimers/ad_edu",
+   "target": "body-page:synapse",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_plaque",
+   "target": "body-page:carotid",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_plaque",
+   "target": "body-page:endothelium",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_laclot",
+   "target": "body-page:leftatrium",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_svd",
+   "target": "body-page:smallartery",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_caa",
+   "target": "body-page:smallartery",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_caa",
+   "target": "body-page:m_abeta",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_thrombus",
+   "target": "body-page:platelet",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_thrombus",
+   "target": "body-page:carotid",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_embolus",
+   "target": "body-page:carotid",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_embolus",
+   "target": "body-page:mca",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_occlusion",
+   "target": "body-page:mca",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_lacune",
+   "target": "body-page:smallartery",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_rupture",
+   "target": "body-page:smallartery",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_rupture",
+   "target": "body-page:mca",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_haematoma",
+   "target": "body-page:brain",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_expand",
+   "target": "body-page:brain",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_iron",
+   "target": "body-page:neuron",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_collateral",
+   "target": "body-page:mca",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_silent",
+   "target": "body-page:neuron",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_symptoms",
+   "target": "body-page:brain",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_energy",
+   "target": "body-page:neuron",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_energy",
+   "target": "body-page:mitochondrion",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_pumps",
+   "target": "body-page:m_nakpump",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_pumps",
+   "target": "body-page:neuron",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_glutamate",
+   "target": "body-page:m_glutamate",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_glutamate",
+   "target": "body-page:synapse",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_calcium",
+   "target": "body-page:neuron",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_radicals",
+   "target": "body-page:neuron",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_mito",
+   "target": "body-page:mitochondrion",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_core",
+   "target": "body-page:neocortex",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_core",
+   "target": "body-page:mca",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_penumbra",
+   "target": "body-page:neocortex",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_sd",
+   "target": "body-page:neocortex",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_infarct",
+   "target": "body-page:neocortex",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_microglia",
+   "target": "body-page:microglia",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_neutro",
+   "target": "body-page:neutrophil",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_bbb",
+   "target": "body-page:bbb",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_bbb",
+   "target": "body-page:endothelium",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_oedema",
+   "target": "body-page:brain",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_oedema",
+   "target": "body-page:ventricles",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_icp",
+   "target": "body-page:brain",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_herniation",
+   "target": "body-page:brain",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_scar",
+   "target": "body-page:astrocyte",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_scar",
+   "target": "body-page:microglia",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_rewire",
+   "target": "body-page:neuron",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_rewire",
+   "target": "body-page:synapse",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_disability",
+   "target": "body-page:brain",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_dementia",
+   "target": "body-page:brain",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_af",
+   "target": "body-page:leftatrium",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_hbp",
+   "target": "body-page:smallartery",
+   "kind": "involves"
+  },
+  {
+   "source": "disease-event:stroke/st_smoke",
+   "target": "body-page:platelet",
+   "kind": "involves"
+  },
+  {
+   "source": "step:actionPotential/rest",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:actionPotential/rest",
+   "target": "step:actionPotential/threshold",
+   "kind": "next"
+  },
+  {
+   "source": "step:actionPotential/rest",
+   "target": "model:hodgkin-huxley",
+   "kind": "modelled-by"
+  },
+  {
+   "source": "step:actionPotential/rest",
+   "target": "source:hodgkin-huxley-1952",
+   "kind": "cites"
+  },
+  {
+   "source": "step:actionPotential/rest",
+   "target": "source:kandel-2021",
+   "kind": "cites"
+  },
+  {
+   "source": "step:actionPotential/threshold",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:actionPotential/threshold",
+   "target": "step:actionPotential/rise",
+   "kind": "next"
+  },
+  {
+   "source": "step:actionPotential/threshold",
+   "target": "model:hodgkin-huxley",
+   "kind": "modelled-by"
+  },
+  {
+   "source": "step:actionPotential/threshold",
+   "target": "source:hodgkin-huxley-1952",
+   "kind": "cites"
+  },
+  {
+   "source": "step:actionPotential/threshold",
+   "target": "source:kandel-2021",
+   "kind": "cites"
+  },
+  {
+   "source": "step:actionPotential/rise",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:actionPotential/rise",
+   "target": "step:actionPotential/fall",
+   "kind": "next"
+  },
+  {
+   "source": "step:actionPotential/rise",
+   "target": "model:hodgkin-huxley",
+   "kind": "modelled-by"
+  },
+  {
+   "source": "step:actionPotential/rise",
+   "target": "source:hodgkin-huxley-1952",
+   "kind": "cites"
+  },
+  {
+   "source": "step:actionPotential/rise",
+   "target": "source:catterall-2012",
+   "kind": "cites"
+  },
+  {
+   "source": "step:actionPotential/fall",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:actionPotential/fall",
+   "target": "step:actionPotential/undershoot",
+   "kind": "next"
+  },
+  {
+   "source": "step:actionPotential/fall",
+   "target": "model:hodgkin-huxley",
+   "kind": "modelled-by"
+  },
+  {
+   "source": "step:actionPotential/fall",
+   "target": "source:hodgkin-huxley-1952",
+   "kind": "cites"
+  },
+  {
+   "source": "step:actionPotential/fall",
+   "target": "source:armstrong-bezanilla-1977",
+   "kind": "cites"
+  },
+  {
+   "source": "step:actionPotential/fall",
+   "target": "source:doyle-1998",
+   "kind": "cites"
+  },
+  {
+   "source": "step:actionPotential/undershoot",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:actionPotential/undershoot",
+   "target": "step:actionPotential/travel",
+   "kind": "next"
+  },
+  {
+   "source": "step:actionPotential/undershoot",
+   "target": "model:hodgkin-huxley",
+   "kind": "modelled-by"
+  },
+  {
+   "source": "step:actionPotential/undershoot",
+   "target": "source:hodgkin-huxley-1952",
+   "kind": "cites"
+  },
+  {
+   "source": "step:actionPotential/undershoot",
+   "target": "source:kandel-2021",
+   "kind": "cites"
+  },
+  {
+   "source": "step:actionPotential/travel",
+   "target": "place:actionPotential",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:actionPotential/travel",
+   "target": "step:synapse/ca-in",
+   "kind": "next"
+  },
+  {
+   "source": "step:actionPotential/travel",
+   "target": "model:hodgkin-huxley",
+   "kind": "modelled-by"
+  },
+  {
+   "source": "step:actionPotential/travel",
+   "target": "source:hodgkin-huxley-1952",
+   "kind": "cites"
+  },
+  {
+   "source": "step:actionPotential/travel",
+   "target": "source:morth-2007",
+   "kind": "cites"
+  },
+  {
+   "source": "step:synapse/ap",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:synapse/ap",
+   "target": "step:actionPotential/rest",
+   "kind": "next"
+  },
+  {
+   "source": "step:synapse/ca-in",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:synapse/ca-in",
+   "target": "step:synapse/fuse",
+   "kind": "next"
+  },
+  {
+   "source": "step:synapse/fuse",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:synapse/fuse",
+   "target": "step:synapse/cross",
+   "kind": "next"
+  },
+  {
+   "source": "step:synapse/fuse",
+   "target": "source:sudhof-2004",
+   "kind": "cites"
+  },
+  {
+   "source": "step:synapse/cross",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:synapse/cross",
+   "target": "step:synapse/ampa-open",
+   "kind": "next"
+  },
+  {
+   "source": "step:synapse/ampa-open",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:synapse/ampa-open",
+   "target": "step:synapse/depol",
+   "kind": "next"
+  },
+  {
+   "source": "step:synapse/ampa-open",
+   "target": "source:kandel-2021",
+   "kind": "cites"
+  },
+  {
+   "source": "step:synapse/depol",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:synapse/depol",
+   "target": "step:synapse/mg-out",
+   "kind": "next"
+  },
+  {
+   "source": "step:synapse/depol",
+   "target": "source:kandel-2021",
+   "kind": "cites"
+  },
+  {
+   "source": "step:synapse/mg-out",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:synapse/mg-out",
+   "target": "step:synapse/nmda-ca",
+   "kind": "next"
+  },
+  {
+   "source": "step:synapse/mg-out",
+   "target": "source:nowak-1984",
+   "kind": "cites"
+  },
+  {
+   "source": "step:synapse/nmda-ca",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:synapse/nmda-ca",
+   "target": "step:synapse/camkii",
+   "kind": "next"
+  },
+  {
+   "source": "step:synapse/nmda-ca",
+   "target": "source:nowak-1984",
+   "kind": "cites"
+  },
+  {
+   "source": "step:synapse/camkii",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:synapse/camkii",
+   "target": "step:synapse/insert",
+   "kind": "next"
+  },
+  {
+   "source": "step:synapse/camkii",
+   "target": "source:lisman-2002",
+   "kind": "cites"
+  },
+  {
+   "source": "step:synapse/insert",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:synapse/insert",
+   "target": "step:synapse/uptake",
+   "kind": "next"
+  },
+  {
+   "source": "step:synapse/insert",
+   "target": "source:malenka-bear-2004",
+   "kind": "cites"
+  },
+  {
+   "source": "step:synapse/uptake",
+   "target": "place:synapse",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:synapse/uptake",
+   "target": "step:synapse/recycle",
+   "kind": "next"
+  },
+  {
+   "source": "step:synapse/uptake",
+   "target": "source:danbolt-2001",
+   "kind": "cites"
+  },
+  {
+   "source": "step:synapse/recycle",
+   "target": "place:synapse",
+   "kind": "located-in"
+  }
+ ]
+}

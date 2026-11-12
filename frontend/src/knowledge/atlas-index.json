@@ -1,0 +1,1597 @@
+{
+ "bodyPages": {
+  "kidney": {
+   "name": "Kidney",
+   "level": "organ",
+   "kind": "part"
+  },
+  "nephron": {
+   "name": "Nephron",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "glomerulus": {
+   "name": "Glomerulus",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "tubule": {
+   "name": "Renal tubule",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "tubulecell": {
+   "name": "Tubular epithelial cell",
+   "level": "cell",
+   "kind": "part"
+  },
+  "macula": {
+   "name": "Macula densa",
+   "level": "cell",
+   "kind": "part"
+  },
+  "cduct": {
+   "name": "Collecting duct",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "intima": {
+   "name": "Tunica intima",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "media": {
+   "name": "Tunica media",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "adventitia": {
+   "name": "Tunica adventitia",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "capsule": {
+   "name": "Renal capsule",
+   "level": "organ",
+   "kind": "part"
+  },
+  "sinus": {
+   "name": "Renal sinus",
+   "level": "organ",
+   "kind": "part"
+  },
+  "perirenal": {
+   "name": "Perirenal fat",
+   "level": "organ",
+   "kind": "part"
+  },
+  "cortex": {
+   "name": "Renal cortex",
+   "level": "organ",
+   "kind": "part"
+  },
+  "medulla": {
+   "name": "Renal medulla",
+   "level": "organ",
+   "kind": "part"
+  },
+  "henle": {
+   "name": "Loop of Henle",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "afferent": {
+   "name": "Afferent arteriole",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "jgcells": {
+   "name": "Juxtaglomerular cells",
+   "level": "cell",
+   "kind": "part"
+  },
+  "macrophage": {
+   "name": "Macrophage",
+   "level": "cell",
+   "kind": "part"
+  },
+  "m_lipo": {
+   "name": "Lipoproteins",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "m_lpl": {
+   "name": "Lipoprotein lipase",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "m_aqp2": {
+   "name": "Aquaporin-2",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "sr": {
+   "name": "Sarcoplasmic reticulum",
+   "level": "organelle",
+   "kind": "part"
+  },
+  "smallartery": {
+   "name": "Arteriole",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "endothelium": {
+   "name": "Endothelium",
+   "level": "cell",
+   "kind": "part"
+  },
+  "smc": {
+   "name": "Vascular smooth muscle cell",
+   "level": "cell",
+   "kind": "part"
+  },
+  "aorta": {
+   "name": "Aorta",
+   "level": "organ",
+   "kind": "part"
+  },
+  "lv": {
+   "name": "Left ventricle",
+   "level": "organ",
+   "kind": "part"
+  },
+  "myocyte": {
+   "name": "Cardiomyocyte",
+   "level": "cell",
+   "kind": "part"
+  },
+  "fattissue": {
+   "name": "Adipose tissue",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "fatcell": {
+   "name": "Adipocyte",
+   "level": "cell",
+   "kind": "part"
+  },
+  "adrenal": {
+   "name": "Adrenal gland",
+   "level": "organ",
+   "kind": "part"
+  },
+  "pituitary": {
+   "name": "Hypothalamus and pituitary",
+   "level": "organ",
+   "kind": "part"
+  },
+  "baro": {
+   "name": "Baroreceptors",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "m_renin": {
+   "name": "Renin",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "m_angii": {
+   "name": "Angiotensin II",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "m_aldo": {
+   "name": "Aldosterone",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "m_no": {
+   "name": "Nitric oxide",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "m_adh": {
+   "name": "Vasopressin (antidiuretic hormone)",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "m_leptin": {
+   "name": "Leptin",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "m_np": {
+   "name": "Natriuretic peptides (ANP, BNP)",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "brain": {
+   "name": "Brain",
+   "level": "organ",
+   "kind": "part"
+  },
+  "neocortex": {
+   "name": "Neocortex",
+   "level": "organ",
+   "kind": "part"
+  },
+  "hippocampus": {
+   "name": "Hippocampus",
+   "level": "organ",
+   "kind": "part"
+  },
+  "entorhinal": {
+   "name": "Entorhinal cortex",
+   "level": "organ",
+   "kind": "part"
+  },
+  "ventricles": {
+   "name": "Ventricles",
+   "level": "organ",
+   "kind": "part"
+  },
+  "neuron": {
+   "name": "Neuron",
+   "level": "cell",
+   "kind": "part"
+  },
+  "synapse": {
+   "name": "Synapse",
+   "level": "organelle",
+   "kind": "part"
+  },
+  "axon": {
+   "name": "Axon",
+   "level": "organelle",
+   "kind": "part"
+  },
+  "microtubule": {
+   "name": "Microtubule",
+   "level": "organelle",
+   "kind": "part"
+  },
+  "microglia": {
+   "name": "Microglia",
+   "level": "cell",
+   "kind": "part"
+  },
+  "astrocyte": {
+   "name": "Astrocyte",
+   "level": "cell",
+   "kind": "part"
+  },
+  "glymphatic": {
+   "name": "Glymphatic system",
+   "level": "system",
+   "kind": "part"
+  },
+  "pvs": {
+   "name": "Perivascular space",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "aqp4": {
+   "name": "Aquaporin-4",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "mlv": {
+   "name": "Meningeal lymphatic vessels",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "bbb": {
+   "name": "Blood–brain barrier",
+   "level": "tissue",
+   "kind": "part"
+  },
+  "m_app": {
+   "name": "APP (amyloid precursor protein)",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "m_secretase": {
+   "name": "β- and γ-secretase",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "m_abeta": {
+   "name": "Amyloid-β",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "m_tau": {
+   "name": "Tau",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "m_apoe": {
+   "name": "APOE (apolipoprotein E)",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "carotid": {
+   "name": "Carotid artery",
+   "level": "organ",
+   "kind": "part"
+  },
+  "mca": {
+   "name": "Middle cerebral artery",
+   "level": "organ",
+   "kind": "part"
+  },
+  "leftatrium": {
+   "name": "Left atrium",
+   "level": "organ",
+   "kind": "part"
+  },
+  "platelet": {
+   "name": "Platelet",
+   "level": "cell",
+   "kind": "part"
+  },
+  "neutrophil": {
+   "name": "Neutrophil",
+   "level": "cell",
+   "kind": "part"
+  },
+  "mitochondrion": {
+   "name": "Mitochondrion",
+   "level": "organelle",
+   "kind": "part"
+  },
+  "m_glutamate": {
+   "name": "Glutamate",
+   "level": "molecule",
+   "kind": "molecule"
+  },
+  "m_nakpump": {
+   "name": "Sodium–potassium pump",
+   "level": "molecule",
+   "kind": "molecule"
+  }
+ },
+ "events": [
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "compress",
+   "label": "Perirenal fat compresses the kidneys",
+   "factor": false,
+   "parts": [
+    "perirenal",
+    "capsule",
+    "sinus"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "tubeflow",
+   "label": "Renal tubules compressed",
+   "factor": false,
+   "parts": [
+    "tubule",
+    "nephron",
+    "capsule"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "macula",
+   "label": "Macula densa triggers renin release",
+   "factor": false,
+   "parts": [
+    "macula",
+    "jgcells",
+    "afferent"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "setpoint",
+   "label": "Pressure natriuresis shifts",
+   "factor": false,
+   "parts": [
+    "kidney"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "kidney",
+   "label": "Kidneys retain salt and water",
+   "factor": false,
+   "parts": [
+    "kidney",
+    "tubulecell"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "na",
+   "label": "Tubular epithelial cells keep more sodium",
+   "factor": false,
+   "parts": [
+    "tubulecell",
+    "m_aldo"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "water",
+   "label": "Collecting ducts keep more water",
+   "factor": false,
+   "parts": [
+    "cduct",
+    "m_aqp2",
+    "m_adh"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "adh",
+   "label": "Vasopressin (ADH) and thirst",
+   "factor": false,
+   "parts": [
+    "pituitary",
+    "m_adh"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "aldo",
+   "label": "Aldosterone rises",
+   "factor": false,
+   "parts": [
+    "adrenal",
+    "m_aldo"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "renin",
+   "label": "Renin released",
+   "factor": false,
+   "parts": [
+    "m_renin",
+    "jgcells"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "angi",
+   "label": "Renin makes angiotensin I",
+   "factor": false,
+   "parts": [
+    "m_renin"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "ace",
+   "label": "ACE makes angiotensin II",
+   "factor": false,
+   "parts": [
+    "m_angii"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "angii",
+   "label": "Angiotensin II rises",
+   "factor": false,
+   "parts": [
+    "m_angii",
+    "smc"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "glom",
+   "label": "Glomeruli scarred",
+   "factor": false,
+   "parts": [
+    "glomerulus"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "ckd",
+   "label": "Chronic kidney disease",
+   "factor": false,
+   "parts": [
+    "kidney",
+    "nephron"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "narrow",
+   "label": "Arterioles narrow",
+   "factor": false,
+   "parts": [
+    "smallartery",
+    "media",
+    "smc"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "remodel",
+   "label": "Arteriole walls thicken",
+   "factor": false,
+   "parts": [
+    "smallartery",
+    "media"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "smcgrow",
+   "label": "Vascular smooth muscle remodels",
+   "factor": false,
+   "parts": [
+    "smc"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "smc",
+   "label": "Vascular smooth muscle contracts",
+   "factor": false,
+   "parts": [
+    "smc"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "ca",
+   "label": "Calcium rises in vascular smooth muscle",
+   "factor": false,
+   "parts": [
+    "smc",
+    "sr"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "mlck",
+   "label": "Calcium activates myosin",
+   "factor": false,
+   "parts": [
+    "smc"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "no",
+   "label": "Less nitric oxide",
+   "factor": false,
+   "parts": [
+    "m_no",
+    "endothelium"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "endo",
+   "label": "Endothelium damaged",
+   "factor": false,
+   "parts": [
+    "endothelium",
+    "intima"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "et1",
+   "label": "Endothelin rises",
+   "factor": false,
+   "parts": [
+    "endothelium"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "ros",
+   "label": "Oxidative stress",
+   "factor": false,
+   "parts": [
+    "m_no"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "plaque",
+   "label": "Atherosclerotic plaque",
+   "factor": false,
+   "parts": [
+    "endothelium"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "immune",
+   "label": "Macrophages and T cells move in",
+   "factor": false,
+   "parts": [
+    "macrophage",
+    "smallartery",
+    "adventitia"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "resist",
+   "label": "Peripheral resistance rises",
+   "factor": false,
+   "parts": [
+    "smallartery"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "heartload",
+   "label": "Left ventricular afterload rises",
+   "factor": false,
+   "parts": [
+    "lv"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "lvh",
+   "label": "Left ventricle thickens",
+   "factor": false,
+   "parts": [
+    "lv"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "myo",
+   "label": "Cardiomyocytes enlarge",
+   "factor": false,
+   "parts": [
+    "myocyte"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "fibrosis",
+   "label": "Myocardial fibrosis",
+   "factor": false,
+   "parts": [
+    "myocyte"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "hf",
+   "label": "Heart failure",
+   "factor": false,
+   "parts": [
+    "lv"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "la",
+   "label": "Left atrium enlarges",
+   "factor": false,
+   "parts": [
+    "lv"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "anp",
+   "label": "Natriuretic peptides (brake)",
+   "factor": false,
+   "parts": [
+    "m_np"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "aortawall",
+   "label": "Aortic wall stiffens",
+   "factor": false,
+   "parts": [
+    "aorta"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "stiffaorta",
+   "label": "Stiff aorta",
+   "factor": false,
+   "parts": [
+    "aorta"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "aneurysm",
+   "label": "Aortic aneurysm or dissection",
+   "factor": false,
+   "parts": [
+    "aorta"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "reset",
+   "label": "Baroreceptors reset",
+   "factor": false,
+   "parts": [
+    "baro"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "symp",
+   "label": "Sympathetic nerves more active",
+   "factor": false,
+   "parts": [
+    "smallartery"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "fatstore",
+   "label": "Adipocytes take up fat",
+   "factor": false,
+   "parts": [
+    "fatcell",
+    "m_lipo",
+    "m_lpl"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "fatgrow",
+   "label": "Adipocytes enlarge",
+   "factor": false,
+   "parts": [
+    "fatcell"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "fatinflame",
+   "label": "Adipose tissue inflamed",
+   "factor": false,
+   "parts": [
+    "fattissue",
+    "macrophage"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "leptin",
+   "label": "Leptin rises",
+   "factor": false,
+   "parts": [
+    "m_leptin",
+    "fattissue"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "adipokines",
+   "label": "Adipose tissue releases adipokines",
+   "factor": false,
+   "parts": [
+    "fattissue"
+   ]
+  },
+  {
+   "dz": "hypertension",
+   "dzName": "High blood pressure",
+   "id": "weight",
+   "label": "Excess weight",
+   "factor": true,
+   "parts": [
+    "fattissue",
+    "perirenal"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_apoe",
+   "label": "APOE ε4 (common risk variant)",
+   "factor": false,
+   "parts": [
+    "m_apoe"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_familial",
+   "label": "Familial forms (APP, PSEN1, PSEN2)",
+   "factor": false,
+   "parts": [
+    "m_app",
+    "m_secretase"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_trem2",
+   "label": "Other risk genes (e.g. TREM2)",
+   "factor": false,
+   "parts": [
+    "microglia"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_app",
+   "label": "APP is cut into amyloid-β",
+   "factor": false,
+   "parts": [
+    "m_app",
+    "m_secretase",
+    "m_abeta",
+    "neuron"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_clear",
+   "label": "Amyloid-β clearance falls",
+   "factor": false,
+   "parts": [
+    "m_abeta",
+    "bbb",
+    "microglia"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_abeta",
+   "label": "Amyloid-β builds up",
+   "factor": false,
+   "parts": [
+    "m_abeta"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_oligo",
+   "label": "Amyloid-β forms oligomers",
+   "factor": false,
+   "parts": [
+    "m_abeta",
+    "synapse"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_ptau",
+   "label": "Tau becomes hyperphosphorylated",
+   "factor": false,
+   "parts": [
+    "m_tau",
+    "microtubule"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_tauspread",
+   "label": "Tau seeds spread between neurons",
+   "factor": false,
+   "parts": [
+    "m_tau",
+    "neuron"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_cyto",
+   "label": "Inflammatory signals rise",
+   "factor": false,
+   "parts": [
+    "microglia",
+    "astrocyte"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_synfail",
+   "label": "Synapses work less well",
+   "factor": false,
+   "parts": [
+    "synapse"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_mt",
+   "label": "Microtubules fall apart",
+   "factor": false,
+   "parts": [
+    "microtubule",
+    "axon"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_transport",
+   "label": "Axonal transport fails",
+   "factor": false,
+   "parts": [
+    "axon",
+    "microtubule"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_micro",
+   "label": "Microglia gather around plaques",
+   "factor": false,
+   "parts": [
+    "microglia"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_astro",
+   "label": "Astrocytes become reactive",
+   "factor": false,
+   "parts": [
+    "astrocyte"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_synloss",
+   "label": "Synapses are lost",
+   "factor": false,
+   "parts": [
+    "synapse",
+    "microglia"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_ndeath",
+   "label": "Neurons die",
+   "factor": false,
+   "parts": [
+    "neuron",
+    "entorhinal",
+    "hippocampus"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_plaques",
+   "label": "Amyloid plaques form",
+   "factor": false,
+   "parts": [
+    "m_abeta",
+    "microglia"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_tangles",
+   "label": "Neurofibrillary tangles form",
+   "factor": false,
+   "parts": [
+    "m_tau",
+    "neuron"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_caa",
+   "label": "Amyloid in artery walls (CAA)",
+   "factor": false,
+   "parts": [
+    "smallartery",
+    "media",
+    "m_abeta"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_bbb",
+   "label": "Blood–brain barrier leaks",
+   "factor": false,
+   "parts": [
+    "bbb",
+    "endothelium",
+    "astrocyte"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_braak12",
+   "label": "Tangles in the entorhinal cortex (Braak I–II)",
+   "factor": false,
+   "parts": [
+    "entorhinal"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_braak34",
+   "label": "Tangles reach the limbic system (Braak III–IV)",
+   "factor": false,
+   "parts": [
+    "hippocampus",
+    "entorhinal"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_braak56",
+   "label": "Tangles spread across the cortex (Braak V–VI)",
+   "factor": false,
+   "parts": [
+    "neocortex",
+    "brain"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_hipshrink",
+   "label": "Hippocampus shrinks",
+   "factor": false,
+   "parts": [
+    "hippocampus"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_brainshrink",
+   "label": "Brain shrinks",
+   "factor": false,
+   "parts": [
+    "neocortex",
+    "ventricles",
+    "brain"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_sleep",
+   "label": "Deep sleep falls",
+   "factor": false,
+   "parts": [
+    "m_abeta",
+    "glymphatic"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_memnet",
+   "label": "Memory network fails",
+   "factor": false,
+   "parts": [
+    "hippocampus",
+    "entorhinal",
+    "neocortex"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_reserve",
+   "label": "Cognitive reserve (brake)",
+   "factor": false,
+   "parts": [
+    "synapse",
+    "neocortex"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_bleed",
+   "label": "Brain bleeds",
+   "factor": false,
+   "parts": [
+    "smallartery"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_hbp",
+   "label": "High blood pressure (mid-life)",
+   "factor": true,
+   "parts": [
+    "bbb",
+    "smallartery"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_tbi",
+   "label": "Head injury",
+   "factor": true,
+   "parts": [
+    "m_tau"
+   ]
+  },
+  {
+   "dz": "alzheimers",
+   "dzName": "Alzheimer's disease",
+   "id": "ad_edu",
+   "label": "Less education",
+   "factor": true,
+   "parts": [
+    "synapse"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_plaque",
+   "label": "Plaque in a neck artery (beforehand)",
+   "factor": false,
+   "parts": [
+    "carotid",
+    "endothelium"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_laclot",
+   "label": "Clot in the left atrium (beforehand)",
+   "factor": false,
+   "parts": [
+    "leftatrium"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_svd",
+   "label": "Damaged small brain arteries (beforehand)",
+   "factor": false,
+   "parts": [
+    "smallartery"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_caa",
+   "label": "Amyloid in brain artery walls (beforehand)",
+   "factor": false,
+   "parts": [
+    "smallartery",
+    "m_abeta"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_thrombus",
+   "label": "A clot forms on a ruptured plaque",
+   "factor": false,
+   "parts": [
+    "platelet",
+    "carotid"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_embolus",
+   "label": "The clot travels to the brain",
+   "factor": false,
+   "parts": [
+    "carotid",
+    "mca"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_occlusion",
+   "label": "A brain artery is blocked",
+   "factor": false,
+   "parts": [
+    "mca"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_lacune",
+   "label": "A tiny deep artery closes (lacunar stroke)",
+   "factor": false,
+   "parts": [
+    "smallartery"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_rupture",
+   "label": "A brain artery bursts",
+   "factor": false,
+   "parts": [
+    "smallartery",
+    "mca"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_haematoma",
+   "label": "Blood collects in the brain",
+   "factor": false,
+   "parts": [
+    "brain"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_expand",
+   "label": "The bleed grows",
+   "factor": false,
+   "parts": [
+    "brain"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_iron",
+   "label": "Blood breakdown harms the brain",
+   "factor": false,
+   "parts": [
+    "neuron"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_collateral",
+   "label": "Collateral arteries help (brake)",
+   "factor": false,
+   "parts": [
+    "mca"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_silent",
+   "label": "Neurons stop signalling",
+   "factor": false,
+   "parts": [
+    "neuron"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_symptoms",
+   "label": "Sudden stroke symptoms (FAST)",
+   "factor": false,
+   "parts": [
+    "brain"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_energy",
+   "label": "Brain cells run out of energy",
+   "factor": false,
+   "parts": [
+    "neuron",
+    "mitochondrion"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_pumps",
+   "label": "Ion pumps fail; cells swell",
+   "factor": false,
+   "parts": [
+    "m_nakpump",
+    "neuron"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_glutamate",
+   "label": "Glutamate floods the synapses",
+   "factor": false,
+   "parts": [
+    "m_glutamate",
+    "synapse"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_calcium",
+   "label": "Calcium overload",
+   "factor": false,
+   "parts": [
+    "neuron"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_radicals",
+   "label": "Enzymes and free radicals damage the cell",
+   "factor": false,
+   "parts": [
+    "neuron"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_mito",
+   "label": "Mitochondria fail",
+   "factor": false,
+   "parts": [
+    "mitochondrion"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_core",
+   "label": "The core dies",
+   "factor": false,
+   "parts": [
+    "neocortex",
+    "mca"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_penumbra",
+   "label": "The penumbra: tissue at risk",
+   "factor": false,
+   "parts": [
+    "neocortex"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_sd",
+   "label": "Waves of spreading depolarisation",
+   "factor": false,
+   "parts": [
+    "neocortex"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_infarct",
+   "label": "The infarct grows into the penumbra",
+   "factor": false,
+   "parts": [
+    "neocortex"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_microglia",
+   "label": "Microglia activate",
+   "factor": false,
+   "parts": [
+    "microglia"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_neutro",
+   "label": "Neutrophils enter from the blood",
+   "factor": false,
+   "parts": [
+    "neutrophil"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_bbb",
+   "label": "Blood–brain barrier breaks down",
+   "factor": false,
+   "parts": [
+    "bbb",
+    "endothelium"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_oedema",
+   "label": "The brain swells",
+   "factor": false,
+   "parts": [
+    "brain",
+    "ventricles"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_icp",
+   "label": "Pressure inside the skull rises",
+   "factor": false,
+   "parts": [
+    "brain"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_herniation",
+   "label": "Brain herniation",
+   "factor": false,
+   "parts": [
+    "brain"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_scar",
+   "label": "A scar and cavity form",
+   "factor": false,
+   "parts": [
+    "astrocyte",
+    "microglia"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_rewire",
+   "label": "The brain rewires (recovery)",
+   "factor": false,
+   "parts": [
+    "neuron",
+    "synapse"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_disability",
+   "label": "Lasting disability",
+   "factor": false,
+   "parts": [
+    "brain"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_dementia",
+   "label": "Post-stroke dementia",
+   "factor": false,
+   "parts": [
+    "brain"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_af",
+   "label": "Atrial fibrillation",
+   "factor": true,
+   "parts": [
+    "leftatrium"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_hbp",
+   "label": "High blood pressure",
+   "factor": true,
+   "parts": [
+    "smallartery"
+   ]
+  },
+  {
+   "dz": "stroke",
+   "dzName": "Stroke",
+   "id": "st_smoke",
+   "label": "Smoking",
+   "factor": true,
+   "parts": [
+    "platelet"
+   ]
+  }
+ ]
+}
