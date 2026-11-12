@@ -1,7 +1,7 @@
 {
   "model": "hodgkin-huxley",
   "tests": "frontend/src/lib/explorer/models/hh.test.js",
-  "ranAt": "2026-11-12T03:54:36.800Z",
+  "ranAt": "2026-11-12T18:25:11.413Z",
   "totals": {
     "tests": 14,
     "passed": 14,

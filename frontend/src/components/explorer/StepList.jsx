@@ -20,7 +20,7 @@ export default function StepList({ timeline, layer, onStep, onGoTo, onStepLink }
                 <div className="bx-steptext">
                   <p className="bx-dup" style={{ margin: 0 }}>{s.text}</p>
                   {showAd && s.ad && <p className="bx-dup" style={{ margin: '0.4rem 0 0', color: '#8a2b1e' }}><strong>Alzheimer&rsquo;s:</strong> {s.ad}</p>}
-                  {s.goTo && onGoTo && <p style={{ margin: '0.4rem 0 0' }}><button type="button" className="bx-link" style={{ fontWeight: 600 }} onClick={() => onGoTo(s.goTo)}>Zoom in to see how &rsaquo;</button></p>}
+                  {s.goTo && onGoTo && <p style={{ margin: '0.4rem 0 0' }}><button type="button" className="bx-link" style={{ fontWeight: 600 }} onClick={() => onGoTo(s.goTo)}>{s.goToLabel || <>Zoom in to see how &rsaquo;</>}</button></p>}
                   {onStepLink && <StepLinks step={s} onGo={onStepLink} inList />}
                   <Sources sources={s.sources} ids={s.sourceIds} />
                 </div>

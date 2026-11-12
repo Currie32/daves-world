@@ -152,6 +152,7 @@ export function createEngine(container, opts = {}) {
   let selectedId = null, hoverId = null;
   let tr = null;                 // transition in progress
   let queue = [];                // ids still to visit for a multi-level jump
+  let hold = 0;                  // seconds to wait at a level between flying out and flying in
   let cooldown = 0;
   const savedDir = new Map();    // parent id -> direction we last left it from
   let size = { w: 1, h: 1 };
@@ -193,7 +194,7 @@ export function createEngine(container, opts = {}) {
     return {
       placeId: p.id,
       path: registry.path(p.id).map(id => ({ id, name: registry.get(id).name })),
-      place: { id: p.id, name: p.name, text: p.text || '', body: p.body || null, span: p.span, sources: p.sources || [], what: p.what || null, legend: p.legend || null },
+      place: { id: p.id, name: p.name, text: p.text || '', body: p.body || null, span: p.span, sources: p.sources || [], what: p.what || null, legend: p.legend || null, link: p.link || null },
       children: registry.children(p.id).map(c => ({ id: c.id, name: c.name })),
       layer, hasLayers: !!p.layers, focus, stopAtSteps,
       selected: selectedId ? partInfo(selectedId) : null,
@@ -201,7 +202,7 @@ export function createEngine(container, opts = {}) {
         t: timeline.t, duration: timeline.duration, playing: timeline.playing, speed: timeline.speed,
         stepIndex: tls.stepIndex, u: tls.u,
         title: p.timeline.title || null,
-        steps: p.timeline.steps.map(s => ({ id: s.id, title: s.title, text: s.text, ad: s.ad || null, goTo: s.goTo || null, sources: s.sources || [], t0: s.t0, t1: s.t1, prev: s.prev || null, next: s.next || null, models: s.models || [], status: s.status || null, sourceIds: s.sourceIds || [] })),
+        steps: p.timeline.steps.map(s => ({ id: s.id, title: s.title, text: s.text, ad: s.ad || null, goTo: s.goTo || null, goToLabel: s.goToLabel || null, sources: s.sources || [], t0: s.t0, t1: s.t1, prev: s.prev || null, next: s.next || null, models: s.models || [], status: s.status || null, sourceIds: s.sourceIds || [] })),
       } : null,
       panels: panelDescs(),
       scale: scaleInfo,
@@ -391,7 +392,9 @@ export function createEngine(container, opts = {}) {
       enter(id, { pose: { pos: t.camEnd.pos, target: t.camEnd.target } });
     }
     cooldown = 1.0;
-    nextInQueue();
+    // flying out and then down another branch (e.g. membrane -> the whole cell): show the level in between for a moment
+    if (t.kind === 'out' && queue.length && registry.get(queue[0]).parent === current.id) { hold = 0.8; invalidate(3); }
+    else nextInQueue();
   }
   function nextInQueue() {
     if (!queue.length || tr) return;
@@ -406,6 +409,7 @@ export function createEngine(container, opts = {}) {
     if (!registry.get(id)) return;
     if (o.instant || !current) { tr = null; controls.enabled = true; queue = []; enter(id, { paused: o.paused }); return; }
     if (tr) { queue = [id]; return; }
+    hold = 0;
     if (id === current.id) return;
     const here = registry.path(current.id), there = registry.path(id);
     // common ancestor
@@ -622,6 +626,7 @@ export function createEngine(container, opts = {}) {
     const hits = rayV.intersectObjects(mainInstance().pickables, false);
     for (const h of hits) {
       const m = h.object.material; if (!m || (m.userData && m.userData._f !== undefined && m.userData._f < 0.5) || (m.opacity ?? 1) < 0.25 || !visibleChain(h.object)) continue;
+      const cp = m.clippingPlanes; if (cp && cp.some(pl => pl.distanceToPoint(h.point) < 0)) continue;   // cut away by the cut-away plane: not drawn, so it hides nothing
       return { h, dist };
     }
     return null;
@@ -926,9 +931,10 @@ export function createEngine(container, opts = {}) {
     if (!running) { last = now; return; }
     const dt = Math.max(0, Math.min((now - last) / 1000, 0.1)); last = now;
     cooldown = Math.max(0, cooldown - dt);
+    if (hold > 0) { hold -= dt; if (hold <= 0 && !tr) nextInQueue(); }
     const playing = !!(timeline && timeline.playing);
     if (!tr) { guide(); if (controls.update()) invalidate(); }
-    const active = want > 0 || tr || fly || playing || fadesMoving || place().animated;
+    const active = want > 0 || tr || fly || playing || fadesMoving || hold > 0 || place().animated;
     activeWhy = active ? [want > 0 && 'want', tr && 'transition', fly && 'flight', playing && 'playing', fadesMoving && 'fades', place().animated && 'animated'].filter(Boolean).join(',') : 'idle';
     if (!active) { qLast = 0; if (dirty) emit(false); return; }
     want = Math.max(0, want - 1);

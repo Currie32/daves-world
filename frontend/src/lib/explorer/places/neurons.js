@@ -25,6 +25,8 @@ const GROWN = (() => {
   return { cells, anchor: [m.x, m.y, m.z] };
 })();
 export const OBLIQUE_ANCHOR = GROWN.anchor;
+// the middle of the second neuron's cell body: the "Inside a neuron" level hangs here
+export const SOMA_ANCHOR = [GROWN.cells[1].soma.x, GROWN.cells[1].soma.y + 0.03, GROWN.cells[1].soma.z];
 
 function build(ctx) {
   const { rng } = ctx;

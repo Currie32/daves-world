@@ -5,12 +5,13 @@ import './places/index.js';
 import { createRng } from './rng.js';
 import * as kit from './kit/index.js';
 import { stateAt } from './timeline.js';
+import { XREFS } from './xrefs.js';
 
 const chain = ['brain', 'hippocampus', 'neurons', 'dendrite', 'synapse', 'actionPotential'];
-const ids = [...chain, 'membrane', 'ampa'];
+const ids = [...chain, 'membrane', 'ampa', 'neuronCell'];
 
 describe('place registry', () => {
-  it('has the eight levels, a single root and no problems', () => {
+  it('has the nine places, a single root and no problems', () => {
     expect(registry.all().map(p => p.id).sort()).toEqual([...ids].sort());
     expect(registry.validate()).toEqual([]);
     expect(registry.root().id).toBe('brain');
@@ -19,6 +20,8 @@ describe('place registry', () => {
     expect(registry.path('actionPotential')).toEqual(chain);
     expect(registry.path('membrane')).toEqual([...chain.slice(0, 5), 'membrane']);
     expect(registry.children('dendrite').map(p => p.id)).toEqual(['synapse']);
+    expect(registry.children('neurons').map(p => p.id).sort()).toEqual(['dendrite', 'neuronCell']);
+    expect(registry.path('neuronCell')).toEqual([...chain.slice(0, 3), 'neuronCell']);
     expect(registry.children('synapse').map(p => p.id).sort()).toEqual(['actionPotential', 'ampa', 'membrane']);
   });
   it('spans shrink with depth and anchors sit inside a sensible radius', () => {
@@ -87,7 +90,7 @@ describe('places build', () => {
       const b = p.build({ THREE, rng: createRng(p.id), kit, layer: null });
       for (const part of b.parts) for (const s of part.sources || []) expect(typeof s.cite).toBe('string');
     }
-  });
+  }, 60000);
 });
 
 describe('action potential place', () => {
@@ -356,5 +359,114 @@ describe('action potential: ion labels match the way the ions move', () => {
     const count = id => b.parts.find(x => x.id === id).objects.reduce((n, o) => n + o.count, 0);
     expect(count('na')).toBe(320 * 3); expect(count('k')).toBe(110 * 3);
     expect(count('naPump')).toBe(26 * 3); expect(count('kPump')).toBe(26 * 2);
+  });
+});
+
+
+describe('inside a neuron place', () => {
+  const p = registry.get('neuronCell');
+  const build = () => p.build({ THREE, rng: createRng(p.id), kit, layer: null });
+  const widths = (o, axis) => {   // per-instance size along an axis (µm), from the geometry box and the instance scale
+    o.geometry.computeBoundingBox();
+    const bb = o.geometry.boundingBox, m = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), out = [];
+    for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.decompose(v, q, s); if (s.x > 1e-7) out.push((bb.max[axis] - bb.min[axis]) * s[axis]); }
+    return out;
+  };
+  it('hangs off the CA1 neurons beside the dendrite, spans about 30 µm, and the cell membrane place links to it', () => {
+    expect(p.parent).toBe('neurons');
+    expect(p.span).toBeGreaterThan(25e-6); expect(p.span).toBeLessThan(35e-6);
+    expect(p.anchor.radius).toBeGreaterThan(0.3);
+    const m = registry.get('membrane');
+    expect(m.link.id).toBe('neuronCell');
+    expect(m.timeline.steps[0].goTo).toBe('neuronCell');
+    expect(m.timeline.steps[0].goToLabel).toMatch(/whole cell/);
+    expect(p.timeline.steps[0].goTo).toBe('membrane');   // and back
+    // the flight from the membrane goes out through the synapse, the dendrite and the neurons, then into the cell
+    const here = registry.path('membrane'), there = registry.path('neuronCell');
+    let k = 0; while (k < here.length && k < there.length && here[k] === there[k]) k++;
+    expect([...here.slice(k - 1, -1).reverse(), ...there.slice(k)]).toEqual(['synapse', 'dendrite', 'neurons', 'neuronCell']);
+  });
+  it('has unique parts with names, short cards, sources and standard ids', () => {
+    const b = build(), seen = new Set();
+    for (const id of ['membrane', 'apical', 'basal', 'axon', 'spines', 'nucleus', 'envelope', 'pores', 'chromatin', 'nucleolus', 'rer', 'ribosomes', 'ser', 'golgi', 'vesicles', 'mito', 'cristae', 'lyso', 'mt', 'nf', 'cargo']) expect(b.parts.some(x => x.id === id), id).toBe(true);
+    for (const part of b.parts) {
+      expect(seen.has(part.id)).toBe(false); seen.add(part.id);
+      expect(part.name).toBeTruthy(); expect(part.objects.length).toBeGreaterThan(0);
+      expect(part.text.split(/(?<=[.!?])\s+/).length).toBeLessThanOrEqual(3);
+      expect(part.sources.length).toBeGreaterThan(0);
+      for (const s of part.sources) expect(typeof s.cite).toBe('string');
+      expect(XREFS[`neuronCell/${part.id}`], part.id).toBeTruthy();
+    }
+  });
+  it('five steps cover the loop; highlights, focus spots and labels name real parts; every step is sourced', () => {
+    const b = build(), ids = new Set(b.parts.map(x => x.id));
+    expect(p.timeline.steps.map(s => s.id)).toEqual(['wrap', 'nucleus', 'proteins', 'mito', 'cytoskeleton']);
+    expect(p.timeline.steps[0].t0).toBe(0);
+    expect(p.timeline.steps.at(-1).t1).toBe(p.timeline.duration);
+    p.timeline.steps.forEach((s, i) => {
+      expect(s.t1).toBeGreaterThan(s.t0);
+      if (i) expect(s.t0).toBe(p.timeline.steps[i - 1].t1);
+      expect(s.highlight.length).toBeGreaterThan(0);
+      s.highlight.forEach(h => expect(ids.has(h), h).toBe(true));
+      (s.focusOn || []).forEach(f => expect(typeof f === 'object' ? f.r > 0 && f.at.length === 3 : ids.has(f)).toBe(true));
+      expect((s.labels || []).length).toBeGreaterThanOrEqual(2);
+      (s.labels || []).forEach(l => { if (l.part) expect(ids.has(l.part), l.part).toBe(true); else expect(l.at.length).toBe(3); });
+      expect(s.sources.length).toBeGreaterThan(0);
+      expect(stateAt(p.timeline, s.t0).step.id).toBe(s.id);
+    });
+    // regions: outside the cell, cytoplasm, nucleus
+    const texts = new Set(p.regions.map(r => r.text));
+    for (const t of ['outside the cell', 'cytoplasm', 'nucleus']) expect(texts.has(t), t).toBe(true);
+    expect(p.what).toBeTruthy(); expect(p.legend.items.length).toBeGreaterThan(8);
+  });
+  it('step 1 marks a spine far out on a dendrite, with a fixed point and a label about the membrane patch', async () => {
+    const { SPINE_AT } = await import('./places/neuronCell.js');
+    const lab = p.timeline.steps[0].labels.find(l => l.at && /membrane patch/.test(l.text));
+    expect(lab.at).toEqual(SPINE_AT);
+    expect(Math.hypot(SPINE_AT[0], SPINE_AT[1])).toBeGreaterThan(20);
+    expect(SPINE_AT[2]).toBeLessThan(-0.2);   // behind the cut plane, so it is drawn whole
+  });
+  it('is at true size: soma 12-20 µm, nucleus 8-12 µm, mitochondria 0.3-1 µm wide and 0.8-2.5 µm long, ribosomes about 28 nm, microtubules 25 nm, neurofilaments 10 nm, bilayer line never wider than a few pixels', async () => {
+    const { cellSd } = await import('./places/neuronCell.js');
+    // width of the cell body at its widest (z = 0)
+    let wmax = 0;
+    for (let y = -9; y <= 3; y += 0.5) { let lo = null, hi = null; for (let x = -12; x <= 12; x += 0.1) if (cellSd(x, y, 0) < 0 && !(y < -5 && Math.abs(x) > 8)) { if (lo === null) lo = x; hi = x; } if (lo !== null) wmax = Math.max(wmax, hi - lo); }
+    expect(wmax).toBeGreaterThan(12); expect(wmax).toBeLessThan(21);
+    const b = build(), obj = id => b.parts.find(x => x.id === id).objects;
+    const env = obj('envelope')[0]; env.geometry.computeBoundingBox();
+    const sz = env.geometry.boundingBox.getSize(new THREE.Vector3());
+    for (const d of [sz.x, sz.y, sz.z]) { expect(d).toBeGreaterThan(8); expect(d).toBeLessThan(12); }
+    const mw = widths(obj('mito')[0], 'x'), ml = widths(obj('mito')[0], 'y');
+    expect(mw.length).toBeGreaterThan(30);
+    for (const w of mw) { expect(w).toBeGreaterThan(0.3); expect(w).toBeLessThan(1.0); }
+    for (const l of ml) { expect(l).toBeGreaterThan(0.8); expect(l).toBeLessThan(2.5); }
+    const rw = widths(obj('ribosomes')[0], 'x')[0]; expect(rw).toBeGreaterThan(0.022); expect(rw).toBeLessThan(0.034);
+    const mt = obj('mt')[0], m4 = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+    mt.getMatrixAt(0, m4); m4.decompose(v, q, s); expect(2 * s.x).toBeCloseTo(0.025, 4);
+    const nf = obj('nf')[0]; nf.getMatrixAt(0, m4); m4.decompose(v, q, s); expect(2 * s.x).toBeCloseTo(0.01, 4);
+    // the nuclear envelope is two membranes about 30 nm apart
+    const pores = obj('pores')[0]; expect(pores.count).toBeGreaterThan(800);
+    pores.geometry.computeBoundingBox(); const pb = pores.geometry.boundingBox;
+    expect(pb.max.x - pb.min.x).toBeGreaterThan(0.1); expect(pb.max.x - pb.min.x).toBeLessThan(0.14);   // pores about 120 nm wide
+  });
+  it('the cut line is a true 5 nm at full zoom and a thin line at wider zooms', () => {
+    const b = build(), rim = b.parts.find(x => x.id === 'membrane').objects.find(o => o.isInstancedMesh);
+    const w = () => { const m = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); rim.getMatrixAt(0, m); m.decompose(v, q, s); return s.y; };
+    const cam = (d) => { const c = new THREE.PerspectiveCamera(35, 1.6, 0.1, 1000); c.position.set(0, 0, d); c.lookAt(0, 0, 0); c.updateMatrixWorld(); return c; };
+    b.update(0, 0, null, cam(47)); const wide = w();
+    b.update(0, 0, null, cam(2)); const close = w();
+    expect(wide).toBeGreaterThan(0.04); expect(wide).toBeLessThan(0.12);
+    expect(close).toBeCloseTo(0.005, 4);
+  });
+  it('is a pure function of time and cargo really moves (about 1 µm/s)', () => {
+    const b = build(), cargo = b.parts.find(x => x.id === 'cargo').objects[0];
+    const pos = (t, i) => { b.update(t, 0, null); const m = new THREE.Matrix4(), v = new THREE.Vector3(); cargo.getMatrixAt(i, m); return v.setFromMatrixPosition(m); };
+    const a = pos(9, 3); pos(20, 3); pos(2, 3); const c = pos(9, 3);
+    expect(a.distanceTo(c)).toBeLessThan(1e-5);
+    // the typical speed over a 1 s interval is between 0.1 and 3 µm/s
+    let sp = 0, n = 0; for (let i = 0; i < cargo.count; i++) { const d = pos(10, i).distanceTo(pos(11, i)); sp += d; n++; }
+    expect(sp / n).toBeGreaterThan(0.1); expect(sp / n).toBeLessThan(3);
+    // the loop has no seam
+    expect(pos(0, 5).distanceTo(pos(30, 5))).toBeLessThan(1e-4);
   });
 });

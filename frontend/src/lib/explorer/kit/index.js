@@ -9,3 +9,5 @@ export { makeNoise3 } from './noise.js';
 export * from './blobs.js';
 export * from './lipids.js';
 export * from './flow.js';
+export * from './sdf.js';
+export * from './organelles.js';

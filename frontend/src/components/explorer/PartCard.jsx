@@ -2,7 +2,7 @@ import Sources from './Sources';
 import PartLinks from './PartLinks';
 
 // The selected part, or (when nothing is selected) the current place.
-export default function PartCard({ selected, place, onClear, compact, placeId, onGoPlace }) {
+export default function PartCard({ selected, place, onClear, compact, placeId, onGoPlace, onGoTo }) {
   const item = selected || place;
   return (
     <section className="bx-block" aria-live="polite">
@@ -25,6 +25,9 @@ export default function PartCard({ selected, place, onClear, compact, placeId, o
       {compact && !selected
         ? <details className="bx-about"><summary>About this place</summary><p style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', lineHeight: 1.5 }}>{item.text}</p></details>
         : <p style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', lineHeight: 1.5 }}>{item.text}</p>}
+      {!selected && place.link && onGoTo && (
+        <p style={{ margin: '0.4rem 0 0' }}><button type="button" className="bx-link" style={{ fontWeight: 600 }} onClick={() => onGoTo(place.link.id)}>{place.link.label}</button></p>
+      )}
       <PartLinks placeId={placeId || place.id} partId={selected ? selected.id : null} bodyId={item.body} onGoPlace={onGoPlace || (() => {})} />
       <Sources sources={item.sources} />
     </section>

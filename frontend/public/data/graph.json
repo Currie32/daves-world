@@ -99,6 +99,79 @@
    "verified": "2026-11-11"
   },
   {
+   "id": "source:attwell-2001",
+   "kind": "source",
+   "label": "Attwell D et al. (2001) An Energy Budget for Signaling in the Grey Matter of the Brain",
+   "type": "article",
+   "authors": [
+    "Attwell D",
+    "Laughlin SB"
+   ],
+   "title": "An Energy Budget for Signaling in the Grey Matter of the Brain",
+   "container": "Journal of Cerebral Blood Flow &amp; Metabolism",
+   "year": 2001,
+   "volume": "21",
+   "pages": "1133-1145",
+   "doi": "10.1097/00004647-200110000-00001",
+   "url": "https://doi.org/10.1097/00004647-200110000-00001",
+   "verified": "2026-11-12"
+  },
+  {
+   "id": "source:baas-1988",
+   "kind": "source",
+   "label": "Baas PW et al. (1988) Polarity orientation of microtubules in hippocampal neurons: uniformity in the axon and nonuniformity in the dendrite.",
+   "type": "article",
+   "authors": [
+    "Baas PW",
+    "Deitch JS",
+    "Black MM",
+    "Banker GA"
+   ],
+   "title": "Polarity orientation of microtubules in hippocampal neurons: uniformity in the axon and nonuniformity in the dendrite.",
+   "container": "Proceedings of the National Academy of Sciences",
+   "year": 1988,
+   "volume": "85",
+   "pages": "8335-8339",
+   "doi": "10.1073/pnas.85.21.8335",
+   "url": "https://doi.org/10.1073/pnas.85.21.8335",
+   "verified": "2026-11-12"
+  },
+  {
+   "id": "source:beck-2017",
+   "kind": "source",
+   "label": "Beck M et al. (2017) The nuclear pore complex: understanding its function through structural insight",
+   "type": "article",
+   "authors": [
+    "Beck M",
+    "Hurt E"
+   ],
+   "title": "The nuclear pore complex: understanding its function through structural insight",
+   "container": "Nature Reviews Molecular Cell Biology",
+   "year": 2017,
+   "volume": "18",
+   "pages": "73-89",
+   "doi": "10.1038/nrm.2016.147",
+   "url": "https://doi.org/10.1038/nrm.2016.147",
+   "verified": "2026-11-12"
+  },
+  {
+   "id": "source:berridge-2002",
+   "kind": "source",
+   "label": "Berridge MJ (2002) The endoplasmic reticulum: a multifunctional signaling organelle",
+   "type": "article",
+   "authors": [
+    "Berridge MJ"
+   ],
+   "title": "The endoplasmic reticulum: a multifunctional signaling organelle",
+   "container": "Cell Calcium",
+   "year": 2002,
+   "volume": "32",
+   "pages": "235-249",
+   "doi": "10.1016/s0143416002001823",
+   "url": "https://doi.org/10.1016/s0143416002001823",
+   "verified": "2026-11-12"
+  },
+  {
    "id": "source:bourne-harris-2008",
    "kind": "source",
    "label": "Bourne JN et al. (2008) Balancing Structure and Function at Hippocampal Dendritic Spines",
@@ -193,6 +266,37 @@
    "verified": "2026-11-11"
   },
   {
+   "id": "source:cogliati-2013",
+   "kind": "source",
+   "label": "Cogliati S et al. (2013) Mitochondrial Cristae Shape Determines Respiratory Chain Supercomplexes Assembly and Respiratory Efficiency",
+   "type": "article",
+   "authors": [
+    "Cogliati S",
+    "Frezza C",
+    "Soriano ME",
+    "Varanita T",
+    "Quintana-Cabrera R",
+    "Corrado M",
+    "Cipolat S",
+    "Costa V",
+    "Casarin A",
+    "Gomes LC",
+    "Perales-Clemente E",
+    "Salviati L",
+    "Fernandez-Silva P",
+    "Enriquez JA",
+    "Scorrano L"
+   ],
+   "title": "Mitochondrial Cristae Shape Determines Respiratory Chain Supercomplexes Assembly and Respiratory Efficiency",
+   "container": "Cell",
+   "year": 2013,
+   "volume": "155",
+   "pages": "160-171",
+   "doi": "10.1016/j.cell.2013.08.032",
+   "url": "https://doi.org/10.1016/j.cell.2013.08.032",
+   "verified": "2026-11-12"
+  },
+  {
    "id": "source:danbolt-2001",
    "kind": "source",
    "label": "Danbolt NC (2001) Glutamate uptake",
@@ -274,6 +378,41 @@
    "verified": "2026-11-11"
   },
   {
+   "id": "source:farquhar-1998",
+   "kind": "source",
+   "label": "Farquhar MG et al. (1998) The Golgi apparatus: 100 years of progress and controversy",
+   "type": "article",
+   "authors": [
+    "Farquhar MG",
+    "Palade GE"
+   ],
+   "title": "The Golgi apparatus: 100 years of progress and controversy",
+   "container": "Trends in Cell Biology",
+   "year": 1998,
+   "volume": "8",
+   "pages": "2-10",
+   "doi": "10.1016/s0962-8924(97)01187-2",
+   "url": "https://doi.org/10.1016/s0962-8924(97)01187-2",
+   "verified": "2026-11-12"
+  },
+  {
+   "id": "source:ferguson-2018",
+   "kind": "source",
+   "label": "Ferguson SM (2018) Axonal transport and maturation of lysosomes",
+   "type": "article",
+   "authors": [
+    "Ferguson SM"
+   ],
+   "title": "Axonal transport and maturation of lysosomes",
+   "container": "Current Opinion in Neurobiology",
+   "year": 2018,
+   "volume": "51",
+   "pages": "45-51",
+   "doi": "10.1016/j.conb.2018.02.020",
+   "url": "https://doi.org/10.1016/j.conb.2018.02.020",
+   "verified": "2026-11-12"
+  },
+  {
    "id": "source:goldstein-2001",
    "kind": "source",
    "label": "Goldstein SAN et al. (2001) Potassium leak channels and the KCNK family of two-p-domain subunits",
@@ -312,6 +451,43 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:hanus-2008",
+   "kind": "source",
+   "label": "Hanus C et al. (2008) Secretory Outposts for the Local Processing of Membrane Cargo in Neuronal Dendrites",
+   "type": "article",
+   "authors": [
+    "Hanus C",
+    "Ehlers MD"
+   ],
+   "title": "Secretory Outposts for the Local Processing of Membrane Cargo in Neuronal Dendrites",
+   "container": "Traffic",
+   "year": 2008,
+   "volume": "9",
+   "pages": "1437-1445",
+   "doi": "10.1111/j.1600-0854.2008.00775.x",
+   "url": "https://doi.org/10.1111/j.1600-0854.2008.00775.x",
+   "verified": "2026-11-12"
+  },
+  {
+   "id": "source:hirokawa-2010",
+   "kind": "source",
+   "label": "Hirokawa N et al. (2010) Molecular Motors in Neurons: Transport Mechanisms and Roles in Brain Function, Development, and Disease",
+   "type": "article",
+   "authors": [
+    "Hirokawa N",
+    "Niwa S",
+    "Tanaka Y"
+   ],
+   "title": "Molecular Motors in Neurons: Transport Mechanisms and Roles in Brain Function, Development, and Disease",
+   "container": "Neuron",
+   "year": 2010,
+   "volume": "68",
+   "pages": "610-638",
+   "doi": "10.1016/j.neuron.2010.09.039",
+   "url": "https://doi.org/10.1016/j.neuron.2010.09.039",
+   "verified": "2026-11-12"
+  },
+  {
    "id": "source:hodgkin-huxley-1939",
    "kind": "source",
    "label": "HODGKIN AL et al. (1939) Action potentials recorded from inside a nerve fibre",
@@ -348,6 +524,25 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:ishizuka-1995",
+   "kind": "source",
+   "label": "Ishizuka N et al. (1995) A quantitative analysis of the dendritic organization of pyramidal cells in the rat hippocampus",
+   "type": "article",
+   "authors": [
+    "Ishizuka N",
+    "Cowan WM",
+    "Amaral DG"
+   ],
+   "title": "A quantitative analysis of the dendritic organization of pyramidal cells in the rat hippocampus",
+   "container": "Journal of Comparative Neurology",
+   "year": 1995,
+   "volume": "362",
+   "pages": "17-45",
+   "doi": "10.1002/cne.903620103",
+   "url": "https://doi.org/10.1002/cne.903620103",
+   "verified": "2026-11-12"
+  },
+  {
    "id": "source:kandel-2021",
    "kind": "source",
    "label": "Kandel ER et al. (2021) Principles of Neural Science, 6th edition",
@@ -364,6 +559,42 @@
    "doi": null,
    "url": null,
    "verified": null
+  },
+  {
+   "id": "source:kapitein-2015",
+   "kind": "source",
+   "label": "Kapitein LC et al. (2015) Building the Neuronal Microtubule Cytoskeleton",
+   "type": "article",
+   "authors": [
+    "Kapitein LC",
+    "Hoogenraad CC"
+   ],
+   "title": "Building the Neuronal Microtubule Cytoskeleton",
+   "container": "Neuron",
+   "year": 2015,
+   "volume": "87",
+   "pages": "492-506",
+   "doi": "10.1016/j.neuron.2015.05.046",
+   "url": "https://doi.org/10.1016/j.neuron.2015.05.046",
+   "verified": "2026-11-12"
+  },
+  {
+   "id": "source:kole-2012",
+   "kind": "source",
+   "label": "Kole MH et al. (2012) Signal Processing in the Axon Initial Segment",
+   "type": "article",
+   "authors": [
+    "Kole MH",
+    "Stuart GJ"
+   ],
+   "title": "Signal Processing in the Axon Initial Segment",
+   "container": "Neuron",
+   "year": 2012,
+   "volume": "73",
+   "pages": "235-247",
+   "doi": "10.1016/j.neuron.2012.01.007",
+   "url": "https://doi.org/10.1016/j.neuron.2012.01.007",
+   "verified": "2026-11-12"
   },
   {
    "id": "source:kornberg-mcconnell-1971",
@@ -501,6 +732,41 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:palade-1952",
+   "kind": "source",
+   "label": "Palade GE (1952) The fine structure of mitochondria",
+   "type": "article",
+   "authors": [
+    "Palade GE"
+   ],
+   "title": "The fine structure of mitochondria",
+   "container": "The Anatomical Record",
+   "year": 1952,
+   "volume": "114",
+   "pages": "427-451",
+   "doi": "10.1002/ar.1091140304",
+   "url": "https://doi.org/10.1002/ar.1091140304",
+   "verified": "2026-11-12"
+  },
+  {
+   "id": "source:palay-1955",
+   "kind": "source",
+   "label": "Palay SL et al. (1955) THE FINE STRUCTURE OF NEURONS",
+   "type": "article",
+   "authors": [
+    "Palay SL",
+    "Palade GE"
+   ],
+   "title": "THE FINE STRUCTURE OF NEURONS",
+   "container": "The Journal of Cell Biology",
+   "year": 1955,
+   "volume": "1",
+   "pages": "69-88",
+   "doi": "10.1083/jcb.1.1.69",
+   "url": "https://doi.org/10.1083/jcb.1.1.69",
+   "verified": "2026-11-12"
+  },
+  {
    "id": "source:shankar-2008",
    "kind": "source",
    "label": "Shankar GM et al. (2008) Amyloid-β protein dimers isolated directly from Alzheimer's brains impair synaptic plasticity and memory",
@@ -595,6 +861,23 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:spruston-2008",
+   "kind": "source",
+   "label": "Spruston N (2008) Pyramidal neurons: dendritic structure and synaptic integration",
+   "type": "article",
+   "authors": [
+    "Spruston N"
+   ],
+   "title": "Pyramidal neurons: dendritic structure and synaptic integration",
+   "container": "Nature Reviews Neuroscience",
+   "year": 2008,
+   "volume": "9",
+   "pages": "206-221",
+   "doi": "10.1038/nrn2286",
+   "url": "https://doi.org/10.1038/nrn2286",
+   "verified": "2026-11-12"
+  },
+  {
    "id": "source:sudhof-2004",
    "kind": "source",
    "label": "Südhof TC (2004) The synaptic vesicle cycle",
@@ -679,6 +962,25 @@
    "doi": "10.1126/science.aaf8411",
    "url": "https://doi.org/10.1126/science.aaf8411",
    "verified": "2026-11-11"
+  },
+  {
+   "id": "source:vale-1985",
+   "kind": "source",
+   "label": "Vale RD et al. (1985) Identification of a novel force-generating protein, kinesin, involved in microtubule-based motility",
+   "type": "article",
+   "authors": [
+    "Vale RD",
+    "Reese TS",
+    "Sheetz MP"
+   ],
+   "title": "Identification of a novel force-generating protein, kinesin, involved in microtubule-based motility",
+   "container": "Cell",
+   "year": 1985,
+   "volume": "42",
+   "pages": "39-50",
+   "doi": "10.1016/s0092-8674(85)80099-4",
+   "url": "https://doi.org/10.1016/s0092-8674(85)80099-4",
+   "verified": "2026-11-12"
   },
   {
    "id": "source:van-meer-2008",
@@ -771,6 +1073,26 @@
    "doi": null,
    "url": null,
    "verified": null
+  },
+  {
+   "id": "source:yuan-2017",
+   "kind": "source",
+   "label": "Yuan A et al. (2017) Neurofilaments and Neurofilament Proteins in Health and Disease",
+   "type": "article",
+   "authors": [
+    "Yuan A",
+    "Rao MV",
+    "Veeranna",
+    "Nixon RA"
+   ],
+   "title": "Neurofilaments and Neurofilament Proteins in Health and Disease",
+   "container": "Cold Spring Harbor Perspectives in Biology",
+   "year": 2017,
+   "volume": "9",
+   "pages": "a018309",
+   "doi": "10.1101/cshperspect.a018309",
+   "url": "https://doi.org/10.1101/cshperspect.a018309",
+   "verified": "2026-11-12"
   },
   {
    "id": "model:hodgkin-huxley",
@@ -1098,6 +1420,24 @@
    "url": "http://purl.obolibrary.org/obo/GO_0030425"
   },
   {
+   "id": "place:neuronCell",
+   "kind": "place",
+   "label": "Inside a neuron",
+   "body": null
+  },
+  {
+   "id": "xref:CL:0000598",
+   "kind": "xref",
+   "label": "pyramidal neuron",
+   "url": "http://purl.obolibrary.org/obo/CL_0000598"
+  },
+  {
+   "id": "xref:GO:0043025",
+   "kind": "xref",
+   "label": "neuronal cell body",
+   "url": "http://purl.obolibrary.org/obo/GO_0043025"
+  },
+  {
    "id": "place:synapse",
    "kind": "place",
    "label": "Synapse",
@@ -1344,12 +1684,6 @@
    "body": "neuron"
   },
   {
-   "id": "xref:CL:0000598",
-   "kind": "xref",
-   "label": "pyramidal neuron",
-   "url": "http://purl.obolibrary.org/obo/CL_0000598"
-  },
-  {
    "id": "part:neurons/apical",
    "kind": "part",
    "label": "Apical dendrite",
@@ -1458,6 +1792,264 @@
    "url": "http://purl.obolibrary.org/obo/GO_0043195"
   },
   {
+   "id": "part:neuronCell/membrane",
+   "kind": "part",
+   "label": "Plasma membrane",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005886",
+   "kind": "xref",
+   "label": "plasma membrane",
+   "url": "http://purl.obolibrary.org/obo/GO_0005886"
+  },
+  {
+   "id": "part:neuronCell/apical",
+   "kind": "part",
+   "label": "Apical dendrite",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0097440",
+   "kind": "xref",
+   "label": "apical dendrite",
+   "url": "http://purl.obolibrary.org/obo/GO_0097440"
+  },
+  {
+   "id": "part:neuronCell/basal",
+   "kind": "part",
+   "label": "Basal dendrites",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0097441",
+   "kind": "xref",
+   "label": "basal dendrite",
+   "url": "http://purl.obolibrary.org/obo/GO_0097441"
+  },
+  {
+   "id": "part:neuronCell/axon",
+   "kind": "part",
+   "label": "Axon hillock and initial segment",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0043203",
+   "kind": "xref",
+   "label": "axon hillock",
+   "url": "http://purl.obolibrary.org/obo/GO_0043203"
+  },
+  {
+   "id": "xref:GO:0043194",
+   "kind": "xref",
+   "label": "axon initial segment",
+   "url": "http://purl.obolibrary.org/obo/GO_0043194"
+  },
+  {
+   "id": "part:neuronCell/spines",
+   "kind": "part",
+   "label": "Dendritic spines",
+   "body": null
+  },
+  {
+   "id": "part:neuronCell/nucleus",
+   "kind": "part",
+   "label": "Nucleus",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005634",
+   "kind": "xref",
+   "label": "nucleus",
+   "url": "http://purl.obolibrary.org/obo/GO_0005634"
+  },
+  {
+   "id": "part:neuronCell/envelope",
+   "kind": "part",
+   "label": "Nuclear envelope (double membrane)",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005635",
+   "kind": "xref",
+   "label": "nuclear envelope",
+   "url": "http://purl.obolibrary.org/obo/GO_0005635"
+  },
+  {
+   "id": "part:neuronCell/pores",
+   "kind": "part",
+   "label": "Nuclear pores",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005643",
+   "kind": "xref",
+   "label": "nuclear pore",
+   "url": "http://purl.obolibrary.org/obo/GO_0005643"
+  },
+  {
+   "id": "part:neuronCell/chromatin",
+   "kind": "part",
+   "label": "Chromatin (DNA and protein)",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0000785",
+   "kind": "xref",
+   "label": "chromatin",
+   "url": "http://purl.obolibrary.org/obo/GO_0000785"
+  },
+  {
+   "id": "part:neuronCell/nucleolus",
+   "kind": "part",
+   "label": "Nucleolus",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005730",
+   "kind": "xref",
+   "label": "nucleolus",
+   "url": "http://purl.obolibrary.org/obo/GO_0005730"
+  },
+  {
+   "id": "part:neuronCell/rer",
+   "kind": "part",
+   "label": "Rough endoplasmic reticulum (Nissl substance)",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005791",
+   "kind": "xref",
+   "label": "rough endoplasmic reticulum",
+   "url": "http://purl.obolibrary.org/obo/GO_0005791"
+  },
+  {
+   "id": "part:neuronCell/ribosomes",
+   "kind": "part",
+   "label": "Ribosomes",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005840",
+   "kind": "xref",
+   "label": "ribosome",
+   "url": "http://purl.obolibrary.org/obo/GO_0005840"
+  },
+  {
+   "id": "part:neuronCell/ser",
+   "kind": "part",
+   "label": "Smooth endoplasmic reticulum",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005790",
+   "kind": "xref",
+   "label": "smooth endoplasmic reticulum",
+   "url": "http://purl.obolibrary.org/obo/GO_0005790"
+  },
+  {
+   "id": "part:neuronCell/golgi",
+   "kind": "part",
+   "label": "Golgi apparatus",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005794",
+   "kind": "xref",
+   "label": "Golgi apparatus",
+   "url": "http://purl.obolibrary.org/obo/GO_0005794"
+  },
+  {
+   "id": "part:neuronCell/vesicles",
+   "kind": "part",
+   "label": "Vesicles",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0031982",
+   "kind": "xref",
+   "label": "vesicle",
+   "url": "http://purl.obolibrary.org/obo/GO_0031982"
+  },
+  {
+   "id": "xref:GO:0030133",
+   "kind": "xref",
+   "label": "transport vesicle",
+   "url": "http://purl.obolibrary.org/obo/GO_0030133"
+  },
+  {
+   "id": "part:neuronCell/mito",
+   "kind": "part",
+   "label": "Mitochondria",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005739",
+   "kind": "xref",
+   "label": "mitochondrion",
+   "url": "http://purl.obolibrary.org/obo/GO_0005739"
+  },
+  {
+   "id": "part:neuronCell/cristae",
+   "kind": "part",
+   "label": "Cristae",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0030061",
+   "kind": "xref",
+   "label": "mitochondrial crista",
+   "url": "http://purl.obolibrary.org/obo/GO_0030061"
+  },
+  {
+   "id": "part:neuronCell/lyso",
+   "kind": "part",
+   "label": "Lysosomes",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005764",
+   "kind": "xref",
+   "label": "lysosome",
+   "url": "http://purl.obolibrary.org/obo/GO_0005764"
+  },
+  {
+   "id": "part:neuronCell/mt",
+   "kind": "part",
+   "label": "Microtubules",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005874",
+   "kind": "xref",
+   "label": "microtubule",
+   "url": "http://purl.obolibrary.org/obo/GO_0005874"
+  },
+  {
+   "id": "part:neuronCell/nf",
+   "kind": "part",
+   "label": "Neurofilaments",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005883",
+   "kind": "xref",
+   "label": "neurofilament",
+   "url": "http://purl.obolibrary.org/obo/GO_0005883"
+  },
+  {
+   "id": "part:neuronCell/cargo",
+   "kind": "part",
+   "label": "Cargo vesicle on a motor",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005871",
+   "kind": "xref",
+   "label": "kinesin complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0005871"
+  },
+  {
    "id": "part:synapse/bouton",
    "kind": "part",
    "label": "Presynaptic bouton",
@@ -1492,12 +2084,6 @@
    "kind": "part",
    "label": "Microtubules",
    "body": "microtubule"
-  },
-  {
-   "id": "xref:GO:0005874",
-   "kind": "xref",
-   "label": "microtubule",
-   "url": "http://purl.obolibrary.org/obo/GO_0005874"
   },
   {
    "id": "part:synapse/actin",
@@ -1588,12 +2174,6 @@
    "kind": "part",
    "label": "Mitochondrion",
    "body": "mitochondrion"
-  },
-  {
-   "id": "xref:GO:0005739",
-   "kind": "xref",
-   "label": "mitochondrion",
-   "url": "http://purl.obolibrary.org/obo/GO_0005739"
   },
   {
    "id": "part:synapse/ampa",
@@ -1726,12 +2306,6 @@
    "kind": "part",
    "label": "Lipid bilayer",
    "body": null
-  },
-  {
-   "id": "xref:GO:0005886",
-   "kind": "xref",
-   "label": "plasma membrane",
-   "url": "http://purl.obolibrary.org/obo/GO_0005886"
   },
   {
    "id": "part:actionPotential/axon",
@@ -3514,6 +4088,21 @@
    "kind": "xref"
   },
   {
+   "source": "place:neuronCell",
+   "target": "place:neurons",
+   "kind": "part-of"
+  },
+  {
+   "source": "place:neuronCell",
+   "target": "xref:CL:0000598",
+   "kind": "xref"
+  },
+  {
+   "source": "place:neuronCell",
+   "target": "xref:GO:0043025",
+   "kind": "xref"
+  },
+  {
    "source": "place:synapse",
    "target": "place:dendrite",
    "kind": "part-of"
@@ -3917,6 +4506,231 @@
    "source": "part:dendrite/bouton",
    "target": "body-page:synapse",
    "kind": "described-by"
+  },
+  {
+   "source": "part:neuronCell/membrane",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/membrane",
+   "target": "xref:GO:0005886",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/apical",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/apical",
+   "target": "xref:GO:0097440",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/basal",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/basal",
+   "target": "xref:GO:0097441",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/axon",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/axon",
+   "target": "xref:GO:0043203",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/axon",
+   "target": "xref:GO:0043194",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/spines",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/spines",
+   "target": "xref:GO:0043197",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/nucleus",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/nucleus",
+   "target": "xref:GO:0005634",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/envelope",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/envelope",
+   "target": "xref:GO:0005635",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/pores",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/pores",
+   "target": "xref:GO:0005643",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/chromatin",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/chromatin",
+   "target": "xref:GO:0000785",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/nucleolus",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/nucleolus",
+   "target": "xref:GO:0005730",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/rer",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/rer",
+   "target": "xref:GO:0005791",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/ribosomes",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/ribosomes",
+   "target": "xref:GO:0005840",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/ser",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/ser",
+   "target": "xref:GO:0005790",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/golgi",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/golgi",
+   "target": "xref:GO:0005794",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/vesicles",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/vesicles",
+   "target": "xref:GO:0031982",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/vesicles",
+   "target": "xref:GO:0030133",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/mito",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/mito",
+   "target": "xref:GO:0005739",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/cristae",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/cristae",
+   "target": "xref:GO:0030061",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/lyso",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/lyso",
+   "target": "xref:GO:0005764",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/mt",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/mt",
+   "target": "xref:GO:0005874",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/nf",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/nf",
+   "target": "xref:GO:0005883",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/cargo",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/cargo",
+   "target": "xref:GO:0030133",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/cargo",
+   "target": "xref:GO:0005871",
+   "kind": "xref"
   },
   {
    "source": "part:synapse/bouton",

@@ -49,6 +49,22 @@
    ]
   },
   {
+   "id": "neuronCell",
+   "name": "Inside a neuron",
+   "parent": "neurons",
+   "body": null,
+   "xrefs": [
+    [
+     "CL:0000598",
+     "pyramidal neuron"
+    ],
+    [
+     "GO:0043025",
+     "neuronal cell body"
+    ]
+   ]
+  },
+  {
    "id": "synapse",
    "name": "Synapse",
    "parent": "dendrite",
@@ -452,6 +468,270 @@
     [
      "GO:0043195",
      "terminal bouton"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "membrane",
+   "name": "Plasma membrane",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005886",
+     "plasma membrane"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "apical",
+   "name": "Apical dendrite",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0097440",
+     "apical dendrite"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "basal",
+   "name": "Basal dendrites",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0097441",
+     "basal dendrite"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "axon",
+   "name": "Axon hillock and initial segment",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0043203",
+     "axon hillock"
+    ],
+    [
+     "GO:0043194",
+     "axon initial segment"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "spines",
+   "name": "Dendritic spines",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0043197",
+     "dendritic spine"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "nucleus",
+   "name": "Nucleus",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005634",
+     "nucleus"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "envelope",
+   "name": "Nuclear envelope (double membrane)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005635",
+     "nuclear envelope"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "pores",
+   "name": "Nuclear pores",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005643",
+     "nuclear pore"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "chromatin",
+   "name": "Chromatin (DNA and protein)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0000785",
+     "chromatin"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "nucleolus",
+   "name": "Nucleolus",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005730",
+     "nucleolus"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "rer",
+   "name": "Rough endoplasmic reticulum (Nissl substance)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005791",
+     "rough endoplasmic reticulum"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "ribosomes",
+   "name": "Ribosomes",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005840",
+     "ribosome"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "ser",
+   "name": "Smooth endoplasmic reticulum",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005790",
+     "smooth endoplasmic reticulum"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "golgi",
+   "name": "Golgi apparatus",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005794",
+     "Golgi apparatus"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "vesicles",
+   "name": "Vesicles",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0031982",
+     "vesicle"
+    ],
+    [
+     "GO:0030133",
+     "transport vesicle"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "mito",
+   "name": "Mitochondria",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005739",
+     "mitochondrion"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "cristae",
+   "name": "Cristae",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0030061",
+     "mitochondrial crista"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "lyso",
+   "name": "Lysosomes",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005764",
+     "lysosome"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "mt",
+   "name": "Microtubules",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005874",
+     "microtubule"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "nf",
+   "name": "Neurofilaments",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005883",
+     "neurofilament"
+    ]
+   ]
+  },
+  {
+   "place": "neuronCell",
+   "id": "cargo",
+   "name": "Cargo vesicle on a motor",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0030133",
+     "transport vesicle"
+    ],
+    [
+     "GO:0005871",
+     "kinesin complex"
     ]
    ]
   },

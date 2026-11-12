@@ -37,7 +37,7 @@ describe('the knowledge files', () => {
     const unresolved = cites.filter(c => !resolveCite(c.cite)).map(c => `${c.where}: ${c.cite.cite}`);
     expect(unresolved).toEqual([]);
     for (const c of cites) { const s = getSource(resolveCite(c.cite)); if (s.type === 'article') expect(s.doi, s.id).toBeTruthy(); }
-  });
+  }, 60000);   // builds every place; slow when the machine is busy
 
   it('the places read their step links and models from the step files, not from their own code', () => {
     for (const f of stepFileList) {

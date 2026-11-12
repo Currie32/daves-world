@@ -51,7 +51,7 @@ for (const [W, H] of sizes) {
       await settle();
       // the overlay is laid out on the next drawn frame; wait until the report stops changing
       let rep = null, prev = '';
-      for (let k = 0; k < 30; k++) { await sleep(200); rep = await ev('window.__explorer.labelReport()'); const sig = JSON.stringify(rep.map(r => [r.kind, r.text, r.shown, r.targetOk, r.box && Math.round(r.box.x / 8), r.box && Math.round(r.box.y / 8)])); if (sig === prev) break; prev = sig; }
+      let same = 0; for (let k = 0; k < 60 && same < 4; k++) { await sleep(500); rep = await ev('window.__explorer.labelReport()'); const sig = JSON.stringify(rep.map(r => [r.kind, r.text, r.shown, r.targetOk, r.box && Math.round(r.box.x / 8), r.box && Math.round(r.box.y / 8)])); same = sig === prev && !/flight|transition|fades|want/.test((await ev('window.__explorer.info().why')) || '') ? same + 1 : 0; prev = sig; }   // stable for 4 polls in a row (a slow machine may not have drawn a frame between two polls)
       checked++;
       const where = `${W}x${H} ${pid}${si !== null ? ` step ${si + 1} "${title}" t=${t.toFixed(2)}` : ''}`;
       const local = [];

@@ -706,5 +706,310 @@
     "url": null,
     "verified": null,
     "note": "A textbook, so no DOI."
+  },
+  "attwell-2001": {
+    "id": "attwell-2001",
+    "type": "article",
+    "authors": [
+      "Attwell D",
+      "Laughlin SB"
+    ],
+    "title": "An Energy Budget for Signaling in the Grey Matter of the Brain",
+    "container": "Journal of Cerebral Blood Flow &amp; Metabolism",
+    "year": 2001,
+    "volume": "21",
+    "pages": "1133-1145",
+    "doi": "10.1097/00004647-200110000-00001",
+    "url": "https://doi.org/10.1097/00004647-200110000-00001",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "ferguson-2018": {
+    "id": "ferguson-2018",
+    "type": "article",
+    "authors": [
+      "Ferguson SM"
+    ],
+    "title": "Axonal transport and maturation of lysosomes",
+    "container": "Current Opinion in Neurobiology",
+    "year": 2018,
+    "volume": "51",
+    "pages": "45-51",
+    "doi": "10.1016/j.conb.2018.02.020",
+    "url": "https://doi.org/10.1016/j.conb.2018.02.020",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "ishizuka-1995": {
+    "id": "ishizuka-1995",
+    "type": "article",
+    "authors": [
+      "Ishizuka N",
+      "Cowan WM",
+      "Amaral DG"
+    ],
+    "title": "A quantitative analysis of the dendritic organization of pyramidal cells in the rat hippocampus",
+    "container": "Journal of Comparative Neurology",
+    "year": 1995,
+    "volume": "362",
+    "pages": "17-45",
+    "doi": "10.1002/cne.903620103",
+    "url": "https://doi.org/10.1002/cne.903620103",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "kole-2012": {
+    "id": "kole-2012",
+    "type": "article",
+    "authors": [
+      "Kole MH",
+      "Stuart GJ"
+    ],
+    "title": "Signal Processing in the Axon Initial Segment",
+    "container": "Neuron",
+    "year": 2012,
+    "volume": "73",
+    "pages": "235-247",
+    "doi": "10.1016/j.neuron.2012.01.007",
+    "url": "https://doi.org/10.1016/j.neuron.2012.01.007",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "palade-1952": {
+    "id": "palade-1952",
+    "type": "article",
+    "authors": [
+      "Palade GE"
+    ],
+    "title": "The fine structure of mitochondria",
+    "container": "The Anatomical Record",
+    "year": 1952,
+    "volume": "114",
+    "pages": "427-451",
+    "doi": "10.1002/ar.1091140304",
+    "url": "https://doi.org/10.1002/ar.1091140304",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "palay-1955": {
+    "id": "palay-1955",
+    "type": "article",
+    "authors": [
+      "Palay SL",
+      "Palade GE"
+    ],
+    "title": "THE FINE STRUCTURE OF NEURONS",
+    "container": "The Journal of Cell Biology",
+    "year": 1955,
+    "volume": "1",
+    "pages": "69-88",
+    "doi": "10.1083/jcb.1.1.69",
+    "url": "https://doi.org/10.1083/jcb.1.1.69",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "spruston-2008": {
+    "id": "spruston-2008",
+    "type": "article",
+    "authors": [
+      "Spruston N"
+    ],
+    "title": "Pyramidal neurons: dendritic structure and synaptic integration",
+    "container": "Nature Reviews Neuroscience",
+    "year": 2008,
+    "volume": "9",
+    "pages": "206-221",
+    "doi": "10.1038/nrn2286",
+    "url": "https://doi.org/10.1038/nrn2286",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "vale-1985": {
+    "id": "vale-1985",
+    "type": "article",
+    "authors": [
+      "Vale RD",
+      "Reese TS",
+      "Sheetz MP"
+    ],
+    "title": "Identification of a novel force-generating protein, kinesin, involved in microtubule-based motility",
+    "container": "Cell",
+    "year": 1985,
+    "volume": "42",
+    "pages": "39-50",
+    "doi": "10.1016/s0092-8674(85)80099-4",
+    "url": "https://doi.org/10.1016/s0092-8674(85)80099-4",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "yuan-2017": {
+    "id": "yuan-2017",
+    "type": "article",
+    "authors": [
+      "Yuan A",
+      "Rao MV",
+      "Veeranna",
+      "Nixon RA"
+    ],
+    "title": "Neurofilaments and Neurofilament Proteins in Health and Disease",
+    "container": "Cold Spring Harbor Perspectives in Biology",
+    "year": 2017,
+    "volume": "9",
+    "pages": "a018309",
+    "doi": "10.1101/cshperspect.a018309",
+    "url": "https://doi.org/10.1101/cshperspect.a018309",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "baas-1988": {
+    "id": "baas-1988",
+    "type": "article",
+    "authors": [
+      "Baas PW",
+      "Deitch JS",
+      "Black MM",
+      "Banker GA"
+    ],
+    "title": "Polarity orientation of microtubules in hippocampal neurons: uniformity in the axon and nonuniformity in the dendrite.",
+    "container": "Proceedings of the National Academy of Sciences",
+    "year": 1988,
+    "volume": "85",
+    "pages": "8335-8339",
+    "doi": "10.1073/pnas.85.21.8335",
+    "url": "https://doi.org/10.1073/pnas.85.21.8335",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "berridge-2002": {
+    "id": "berridge-2002",
+    "type": "article",
+    "authors": [
+      "Berridge MJ"
+    ],
+    "title": "The endoplasmic reticulum: a multifunctional signaling organelle",
+    "container": "Cell Calcium",
+    "year": 2002,
+    "volume": "32",
+    "pages": "235-249",
+    "doi": "10.1016/s0143416002001823",
+    "url": "https://doi.org/10.1016/s0143416002001823",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "cogliati-2013": {
+    "id": "cogliati-2013",
+    "type": "article",
+    "authors": [
+      "Cogliati S",
+      "Frezza C",
+      "Soriano ME",
+      "Varanita T",
+      "Quintana-Cabrera R",
+      "Corrado M",
+      "Cipolat S",
+      "Costa V",
+      "Casarin A",
+      "Gomes LC",
+      "Perales-Clemente E",
+      "Salviati L",
+      "Fernandez-Silva P",
+      "Enriquez JA",
+      "Scorrano L"
+    ],
+    "title": "Mitochondrial Cristae Shape Determines Respiratory Chain Supercomplexes Assembly and Respiratory Efficiency",
+    "container": "Cell",
+    "year": 2013,
+    "volume": "155",
+    "pages": "160-171",
+    "doi": "10.1016/j.cell.2013.08.032",
+    "url": "https://doi.org/10.1016/j.cell.2013.08.032",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "farquhar-1998": {
+    "id": "farquhar-1998",
+    "type": "article",
+    "authors": [
+      "Farquhar MG",
+      "Palade GE"
+    ],
+    "title": "The Golgi apparatus: 100 years of progress and controversy",
+    "container": "Trends in Cell Biology",
+    "year": 1998,
+    "volume": "8",
+    "pages": "2-10",
+    "doi": "10.1016/s0962-8924(97)01187-2",
+    "url": "https://doi.org/10.1016/s0962-8924(97)01187-2",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "hanus-2008": {
+    "id": "hanus-2008",
+    "type": "article",
+    "authors": [
+      "Hanus C",
+      "Ehlers MD"
+    ],
+    "title": "Secretory Outposts for the Local Processing of Membrane Cargo in Neuronal Dendrites",
+    "container": "Traffic",
+    "year": 2008,
+    "volume": "9",
+    "pages": "1437-1445",
+    "doi": "10.1111/j.1600-0854.2008.00775.x",
+    "url": "https://doi.org/10.1111/j.1600-0854.2008.00775.x",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "hirokawa-2010": {
+    "id": "hirokawa-2010",
+    "type": "article",
+    "authors": [
+      "Hirokawa N",
+      "Niwa S",
+      "Tanaka Y"
+    ],
+    "title": "Molecular Motors in Neurons: Transport Mechanisms and Roles in Brain Function, Development, and Disease",
+    "container": "Neuron",
+    "year": 2010,
+    "volume": "68",
+    "pages": "610-638",
+    "doi": "10.1016/j.neuron.2010.09.039",
+    "url": "https://doi.org/10.1016/j.neuron.2010.09.039",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "kapitein-2015": {
+    "id": "kapitein-2015",
+    "type": "article",
+    "authors": [
+      "Kapitein LC",
+      "Hoogenraad CC"
+    ],
+    "title": "Building the Neuronal Microtubule Cytoskeleton",
+    "container": "Neuron",
+    "year": 2015,
+    "volume": "87",
+    "pages": "492-506",
+    "doi": "10.1016/j.neuron.2015.05.046",
+    "url": "https://doi.org/10.1016/j.neuron.2015.05.046",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "beck-2017": {
+    "id": "beck-2017",
+    "type": "article",
+    "authors": [
+      "Beck M",
+      "Hurt E"
+    ],
+    "title": "The nuclear pore complex: understanding its function through structural insight",
+    "container": "Nature Reviews Molecular Cell Biology",
+    "year": 2017,
+    "volume": "18",
+    "pages": "73-89",
+    "doi": "10.1038/nrm.2016.147",
+    "url": "https://doi.org/10.1038/nrm.2016.147",
+    "verified": "2026-11-12",
+    "note": "Published online 2016; print issue 2017 (vol 18, pages 73-89)."
   }
 }
