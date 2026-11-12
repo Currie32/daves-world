@@ -5,11 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/export-graph.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "build:engine": "../science/build-wasm.sh"
+    "build:engine": "../science/build-wasm.sh",
+    "knowledge:results": "node scripts/knowledge-results.mjs",
+    "knowledge:parts": "vite-node scripts/build-parts-index.mjs",
+    "knowledge:atlas": "npx -y node@22 scripts/build-atlas-index.mjs",
+    "knowledge:graph": "node scripts/export-graph.mjs",
+    "knowledge": "npm run knowledge:parts && npm run knowledge:atlas && npm run knowledge:results && npm run knowledge:graph"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.0",
@@ -17,6 +23,7 @@
     "@react-three/fiber": "^9.8.2",
     "firebase": "^12.10.0",
     "fuse.js": "^7.1.0",
+    "katex": "^0.19.1",
     "leaflet": "^1.9.4",
     "maplibre-gl": "^5.20.2",
     "node": "^25.8.0",

@@ -1,0 +1,648 @@
+{
+  "id": "hodgkin-huxley",
+  "name": "Hodgkin-Huxley model of the action potential",
+  "summary": "How a patch of axon membrane fires. Three kinds of gate (m and h for the Na+ channel, n for the K+ channel) open and close with the voltage across the membrane, and the ions that flow through them change that voltage. Joined end to end in a cable, patches pass the pulse along. This is the model the Body Explorer's action potential place runs: it is solved in the browser, and the voltage, m, h and n at every position and time come from it.",
+  "status": "sourced",
+  "code": "frontend/src/lib/explorer/models/hh.js",
+  "tests": "frontend/src/lib/explorer/models/hh.test.js",
+  "results": "hodgkin-huxley.results.json",
+  "sources": [
+    "hodgkin-huxley-1952",
+    "dayan-abbott-2001"
+  ],
+  "signConvention": "V is the inside minus the outside, so rest is about -65 mV and depolarisation is positive. Hodgkin and Huxley's own paper measured V as the departure from rest, with the opposite sign; the equations here are the usual modern restatement (Dayan and Abbott 2001).",
+  "equations": [
+    {
+      "id": "membrane",
+      "title": "Membrane equation (one patch of membrane)",
+      "latex": "\\begin{aligned} C_m \\frac{dV}{dt} &= -\\,\\bar g_{Na}\\, m^3 h\\,(V - E_{Na}) \\\\ &\\quad -\\,\\bar g_K\\, n^4\\,(V - E_K) \\\\ &\\quad -\\,g_L\\,(V - E_L) \\;+\\; I_{ext} \\end{aligned}",
+      "where": [
+        {
+          "symbol": "V",
+          "meaning": "voltage across the membrane (inside minus outside)",
+          "unit": "mV"
+        },
+        {
+          "symbol": "t",
+          "meaning": "time",
+          "unit": "ms"
+        },
+        {
+          "symbol": "C_m",
+          "meaning": "membrane capacitance per area",
+          "unit": "µF/cm²"
+        },
+        {
+          "symbol": "\\bar g_{Na},\\ \\bar g_K",
+          "meaning": "largest possible Na+ and K+ conductance per area (every channel open)",
+          "unit": "mS/cm²"
+        },
+        {
+          "symbol": "g_L",
+          "meaning": "constant leak conductance per area",
+          "unit": "mS/cm²"
+        },
+        {
+          "symbol": "E_{Na},\\ E_K,\\ E_L",
+          "meaning": "voltage at which each current reverses (its equilibrium voltage)",
+          "unit": "mV"
+        },
+        {
+          "symbol": "m,\\ h,\\ n",
+          "meaning": "gating variables, between 0 and 1: Na+ activation, Na+ inactivation, K+ activation",
+          "unit": "1"
+        },
+        {
+          "symbol": "I_{ext}",
+          "meaning": "current injected from outside (the stimulus, or current arriving from the next patch)",
+          "unit": "µA/cm²"
+        }
+      ],
+      "source": "hodgkin-huxley-1952"
+    },
+    {
+      "id": "gating",
+      "title": "Gating equations (m, h and n)",
+      "latex": "\\begin{aligned} \\frac{dx}{dt} &= \\varphi\\,\\big[\\alpha_x(V)\\,(1 - x) - \\beta_x(V)\\,x\\big] \\\\ x &\\in \\{m,\\ h,\\ n\\} \\end{aligned}",
+      "where": [
+        {
+          "symbol": "x",
+          "meaning": "one gating variable (the fraction of its gates that are open)",
+          "unit": "1"
+        },
+        {
+          "symbol": "\\alpha_x",
+          "meaning": "rate at which closed gates open",
+          "unit": "1/ms"
+        },
+        {
+          "symbol": "\\beta_x",
+          "meaning": "rate at which open gates close",
+          "unit": "1/ms"
+        },
+        {
+          "symbol": "\\varphi",
+          "meaning": "temperature factor (equal to 1 at 6.3 °C)",
+          "unit": "1"
+        }
+      ],
+      "source": "hodgkin-huxley-1952"
+    },
+    {
+      "id": "temperature",
+      "title": "Temperature factor",
+      "latex": "\\varphi = Q_{10}^{\\,(T - T_0)/10}",
+      "where": [
+        {
+          "symbol": "T",
+          "meaning": "temperature of the axon",
+          "unit": "°C"
+        },
+        {
+          "symbol": "T_0",
+          "meaning": "temperature at which the rates were measured",
+          "unit": "°C"
+        },
+        {
+          "symbol": "Q_{10}",
+          "meaning": "factor by which every rate grows for a 10 °C rise",
+          "unit": "1"
+        }
+      ],
+      "source": "hodgkin-huxley-1952"
+    },
+    {
+      "id": "steady-state",
+      "title": "Steady-state gate value at a fixed voltage",
+      "latex": "x_\\infty(V) = \\frac{\\alpha_x(V)}{\\alpha_x(V) + \\beta_x(V)}",
+      "where": [
+        {
+          "symbol": "x_\\infty",
+          "meaning": "the value x settles to if V is held fixed",
+          "unit": "1"
+        }
+      ],
+      "source": "hodgkin-huxley-1952"
+    },
+    {
+      "id": "rates-n",
+      "title": "Rate functions for the K+ gate n",
+      "latex": "\\begin{aligned} \\alpha_n &= \\frac{0.01\\,(V + 55)}{1 - e^{-(V+55)/10}} \\\\ \\beta_n &= 0.125\\, e^{-(V+65)/80} \\end{aligned}",
+      "where": [
+        {
+          "symbol": "V",
+          "meaning": "voltage across the membrane (the numbers in the formula are in mV; the rates come out in 1/ms)",
+          "unit": "mV"
+        }
+      ],
+      "source": "dayan-abbott-2001"
+    },
+    {
+      "id": "rates-m",
+      "title": "Rate functions for the Na+ activation gate m",
+      "latex": "\\begin{aligned} \\alpha_m &= \\frac{0.1\\,(V + 40)}{1 - e^{-(V+40)/10}} \\\\ \\beta_m &= 4\\, e^{-(V+65)/18} \\end{aligned}",
+      "where": [
+        {
+          "symbol": "V",
+          "meaning": "voltage across the membrane (the numbers in the formula are in mV; the rates come out in 1/ms)",
+          "unit": "mV"
+        }
+      ],
+      "source": "dayan-abbott-2001"
+    },
+    {
+      "id": "rates-h",
+      "title": "Rate functions for the Na+ inactivation gate h",
+      "latex": "\\begin{aligned} \\alpha_h &= 0.07\\, e^{-(V+65)/20} \\\\ \\beta_h &= \\frac{1}{1 + e^{-(V+35)/10}} \\end{aligned}",
+      "where": [
+        {
+          "symbol": "V",
+          "meaning": "voltage across the membrane (the numbers in the formula are in mV; the rates come out in 1/ms)",
+          "unit": "mV"
+        }
+      ],
+      "source": "dayan-abbott-2001"
+    },
+    {
+      "id": "cable",
+      "title": "Cable equation (the pulse travelling along the axon)",
+      "latex": "\\begin{aligned} C_m \\frac{\\partial V}{\\partial t} &= \\frac{d}{4 R_a}\\,\\frac{\\partial^2 V}{\\partial x^2} \\\\ &\\quad -\\, I_{ion}(V, m, h, n) + I_{stim} \\end{aligned}",
+      "where": [
+        {
+          "symbol": "x",
+          "meaning": "distance along the axon",
+          "unit": "cm"
+        },
+        {
+          "symbol": "d",
+          "meaning": "axon diameter",
+          "unit": "cm"
+        },
+        {
+          "symbol": "R_a",
+          "meaning": "axial resistivity of the axoplasm (resistance to current flowing along the axon)",
+          "unit": "Ω cm"
+        },
+        {
+          "symbol": "I_{ion}",
+          "meaning": "the three ionic currents of the membrane equation added together",
+          "unit": "µA/cm²"
+        },
+        {
+          "symbol": "I_{stim}",
+          "meaning": "stimulus current, injected at the x = 0 end only",
+          "unit": "µA/cm²"
+        }
+      ],
+      "source": "hodgkin-huxley-1952"
+    },
+    {
+      "id": "stability",
+      "title": "Time-step limit of the cable solver",
+      "latex": "\\begin{aligned} \\Delta t &< \\frac{\\Delta x^2}{2D} \\\\ D &= \\frac{d}{4 R_a C_m} \\end{aligned}",
+      "where": [
+        {
+          "symbol": "\\Delta t",
+          "meaning": "time step of the solver",
+          "unit": "ms"
+        },
+        {
+          "symbol": "\\Delta x",
+          "meaning": "length of one compartment",
+          "unit": "cm"
+        },
+        {
+          "symbol": "D",
+          "meaning": "how fast voltage spreads along the cable (a diffusion coefficient; the factor 1000 in the code only converts mV/Ω to µA)",
+          "unit": "cm²/ms"
+        }
+      ],
+      "note": "A property of the explicit numerical scheme used here, not of the axon. The solver refuses to run if the limit is broken.",
+      "source": null
+    }
+  ],
+  "parameters": [
+    {
+      "symbol": "C_m",
+      "name": "Membrane capacitance",
+      "value": 1,
+      "unit": "µF/cm²",
+      "source": "hodgkin-huxley-1952"
+    },
+    {
+      "symbol": "\\bar g_{Na}",
+      "name": "Maximum Na+ conductance",
+      "value": 120,
+      "unit": "mS/cm²",
+      "source": "hodgkin-huxley-1952"
+    },
+    {
+      "symbol": "\\bar g_K",
+      "name": "Maximum K+ conductance",
+      "value": 36,
+      "unit": "mS/cm²",
+      "source": "hodgkin-huxley-1952"
+    },
+    {
+      "symbol": "g_L",
+      "name": "Leak conductance",
+      "value": 0.3,
+      "unit": "mS/cm²",
+      "source": "hodgkin-huxley-1952"
+    },
+    {
+      "symbol": "E_{Na}",
+      "name": "Na+ equilibrium voltage",
+      "value": 50,
+      "unit": "mV",
+      "source": "hodgkin-huxley-1952",
+      "note": "In the modern sign convention. This is 115 mV above the rest of -65 mV (computed from the values used, not read from the paper)."
+    },
+    {
+      "symbol": "E_K",
+      "name": "K+ equilibrium voltage",
+      "value": -77,
+      "unit": "mV",
+      "source": "hodgkin-huxley-1952",
+      "note": "12 mV below the rest of -65 mV."
+    },
+    {
+      "symbol": "E_L",
+      "name": "Leak equilibrium voltage",
+      "value": -54.387,
+      "unit": "mV",
+      "source": "hodgkin-huxley-1952",
+      "note": "Chosen so that the membrane rests at -65 mV."
+    },
+    {
+      "symbol": "R_a",
+      "name": "Axial resistivity",
+      "value": 35.4,
+      "unit": "Ω cm",
+      "source": "hodgkin-huxley-1952"
+    },
+    {
+      "symbol": "T_0",
+      "name": "Temperature at which the rates were measured",
+      "value": 6.3,
+      "unit": "°C",
+      "source": "hodgkin-huxley-1952"
+    },
+    {
+      "symbol": "Q_{10}",
+      "name": "Temperature factor per 10 °C",
+      "value": 3,
+      "unit": "1",
+      "source": "hodgkin-huxley-1952"
+    },
+    {
+      "symbol": "T",
+      "name": "Temperature used in the action potential place",
+      "value": 6.3,
+      "unit": "°C",
+      "source": "hodgkin-huxley-1952",
+      "note": "The temperature of the paper's measurements, so the temperature factor is 1. The validation test of conduction speed runs at 18.5 °C instead."
+    },
+    {
+      "symbol": "d",
+      "name": "Axon diameter used in the action potential place",
+      "value": 0.6,
+      "unit": "µm",
+      "source": "kandel-2021",
+      "note": "A choice for this place: a fine unmyelinated axon. It is not Hodgkin and Huxley's axon (476 µm, the squid giant axon). The place's text cites Kandel for the axon; the exact page was not checked, so treat the 0.6 µm as the place's own choice."
+    }
+  ],
+  "numerics": [
+    {
+      "name": "Single patch solver",
+      "value": "classical Runge-Kutta (RK4), fixed step 0.005 ms"
+    },
+    {
+      "name": "Cable solver",
+      "value": "explicit forward Euler in time, centred differences in space, sealed ends"
+    },
+    {
+      "name": "Cable of the action potential place",
+      "value": "1500 µm long, 150 compartments, step 0.0005 ms, 12 ms"
+    },
+    {
+      "name": "Stimulus of the place",
+      "value": "400 µA/cm² for 0.5 ms from 0.3 ms, on the 4 compartments at the x = 0 end"
+    },
+    {
+      "name": "Rate functions in the cable",
+      "value": "linear interpolation in tables with 0.02 mV spacing"
+    }
+  ],
+  "validation": [
+    {
+      "id": "rest-potential",
+      "claim": "The membrane rests at -65 mV, and a perturbed membrane settles back to it.",
+      "target": "-65 mV",
+      "tolerance": "within 1 mV",
+      "suite": "Hodgkin-Huxley single compartment (6.3 C)",
+      "test": "the resting potential is -65 mV, and a perturbed membrane settles back to it",
+      "source": "hodgkin-huxley-1952",
+      "show": [
+        {
+          "key": "V_REST",
+          "label": "rest",
+          "unit": "mV",
+          "decimals": 2
+        },
+        {
+          "key": "V_after_100ms_from_minus75",
+          "label": "after settling from -75 mV",
+          "unit": "mV",
+          "decimals": 2
+        }
+      ]
+    },
+    {
+      "id": "gates-at-rest",
+      "claim": "The gates at rest take the textbook steady-state values.",
+      "target": "m 0.0529, h 0.5961, n 0.3177",
+      "tolerance": "within 0.005",
+      "suite": "Hodgkin-Huxley single compartment (6.3 C)",
+      "test": "textbook steady-state gates at rest (m 0.053, h 0.596, n 0.318)",
+      "source": "hodgkin-huxley-1952",
+      "note": "The target values are the commonly quoted textbook values for these rate functions; the book page was not checked.",
+      "show": [
+        {
+          "key": "m",
+          "label": "m",
+          "decimals": 4
+        },
+        {
+          "key": "h",
+          "label": "h",
+          "decimals": 4
+        },
+        {
+          "key": "n",
+          "label": "n",
+          "decimals": 4
+        }
+      ]
+    },
+    {
+      "id": "spike-peak",
+      "claim": "A pulse above threshold gives a spike that peaks between +30 and +45 mV.",
+      "target": "+30 to +45 mV",
+      "tolerance": "range fixed by this project before the first run",
+      "suite": "Hodgkin-Huxley single compartment (6.3 C)",
+      "test": "a suprathreshold pulse gives a spike peaking between +30 and +45 mV",
+      "source": "hodgkin-huxley-1952",
+      "show": [
+        {
+          "key": "peak",
+          "label": "peak",
+          "unit": "mV",
+          "decimals": 1
+        }
+      ]
+    },
+    {
+      "id": "undershoot",
+      "claim": "The spike undershoots below -70 mV.",
+      "target": "below -70 mV",
+      "tolerance": "limit fixed by this project before the first run",
+      "suite": "Hodgkin-Huxley single compartment (6.3 C)",
+      "test": "the spike undershoots below -70 mV",
+      "source": "hodgkin-huxley-1952",
+      "show": [
+        {
+          "key": "trough",
+          "label": "lowest point",
+          "unit": "mV",
+          "decimals": 1
+        }
+      ]
+    },
+    {
+      "id": "spike-width",
+      "claim": "The spike is 0.5 to 2.5 ms wide at half its height above rest.",
+      "target": "0.5 to 2.5 ms",
+      "tolerance": "range fixed by this project before the first run",
+      "suite": "Hodgkin-Huxley single compartment (6.3 C)",
+      "test": "the spike width at half amplitude is 0.5 to 2.5 ms",
+      "source": "hodgkin-huxley-1952",
+      "show": [
+        {
+          "key": "width_ms",
+          "label": "width",
+          "unit": "ms",
+          "decimals": 2
+        }
+      ]
+    },
+    {
+      "id": "subthreshold",
+      "claim": "A weak pulse gives no spike.",
+      "target": "peak stays below -50 mV",
+      "tolerance": "limit fixed by this project before the first run",
+      "suite": "Hodgkin-Huxley single compartment (6.3 C)",
+      "test": "a subthreshold pulse gives no spike",
+      "source": "hodgkin-huxley-1952",
+      "show": [
+        {
+          "key": "peak",
+          "label": "peak",
+          "unit": "mV",
+          "decimals": 1
+        }
+      ]
+    },
+    {
+      "id": "deterministic-point",
+      "claim": "The single-patch solver gives identical output on repeated runs.",
+      "target": "identical",
+      "tolerance": "exact",
+      "suite": "Hodgkin-Huxley single compartment (6.3 C)",
+      "test": "is deterministic",
+      "source": null,
+      "show": [
+        {
+          "key": "max_abs_difference",
+          "label": "largest difference between two runs",
+          "unit": "mV",
+          "decimals": 0
+        }
+      ]
+    },
+    {
+      "id": "gates-bounded",
+      "claim": "The gating variables stay between 0 and 1.",
+      "target": "0 to 1",
+      "tolerance": "exact",
+      "suite": "Hodgkin-Huxley single compartment (6.3 C)",
+      "test": "gating variables stay between 0 and 1",
+      "source": null,
+      "show": [
+        {
+          "key": "min",
+          "label": "smallest",
+          "decimals": 4
+        },
+        {
+          "key": "max",
+          "label": "largest",
+          "decimals": 4
+        }
+      ]
+    },
+    {
+      "id": "conduction-velocity",
+      "claim": "A 476 µm axon at 18.5 °C conducts at the speed Hodgkin and Huxley computed.",
+      "target": "18.8 m/s",
+      "tolerance": "within 30%",
+      "suite": "Hodgkin-Huxley cable",
+      "test": "conduction velocity of a 476 um axon at 18.5 C is within 30% of 18.8 m/s",
+      "source": "hodgkin-huxley-1952",
+      "show": [
+        {
+          "key": "velocity_m_per_s",
+          "label": "speed",
+          "unit": "m/s",
+          "decimals": 1
+        }
+      ]
+    },
+    {
+      "id": "spike-keeps-size",
+      "claim": "The spike keeps its size as it travels.",
+      "target": "peak above +25 mV at 15 mm, and within 5 mV of that at 45 mm",
+      "tolerance": "limits fixed by this project before the first run",
+      "suite": "Hodgkin-Huxley cable",
+      "test": "the spike keeps its size as it travels",
+      "source": "hodgkin-huxley-1952",
+      "show": [
+        {
+          "key": "peak_at_15mm",
+          "label": "peak at 15 mm",
+          "unit": "mV",
+          "decimals": 1
+        },
+        {
+          "key": "peak_at_45mm",
+          "label": "peak at 45 mm",
+          "unit": "mV",
+          "decimals": 1
+        }
+      ]
+    },
+    {
+      "id": "sqrt-diameter",
+      "claim": "Conduction speed grows as the square root of diameter: 4 times the diameter gives 2 times the speed.",
+      "target": "ratio 2",
+      "tolerance": "within 15%",
+      "suite": "Hodgkin-Huxley cable",
+      "test": "velocity scales as the square root of diameter (x4 diameter gives x2, within 15%)",
+      "source": "hodgkin-huxley-1952",
+      "show": [
+        {
+          "key": "v_25um_m_per_s",
+          "label": "25 µm",
+          "unit": "m/s",
+          "decimals": 2
+        },
+        {
+          "key": "v_100um_m_per_s",
+          "label": "100 µm",
+          "unit": "m/s",
+          "decimals": 2
+        },
+        {
+          "key": "ratio",
+          "label": "ratio",
+          "decimals": 2
+        }
+      ]
+    },
+    {
+      "id": "deterministic-cable",
+      "claim": "The cable solver gives identical output on repeated runs, and a cached run returns the same arrays.",
+      "target": "identical",
+      "tolerance": "exact",
+      "suite": "Hodgkin-Huxley cable",
+      "test": "is deterministic, and a cached run returns the same arrays",
+      "source": null,
+      "show": [
+        {
+          "key": "max_abs_difference",
+          "label": "largest difference between two runs",
+          "unit": "mV",
+          "decimals": 0
+        },
+        {
+          "key": "cached_same_object",
+          "label": "cached run is the same object"
+        }
+      ]
+    },
+    {
+      "id": "stability-guard",
+      "claim": "The cable solver refuses a time step that breaks its stability limit.",
+      "target": "throws an error",
+      "tolerance": "exact",
+      "suite": "Hodgkin-Huxley cable",
+      "test": "refuses a step that breaks the diffusion stability limit",
+      "source": null,
+      "show": [
+        {
+          "key": "error",
+          "label": "refused with"
+        }
+      ]
+    },
+    {
+      "id": "published-parameters",
+      "claim": "The code uses the published parameters.",
+      "target": "C_m 1, gNa 120, gK 36, gL 0.3, ENa 50, EK -77, EL -54.387",
+      "tolerance": "exact",
+      "suite": "Hodgkin-Huxley cable",
+      "test": "uses the published parameters",
+      "source": "hodgkin-huxley-1952",
+      "show": [
+        {
+          "key": "Cm",
+          "label": "C_m"
+        },
+        {
+          "key": "gNa",
+          "label": "gNa"
+        },
+        {
+          "key": "gK",
+          "label": "gK"
+        },
+        {
+          "key": "gL",
+          "label": "gL"
+        },
+        {
+          "key": "ENa",
+          "label": "ENa"
+        },
+        {
+          "key": "EK",
+          "label": "EK"
+        },
+        {
+          "key": "EL",
+          "label": "EL"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "The model is of the squid giant axon at 6.3 °C, not of a mammalian neuron. Mammalian axons have more kinds of channel and different kinetics. Hodgkin-Huxley is the classic, validated first model of the mechanism, not a model of the axons of the brain.",
+    "Ion concentrations are held constant, so each equilibrium voltage is fixed. In life one spike moves very few ions, but a long train of spikes changes the concentrations.",
+    "The Na+/K+ pump is not part of the model. The place draws pumps working, but they contribute nothing to the voltages shown.",
+    "One kind of Na+ channel and one kind of K+ channel only: no calcium channels, no other K+ channels, no Na+ channels with other kinetics.",
+    "The axon is a uniform, unbranched, unmyelinated cable sealed at both ends. There is no myelin, no node of Ranvier and no branch point.",
+    "Gating is deterministic and smooth. Real channels open and close at random; the place draws random channel states using the probabilities the model gives (m³h for Na+, n⁴ for K+), but the model itself has no noise.",
+    "The space outside the axon is not modelled (no resistance outside, no effect of neighbouring axons).",
+    "The place compresses space: a 2 µm patch stands for 1 mm of axon, and time is slowed thousands of times. This is a display choice, not part of the model. The graphs in the side panel are in real milliseconds."
+  ]
+}

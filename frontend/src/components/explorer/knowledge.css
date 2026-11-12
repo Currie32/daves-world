@@ -1,0 +1,78 @@
+/* Panels that come from the knowledge graph: Before/Next links, "Behind this step", part-card links, sources. */
+.bx-caption.hasLinks{min-height:9.9em;}
+.bx-links{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:0.82rem;flex-wrap:wrap;}
+.bx-links button{background:none;border:none;padding:0;font:600 0.82rem var(--font-body);color:var(--color-accent);cursor:pointer;text-align:left;}
+.bx-links button:hover{text-decoration:underline;}
+.bx-links .bx-next{margin-left:auto;text-align:right;}
+.bx-links small{color:var(--color-text-muted);font-weight:500;margin-right:3px;}
+.bx-links.inlist{margin:4px 0 2px;}
+.bx-src a{color:var(--color-accent);word-break:break-all;}
+.bx-unverified{color:var(--color-text-muted);font-style:italic;}
+.bx-sources li{margin-bottom:0.3rem;line-height:1.4;}
+
+.bx-badge{display:inline-block;font:700 0.66rem var(--font-body);letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid;vertical-align:middle;}
+.bx-badge.draft{color:#8a5a14;background:#fff3dc;border-color:#e8cf9c;}
+.bx-badge.sourced{color:#1d5f45;background:#e3f4ec;border-color:#a9d8c3;}
+.bx-badge.reviewed{color:#1f4a8a;background:#e5eefb;border-color:#a8c3ea;}
+
+.bx-behind > summary{cursor:pointer;font:600 0.95rem var(--font-display);display:flex;align-items:center;gap:8px;list-style:none;}
+.bx-behind > summary::-webkit-details-marker{display:none;}
+.bx-behind > summary::before{content:'▸';color:var(--color-accent);font-size:0.85rem;}
+.bx-behind[open] > summary::before{content:'▾';}
+.bx-behind h4{font:700 0.78rem var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-muted);margin:1rem 0 0.35rem;}
+.bx-behind p{margin:0.3rem 0;font-size:0.84rem;line-height:1.5;}
+.bx-behind .bx-tools{display:flex;gap:8px;margin:0.4rem 0 0;flex-wrap:wrap;align-items:center;}
+.bx-behind .bx-tools button{border:1px solid var(--color-border);background:#fff;border-radius:999px;padding:0.15rem 0.7rem;font:600 0.74rem var(--font-body);cursor:pointer;color:var(--color-text);}
+.bx-eqblock{border-top:1px solid var(--color-border);padding:0.5rem 0 0.4rem;}
+.bx-eqblock h5{margin:0 0 2px;font:600 0.84rem var(--font-body);}
+.bx-eq{overflow-x:auto;overflow-y:hidden;padding:4px 0;font-size:0.92em;}
+.bx-where{margin:2px 0 0;font-size:0.78rem;line-height:1.45;color:var(--color-text);}
+.bx-where{display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;}
+.bx-where div{display:contents;}
+.bx-where dt{margin:0;text-align:right;}
+.bx-where dd{margin:0;color:var(--color-text-muted);}
+.bx-where dd b{font-weight:600;color:var(--color-text);}
+.bx-tablewrap{overflow-x:auto;}
+.bx-table{width:100%;border-collapse:collapse;font-size:0.76rem;line-height:1.35;}
+.bx-table th{text-align:left;font-weight:700;color:var(--color-text-muted);border-bottom:1px solid var(--color-border);padding:3px 6px 3px 0;white-space:nowrap;}
+.bx-table td{border-bottom:1px solid #f0ebe4;padding:4px 6px 4px 0;vertical-align:top;}
+.bx-table td.num{white-space:nowrap;font-variant-numeric:tabular-nums;}
+.bx-table .bx-sub{display:block;color:var(--color-text-muted);font-size:0.72rem;}
+.bx-pass{display:inline-block;font:700 0.7rem var(--font-body);padding:1px 7px;border-radius:999px;}
+.bx-pass.yes{color:#1d5f45;background:#e3f4ec;}
+.bx-pass.no{color:#8a2b1e;background:#fbe4df;}
+.bx-pass.none{color:var(--color-text-muted);background:#eee9e1;}
+.bx-limits{margin:0;padding-left:1.1rem;font-size:0.82rem;line-height:1.5;}
+.bx-limits li{margin-bottom:0.3rem;}
+.bx-behind-full{position:fixed;inset:max(3vh,8px) max(4vw,8px);z-index:60;overflow:auto;background:#fff;border:1px solid var(--color-border);border-radius:12px;box-shadow:0 12px 50px rgba(0,0,0,0.35);padding:1rem 1.4rem 1.4rem;}
+.bx-behind-full .bx-inner{max-width:880px;margin:0 auto;}
+.bx-behind-full .bx-table{font-size:0.86rem;}
+.bx-behind-full .bx-where{font-size:0.88rem;}
+.bx-behind-full p,.bx-behind-full .bx-limits{font-size:0.92rem;}
+.bx-backdrop{position:fixed;inset:0;z-index:59;background:rgba(30,24,20,0.45);}
+
+.bx-plinks{margin-top:0.7rem;border-top:1px solid var(--color-border);padding-top:0.5rem;display:flex;flex-direction:column;gap:0.5rem;}
+.bx-plinks h4{margin:0 0 3px;font:700 0.7rem var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-muted);}
+.bx-plinks .bx-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.bx-plinks .bx-actions a,.bx-plinks .bx-actions button{font:600 0.82rem var(--font-body);color:#fff;background:var(--color-accent);border:1px solid var(--color-accent);border-radius:8px;padding:0.28rem 0.7rem;cursor:pointer;text-decoration:none;}
+.bx-plinks .bx-actions a.alt{color:var(--color-accent);background:#fff;}
+.bx-chips{display:flex;flex-wrap:wrap;gap:4px 6px;}
+.bx-chip{font:500 0.78rem var(--font-body);color:var(--color-text);background:#f6f1ea;border:1px solid var(--color-border);border-radius:999px;padding:0.1rem 0.6rem;cursor:pointer;}
+.bx-chip:hover{border-color:var(--color-accent);}
+.bx-disease{font-size:0.8rem;line-height:1.4;}
+.bx-disease b{font-weight:700;display:block;margin-top:2px;}
+.bx-disease ul{margin:2px 0 0;padding-left:1rem;}
+.bx-disease a{color:var(--color-accent);}
+.bx-ids{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:0.68rem;color:var(--color-text-muted);}
+.bx-ids a{color:var(--color-text-muted);text-decoration:underline dotted;}
+.bx-ids a:hover{color:var(--color-accent);}
+
+/* in the narrow side panel a table row becomes a small card: label, then value */
+.bx-panel .bx-table thead{display:none;}
+.bx-panel .bx-table,.bx-panel .bx-table tbody{display:block;}
+.bx-panel .bx-table tr{display:block;padding:5px 0 6px;border-bottom:1px solid var(--color-border);}
+.bx-panel .bx-table td{display:block;border:0;padding:1px 0;white-space:normal;}
+.bx-panel .bx-table td::before{content:attr(data-l);display:inline-block;min-width:5.2em;font-weight:700;font-size:0.68rem;letter-spacing:.04em;text-transform:uppercase;color:var(--color-text-muted);vertical-align:top;padding-top:1px;}
+.bx-panel .bx-table td .bx-sub{display:block;margin-left:5.2em;}
+.bx-panel .bx-table td > span.num{display:inline-block;}
+.bx-behind-full .bx-table td::before{content:none;}

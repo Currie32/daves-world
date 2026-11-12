@@ -24,6 +24,7 @@ import { moleculeLods, LodSwitch } from '../kit/proteins.js';
 import { pastelMaterial } from '../kit/blobs.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { cachedCable, crossingTime, HH } from '../models/hh.js';
+import { attachKnowledge } from '../../../knowledge/steps.js';
 
 const RO = 3.0;                          // outer surface of the membrane (axon radius, 0.3 um)
 const RM = RO - 0.025;                   // middle of the bilayer (5 nm thick)
@@ -135,7 +136,8 @@ const CLOSE = SPOT(XE + 0.6, RM, -0.15, 0.32);    // the membrane edge-on at the
 export const apTimeline = {
   duration: 27.4,
   title: 'How the pulse travels',
-  steps: [
+  // prev / next / models / status come from src/knowledge/steps/actionPotential.json
+  steps: attachKnowledge('actionPotential', [
     { id: 'rest', t0: 0, t1: 3.4, title: 'Resting membrane (−65 mV)',
       text: 'At rest the inside of the axon is about 65 mV more negative than the outside, which is why the membrane is blue. The Na⁺/K⁺ pump keeps Na⁺ low and K⁺ high inside, and almost all the voltage-gated channels are shut. The real spike lasts about 1 ms; here it is slowed down thousands of times.',
       highlight: ['pump', 'bilayer', 'naPump'], focusOn: [CLOSE],
@@ -166,7 +168,7 @@ export const apTimeline = {
       highlight: ['pump', 'naPump', 'kPump'], focusOn: [CLOSE],
       labels: [{ part: 'pump', text: 'Na⁺/K⁺ pump: 3 Na⁺ out, 2 K⁺ in' }],
       sources: [HH52, MORTH] },
-  ],
+  ]),
 };
 
 // ---------- geometry ----------

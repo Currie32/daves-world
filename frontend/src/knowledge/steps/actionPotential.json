@@ -1,0 +1,59 @@
+{
+  "place": "actionPotential",
+  "steps": [
+    {
+      "id": "actionPotential/rest",
+      "title": "Resting membrane (−65 mV)",
+      "prev": "synapse/ap",
+      "next": "actionPotential/threshold",
+      "models": ["hodgkin-huxley"],
+      "sources": ["hodgkin-huxley-1952", "kandel-2021"],
+      "status": "sourced"
+    },
+    {
+      "id": "actionPotential/threshold",
+      "title": "Threshold is reached",
+      "prev": "actionPotential/rest",
+      "next": "actionPotential/rise",
+      "models": ["hodgkin-huxley"],
+      "sources": ["hodgkin-huxley-1952", "kandel-2021"],
+      "status": "sourced"
+    },
+    {
+      "id": "actionPotential/rise",
+      "title": "Na⁺ channels open: the rising phase",
+      "prev": "actionPotential/threshold",
+      "next": "actionPotential/fall",
+      "models": ["hodgkin-huxley"],
+      "sources": ["hodgkin-huxley-1952", "catterall-2012"],
+      "status": "sourced"
+    },
+    {
+      "id": "actionPotential/fall",
+      "title": "Na⁺ channels inactivate, K⁺ channels open",
+      "prev": "actionPotential/rise",
+      "next": "actionPotential/undershoot",
+      "models": ["hodgkin-huxley"],
+      "sources": ["hodgkin-huxley-1952", "armstrong-bezanilla-1977", "doyle-1998"],
+      "status": "sourced"
+    },
+    {
+      "id": "actionPotential/undershoot",
+      "title": "Undershoot and the refractory period",
+      "prev": "actionPotential/fall",
+      "next": "actionPotential/travel",
+      "models": ["hodgkin-huxley"],
+      "sources": ["hodgkin-huxley-1952", "kandel-2021"],
+      "status": "sourced"
+    },
+    {
+      "id": "actionPotential/travel",
+      "title": "The wave travels on; the pump restores the balance",
+      "prev": "actionPotential/undershoot",
+      "next": "synapse/ca-in",
+      "models": ["hodgkin-huxley"],
+      "sources": ["hodgkin-huxley-1952", "morth-2007"],
+      "status": "sourced"
+    }
+  ]
+}

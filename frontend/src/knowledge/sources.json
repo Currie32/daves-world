@@ -1,0 +1,710 @@
+{
+  "alberts-2014": {
+    "id": "alberts-2014",
+    "type": "book",
+    "authors": [
+      "Alberts B",
+      "Johnson A",
+      "Lewis J",
+      "Morgan D",
+      "Raff M",
+      "Roberts K",
+      "Walter P"
+    ],
+    "title": "Molecular Biology of the Cell, 6th edition",
+    "container": "Garland Science",
+    "year": 2014,
+    "doi": null,
+    "url": null,
+    "verified": null,
+    "note": "A textbook, so no DOI. Chapter 10, Membrane structure."
+  },
+  "amaral-witter-1989": {
+    "id": "amaral-witter-1989",
+    "type": "article",
+    "authors": [
+      "Amaral DG",
+      "Witter MP"
+    ],
+    "title": "The three-dimensional organization of the hippocampal formation: A review of anatomical data",
+    "container": "Neuroscience",
+    "year": 1989,
+    "volume": "31",
+    "pages": "571-591",
+    "doi": "10.1016/0306-4522(89)90424-7",
+    "url": "https://doi.org/10.1016/0306-4522(89)90424-7",
+    "verified": "2026-11-10"
+  },
+  "araque-1999": {
+    "id": "araque-1999",
+    "type": "article",
+    "authors": [
+      "Araque A",
+      "Parpura V",
+      "Sanzgiri RP",
+      "Haydon PG"
+    ],
+    "title": "Tripartite synapses: glia, the unacknowledged partner",
+    "container": "Trends in Neurosciences",
+    "year": 1999,
+    "volume": "22",
+    "pages": "208-215",
+    "doi": "10.1016/s0166-2236(98)01349-6",
+    "url": "https://doi.org/10.1016/s0166-2236(98)01349-6",
+    "verified": "2026-11-10"
+  },
+  "armstrong-bezanilla-1977": {
+    "id": "armstrong-bezanilla-1977",
+    "type": "article",
+    "authors": [
+      "Armstrong CM",
+      "Bezanilla F"
+    ],
+    "title": "Inactivation of the sodium channel. II. Gating current experiments",
+    "container": "Journal of General Physiology",
+    "year": 1977,
+    "volume": "70",
+    "pages": "567-590",
+    "doi": "10.1085/jgp.70.5.567",
+    "url": "https://doi.org/10.1085/jgp.70.5.567",
+    "verified": "2026-11-10"
+  },
+  "armstrong-gouaux-2000": {
+    "id": "armstrong-gouaux-2000",
+    "type": "article",
+    "authors": [
+      "Armstrong N",
+      "Gouaux E"
+    ],
+    "title": "Mechanisms for activation and antagonism of an AMPA-sensitive glutamate receptor: crystal structures of the GluR2 ligand binding core",
+    "container": "Neuron",
+    "year": 2000,
+    "volume": "28",
+    "pages": "165-181",
+    "doi": "10.1016/s0896-6273(00)00094-5",
+    "url": "https://doi.org/10.1016/s0896-6273(00)00094-5",
+    "verified": "2026-11-11",
+    "verifiedNote": "Found in the places, not in the first Crossref pass; checked against Crossref by title and first author on 2026-11-11."
+  },
+  "bourne-harris-2008": {
+    "id": "bourne-harris-2008",
+    "type": "article",
+    "authors": [
+      "Bourne JN",
+      "Harris KM"
+    ],
+    "title": "Balancing Structure and Function at Hippocampal Dendritic Spines",
+    "container": "Annual Review of Neuroscience",
+    "year": 2008,
+    "volume": "31",
+    "pages": "47-67",
+    "doi": "10.1146/annurev.neuro.31.060407.125646",
+    "url": "https://doi.org/10.1146/annurev.neuro.31.060407.125646",
+    "verified": "2026-11-10"
+  },
+  "braak-braak-1991": {
+    "id": "braak-braak-1991",
+    "type": "article",
+    "authors": [
+      "Braak H",
+      "Braak E"
+    ],
+    "title": "Neuropathological stageing of Alzheimer-related changes",
+    "container": "Acta Neuropathologica",
+    "year": 1991,
+    "volume": "82",
+    "pages": "239-259",
+    "doi": "10.1007/bf00308809",
+    "url": "https://doi.org/10.1007/bf00308809",
+    "verified": "2026-11-10"
+  },
+  "bretscher-1972": {
+    "id": "bretscher-1972",
+    "type": "article",
+    "authors": [
+      "BRETSCHER MS"
+    ],
+    "title": "Asymmetrical lipid bilayer structure for biological membranes",
+    "container": "Nature New Biology",
+    "year": 1972,
+    "volume": "236",
+    "pages": "11-12",
+    "doi": "10.1038/newbio236011a0",
+    "url": "https://doi.org/10.1038/newbio236011a0",
+    "verified": "2026-11-10"
+  },
+  "catterall-2012": {
+    "id": "catterall-2012",
+    "type": "article",
+    "authors": [
+      "Catterall WA"
+    ],
+    "title": "Voltage-gated sodium channels at 60: structure, function and pathophysiology",
+    "container": "Journal of Physiology",
+    "year": 2012,
+    "volume": "590",
+    "pages": "2577-2589",
+    "doi": "10.1113/jphysiol.2011.224204",
+    "url": "https://doi.org/10.1113/jphysiol.2011.224204",
+    "verified": "2026-11-10"
+  },
+  "chen-2000": {
+    "id": "chen-2000",
+    "type": "article",
+    "authors": [
+      "Chen L",
+      "Chetkovich DM",
+      "Petralia RS",
+      "Sweeney NT",
+      "Kawasaki Y",
+      "Wenthold RJ",
+      "Bredt DS",
+      "Nicoll RA"
+    ],
+    "title": "Stargazin regulates synaptic targeting of AMPA receptors by two distinct mechanisms",
+    "container": "Nature",
+    "year": 2000,
+    "volume": "408",
+    "pages": "936-943",
+    "doi": "10.1038/35050030",
+    "url": "https://doi.org/10.1038/35050030",
+    "verified": "2026-11-11",
+    "verifiedNote": "Found in the places, not in the first Crossref pass; checked against Crossref by title and first author on 2026-11-11."
+  },
+  "danbolt-2001": {
+    "id": "danbolt-2001",
+    "type": "article",
+    "authors": [
+      "Danbolt NC"
+    ],
+    "title": "Glutamate uptake",
+    "container": "Progress in Neurobiology",
+    "year": 2001,
+    "volume": "65",
+    "pages": "1-105",
+    "doi": "10.1016/s0301-0082(00)00067-8",
+    "url": "https://doi.org/10.1016/s0301-0082(00)00067-8",
+    "verified": "2026-11-10"
+  },
+  "dayan-abbott-2001": {
+    "id": "dayan-abbott-2001",
+    "type": "book",
+    "authors": [
+      "Dayan P",
+      "Abbott LF"
+    ],
+    "title": "Theoretical Neuroscience",
+    "container": "MIT Press",
+    "year": 2001,
+    "doi": null,
+    "url": null,
+    "verified": null,
+    "note": "A textbook, so no DOI. Source of the Hodgkin-Huxley equations restated in the modern sign convention."
+  },
+  "doyle-1998": {
+    "id": "doyle-1998",
+    "type": "article",
+    "authors": [
+      "Doyle DA",
+      "Cabral JM",
+      "Pfuetzner RA",
+      "Kuo A",
+      "Gulbis JM",
+      "Cohen SL",
+      "Chait BT",
+      "MacKinnon R"
+    ],
+    "title": "The structure of the potassium channel: molecular basis of K+ conduction and selectivity",
+    "container": "Science",
+    "year": 1998,
+    "volume": "280",
+    "pages": "69-77",
+    "doi": "10.1126/science.280.5360.69",
+    "url": "https://doi.org/10.1126/science.280.5360.69",
+    "verified": "2026-11-10"
+  },
+  "durr-2014": {
+    "id": "durr-2014",
+    "type": "article",
+    "authors": [
+      "Dürr K",
+      "Chen L",
+      "Stein R",
+      "De Zorzi R",
+      "Folea I",
+      "Walz T",
+      "Mchaourab H",
+      "Gouaux E"
+    ],
+    "title": "Structure and dynamics of AMPA receptor GluA2 in resting, pre-open, and desensitized states",
+    "container": "Cell",
+    "year": 2014,
+    "volume": "158",
+    "pages": "778-792",
+    "doi": "10.1016/j.cell.2014.07.023",
+    "url": "https://doi.org/10.1016/j.cell.2014.07.023",
+    "verified": "2026-11-11",
+    "verifiedNote": "Found in the places, not in the first Crossref pass; checked against Crossref by title and first author on 2026-11-11."
+  },
+  "goldstein-2001": {
+    "id": "goldstein-2001",
+    "type": "article",
+    "authors": [
+      "Goldstein SAN",
+      "Bockenhauer D",
+      "O'Kelly I",
+      "Zilberberg N"
+    ],
+    "title": "Potassium leak channels and the KCNK family of two-p-domain subunits",
+    "container": "Nature Reviews Neuroscience",
+    "year": 2001,
+    "volume": "2",
+    "pages": "175-184",
+    "doi": "10.1038/35058574",
+    "url": "https://doi.org/10.1038/35058574",
+    "verified": "2026-11-10"
+  },
+  "gorter-grendel-1925": {
+    "id": "gorter-grendel-1925",
+    "type": "article",
+    "authors": [
+      "Gorter E",
+      "Grendel F"
+    ],
+    "title": "On bimolecular layers of lipoids on the chromocytes of the blood",
+    "container": "Journal of Experimental Medicine",
+    "year": 1925,
+    "volume": "41",
+    "pages": "439-443",
+    "doi": "10.1084/jem.41.4.439",
+    "url": "https://doi.org/10.1084/jem.41.4.439",
+    "verified": "2026-11-10"
+  },
+  "hodgkin-huxley-1939": {
+    "id": "hodgkin-huxley-1939",
+    "type": "article",
+    "authors": [
+      "HODGKIN AL",
+      "HUXLEY AF"
+    ],
+    "title": "Action potentials recorded from inside a nerve fibre",
+    "container": "Nature",
+    "year": 1939,
+    "volume": "144",
+    "pages": "710-711",
+    "doi": "10.1038/144710a0",
+    "url": "https://doi.org/10.1038/144710a0",
+    "verified": "2026-11-10"
+  },
+  "hodgkin-huxley-1952": {
+    "id": "hodgkin-huxley-1952",
+    "type": "article",
+    "authors": [
+      "Hodgkin AL",
+      "Huxley AF"
+    ],
+    "title": "A quantitative description of membrane current and its application to conduction and excitation in nerve",
+    "container": "Journal of Physiology",
+    "year": 1952,
+    "volume": "117",
+    "pages": "500-544",
+    "doi": "10.1113/jphysiol.1952.sp004764",
+    "url": "https://doi.org/10.1113/jphysiol.1952.sp004764",
+    "verified": "2026-11-10"
+  },
+  "kandel-2021": {
+    "id": "kandel-2021",
+    "type": "book",
+    "authors": [
+      "Kandel ER",
+      "Koester JD",
+      "Mack SH",
+      "Siegelbaum SA"
+    ],
+    "title": "Principles of Neural Science, 6th edition",
+    "container": "McGraw-Hill",
+    "year": 2021,
+    "doi": null,
+    "url": null,
+    "verified": null,
+    "note": "A textbook, so no DOI. Cited by chapter in the places (action potential, voltage-gated channels, synaptic transmission and plasticity)."
+  },
+  "kornberg-mcconnell-1971": {
+    "id": "kornberg-mcconnell-1971",
+    "type": "article",
+    "authors": [
+      "Kornberg RD",
+      "McConnell HM"
+    ],
+    "title": "Inside-outside transitions of phospholipids in vesicle membranes",
+    "container": "Biochemistry",
+    "year": 1971,
+    "volume": "10",
+    "pages": "1111-1120",
+    "doi": "10.1021/bi00783a003",
+    "url": "https://doi.org/10.1021/bi00783a003",
+    "verified": "2026-11-10",
+    "note": "Crossref lists the authors in the opposite order; the byline order (Kornberg, McConnell) is used, as in the places."
+  },
+  "lisman-2002": {
+    "id": "lisman-2002",
+    "type": "article",
+    "authors": [
+      "Lisman J",
+      "Schulman H",
+      "Cline H"
+    ],
+    "title": "The molecular basis of CaMKII function in synaptic and behavioural memory",
+    "container": "Nature Reviews Neuroscience",
+    "year": 2002,
+    "volume": "3",
+    "pages": "175-190",
+    "doi": "10.1038/nrn753",
+    "url": "https://doi.org/10.1038/nrn753",
+    "verified": "2026-11-10"
+  },
+  "malenka-bear-2004": {
+    "id": "malenka-bear-2004",
+    "type": "article",
+    "authors": [
+      "Malenka RC",
+      "Bear MF"
+    ],
+    "title": "LTP and LTD",
+    "container": "Neuron",
+    "year": 2004,
+    "volume": "44",
+    "pages": "5-21",
+    "doi": "10.1016/j.neuron.2004.09.012",
+    "url": "https://doi.org/10.1016/j.neuron.2004.09.012",
+    "verified": "2026-11-10",
+    "note": "Subtitle in the places: \"an embarrassment of riches\"."
+  },
+  "miller-long-2012": {
+    "id": "miller-long-2012",
+    "type": "article",
+    "authors": [
+      "Miller AN",
+      "Long SB"
+    ],
+    "title": "Crystal structure of the human two-pore domain potassium channel K2P1",
+    "container": "Science",
+    "year": 2012,
+    "volume": "335",
+    "pages": "432-436",
+    "doi": "10.1126/science.1213274",
+    "url": "https://doi.org/10.1126/science.1213274",
+    "verified": "2026-11-10"
+  },
+  "morth-2007": {
+    "id": "morth-2007",
+    "type": "article",
+    "authors": [
+      "Morth JP",
+      "Pedersen BP",
+      "Toustrup-Jensen MS",
+      "Sørensen TLM",
+      "Petersen J",
+      "Andersen JP",
+      "Vilsen B",
+      "Nissen P"
+    ],
+    "title": "Crystal structure of the sodium–potassium pump",
+    "container": "Nature",
+    "year": 2007,
+    "volume": "450",
+    "pages": "1043-1049",
+    "doi": "10.1038/nature06419",
+    "url": "https://doi.org/10.1038/nature06419",
+    "verified": "2026-11-10"
+  },
+  "nowak-1984": {
+    "id": "nowak-1984",
+    "type": "article",
+    "authors": [
+      "Nowak L",
+      "Bregestovski P",
+      "Ascher P",
+      "Herbet A",
+      "Prochiantz A"
+    ],
+    "title": "Magnesium gates glutamate-activated channels in mouse central neurones",
+    "container": "Nature",
+    "year": 1984,
+    "volume": "307",
+    "pages": "462-465",
+    "doi": "10.1038/307462a0",
+    "url": "https://doi.org/10.1038/307462a0",
+    "verified": "2026-11-10"
+  },
+  "ohvo-rekila-2002": {
+    "id": "ohvo-rekila-2002",
+    "type": "article",
+    "authors": [
+      "Ohvo-Rekilä H"
+    ],
+    "title": "Cholesterol interactions with phospholipids in membranes",
+    "container": "Progress in Lipid Research",
+    "year": 2002,
+    "volume": "41",
+    "pages": "66-97",
+    "doi": "10.1016/s0163-7827(01)00020-0",
+    "url": "https://doi.org/10.1016/s0163-7827(01)00020-0",
+    "verified": "2026-11-10"
+  },
+  "shankar-2008": {
+    "id": "shankar-2008",
+    "type": "article",
+    "authors": [
+      "Shankar GM",
+      "Li S",
+      "Mehta TH",
+      "Garcia-Munoz A",
+      "Shepardson NE",
+      "Smith I",
+      "Brett FM",
+      "Farrell MA",
+      "Rowan MJ",
+      "Lemere CA",
+      "Regan CM",
+      "Walsh DM",
+      "Sabatini BL",
+      "Selkoe DJ"
+    ],
+    "title": "Amyloid-β protein dimers isolated directly from Alzheimer's brains impair synaptic plasticity and memory",
+    "container": "Nature Medicine",
+    "year": 2008,
+    "volume": "14",
+    "pages": "837-842",
+    "doi": "10.1038/nm1782",
+    "url": "https://doi.org/10.1038/nm1782",
+    "verified": "2026-11-10"
+  },
+  "singer-nicolson-1972": {
+    "id": "singer-nicolson-1972",
+    "type": "article",
+    "authors": [
+      "Singer SJ",
+      "Nicolson GL"
+    ],
+    "title": "The fluid mosaic model of the structure of cell membranes",
+    "container": "Science",
+    "year": 1972,
+    "volume": "175",
+    "pages": "720-731",
+    "doi": "10.1126/science.175.4023.720",
+    "url": "https://doi.org/10.1126/science.175.4023.720",
+    "verified": "2026-11-10"
+  },
+  "snyder-2005": {
+    "id": "snyder-2005",
+    "type": "article",
+    "authors": [
+      "Snyder EM",
+      "Nong Y",
+      "Almeida CG",
+      "Paul S",
+      "Moran T",
+      "Choi EY",
+      "Nairn AC",
+      "Salter MW",
+      "Lombroso PJ",
+      "Gouras GK",
+      "Greengard P"
+    ],
+    "title": "Regulation of NMDA receptor trafficking by amyloid-β",
+    "container": "Nature Neuroscience",
+    "year": 2005,
+    "volume": "8",
+    "pages": "1051-1058",
+    "doi": "10.1038/nn1503",
+    "url": "https://doi.org/10.1038/nn1503",
+    "verified": "2026-11-10"
+  },
+  "sobolevsky-2009": {
+    "id": "sobolevsky-2009",
+    "type": "article",
+    "authors": [
+      "Sobolevsky AI",
+      "Rosconi MP",
+      "Gouaux E"
+    ],
+    "title": "X-ray structure, symmetry and mechanism of an AMPA-subtype glutamate receptor",
+    "container": "Nature",
+    "year": 2009,
+    "volume": "462",
+    "pages": "745-756",
+    "doi": "10.1038/nature08624",
+    "url": "https://doi.org/10.1038/nature08624",
+    "verified": "2026-11-10"
+  },
+  "sudhof-2004": {
+    "id": "sudhof-2004",
+    "type": "article",
+    "authors": [
+      "Südhof TC"
+    ],
+    "title": "The synaptic vesicle cycle",
+    "container": "Annual Review of Neuroscience",
+    "year": 2004,
+    "volume": "27",
+    "pages": "509-547",
+    "doi": "10.1146/annurev.neuro.26.041002.131412",
+    "url": "https://doi.org/10.1146/annurev.neuro.26.041002.131412",
+    "verified": "2026-11-10"
+  },
+  "sun-2002": {
+    "id": "sun-2002",
+    "type": "article",
+    "authors": [
+      "Sun Y",
+      "Olson R",
+      "Horning M",
+      "Armstrong N",
+      "Mayer M",
+      "Gouaux E"
+    ],
+    "title": "Mechanism of glutamate receptor desensitization",
+    "container": "Nature",
+    "year": 2002,
+    "volume": "417",
+    "pages": "245-253",
+    "doi": "10.1038/417245a",
+    "url": "https://doi.org/10.1038/417245a",
+    "verified": "2026-11-11",
+    "verifiedNote": "Found in the places, not in the first Crossref pass; checked against Crossref by title and first author on 2026-11-11."
+  },
+  "traynelis-2010": {
+    "id": "traynelis-2010",
+    "type": "article",
+    "authors": [
+      "Traynelis SF",
+      "Wollmuth LP",
+      "McBain CJ",
+      "Menniti FS",
+      "Vance KM",
+      "Ogden KK",
+      "Hansen KB",
+      "Yuan H",
+      "Myers SJ",
+      "Dingledine R"
+    ],
+    "title": "Glutamate Receptor Ion Channels: Structure, Regulation, and Function",
+    "container": "Pharmacological Reviews",
+    "year": 2010,
+    "volume": "62",
+    "pages": "405-496",
+    "doi": "10.1124/pr.109.002451",
+    "url": "https://doi.org/10.1124/pr.109.002451",
+    "verified": "2026-11-11",
+    "verifiedNote": "Found in the places, not in the first Crossref pass; checked against Crossref by title and first author on 2026-11-11."
+  },
+  "twomey-2016": {
+    "id": "twomey-2016",
+    "type": "article",
+    "authors": [
+      "Twomey EC",
+      "Yelshanskaya MV",
+      "Grassucci RA",
+      "Frank J",
+      "Sobolevsky AI"
+    ],
+    "title": "Elucidation of AMPA receptor–stargazin complexes by cryo–electron microscopy",
+    "container": "Science",
+    "year": 2016,
+    "volume": "353",
+    "pages": "83-86",
+    "doi": "10.1126/science.aaf8411",
+    "url": "https://doi.org/10.1126/science.aaf8411",
+    "verified": "2026-11-11",
+    "verifiedNote": "Found in the places, not in the first Crossref pass; checked against Crossref by title and first author on 2026-11-11."
+  },
+  "van-meer-2008": {
+    "id": "van-meer-2008",
+    "type": "article",
+    "authors": [
+      "van Meer G",
+      "Voelker DR",
+      "Feigenson GW"
+    ],
+    "title": "Membrane lipids: where they are and how they behave",
+    "container": "Nature Reviews Molecular Cell Biology",
+    "year": 2008,
+    "volume": "9",
+    "pages": "112-124",
+    "doi": "10.1038/nrm2330",
+    "url": "https://doi.org/10.1038/nrm2330",
+    "verified": "2026-11-10"
+  },
+  "varki-2015": {
+    "id": "varki-2015",
+    "type": "article",
+    "authors": [
+      "Varki A",
+      "Cummings RD",
+      "Aebi M",
+      "Packer NH",
+      "Seeberger PH",
+      "Esko JD",
+      "Stanley P",
+      "Hart G",
+      "Darvill A",
+      "Kinoshita T",
+      "Prestegard JJ",
+      "Schnaar RL",
+      "Freeze HH",
+      "Marth JD",
+      "Bertozzi CR",
+      "Etzler ME",
+      "Frank M",
+      "Vliegenthart JF",
+      "Lütteke T",
+      "Perez S",
+      "Bolton E",
+      "Rudd P",
+      "Paulson J",
+      "Kanehisa M",
+      "Toukach P",
+      "Aoki-Kinoshita KF",
+      "Dell A",
+      "Narimatsu H",
+      "York W",
+      "Taniguchi N",
+      "Kornfeld S"
+    ],
+    "title": "Symbol Nomenclature for Graphical Representations of Glycans",
+    "container": "Glycobiology",
+    "year": 2015,
+    "volume": "25",
+    "pages": "1323-1324",
+    "doi": "10.1093/glycob/cwv091",
+    "url": "https://doi.org/10.1093/glycob/cwv091",
+    "verified": "2026-11-10",
+    "note": "Symbol nomenclature (SNFG) used for the glycans in the membrane place."
+  },
+  "varki-2022": {
+    "id": "varki-2022",
+    "type": "book",
+    "authors": [
+      "Varki A",
+      "Cummings RD",
+      "Esko JD",
+      "Stanley P",
+      "Hart GW",
+      "Aebi M",
+      "Mohnen D",
+      "Kinoshita T",
+      "Packer NH",
+      "Prestegard JH",
+      "Schnaar RL",
+      "Seeberger PH"
+    ],
+    "title": "Essentials of Glycobiology, 4th edition",
+    "container": "Cold Spring Harbor Laboratory Press",
+    "year": 2022,
+    "doi": null,
+    "url": null,
+    "verified": null,
+    "note": "A textbook, so no DOI."
+  }
+}

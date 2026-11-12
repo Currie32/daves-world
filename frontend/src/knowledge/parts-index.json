@@ -1,0 +1,1143 @@
+{
+ "places": [
+  {
+   "id": "brain",
+   "name": "Brain",
+   "parent": null,
+   "body": "brain",
+   "xrefs": [
+    [
+     "UBERON:0000955",
+     "brain"
+    ]
+   ]
+  },
+  {
+   "id": "hippocampus",
+   "name": "Hippocampus",
+   "parent": "brain",
+   "body": "hippocampus",
+   "xrefs": [
+    [
+     "UBERON:0002421",
+     "hippocampal formation"
+    ]
+   ]
+  },
+  {
+   "id": "neurons",
+   "name": "CA1 neurons",
+   "parent": "hippocampus",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0003881",
+     "CA1 field of hippocampus"
+    ]
+   ]
+  },
+  {
+   "id": "dendrite",
+   "name": "Dendrite",
+   "parent": "neurons",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0030425",
+     "dendrite"
+    ]
+   ]
+  },
+  {
+   "id": "synapse",
+   "name": "Synapse",
+   "parent": "dendrite",
+   "body": "synapse",
+   "xrefs": [
+    [
+     "GO:0098978",
+     "glutamatergic synapse"
+    ],
+    [
+     "GO:0045202",
+     "synapse"
+    ]
+   ]
+  },
+  {
+   "id": "actionPotential",
+   "name": "Action potential",
+   "parent": "synapse",
+   "body": "axon",
+   "xrefs": [
+    [
+     "GO:0001508",
+     "action potential"
+    ]
+   ]
+  },
+  {
+   "id": "membrane",
+   "name": "Cell membrane",
+   "parent": "synapse",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "id": "ampa",
+   "name": "AMPA receptor",
+   "parent": "synapse",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0032281",
+     "AMPA glutamate receptor complex"
+    ],
+    [
+     "GO:0004971",
+     "AMPA glutamate receptor activity"
+    ],
+    [
+     "GO:0099094",
+     "ligand-gated monoatomic cation channel activity"
+    ]
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "place": "brain",
+   "id": "frontal",
+   "name": "Frontal lobe",
+   "body": "neocortex",
+   "xrefs": [
+    [
+     "UBERON:0016525",
+     "frontal lobe"
+    ]
+   ]
+  },
+  {
+   "place": "brain",
+   "id": "parietal",
+   "name": "Parietal lobe",
+   "body": "neocortex",
+   "xrefs": [
+    [
+     "UBERON:0001872",
+     "parietal lobe"
+    ]
+   ]
+  },
+  {
+   "place": "brain",
+   "id": "temporal",
+   "name": "Temporal lobe",
+   "body": "neocortex",
+   "xrefs": [
+    [
+     "UBERON:0001871",
+     "temporal lobe"
+    ]
+   ]
+  },
+  {
+   "place": "brain",
+   "id": "occipital",
+   "name": "Occipital lobe",
+   "body": "neocortex",
+   "xrefs": [
+    [
+     "UBERON:0002021",
+     "occipital lobe"
+    ]
+   ]
+  },
+  {
+   "place": "brain",
+   "id": "cerebellum",
+   "name": "Cerebellum",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0002037",
+     "cerebellum"
+    ]
+   ]
+  },
+  {
+   "place": "brain",
+   "id": "brainstem",
+   "name": "Brainstem",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0002298",
+     "brainstem"
+    ]
+   ]
+  },
+  {
+   "place": "brain",
+   "id": "hippocampus",
+   "name": "Hippocampus",
+   "body": "hippocampus",
+   "xrefs": [
+    [
+     "UBERON:0002421",
+     "hippocampal formation"
+    ]
+   ]
+  },
+  {
+   "place": "brain",
+   "id": "entorhinal",
+   "name": "Entorhinal cortex",
+   "body": "entorhinal",
+   "xrefs": [
+    [
+     "UBERON:0002728",
+     "entorhinal cortex"
+    ]
+   ]
+  },
+  {
+   "place": "brain",
+   "id": "lateral-sulcus",
+   "name": "Lateral sulcus",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "brain",
+   "id": "central-sulcus",
+   "name": "Central sulcus",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "hippocampus",
+   "id": "so",
+   "name": "Stratum oriens",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "hippocampus",
+   "id": "sr",
+   "name": "Stratum radiatum",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "hippocampus",
+   "id": "slm",
+   "name": "Stratum lacunosum-moleculare",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "hippocampus",
+   "id": "subiculum",
+   "name": "Subiculum",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0002191",
+     "subiculum"
+    ]
+   ]
+  },
+  {
+   "place": "hippocampus",
+   "id": "ca1",
+   "name": "CA1",
+   "body": "hippocampus",
+   "xrefs": [
+    [
+     "UBERON:0003881",
+     "CA1 field of hippocampus"
+    ]
+   ]
+  },
+  {
+   "place": "hippocampus",
+   "id": "ca2",
+   "name": "CA2",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "hippocampus",
+   "id": "ca3",
+   "name": "CA3",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "hippocampus",
+   "id": "sp",
+   "name": "Stratum pyramidale",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "hippocampus",
+   "id": "dentate",
+   "name": "Dentate gyrus",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0001885",
+     "dentate gyrus of hippocampal formation"
+    ]
+   ]
+  },
+  {
+   "place": "hippocampus",
+   "id": "hilus",
+   "name": "Hilus",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "hippocampus",
+   "id": "tissue",
+   "name": "Surrounding tissue",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "neurons",
+   "id": "neuron",
+   "name": "CA1 pyramidal neuron",
+   "body": "neuron",
+   "xrefs": [
+    [
+     "CL:0000598",
+     "pyramidal neuron"
+    ]
+   ]
+  },
+  {
+   "place": "neurons",
+   "id": "apical",
+   "name": "Apical dendrite",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "neurons",
+   "id": "oblique",
+   "name": "Oblique branches",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "neurons",
+   "id": "basal",
+   "name": "Basal dendrites",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "neurons",
+   "id": "axon",
+   "name": "Axon",
+   "body": "axon",
+   "xrefs": [
+    [
+     "GO:0030424",
+     "axon"
+    ]
+   ]
+  },
+  {
+   "place": "neurons",
+   "id": "astrocyte",
+   "name": "Astrocyte",
+   "body": "astrocyte",
+   "xrefs": [
+    [
+     "CL:0000127",
+     "astrocyte"
+    ]
+   ]
+  },
+  {
+   "place": "neurons",
+   "id": "capillary",
+   "name": "Capillary",
+   "body": "bbb",
+   "xrefs": [
+    [
+     "UBERON:0001982",
+     "capillary"
+    ]
+   ]
+  },
+  {
+   "place": "neurons",
+   "id": "rbc",
+   "name": "Red blood cells",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "dendrite",
+   "id": "dendrite",
+   "name": "Dendrite",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0030425",
+     "dendrite"
+    ]
+   ]
+  },
+  {
+   "place": "dendrite",
+   "id": "mushroom",
+   "name": "Mushroom spines",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0043197",
+     "dendritic spine"
+    ]
+   ]
+  },
+  {
+   "place": "dendrite",
+   "id": "thin",
+   "name": "Thin spines",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0043197",
+     "dendritic spine"
+    ]
+   ]
+  },
+  {
+   "place": "dendrite",
+   "id": "stubby",
+   "name": "Stubby spines",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0043197",
+     "dendritic spine"
+    ]
+   ]
+  },
+  {
+   "place": "dendrite",
+   "id": "axon",
+   "name": "Passing axons",
+   "body": "axon",
+   "xrefs": [
+    [
+     "GO:0030424",
+     "axon"
+    ]
+   ]
+  },
+  {
+   "place": "dendrite",
+   "id": "bouton",
+   "name": "Axonal boutons",
+   "body": "synapse",
+   "xrefs": [
+    [
+     "GO:0043195",
+     "terminal bouton"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "bouton",
+   "name": "Presynaptic bouton",
+   "body": "synapse",
+   "xrefs": [
+    [
+     "GO:0043195",
+     "terminal bouton"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "azone",
+   "name": "Active zone",
+   "body": "synapse",
+   "xrefs": [
+    [
+     "GO:0048786",
+     "presynaptic active zone"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "spine",
+   "name": "Spine (smaller head)",
+   "body": "synapse",
+   "xrefs": [
+    [
+     "GO:0043197",
+     "dendritic spine"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "dend",
+   "name": "Dendrite shaft",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0030425",
+     "dendrite"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "mt",
+   "name": "Microtubules",
+   "body": "microtubule",
+   "xrefs": [
+    [
+     "GO:0005874",
+     "microtubule"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "actin",
+   "name": "Actin filaments",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005884",
+     "actin filament"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "psd",
+   "name": "Postsynaptic density",
+   "body": "synapse",
+   "xrefs": [
+    [
+     "GO:0014069",
+     "postsynaptic density"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "cleft",
+   "name": "Synaptic cleft",
+   "body": "synapse",
+   "xrefs": [
+    [
+     "GO:0043083",
+     "synaptic cleft"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "astro",
+   "name": "Astrocyte process",
+   "body": "astrocyte",
+   "xrefs": [
+    [
+     "CL:0000127",
+     "astrocyte"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "eaat",
+   "name": "EAAT transporters",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "synapse",
+   "id": "vesicles",
+   "name": "Synaptic vesicles",
+   "body": "synapse",
+   "xrefs": [
+    [
+     "GO:0008021",
+     "synaptic vesicle"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "snare",
+   "name": "SNARE proteins",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0031201",
+     "SNARE complex"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "vgcc",
+   "name": "Voltage-gated Ca²⁺ channels",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005891",
+     "voltage-gated calcium channel complex"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "mito",
+   "name": "Mitochondrion",
+   "body": "mitochondrion",
+   "xrefs": [
+    [
+     "GO:0005739",
+     "mitochondrion"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "ampa",
+   "name": "AMPA receptors",
+   "body": "synapse",
+   "xrefs": [
+    [
+     "GO:0032281",
+     "AMPA glutamate receptor complex"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "ampaNew",
+   "name": "Newly delivered AMPA receptor",
+   "body": "synapse",
+   "xrefs": []
+  },
+  {
+   "place": "synapse",
+   "id": "nmda",
+   "name": "NMDA receptors",
+   "body": "synapse",
+   "xrefs": [
+    [
+     "GO:0017146",
+     "NMDA selective glutamate receptor complex"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "mg",
+   "name": "Magnesium block (Mg²⁺)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:18420",
+     "magnesium(2+)"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "endo",
+   "name": "Recycling endosome",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005768",
+     "endosome"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "nmdaIn",
+   "name": "Internalised NMDA receptor",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0017146",
+     "NMDA selective glutamate receptor complex"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "camkii",
+   "name": "CaMKII",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "synapse",
+   "id": "glu",
+   "name": "Glutamate in the cleft",
+   "body": "m_glutamate",
+   "xrefs": [
+    [
+     "CHEBI:14321",
+     "glutamate(1-)"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "gluVes",
+   "name": "Glutamate inside the vesicles",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "synapse",
+   "id": "ca",
+   "name": "Calcium ions (Ca²⁺) in the bouton",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:29108",
+     "calcium(2+)"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "caSp",
+   "name": "Calcium ions (Ca²⁺) in the spine",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "synapse",
+   "id": "na",
+   "name": "Sodium ions (Na⁺)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:29101",
+     "sodium(1+)"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "ap",
+   "name": "Action potential",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0001508",
+     "action potential"
+    ]
+   ]
+  },
+  {
+   "place": "synapse",
+   "id": "abeta",
+   "name": "Amyloid-β oligomers",
+   "body": "m_abeta",
+   "xrefs": [
+    [
+     "CHEBI:64645",
+     "amyloid-beta"
+    ]
+   ]
+  },
+  {
+   "place": "actionPotential",
+   "id": "bilayer",
+   "name": "Lipid bilayer",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005886",
+     "plasma membrane"
+    ]
+   ]
+  },
+  {
+   "place": "actionPotential",
+   "id": "axon",
+   "name": "Axon",
+   "body": "axon",
+   "xrefs": [
+    [
+     "GO:0030424",
+     "axon"
+    ]
+   ]
+  },
+  {
+   "place": "actionPotential",
+   "id": "electrode",
+   "name": "Recording electrode (lab probe)",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "actionPotential",
+   "id": "nav",
+   "name": "Voltage-gated Na⁺ channel",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0001518",
+     "voltage-gated sodium channel complex"
+    ]
+   ]
+  },
+  {
+   "place": "actionPotential",
+   "id": "ball",
+   "name": "Na⁺ inactivation gate",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "actionPotential",
+   "id": "kv",
+   "name": "Voltage-gated K⁺ channel",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0008076",
+     "voltage-gated potassium channel complex"
+    ]
+   ]
+  },
+  {
+   "place": "actionPotential",
+   "id": "pump",
+   "name": "Na⁺/K⁺ pump",
+   "body": "m_nakpump",
+   "xrefs": [
+    [
+     "GO:0005890",
+     "sodium:potassium-exchanging ATPase complex"
+    ]
+   ]
+  },
+  {
+   "place": "actionPotential",
+   "id": "na",
+   "name": "Sodium ions (Na⁺)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:29101",
+     "sodium(1+)"
+    ]
+   ]
+  },
+  {
+   "place": "actionPotential",
+   "id": "k",
+   "name": "Potassium ions (K⁺)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:29103",
+     "potassium(1+)"
+    ]
+   ]
+  },
+  {
+   "place": "actionPotential",
+   "id": "naPump",
+   "name": "Na⁺ pumped out",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "actionPotential",
+   "id": "kPump",
+   "name": "K⁺ pumped in",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "membrane",
+   "id": "pc",
+   "name": "Phosphatidylcholine heads (PC)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:64482",
+     "phosphatidylcholine"
+    ]
+   ]
+  },
+  {
+   "place": "membrane",
+   "id": "sm",
+   "name": "Sphingomyelin heads",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "membrane",
+   "id": "ps",
+   "name": "Phosphatidylserine heads (PS)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:18303",
+     "phosphatidyl-L-serine"
+    ]
+   ]
+  },
+  {
+   "place": "membrane",
+   "id": "pe",
+   "name": "Phosphatidylethanolamine heads (PE)",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "membrane",
+   "id": "tails",
+   "name": "Fatty-acid tails",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "membrane",
+   "id": "chol",
+   "name": "Cholesterol",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:16113",
+     "cholesterol"
+    ]
+   ]
+  },
+  {
+   "place": "membrane",
+   "id": "flip",
+   "name": "A lipid flipping between the two layers",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "membrane",
+   "id": "ampa",
+   "name": "AMPA receptor",
+   "body": "synapse",
+   "xrefs": []
+  },
+  {
+   "place": "membrane",
+   "id": "k2p",
+   "name": "K⁺ leak channel (K2P)",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "membrane",
+   "id": "peripheral",
+   "name": "Peripheral membrane protein",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "membrane",
+   "id": "glyco",
+   "name": "Sugar coat (glycocalyx)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0030112",
+     "glycocalyx"
+    ]
+   ]
+  },
+  {
+   "place": "membrane",
+   "id": "bilayer",
+   "name": "Lipid bilayer (the cell membrane)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005886",
+     "plasma membrane"
+    ]
+   ]
+  },
+  {
+   "place": "membrane",
+   "id": "water",
+   "name": "Water molecules",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "ampa",
+   "id": "atd",
+   "name": "Amino-terminal domains (ATD)",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "ampa",
+   "id": "lbd",
+   "name": "Ligand-binding domains (LBD, clamshells)",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "ampa",
+   "id": "site",
+   "name": "Glutamate binding site",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0016595",
+     "glutamate binding"
+    ]
+   ]
+  },
+  {
+   "place": "ampa",
+   "id": "linker",
+   "name": "Linkers (LBD to gate)",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "ampa",
+   "id": "m3",
+   "name": "M3 helices (the gate)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0022836",
+     "gated channel activity"
+    ]
+   ]
+  },
+  {
+   "place": "ampa",
+   "id": "m2",
+   "name": "M2 pore loop (selectivity filter)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005261",
+     "monoatomic cation channel activity"
+    ]
+   ]
+  },
+  {
+   "place": "ampa",
+   "id": "tmd",
+   "name": "Transmembrane domain (M1, M4)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0034702",
+     "monoatomic ion channel complex"
+    ]
+   ]
+  },
+  {
+   "place": "ampa",
+   "id": "ctail",
+   "name": "C-terminal tails",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0009898",
+     "cytoplasmic side of plasma membrane"
+    ]
+   ]
+  },
+  {
+   "place": "ampa",
+   "id": "tarp",
+   "name": "TARP (stargazin-like) auxiliary protein",
+   "body": null,
+   "xrefs": [
+    [
+     "PR:000004951",
+     "voltage-dependent calcium channel gamma-2 subunit"
+    ]
+   ]
+  },
+  {
+   "place": "ampa",
+   "id": "glu",
+   "name": "Glutamate",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:29985",
+     "L-glutamate(1-)"
+    ],
+    [
+     "CHEBI:14321",
+     "glutamate(1-)"
+    ]
+   ]
+  },
+  {
+   "place": "ampa",
+   "id": "na",
+   "name": "Sodium ions (Na⁺)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:29101",
+     "sodium(1+)"
+    ]
+   ]
+  },
+  {
+   "place": "ampa",
+   "id": "k",
+   "name": "Potassium ions (K⁺)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:29103",
+     "potassium(1+)"
+    ]
+   ]
+  },
+  {
+   "place": "ampa",
+   "id": "bilayer",
+   "name": "Lipid bilayer (the cell membrane)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005886",
+     "plasma membrane"
+    ]
+   ]
+  }
+ ]
+}

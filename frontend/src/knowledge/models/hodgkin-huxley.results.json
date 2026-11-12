@@ -1,0 +1,127 @@
+{
+  "model": "hodgkin-huxley",
+  "tests": "frontend/src/lib/explorer/models/hh.test.js",
+  "ranAt": "2026-11-11T22:13:44.519Z",
+  "totals": {
+    "tests": 14,
+    "passed": 14,
+    "failed": 0
+  },
+  "results": {
+    "rest-potential": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "V_REST": -64.99637933119206,
+        "V_after_100ms_from_minus75": -64.99637918019515
+      }
+    },
+    "gates-at-rest": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "m": 0.05293248525724958,
+        "h": 0.5961207535084603,
+        "n": 0.3176769140606974
+      }
+    },
+    "spike-peak": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "peak": 39.06657652797204
+      }
+    },
+    "undershoot": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "trough": -76.17231545784496
+      }
+    },
+    "spike-width": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "width_ms": 1.4543767354531232
+      }
+    },
+    "subthreshold": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "peak": -64.18458299569104
+      }
+    },
+    "deterministic-point": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "samples": 4001,
+        "max_abs_difference": 0
+      }
+    },
+    "gates-bounded": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "min": 0.013532698910632234,
+        "max": 0.9936544063857402
+      }
+    },
+    "conduction-velocity": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "velocity_m_per_s": 18.695592598471574
+      }
+    },
+    "spike-keeps-size": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "peak_at_15mm": 25.522415161132812,
+        "peak_at_45mm": 25.581846237182617,
+        "difference": 0.05943107604980469
+      }
+    },
+    "sqrt-diameter": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "v_25um_m_per_s": 2.819719997344526,
+        "v_100um_m_per_s": 5.665173981362203,
+        "ratio": 2.0091264333683436
+      }
+    },
+    "deterministic-cable": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "samples": 2440,
+        "max_abs_difference": 0,
+        "cached_same_object": true
+      }
+    },
+    "stability-guard": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "error": "dt 0.01 ms is too large for stability (limit 0.000007079999999999999 ms)"
+      }
+    },
+    "published-parameters": {
+      "status": "passed",
+      "pass": true,
+      "measured": {
+        "Cm": 1,
+        "gNa": 120,
+        "gK": 36,
+        "gL": 0.3,
+        "ENa": 50,
+        "EK": -77,
+        "EL": -54.387
+      }
+    }
+  }
+}

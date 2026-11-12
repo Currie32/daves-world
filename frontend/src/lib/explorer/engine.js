@@ -201,7 +201,7 @@ export function createEngine(container, opts = {}) {
         t: timeline.t, duration: timeline.duration, playing: timeline.playing, speed: timeline.speed,
         stepIndex: tls.stepIndex, u: tls.u,
         title: p.timeline.title || null,
-        steps: p.timeline.steps.map(s => ({ id: s.id, title: s.title, text: s.text, ad: s.ad || null, goTo: s.goTo || null, sources: s.sources || [], t0: s.t0, t1: s.t1 })),
+        steps: p.timeline.steps.map(s => ({ id: s.id, title: s.title, text: s.text, ad: s.ad || null, goTo: s.goTo || null, sources: s.sources || [], t0: s.t0, t1: s.t1, prev: s.prev || null, next: s.next || null, models: s.models || [], status: s.status || null, sourceIds: s.sourceIds || [] })),
       } : null,
       panels: panelDescs(),
       scale: scaleInfo,

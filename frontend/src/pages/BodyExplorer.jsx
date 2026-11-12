@@ -9,6 +9,8 @@ import LayerToggle from '../components/explorer/LayerToggle';
 import StepCaption from '../components/explorer/StepCaption';
 import ContextMap from '../components/explorer/ContextMap';
 import TracePanel from '../components/explorer/TracePanel';
+import BehindStep from '../components/explorer/BehindStep';
+import { splitStepId } from '../knowledge/steps.js';
 
 const CSS = `
 .bx-root{position:relative;width:100%;height:calc(100dvh - 116px);min-height:460px;overflow:hidden;background:linear-gradient(#f4f1ec,#d8d2c8);font-family:var(--font-body);color:var(--color-text);}
@@ -85,6 +87,7 @@ export default function BodyExplorer() {
   const [st, setSt] = useState(null);
   const [sheet, setSheet] = useState(false);
   const [error, setError] = useState(null);
+  const pendingStep = useRef(null);   // a step in another place to open once we have flown there
   // the 3D view ends where the caption and timeline begin, so text never covers the scene
   const hasTimeline = !!(st && st.timeline);
   useEffect(() => {
@@ -132,6 +135,25 @@ export default function BodyExplorer() {
     }
   }, [st && st.placeId, st && st.transitioning]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Before / Next links: open a step in this place, or fly to another place and open it there
+  const openStep = (e, sid) => {
+    const [pl, sp] = splitStepId(sid), i = e.getState().timeline ? e.getState().timeline.steps.findIndex(x => x.id === sp) : -1;
+    if (pl === e.getState().placeId && i >= 0) { e.goToStep(i); return true; }
+    return false;
+  };
+  const goStep = sid => {
+    if (!api) return;
+    if (openStep(api, sid)) return;
+    pendingStep.current = { sid, at: Date.now() };
+    api.goTo(splitStepId(sid)[0]);
+  };
+  useEffect(() => {
+    const p = pendingStep.current;
+    if (!p || !api || !st || st.transitioning) return;
+    if (Date.now() - p.at > 20000) { pendingStep.current = null; return; }
+    if (openStep(api, p.sid)) pendingStep.current = null;
+  });
+
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { if (st && st.selected) setSheet(true); }, [st && st.selected && st.selected.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -167,7 +189,7 @@ export default function BodyExplorer() {
           {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
           {st.timeline && (
             <div className={`bx-dock${sheet ? ' sheetopen' : ''}`} ref={dock}>
-              <StepCaption timeline={st.timeline} layer={st.layer} stopAtSteps={st.stopAtSteps} onGoTo={id => api.goTo(id)} />
+              <StepCaption timeline={st.timeline} layer={st.layer} stopAtSteps={st.stopAtSteps} onGoTo={id => api.goTo(id)} onStepLink={goStep} />
               <Timeline timeline={st.timeline} api={api} sheetOpen={sheet} stopAtSteps={st.stopAtSteps} />
             </div>
           )}
@@ -175,14 +197,15 @@ export default function BodyExplorer() {
             <button type="button" className="bx-handle" onClick={() => setSheet(v => !v)} aria-expanded={sheet}>
               <span>{st.selected ? st.selected.name : st.place.name}</span><span aria-hidden="true">{sheet ? '▾' : '▴'}</span>
             </button>
-            <PartCard selected={st.selected} place={st.place} onClear={() => api.select(null)} compact={!!st.timeline} />
+            <PartCard selected={st.selected} place={st.place} onClear={() => api.select(null)} compact={!!st.timeline} placeId={st.placeId} onGoPlace={id => api.goTo(id)} />
             <ContextMap placeId={st.placeId} onGo={id => api.goTo(id)} onFlyIn={() => api.flyFrom('neurons')} />
             {st.panels && st.panels.length > 0 && (
               <section className="bx-block bx-traces" aria-label="Live measurements">
                 {st.panels.filter(p => p.kind === 'trace').map(p => <TracePanel key={`${st.placeId}:${p.id}`} api={api} desc={p} />)}
               </section>
             )}
-            <StepList timeline={st.timeline} layer={st.layer} onStep={i => api.goToStep(i)} onGoTo={id => api.goTo(id)} />
+            <StepList timeline={st.timeline} layer={st.layer} onStep={i => api.goToStep(i)} onGoTo={id => api.goTo(id)} onStepLink={goStep} />
+            {st.timeline && <BehindStep step={st.timeline.steps[st.timeline.stepIndex]} />}
           </aside>
         </>
       )}
