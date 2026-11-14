@@ -1,9 +1,10 @@
-// "Where you are": a small drawing of the whole neuron pair with a marker at the current place,
+// "Where you are": a small drawing of one whole neuron and the neuron it talks to, with a marker at the current place,
 // like the inset map in a map app. Shown for the cell-level places and everything below them.
 // Coordinates are in the 300 x 230 drawing; each place id maps to the spot it zooms into.
 
 const SPOTS = {
-  neurons: { x: 104, y: 120, r: 92, note: 'the whole neuron' },
+  neurons: { x: 112, y: 118, r: 112, note: 'the patch of CA1 tissue around this neuron (a few neurons, with their support cells and a blood vessel)' },
+  neuron: { x: 104, y: 120, r: 92, note: 'the whole neuron' },
   neuronCell: { x: 104, y: 187, r: 17, lab: [190, 176], note: 'the cell body (soma) of the neuron, cut open' },
   dendrite: { x: 150, y: 70, r: 22, note: 'one dendrite branch' },
   synapse: { x: 171, y: 56, r: 9, note: 'one synapse on that branch' },
@@ -20,12 +21,12 @@ export default function ContextMap({ placeId, onGo, onFlyIn }) {
     <section className="bx-block" aria-label="Where you are in the neuron">
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
         <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', margin: 0, flex: 1 }}>Where you are</h3>
-        {placeId !== 'neurons' && <button type="button" className="bx-link" style={{ fontSize: '0.8rem', fontWeight: 600 }} onClick={onFlyIn}>Fly in from the whole neuron ›</button>}
+        {placeId !== 'neurons' && placeId !== 'neuron' && <button type="button" className="bx-link" style={{ fontSize: '0.8rem', fontWeight: 600 }} onClick={onFlyIn}>Fly in from the whole neuron ›</button>}
       </div>
       <svg viewBox="0 0 300 230" style={{ width: '100%', height: 'auto', display: 'block' }} role="img"
         aria-label={`A neuron, with ${s.note} marked`}>
         {/* receiving neuron: CA1 pyramidal cell */}
-        <g stroke="#a8607f" strokeLinecap="round" fill="none" style={{ cursor: 'pointer' }} onClick={go('neurons')}>
+        <g stroke="#a8607f" strokeLinecap="round" fill="none" style={{ cursor: 'pointer' }} onClick={go('neuron')}>
           <path d="M104 182 L104 40" strokeWidth="5" />
           <path d="M104 40 L80 14 M104 40 L124 12 M104 40 L104 8" strokeWidth="3" />
           <path d="M104 120 L66 96 M104 96 L58 74 M104 78 L150 70 L172 58" strokeWidth="3" />
@@ -33,7 +34,7 @@ export default function ContextMap({ placeId, onGo, onFlyIn }) {
           <path d="M98 196 L62 218 M104 198 L104 224 M110 196 L146 216" strokeWidth="3" />
           <path d="M104 200 L104 228" stroke="#6b6fb0" strokeWidth="2" strokeDasharray="0" />
         </g>
-        <path d="M90 196 L104 172 L118 196 Z" fill="#d68aa8" stroke="#a8607f" strokeWidth="2" style={{ cursor: 'pointer' }} onClick={go('neurons')} />
+        <path d="M90 196 L104 172 L118 196 Z" fill="#d68aa8" stroke="#a8607f" strokeWidth="2" style={{ cursor: 'pointer' }} onClick={go('neuron')} />
         {/* the branch and the spine */}
         <path d="M150 70 L172 58" stroke="#a8607f" strokeWidth="3" strokeLinecap="round" style={{ cursor: 'pointer' }} onClick={go('dendrite')} />
         <circle cx="168" cy="58" r="5" fill="#d68aa8" stroke="#a8607f" strokeWidth="1.5" style={{ cursor: 'pointer' }} onClick={go('synapse')} />

@@ -1,0 +1,10 @@
+{
+  "place": "neuron",
+  "steps": [
+    { "id": "neuron/whole", "title": "One neuron, about half a millimetre tall", "prev": null, "next": "neuron/dendrites", "models": [], "sources": ["bannister-larkman-1995", "ishizuka-1995", "spruston-2008"], "status": "sourced" },
+    { "id": "neuron/dendrites", "title": "Dendrites receive: about 30,000 inputs", "prev": "neuron/whole", "next": "neuron/soma", "models": [], "sources": ["bourne-harris-2008", "megias-2001"], "status": "sourced" },
+    { "id": "neuron/soma", "title": "The cell body combines the inputs", "prev": "neuron/dendrites", "next": "neuron/ais", "models": [], "sources": ["spruston-2008", "stuart-spruston-2015"], "status": "sourced" },
+    { "id": "neuron/ais", "title": "The axon initial segment is where the action potential starts", "prev": "neuron/soma", "next": "neuron/axon", "models": [], "sources": ["kole-2012"], "status": "sourced" },
+    { "id": "neuron/axon", "title": "The axon carries the signal away", "prev": "neuron/ais", "next": "synapse/ap", "models": [], "sources": ["amaral-witter-1989", "cenquizca-swanson-2007"], "status": "sourced" }
+  ]
+}

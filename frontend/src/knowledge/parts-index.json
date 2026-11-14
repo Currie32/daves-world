@@ -37,9 +37,37 @@
    ]
   },
   {
+   "id": "neuron",
+   "name": "A whole neuron",
+   "parent": "neurons",
+   "body": null,
+   "xrefs": [
+    [
+     "CL:0000598",
+     "pyramidal neuron"
+    ],
+    [
+     "UBERON:0005371",
+     "hippocampus stratum oriens"
+    ],
+    [
+     "UBERON:0002313",
+     "hippocampus pyramidal layer"
+    ],
+    [
+     "UBERON:0005372",
+     "hippocampus stratum radiatum"
+    ],
+    [
+     "UBERON:0007640",
+     "hippocampus stratum lacunosum moleculare"
+    ]
+   ]
+  },
+  {
    "id": "dendrite",
    "name": "Dendrite",
-   "parent": "neurons",
+   "parent": "neuron",
    "body": null,
    "xrefs": [
     [
@@ -51,7 +79,7 @@
   {
    "id": "neuronCell",
    "name": "Inside a neuron",
-   "parent": "neurons",
+   "parent": "neuron",
    "body": null,
    "xrefs": [
     [
@@ -398,6 +426,122 @@
    "name": "Red blood cells",
    "body": null,
    "xrefs": []
+  },
+  {
+   "place": "neuron",
+   "id": "soma",
+   "name": "Cell body (soma)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0043025",
+     "neuronal cell body"
+    ]
+   ]
+  },
+  {
+   "place": "neuron",
+   "id": "nucleus",
+   "name": "Nucleus",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005634",
+     "nucleus"
+    ]
+   ]
+  },
+  {
+   "place": "neuron",
+   "id": "apical",
+   "name": "Apical dendrite (trunk)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0097440",
+     "apical dendrite"
+    ]
+   ]
+  },
+  {
+   "place": "neuron",
+   "id": "oblique",
+   "name": "Oblique branches",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0030425",
+     "dendrite"
+    ]
+   ]
+  },
+  {
+   "place": "neuron",
+   "id": "tuft",
+   "name": "Apical tuft",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0097440",
+     "apical dendrite"
+    ],
+    [
+     "UBERON:0007640",
+     "hippocampus stratum lacunosum moleculare"
+    ]
+   ]
+  },
+  {
+   "place": "neuron",
+   "id": "basal",
+   "name": "Basal dendrites",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0097441",
+     "basal dendrite"
+    ]
+   ]
+  },
+  {
+   "place": "neuron",
+   "id": "spines",
+   "name": "Dendritic spines",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0043197",
+     "dendritic spine"
+    ]
+   ]
+  },
+  {
+   "place": "neuron",
+   "id": "ais",
+   "name": "Axon initial segment",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0043194",
+     "axon initial segment"
+    ]
+   ]
+  },
+  {
+   "place": "neuron",
+   "id": "axon",
+   "name": "Axon and collaterals",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0030424",
+     "axon"
+    ],
+    [
+     "GO:0043203",
+     "axon hillock"
+    ]
+   ]
   },
   {
    "place": "dendrite",

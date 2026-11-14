@@ -14,6 +14,17 @@ export const XREFS = {
   dendrite: [['GO:0030425', 'dendrite']],
   synapse: [['GO:0098978', 'glutamatergic synapse'], ['GO:0045202', 'synapse']],
   actionPotential: [['GO:0001508', 'action potential']],
+  // a whole neuron: the cell type, and the hippocampal layers its parts sit in (every id looked up in the EBI OLS by exact label, 2026-11-12)
+  neuron: [['CL:0000598', 'pyramidal neuron'], ['UBERON:0005371', 'hippocampus stratum oriens'], ['UBERON:0002313', 'hippocampus pyramidal layer'], ['UBERON:0005372', 'hippocampus stratum radiatum'], ['UBERON:0007640', 'hippocampus stratum lacunosum moleculare']],
+  'neuron/soma': [['GO:0043025', 'neuronal cell body']],
+  'neuron/nucleus': [['GO:0005634', 'nucleus']],
+  'neuron/apical': [['GO:0097440', 'apical dendrite']],
+  'neuron/oblique': [['GO:0030425', 'dendrite']],
+  'neuron/tuft': [['GO:0097440', 'apical dendrite'], ['UBERON:0007640', 'hippocampus stratum lacunosum moleculare']],
+  'neuron/basal': [['GO:0097441', 'basal dendrite']],
+  'neuron/spines': [['GO:0043197', 'dendritic spine']],
+  'neuron/ais': [['GO:0043194', 'axon initial segment']],
+  'neuron/axon': [['GO:0030424', 'axon'], ['GO:0043203', 'axon hillock']],
 
   // brain
   'brain/frontal': [['UBERON:0016525', 'frontal lobe']],

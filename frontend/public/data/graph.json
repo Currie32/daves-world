@@ -137,6 +137,24 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:bannister-larkman-1995",
+   "kind": "source",
+   "label": "Bannister NJ et al. (1995) Dendritic morphology of CA1 pyramidal neurones from the rat hippocampus: I. Branching patterns",
+   "type": "article",
+   "authors": [
+    "Bannister NJ",
+    "Larkman AU"
+   ],
+   "title": "Dendritic morphology of CA1 pyramidal neurones from the rat hippocampus: I. Branching patterns",
+   "container": "Journal of Comparative Neurology",
+   "year": 1995,
+   "volume": "360",
+   "pages": "150-160",
+   "doi": "10.1002/cne.903600111",
+   "url": "https://doi.org/10.1002/cne.903600111",
+   "verified": "2026-11-12"
+  },
+  {
    "id": "source:beck-2017",
    "kind": "source",
    "label": "Beck M et al. (2017) The nuclear pore complex: understanding its function through structural insight",
@@ -240,6 +258,24 @@
    "doi": "10.1113/jphysiol.2011.224204",
    "url": "https://doi.org/10.1113/jphysiol.2011.224204",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:cenquizca-swanson-2007",
+   "kind": "source",
+   "label": "Cenquizca LA et al. (2007) Spatial organization of direct hippocampal field CA1 axonal projections to the rest of the cerebral cortex",
+   "type": "article",
+   "authors": [
+    "Cenquizca LA",
+    "Swanson LW"
+   ],
+   "title": "Spatial organization of direct hippocampal field CA1 axonal projections to the rest of the cerebral cortex",
+   "container": "Brain Research Reviews",
+   "year": 2007,
+   "volume": "56",
+   "pages": "1-26",
+   "doi": "10.1016/j.brainresrev.2007.05.002",
+   "url": "https://doi.org/10.1016/j.brainresrev.2007.05.002",
+   "verified": "2026-11-12"
   },
   {
    "id": "source:chen-2000",
@@ -652,6 +688,26 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:megias-2001",
+   "kind": "source",
+   "label": "Megías M et al. (2001) Total number and distribution of inhibitory and excitatory synapses on hippocampal CA1 pyramidal cells",
+   "type": "article",
+   "authors": [
+    "Megías M",
+    "Emri Z",
+    "Freund TF",
+    "Gulyás AI"
+   ],
+   "title": "Total number and distribution of inhibitory and excitatory synapses on hippocampal CA1 pyramidal cells",
+   "container": "Neuroscience",
+   "year": 2001,
+   "volume": "102",
+   "pages": "527-540",
+   "doi": "10.1016/s0306-4522(00)00496-6",
+   "url": "https://doi.org/10.1016/s0306-4522(00)00496-6",
+   "verified": "2026-11-12"
+  },
+  {
    "id": "source:miller-long-2012",
    "kind": "source",
    "label": "Miller AN et al. (2012) Crystal structure of the human two-pore domain potassium channel K2P1",
@@ -767,6 +823,24 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:pasternak-woolsey-1975",
+   "kind": "source",
+   "label": "Pasternak JF et al. (1975) On the \"selectivity\" of the Golgi-Cox method",
+   "type": "article",
+   "authors": [
+    "Pasternak JF",
+    "Woolsey TA"
+   ],
+   "title": "On the \"selectivity\" of the Golgi-Cox method",
+   "container": "Journal of Comparative Neurology",
+   "year": 1975,
+   "volume": "160",
+   "pages": "307-312",
+   "doi": "10.1002/cne.901600304",
+   "url": "https://doi.org/10.1002/cne.901600304",
+   "verified": "2026-11-12"
+  },
+  {
    "id": "source:shankar-2008",
    "kind": "source",
    "label": "Shankar GM et al. (2008) Amyloid-β protein dimers isolated directly from Alzheimer's brains impair synaptic plasticity and memory",
@@ -875,6 +949,24 @@
    "pages": "206-221",
    "doi": "10.1038/nrn2286",
    "url": "https://doi.org/10.1038/nrn2286",
+   "verified": "2026-11-12"
+  },
+  {
+   "id": "source:stuart-spruston-2015",
+   "kind": "source",
+   "label": "Stuart GJ et al. (2015) Dendritic integration: 60 years of progress",
+   "type": "article",
+   "authors": [
+    "Stuart GJ",
+    "Spruston N"
+   ],
+   "title": "Dendritic integration: 60 years of progress",
+   "container": "Nature Neuroscience",
+   "year": 2015,
+   "volume": "18",
+   "pages": "1713-1721",
+   "doi": "10.1038/nn.4157",
+   "url": "https://doi.org/10.1038/nn.4157",
    "verified": "2026-11-12"
   },
   {
@@ -1408,6 +1500,42 @@
    "url": "http://purl.obolibrary.org/obo/UBERON_0003881"
   },
   {
+   "id": "place:neuron",
+   "kind": "place",
+   "label": "A whole neuron",
+   "body": null
+  },
+  {
+   "id": "xref:CL:0000598",
+   "kind": "xref",
+   "label": "pyramidal neuron",
+   "url": "http://purl.obolibrary.org/obo/CL_0000598"
+  },
+  {
+   "id": "xref:UBERON:0005371",
+   "kind": "xref",
+   "label": "hippocampus stratum oriens",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0005371"
+  },
+  {
+   "id": "xref:UBERON:0002313",
+   "kind": "xref",
+   "label": "hippocampus pyramidal layer",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002313"
+  },
+  {
+   "id": "xref:UBERON:0005372",
+   "kind": "xref",
+   "label": "hippocampus stratum radiatum",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0005372"
+  },
+  {
+   "id": "xref:UBERON:0007640",
+   "kind": "xref",
+   "label": "hippocampus stratum lacunosum moleculare",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0007640"
+  },
+  {
    "id": "place:dendrite",
    "kind": "place",
    "label": "Dendrite",
@@ -1424,12 +1552,6 @@
    "kind": "place",
    "label": "Inside a neuron",
    "body": null
-  },
-  {
-   "id": "xref:CL:0000598",
-   "kind": "xref",
-   "label": "pyramidal neuron",
-   "url": "http://purl.obolibrary.org/obo/CL_0000598"
   },
   {
    "id": "xref:GO:0043025",
@@ -1744,6 +1866,96 @@
    "body": null
   },
   {
+   "id": "part:neuron/soma",
+   "kind": "part",
+   "label": "Cell body (soma)",
+   "body": null
+  },
+  {
+   "id": "part:neuron/nucleus",
+   "kind": "part",
+   "label": "Nucleus",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005634",
+   "kind": "xref",
+   "label": "nucleus",
+   "url": "http://purl.obolibrary.org/obo/GO_0005634"
+  },
+  {
+   "id": "part:neuron/apical",
+   "kind": "part",
+   "label": "Apical dendrite (trunk)",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0097440",
+   "kind": "xref",
+   "label": "apical dendrite",
+   "url": "http://purl.obolibrary.org/obo/GO_0097440"
+  },
+  {
+   "id": "part:neuron/oblique",
+   "kind": "part",
+   "label": "Oblique branches",
+   "body": null
+  },
+  {
+   "id": "part:neuron/tuft",
+   "kind": "part",
+   "label": "Apical tuft",
+   "body": null
+  },
+  {
+   "id": "part:neuron/basal",
+   "kind": "part",
+   "label": "Basal dendrites",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0097441",
+   "kind": "xref",
+   "label": "basal dendrite",
+   "url": "http://purl.obolibrary.org/obo/GO_0097441"
+  },
+  {
+   "id": "part:neuron/spines",
+   "kind": "part",
+   "label": "Dendritic spines",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0043197",
+   "kind": "xref",
+   "label": "dendritic spine",
+   "url": "http://purl.obolibrary.org/obo/GO_0043197"
+  },
+  {
+   "id": "part:neuron/ais",
+   "kind": "part",
+   "label": "Axon initial segment",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0043194",
+   "kind": "xref",
+   "label": "axon initial segment",
+   "url": "http://purl.obolibrary.org/obo/GO_0043194"
+  },
+  {
+   "id": "part:neuron/axon",
+   "kind": "part",
+   "label": "Axon and collaterals",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0043203",
+   "kind": "xref",
+   "label": "axon hillock",
+   "url": "http://purl.obolibrary.org/obo/GO_0043203"
+  },
+  {
    "id": "part:dendrite/dendrite",
    "kind": "part",
    "label": "Dendrite",
@@ -1754,12 +1966,6 @@
    "kind": "part",
    "label": "Mushroom spines",
    "body": null
-  },
-  {
-   "id": "xref:GO:0043197",
-   "kind": "xref",
-   "label": "dendritic spine",
-   "url": "http://purl.obolibrary.org/obo/GO_0043197"
   },
   {
    "id": "part:dendrite/thin",
@@ -1810,40 +2016,16 @@
    "body": null
   },
   {
-   "id": "xref:GO:0097440",
-   "kind": "xref",
-   "label": "apical dendrite",
-   "url": "http://purl.obolibrary.org/obo/GO_0097440"
-  },
-  {
    "id": "part:neuronCell/basal",
    "kind": "part",
    "label": "Basal dendrites",
    "body": null
   },
   {
-   "id": "xref:GO:0097441",
-   "kind": "xref",
-   "label": "basal dendrite",
-   "url": "http://purl.obolibrary.org/obo/GO_0097441"
-  },
-  {
    "id": "part:neuronCell/axon",
    "kind": "part",
    "label": "Axon hillock and initial segment",
    "body": null
-  },
-  {
-   "id": "xref:GO:0043203",
-   "kind": "xref",
-   "label": "axon hillock",
-   "url": "http://purl.obolibrary.org/obo/GO_0043203"
-  },
-  {
-   "id": "xref:GO:0043194",
-   "kind": "xref",
-   "label": "axon initial segment",
-   "url": "http://purl.obolibrary.org/obo/GO_0043194"
   },
   {
    "id": "part:neuronCell/spines",
@@ -1856,12 +2038,6 @@
    "kind": "part",
    "label": "Nucleus",
    "body": null
-  },
-  {
-   "id": "xref:GO:0005634",
-   "kind": "xref",
-   "label": "nucleus",
-   "url": "http://purl.obolibrary.org/obo/GO_0005634"
   },
   {
    "id": "part:neuronCell/envelope",
@@ -3959,6 +4135,36 @@
    "status": "sourced"
   },
   {
+   "id": "step:neuron/whole",
+   "kind": "step",
+   "label": "One neuron, about half a millimetre tall",
+   "status": "sourced"
+  },
+  {
+   "id": "step:neuron/dendrites",
+   "kind": "step",
+   "label": "Dendrites receive: about 30,000 inputs",
+   "status": "sourced"
+  },
+  {
+   "id": "step:neuron/soma",
+   "kind": "step",
+   "label": "The cell body combines the inputs",
+   "status": "sourced"
+  },
+  {
+   "id": "step:neuron/ais",
+   "kind": "step",
+   "label": "The axon initial segment is where the action potential starts",
+   "status": "sourced"
+  },
+  {
+   "id": "step:neuron/axon",
+   "kind": "step",
+   "label": "The axon carries the signal away",
+   "status": "sourced"
+  },
+  {
    "id": "step:synapse/ap",
    "kind": "step",
    "label": "An action potential arrives",
@@ -4078,8 +4284,38 @@
    "kind": "xref"
   },
   {
-   "source": "place:dendrite",
+   "source": "place:neuron",
    "target": "place:neurons",
+   "kind": "part-of"
+  },
+  {
+   "source": "place:neuron",
+   "target": "xref:CL:0000598",
+   "kind": "xref"
+  },
+  {
+   "source": "place:neuron",
+   "target": "xref:UBERON:0005371",
+   "kind": "xref"
+  },
+  {
+   "source": "place:neuron",
+   "target": "xref:UBERON:0002313",
+   "kind": "xref"
+  },
+  {
+   "source": "place:neuron",
+   "target": "xref:UBERON:0005372",
+   "kind": "xref"
+  },
+  {
+   "source": "place:neuron",
+   "target": "xref:UBERON:0007640",
+   "kind": "xref"
+  },
+  {
+   "source": "place:dendrite",
+   "target": "place:neuron",
    "kind": "part-of"
   },
   {
@@ -4089,7 +4325,7 @@
   },
   {
    "source": "place:neuronCell",
-   "target": "place:neurons",
+   "target": "place:neuron",
    "kind": "part-of"
   },
   {
@@ -4436,6 +4672,106 @@
    "source": "part:neurons/rbc",
    "target": "place:neurons",
    "kind": "located-in"
+  },
+  {
+   "source": "part:neuron/soma",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuron/soma",
+   "target": "xref:GO:0043025",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuron/nucleus",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuron/nucleus",
+   "target": "xref:GO:0005634",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuron/apical",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuron/apical",
+   "target": "xref:GO:0097440",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuron/oblique",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuron/oblique",
+   "target": "xref:GO:0030425",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuron/tuft",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuron/tuft",
+   "target": "xref:GO:0097440",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuron/tuft",
+   "target": "xref:UBERON:0007640",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuron/basal",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuron/basal",
+   "target": "xref:GO:0097441",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuron/spines",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuron/spines",
+   "target": "xref:GO:0043197",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuron/ais",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuron/ais",
+   "target": "xref:GO:0043194",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuron/axon",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuron/axon",
+   "target": "xref:GO:0030424",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuron/axon",
+   "target": "xref:GO:0043203",
+   "kind": "xref"
   },
   {
    "source": "part:dendrite/dendrite",
@@ -6465,6 +6801,106 @@
   {
    "source": "step:actionPotential/travel",
    "target": "source:morth-2007",
+   "kind": "cites"
+  },
+  {
+   "source": "step:neuron/whole",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:neuron/whole",
+   "target": "step:neuron/dendrites",
+   "kind": "next"
+  },
+  {
+   "source": "step:neuron/whole",
+   "target": "source:bannister-larkman-1995",
+   "kind": "cites"
+  },
+  {
+   "source": "step:neuron/whole",
+   "target": "source:ishizuka-1995",
+   "kind": "cites"
+  },
+  {
+   "source": "step:neuron/whole",
+   "target": "source:spruston-2008",
+   "kind": "cites"
+  },
+  {
+   "source": "step:neuron/dendrites",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:neuron/dendrites",
+   "target": "step:neuron/soma",
+   "kind": "next"
+  },
+  {
+   "source": "step:neuron/dendrites",
+   "target": "source:bourne-harris-2008",
+   "kind": "cites"
+  },
+  {
+   "source": "step:neuron/dendrites",
+   "target": "source:megias-2001",
+   "kind": "cites"
+  },
+  {
+   "source": "step:neuron/soma",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:neuron/soma",
+   "target": "step:neuron/ais",
+   "kind": "next"
+  },
+  {
+   "source": "step:neuron/soma",
+   "target": "source:spruston-2008",
+   "kind": "cites"
+  },
+  {
+   "source": "step:neuron/soma",
+   "target": "source:stuart-spruston-2015",
+   "kind": "cites"
+  },
+  {
+   "source": "step:neuron/ais",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:neuron/ais",
+   "target": "step:neuron/axon",
+   "kind": "next"
+  },
+  {
+   "source": "step:neuron/ais",
+   "target": "source:kole-2012",
+   "kind": "cites"
+  },
+  {
+   "source": "step:neuron/axon",
+   "target": "place:neuron",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:neuron/axon",
+   "target": "step:synapse/ap",
+   "kind": "next"
+  },
+  {
+   "source": "step:neuron/axon",
+   "target": "source:amaral-witter-1989",
+   "kind": "cites"
+  },
+  {
+   "source": "step:neuron/axon",
+   "target": "source:cenquizca-swanson-2007",
    "kind": "cites"
   },
   {

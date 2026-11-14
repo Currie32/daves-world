@@ -14,19 +14,14 @@ import { CA1_ANCHOR } from './hippocampus.js';
 const SOMA_Y = -3.6;
 const XS = [-4.3, -1.5, 1.4, 4.2];
 
-// grown once at import: the dendrite level's anchor is a point on one of these branches
+// grown once at import: the next level's anchor is the cell body of one of these neurons
 const GROWN = (() => {
   const rng = createRng('neurons-grown');
   const cells = XS.map(x => growPyramidal(rng, new THREE.Vector3(x + rng.range(-0.3, 0.3), SOMA_Y + rng.range(-0.25, 0.25), rng.range(-0.8, 0.8)), { apicalLength: 8 + rng.range(-0.8, 1.2), obliques: 7 }));
-  // anchor: the middle of a long oblique branch of the second neuron
-  const cand = cells[1].oblique.filter(b => b.points.length > 6 && b.points[0].y > -1.5 && b.points[0].y < 3);
-  const b = cand[0] || cells[1].oblique[0];
-  const m = b.points[Math.floor(b.points.length / 2)];
-  return { cells, anchor: [m.x, m.y, m.z] };
+  return { cells };
 })();
-export const OBLIQUE_ANCHOR = GROWN.anchor;
-// the middle of the second neuron's cell body: the "Inside a neuron" level hangs here
-export const SOMA_ANCHOR = [GROWN.cells[1].soma.x, GROWN.cells[1].soma.y + 0.03, GROWN.cells[1].soma.z];
+// the middle of the second neuron's cell body: the "A whole neuron" level hangs here
+export const NEURON_ANCHOR = [GROWN.cells[1].soma.x, GROWN.cells[1].soma.y, GROWN.cells[1].soma.z];
 
 function build(ctx) {
   const { rng } = ctx;
@@ -84,7 +79,7 @@ function build(ctx) {
   parts.push(
     { id: 'neuron', name: 'CA1 pyramidal neuron', body: 'neuron', text: 'A CA1 pyramidal neuron: a triangular cell body about 15 to 20 µm across, one long apical dendrite, several basal dendrites and a thin axon. One cell receives of the order of 30,000 synaptic inputs. Here the neurons are shortened so that they fit in view.', objects: somas },
     { id: 'apical', name: 'Apical dendrite', text: 'The apical dendrite climbs from the top of the cell body through stratum radiatum to a tuft in stratum lacunosum-moleculare. Dendrites receive signals and are covered in tiny spines (too small to draw at this scale).', objects: [apicalMesh] },
-    { id: 'oblique', name: 'Oblique branches', text: 'Oblique branches leave the apical dendrite in stratum radiatum. They are studded with dendritic spines that receive input from CA3 neurons. Zoom into the marker to see the spines.', objects: [oblMesh] },
+    { id: 'oblique', name: 'Oblique branches', text: 'Oblique branches leave the apical dendrite in stratum radiatum. They are studded with dendritic spines that receive input from CA3 neurons. Zoom into the whole neuron to see them.', objects: [oblMesh] },
     { id: 'basal', name: 'Basal dendrites', text: 'Basal dendrites spread from the base of the cell body into stratum oriens and receive input from neighbouring cells.', objects: [basalMesh] },
     { id: 'axon', name: 'Axon', body: 'axon', text: 'The axon is a thin cable that carries the neuron\'s output away from the cell body, here down towards the white matter and on to its targets. Only its start is drawn; the lower edge of the view cuts it off.', objects: [axonMesh] },
     { id: 'astrocyte', name: 'Astrocyte', body: 'astrocyte', text: 'Astrocytes are star-shaped support cells. Their fine processes wrap synapses and touch capillaries, linking neurons to the blood supply.', objects: [...astroSoma, astroProc] },
@@ -96,7 +91,7 @@ function build(ctx) {
 
 register({
   id: 'neurons', name: 'CA1 neurons', parent: 'hippocampus',
-  text: 'About 300 micrometres of CA1 tissue: four pyramidal neurons, two astrocytes and a capillary. The picture is turned so the apical dendrites point up, and the neurons are shortened to fit. Zoom into the marker on an oblique branch to see its spines.',
+  text: 'About 300 micrometres of CA1 tissue: four pyramidal neurons, two astrocytes and a capillary. The picture is turned so the apical dendrites point up, and the neurons are shortened to fit. Zoom into the marker on a cell body to see one whole neuron.',
   what: 'about 300 µm of CA1 tissue: four pyramidal neurons (their cell bodies at the bottom, apical dendrites reaching up), two star-shaped astrocytes and a blood vessel. The thin axons (blue-purple) carry each neuron\'s output away.',
   legend: { title: 'Colours', items: [['#d495c4', 'neuron: cell body and dendrites'], ['#b8a0dc', 'axon'], ['#7fc4aa', 'astrocyte'], ['#f0a898', 'capillary (blood vessel)']] },
   labels: [

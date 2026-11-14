@@ -1011,5 +1011,92 @@
     "url": "https://doi.org/10.1038/nrm.2016.147",
     "verified": "2026-11-12",
     "note": "Published online 2016; print issue 2017 (vol 18, pages 73-89)."
+  },
+  "bannister-larkman-1995": {
+    "id": "bannister-larkman-1995",
+    "type": "article",
+    "authors": [
+      "Bannister NJ",
+      "Larkman AU"
+    ],
+    "title": "Dendritic morphology of CA1 pyramidal neurones from the rat hippocampus: I. Branching patterns",
+    "container": "Journal of Comparative Neurology",
+    "year": 1995,
+    "volume": "360",
+    "pages": "150-160",
+    "doi": "10.1002/cne.903600111",
+    "url": "https://doi.org/10.1002/cne.903600111",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "megias-2001": {
+    "id": "megias-2001",
+    "type": "article",
+    "authors": [
+      "Megías M",
+      "Emri Z",
+      "Freund TF",
+      "Gulyás AI"
+    ],
+    "title": "Total number and distribution of inhibitory and excitatory synapses on hippocampal CA1 pyramidal cells",
+    "container": "Neuroscience",
+    "year": 2001,
+    "volume": "102",
+    "pages": "527-540",
+    "doi": "10.1016/s0306-4522(00)00496-6",
+    "url": "https://doi.org/10.1016/s0306-4522(00)00496-6",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "stuart-spruston-2015": {
+    "id": "stuart-spruston-2015",
+    "type": "article",
+    "authors": [
+      "Stuart GJ",
+      "Spruston N"
+    ],
+    "title": "Dendritic integration: 60 years of progress",
+    "container": "Nature Neuroscience",
+    "year": 2015,
+    "volume": "18",
+    "pages": "1713-1721",
+    "doi": "10.1038/nn.4157",
+    "url": "https://doi.org/10.1038/nn.4157",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "pasternak-woolsey-1975": {
+    "id": "pasternak-woolsey-1975",
+    "type": "article",
+    "authors": [
+      "Pasternak JF",
+      "Woolsey TA"
+    ],
+    "title": "On the \"selectivity\" of the Golgi-Cox method",
+    "container": "Journal of Comparative Neurology",
+    "year": 1975,
+    "volume": "160",
+    "pages": "307-312",
+    "doi": "10.1002/cne.901600304",
+    "url": "https://doi.org/10.1002/cne.901600304",
+    "verified": "2026-11-12",
+    "note": null
+  },
+  "cenquizca-swanson-2007": {
+    "id": "cenquizca-swanson-2007",
+    "type": "article",
+    "authors": [
+      "Cenquizca LA",
+      "Swanson LW"
+    ],
+    "title": "Spatial organization of direct hippocampal field CA1 axonal projections to the rest of the cerebral cortex",
+    "container": "Brain Research Reviews",
+    "year": 2007,
+    "volume": "56",
+    "pages": "1-26",
+    "doi": "10.1016/j.brainresrev.2007.05.002",
+    "url": "https://doi.org/10.1016/j.brainresrev.2007.05.002",
+    "verified": "2026-11-12",
+    "note": null
   }
 }

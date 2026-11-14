@@ -7,26 +7,31 @@ import * as kit from './kit/index.js';
 import { stateAt } from './timeline.js';
 import { XREFS } from './xrefs.js';
 
-const chain = ['brain', 'hippocampus', 'neurons', 'dendrite', 'synapse', 'actionPotential'];
+const chain = ['brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse', 'actionPotential'];
 const ids = [...chain, 'membrane', 'ampa', 'neuronCell'];
 
 describe('place registry', () => {
-  it('has the nine places, a single root and no problems', () => {
+  it('has the ten places, a single root and no problems', () => {
     expect(registry.all().map(p => p.id).sort()).toEqual([...ids].sort());
     expect(registry.validate()).toEqual([]);
     expect(registry.root().id).toBe('brain');
   });
   it('every place is reachable from brain, in order', () => {
     expect(registry.path('actionPotential')).toEqual(chain);
-    expect(registry.path('membrane')).toEqual([...chain.slice(0, 5), 'membrane']);
+    expect(registry.path('membrane')).toEqual([...chain.slice(0, 6), 'membrane']);
     expect(registry.children('dendrite').map(p => p.id)).toEqual(['synapse']);
-    expect(registry.children('neurons').map(p => p.id).sort()).toEqual(['dendrite', 'neuronCell']);
-    expect(registry.path('neuronCell')).toEqual([...chain.slice(0, 3), 'neuronCell']);
+    expect(registry.children('neurons').map(p => p.id)).toEqual(['neuron']);
+    expect(registry.children('neuron').map(p => p.id).sort()).toEqual(['dendrite', 'neuronCell']);
+    expect(registry.path('neuronCell')).toEqual([...chain.slice(0, 4), 'neuronCell']);
     expect(registry.children('synapse').map(p => p.id).sort()).toEqual(['actionPotential', 'ampa', 'membrane']);
   });
   it('spans shrink with depth and anchors sit inside a sensible radius', () => {
     const spans = chain.map(id => registry.get(id).span);
-    for (let i = 1; i < spans.length; i++) expect(spans[i]).toBeLessThan(spans[i - 1]);
+    // every level is smaller than the one above, except that one whole neuron (about 0.8 mm across its default view, true size) is
+    // bigger than the patch of tissue drawn above it, whose neurons are shortened to fit (see the CA1 neurons place)
+    for (let i = 1; i < spans.length; i++) if (chain[i] !== 'neuron') expect(spans[i]).toBeLessThan(spans[i - 1]);
+    expect(spans[chain.indexOf('neuron')]).toBeLessThan(2 * spans[chain.indexOf('neurons')]);
+    expect(spans[chain.indexOf('dendrite')]).toBeLessThan(spans[chain.indexOf('neuron')]);
     expect(registry.get('membrane').span).toBeLessThan(registry.get('synapse').span);
     for (const id of ids.slice(1)) expect(registry.get(id).anchor.radius).toBeGreaterThan(0.03);
   });
@@ -372,8 +377,8 @@ describe('inside a neuron place', () => {
     for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.decompose(v, q, s); if (s.x > 1e-7) out.push((bb.max[axis] - bb.min[axis]) * s[axis]); }
     return out;
   };
-  it('hangs off the CA1 neurons beside the dendrite, spans about 30 µm, and the cell membrane place links to it', () => {
-    expect(p.parent).toBe('neurons');
+  it('hangs off the whole neuron, on its cell body, beside the dendrite, spans about 30 µm, and the cell membrane place links to it', () => {
+    expect(p.parent).toBe('neuron');
     expect(p.span).toBeGreaterThan(25e-6); expect(p.span).toBeLessThan(35e-6);
     expect(p.anchor.radius).toBeGreaterThan(0.3);
     const m = registry.get('membrane');
@@ -384,7 +389,7 @@ describe('inside a neuron place', () => {
     // the flight from the membrane goes out through the synapse, the dendrite and the neurons, then into the cell
     const here = registry.path('membrane'), there = registry.path('neuronCell');
     let k = 0; while (k < here.length && k < there.length && here[k] === there[k]) k++;
-    expect([...here.slice(k - 1, -1).reverse(), ...there.slice(k)]).toEqual(['synapse', 'dendrite', 'neurons', 'neuronCell']);
+    expect([...here.slice(k - 1, -1).reverse(), ...there.slice(k)]).toEqual(['synapse', 'dendrite', 'neuron', 'neuronCell']);
   });
   it('has unique parts with names, short cards, sources and standard ids', () => {
     const b = build(), seen = new Set();
@@ -468,5 +473,174 @@ describe('inside a neuron place', () => {
     expect(sp / n).toBeGreaterThan(0.1); expect(sp / n).toBeLessThan(3);
     // the loop has no seam
     expect(pos(0, 5).distanceTo(pos(30, 5))).toBeLessThan(1e-4);
+  });
+});
+
+
+describe('a whole neuron place', () => {
+  const p = registry.get('neuron');
+  const build = () => p.build({ THREE, rng: createRng(p.id), kit, layer: null });
+  const tris = o => { let n = 0; o.traverse(m => { if (m.isInstancedMesh) n += m.count * (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; else if (m.isMesh && m.visible) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return n; };
+  const cam = (pos, target) => { const c = new THREE.PerspectiveCamera(35, 1.6, 0.1, 1e5); c.position.set(...pos); c.lookAt(...target); c.updateMatrixWorld(); return c; };
+  it('is the level between the CA1 tissue and the cell body, the dendrite and everything below', async () => {
+    expect(p.parent).toBe('neurons');
+    expect(p.name).toBe('A whole neuron');
+    expect(registry.children('neuron').map(x => x.id).sort()).toEqual(['dendrite', 'neuronCell']);
+    expect(registry.path('dendrite')).toEqual(['brain', 'hippocampus', 'neurons', 'neuron', 'dendrite']);
+    expect(registry.path('synapse').slice(0, 5)).toEqual(['brain', 'hippocampus', 'neurons', 'neuron', 'dendrite']);
+    // true size: the view is about 0.8 mm across, one scene unit is a micrometre
+    expect(p.span).toBeGreaterThan(0.5e-3); expect(p.span).toBeLessThan(1.2e-3);
+    // the cell body of the "Inside a neuron" place and the dendrite place hang on this cell, at the same scale (1 unit = 1 µm)
+    const { SOMA_ANCHOR, OBLIQUE_ANCHOR } = await import('./places/neuron.js');
+    expect(registry.get('neuronCell').anchor.at).toEqual(SOMA_ANCHOR);
+    expect(registry.get('dendrite').anchor.at).toEqual(OBLIQUE_ANCHOR);
+    expect(registry.get('neuronCell').anchor.radius).toBeCloseTo(registry.get('neuronCell').span / 2 / 1e-6, 3);
+    expect(registry.get('dendrite').anchor.radius).toBeCloseTo(registry.get('dendrite').span / 2 / 1e-6, 3);
+    // the big child needs a tighter zoom trigger than the default, so it does not open as soon as the tissue is nudged
+    expect(p.anchor.zoomK).toBeLessThan(0.5);
+    expect(p.anchor.radius).toBeCloseTo(p.span / 2 / 30e-6, 3);
+  });
+  it('the anchored dendrite runs along x like the dendrite place, about 1 µm thick, in the middle of a spiny oblique branch', async () => {
+    const { ca1 } = await import('./kit/pyramidal.js');
+    const cell = ca1(), a = cell.anchors.oblique, b = cell.branches[a.branch];
+    expect(b.kind).toBe('oblique');
+    const i = a.index, d = [b.P[i * 3 + 3] - b.P[i * 3 - 3], b.P[i * 3 + 4] - b.P[i * 3 - 2], b.P[i * 3 + 5] - b.P[i * 3 - 1]], L = Math.hypot(...d);
+    expect(Math.abs(d[0]) / L).toBeGreaterThan(0.95);
+    expect(2 * b.R[i]).toBeGreaterThan(0.85); expect(2 * b.R[i]).toBeLessThan(1.25);
+    expect(cell.spines.branch.reduce((n, x) => n + (x === a.branch ? 1 : 0), 0)).toBeGreaterThan(40);
+  });
+  it('has unique parts with names, short cards, sources and standard ids', () => {
+    const b = build(), seen = new Set();
+    for (const id of ['soma', 'nucleus', 'apical', 'oblique', 'tuft', 'basal', 'spines', 'ais', 'axon']) expect(b.parts.some(x => x.id === id), id).toBe(true);
+    for (const part of b.parts) {
+      expect(seen.has(part.id)).toBe(false); seen.add(part.id);
+      expect(part.name).toBeTruthy(); expect(part.objects.length).toBeGreaterThan(0);
+      expect(part.text.split(/(?<=[.!?])\s+/).length).toBeLessThanOrEqual(3);
+      expect(part.sources.length).toBeGreaterThan(0);
+      expect(XREFS[`neuron/${part.id}`], part.id).toBeTruthy();
+    }
+    expect(XREFS.neuron.map(x => x[0])).toEqual(expect.arrayContaining(['CL:0000598', 'UBERON:0005371', 'UBERON:0002313', 'UBERON:0005372', 'UBERON:0007640']));
+  });
+  it('is true to published proportions: height, soma, trunk, basal skirt, dendrite length, axon', async () => {
+    const { ca1, SOMA_DIMS, growCA1 } = await import('./kit/pyramidal.js');
+    const { stats: s, branches, trunk, AIS } = ca1();
+    expect(s.height).toBeGreaterThan(400); expect(s.height).toBeLessThan(600);                    // µm, tip of the tuft to the end of the basal dendrites
+    expect(SOMA_DIMS.width).toBeGreaterThan(15); expect(SOMA_DIMS.width).toBeLessThan(20);
+    expect(SOMA_DIMS.height).toBeGreaterThan(15); expect(SOMA_DIMS.height).toBeLessThan(20);
+    expect(s.trunkLength).toBeGreaterThan(280); expect(s.trunkLength).toBeLessThan(420);
+    expect(2 * trunk.R[10]).toBeGreaterThan(2.6); expect(2 * trunk.R[10]).toBeLessThan(4);        // about 3 µm across near the cell body
+    expect(2 * trunk.R[trunk.n - 1]).toBeGreaterThan(0.8); expect(2 * trunk.R[trunk.n - 1]).toBeLessThan(1.5);   // about 1 µm across at the tuft
+    expect(s.primaryBasal).toBeGreaterThanOrEqual(4); expect(s.primaryBasal).toBeLessThanOrEqual(8);
+    const basalW = s.basalBox.max[0] - s.basalBox.min[0]; expect(basalW).toBeGreaterThan(150); expect(basalW).toBeLessThan(260);
+    expect(s.dendriteLength).toBeGreaterThan(10000); expect(s.dendriteLength).toBeLessThan(15000);   // 10-15 mm
+    expect(s.obliques).toBeGreaterThanOrEqual(15);
+    expect(branches.filter(b => b.kind === 'tuft').length).toBeGreaterThan(8);
+    // axon: the initial segment is 30-40 µm, the axon thin (0.5-1 µm across) and long, with a few collaterals
+    expect(AIS.s1 - AIS.s0).toBeGreaterThanOrEqual(30); expect(AIS.s1 - AIS.s0).toBeLessThanOrEqual(40);
+    const ax = branches.find(b => b.kind === 'axon');
+    for (let i = Math.round(AIS.s1 / 2); i < ax.n; i += 20) { expect(2 * ax.R[i]).toBeGreaterThan(0.5); expect(2 * ax.R[i]).toBeLessThan(1.05); }
+    expect(branches.filter(b => b.kind === 'collateral').length).toBeGreaterThanOrEqual(3);
+    expect(s.axonLength).toBeGreaterThan(800);
+    // the same seed always grows the same cell
+    const again = growCA1();
+    expect(again.stats.dendriteLength).toBe(s.dendriteLength); expect(again.spines.n).toBe(s.spines);
+  });
+  it('has about 25,000 spines (20,000 to 30,000), 1-3 per µm on obliques and basal dendrites, fewer on the trunk and tuft, of three shapes', async () => {
+    const { ca1 } = await import('./kit/pyramidal.js');
+    const { spines, branches } = ca1();
+    expect(spines.n).toBeGreaterThan(20000); expect(spines.n).toBeLessThan(30000);
+    const len = {}, cnt = {};
+    for (const b of branches) len[b.kind] = (len[b.kind] || 0) + b.len;
+    for (let i = 0; i < spines.n; i++) { const k = branches[spines.branch[i]].kind; cnt[k] = (cnt[k] || 0) + 1; }
+    for (const k of ['oblique', 'basal']) { const d = cnt[k] / len[k]; expect(d, k).toBeGreaterThan(1.0); expect(d, k).toBeLessThan(3.0); }
+    expect(cnt.tuft / len.tuft).toBeLessThan(cnt.oblique / len.oblique);
+    expect(cnt.apical / len.apical).toBeLessThan(0.6);
+    expect(new Set(spines.kind)).toEqual(new Set([0, 1, 2]));
+  });
+  it('spine shapes are true size: 0.5 to 1.5 µm long, heads 0.2 to 0.35 µm in radius', async () => {
+    const { spineGeometries } = await import('./kit/neuronMesh.js');
+    const { high, mid, low } = spineGeometries();
+    for (const [k, [lo, hi]] of Object.entries({ 0: [1.1, 1.3], 1: [1.3, 1.5], 2: [0.5, 0.7] })) {
+      for (const g of [high[k], mid[k]]) { g.computeBoundingBox(); const bb = g.boundingBox; expect(bb.max.y).toBeGreaterThan(lo); expect(bb.max.y).toBeLessThan(hi); expect(bb.max.x).toBeLessThan(0.36); expect(bb.max.x).toBeGreaterThan(0.1); }
+    }
+    low.computeBoundingBox(); expect(low.boundingBox.max.y).toBeLessThan(1.3);
+  });
+  it('builds, and keeps the triangle count in budget at the default view and close up', () => {
+    const b = build();
+    const root = b.root, def = cam([40, 200, 1310], [10, 185, 0]);
+    b.update(0, 0.016, null, def); b.update(5, 0.016, null, def);
+    const far = tris(root);
+    expect(far).toBeGreaterThan(50000); expect(far).toBeLessThan(400000);
+    expect(b.stats.hi + b.stats.mid + b.stats.low).toBe(0);                       // too small to resolve: the spines are one point each
+    // close to a dendrite: spines appear, in full shape near and simple shapes farther away, never more than the cap
+    b.view(cam([35, 128, 24], [31, 128, 0]));
+    expect(b.stats.hi).toBeGreaterThan(20); expect(b.stats.hi).toBeLessThanOrEqual(1500);
+    expect(tris(root)).toBeLessThan(900000);
+    b.view(cam([0, 0, 60], [0, 0, 0]));          // the cell body from 60 µm
+    expect(tris(root)).toBeLessThan(900000);
+    let meshes = 0; root.traverse(m => { if ((m.isMesh || m.isPoints) && m.visible && (!m.isInstancedMesh || m.count > 0)) meshes++; });
+    expect(meshes).toBeLessThan(40);
+  });
+  it('thin branches can still be picked at the default view', () => {
+    const b = build();
+    b.view(cam([40, 200, 1310], [10, 185, 0]));
+    const mesh = b.parts.find(x => x.id === 'oblique').objects[0];
+    const A = [31, 128, 0];   // the anchored oblique branch
+    const rc = new THREE.Raycaster(new THREE.Vector3(A[0], A[1], 100), new THREE.Vector3(0, 0, -1));
+    const hits = []; mesh.raycast(rc, hits);
+    expect(hits.length).toBe(1);
+    expect(hits[0].point.z).toBeCloseTo(0, 0);
+  });
+  it('offers a realistic and a stained (Golgi) look', () => {
+    expect(p.looks.map(l => l.id)).toEqual(['realistic', 'stained']);
+    expect(p.looks[1].note).toMatch(/silver chromate/);
+    const b = build(), soma = b.parts.find(x => x.id === 'soma').objects[0], nuc = b.parts.find(x => x.id === 'nucleus').objects[0];
+    const thick = () => soma.material.userData.uThick.value.getHex();
+    const real = thick(); b.setLook('stained'); const stained = thick();
+    expect(stained).not.toBe(real);
+    expect(new THREE.Color(stained).getHSL({}).l).toBeLessThan(0.1);
+    expect(nuc.visible).toBe(false);
+    b.setLook('realistic'); expect(thick()).toBe(real); expect(nuc.visible).toBe(true);
+    b.setLook('nonsense'); expect(b.getLook()).toBe('realistic');
+  });
+  it('five steps; highlights, focus spots and labels name real parts; every step is sourced; step 4 links to the action potential', () => {
+    const b = build(), ids = new Set(b.parts.map(x => x.id));
+    expect(p.timeline.steps.map(s => s.id)).toEqual(['whole', 'dendrites', 'soma', 'ais', 'axon']);
+    expect(p.timeline.steps[0].t0).toBe(0); expect(p.timeline.steps.at(-1).t1).toBe(p.timeline.duration);
+    p.timeline.steps.forEach((s, i) => {
+      expect(s.t1).toBeGreaterThan(s.t0);
+      if (i) expect(s.t0).toBe(p.timeline.steps[i - 1].t1);
+      expect(s.highlight.length).toBeGreaterThan(0);
+      s.highlight.forEach(h => expect(ids.has(h), h).toBe(true));
+      (s.focusOn || []).forEach(f => expect(typeof f === 'object' ? f.r > 0 && f.at.length === 3 : ids.has(f)).toBe(true));
+      expect((s.labels || []).length).toBeGreaterThanOrEqual(2);
+      (s.labels || []).forEach(l => { if (l.part) expect(ids.has(l.part), l.part).toBe(true); expect(l.at || l.part).toBeTruthy(); if (l.at) expect(l.at.length).toBe(3); });
+      expect(s.sources.length).toBeGreaterThan(0);
+      expect(s.text.split(/\s+/).length).toBeLessThan(70);
+      expect(stateAt(p.timeline, s.t0).step.id).toBe(s.id);
+    });
+    const step = id => p.timeline.steps.find(s => s.id === id);
+    expect(step('ais').goTo).toBe('actionPotential'); expect(registry.get('actionPotential')).toBeTruthy();
+    expect(step('dendrites').goTo).toBe('dendrite'); expect(step('soma').goTo).toBe('neuronCell');
+    // the steps are linked in the knowledge graph, and the last one leads on to the synapse
+    expect(step('whole').prev).toBe(null); expect(step('whole').next).toBe('neuron/dendrites');
+    expect(step('ais').prev).toBe('neuron/soma'); expect(step('axon').next).toBe('synapse/ap');
+    expect(registry.get('synapse').timeline.steps.find(s => s.id === 'ap').prev).toBe('neuron/axon');
+    // regions name the four hippocampal layers, and one edge note says the axon goes on
+    const texts = p.regions.map(r => r.text);
+    for (const t of ['stratum oriens', 'stratum pyramidale', 'stratum radiatum', 'stratum lacunosum-moleculare']) expect(texts, t).toContain(t);
+    expect(texts.some(t => /continues several mm/.test(t))).toBe(true);
+    expect(p.what).toBeTruthy(); expect(p.legend.items.length).toBeGreaterThanOrEqual(5);
+  });
+  it('every label point lies on the part it names', async () => {
+    const { ca1 } = await import('./kit/pyramidal.js');
+    const cell = ca1();
+    const nearBranch = (pt, kinds) => cell.branches.filter(x => kinds.includes(x.kind)).some(x => { for (let i = 0; i < x.n; i++) if (Math.hypot(x.P[i * 3] - pt[0], x.P[i * 3 + 1] - pt[1], x.P[i * 3 + 2] - pt[2]) < Math.max(x.R[i], 0.6) + 1.2) return true; return false; });
+    const kinds = { apical: ['apical'], oblique: ['oblique'], tuft: ['tuft'], basal: ['basal'], ais: ['axon'], axon: ['axon', 'collateral'] };
+    for (const s of p.timeline.steps) for (const l of s.labels) {
+      if (!l.part || !l.at || l.part === 'spines') continue;
+      if (l.part === 'soma') { expect(Math.hypot(l.at[0], l.at[1] + 2, l.at[2]), l.text).toBeLessThan(9); continue; }
+      expect(nearBranch(l.at, kinds[l.part]), `${s.id}: ${l.text}`).toBe(true);
+    }
   });
 });

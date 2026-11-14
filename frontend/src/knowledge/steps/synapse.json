@@ -2,7 +2,7 @@
   "place": "synapse",
   "note": "The chain of the synapse's own steps. Step 1 (the action potential arrives) leads down into the action potential place, and that place's last step leads back to step 2. Steps stay 'draft' until each claim in them has a source in the registry.",
   "steps": [
-    { "id": "synapse/ap", "title": "An action potential arrives", "prev": null, "next": "actionPotential/rest", "models": [], "sources": [], "status": "draft" },
+    { "id": "synapse/ap", "title": "An action potential arrives", "prev": "neuron/axon", "next": "actionPotential/rest", "models": [], "sources": [], "status": "draft" },
     { "id": "synapse/ca-in", "title": "Calcium channels open", "prev": "actionPotential/travel", "next": "synapse/fuse", "models": [], "sources": [], "status": "draft" },
     { "id": "synapse/fuse", "title": "A vesicle fuses", "prev": "synapse/ca-in", "next": "synapse/cross", "models": [], "sources": ["sudhof-2004"], "status": "draft" },
     { "id": "synapse/cross", "title": "Glutamate crosses the cleft", "prev": "synapse/fuse", "next": "synapse/ampa-open", "models": [], "sources": [], "status": "draft" },

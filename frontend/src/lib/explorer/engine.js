@@ -98,6 +98,7 @@ export function createEngine(container, opts = {}) {
 
   // ---------- place instances ----------
   const cache = new Map(); // `${id}|${variant}` -> instance
+  const lookById = new Map();   // the chosen look (e.g. 'stained') of the places that offer looks
   const layerFor = v => (v === 'alzheimers' ? 'alzheimers' : null);
 
   function getInstance(id, variant = 'h') {
@@ -113,6 +114,8 @@ export function createEngine(container, opts = {}) {
     const back = new THREE.DirectionalLight(0xc8d4ff, 0.6); back.position.set(4, 1, -4);
     scene.add(key1, back, new THREE.HemisphereLight(0xfff2f4, 0x6a5a58, 0.4));
     scene.add(built.root);
+    scene.userData.built = built;   // lets drawScene hand a place the camera it is about to be drawn with (see built.view)
+    if (built.setLook && lookById.has(id)) built.setLook(lookById.get(id));
     const inst = { id, variant, key, place, built, scene, markers: [], partOf: new Map(), parts: new Map(), pickables: [], tintK: new Map() };
     for (const p of built.parts) {
       inst.parts.set(p.id, p);
@@ -197,6 +200,7 @@ export function createEngine(container, opts = {}) {
       place: { id: p.id, name: p.name, text: p.text || '', body: p.body || null, span: p.span, sources: p.sources || [], what: p.what || null, legend: p.legend || null, link: p.link || null },
       children: registry.children(p.id).map(c => ({ id: c.id, name: c.name })),
       layer, hasLayers: !!p.layers, focus, stopAtSteps,
+      looks: p.looks ? p.looks.map(l => ({ id: l.id, label: l.label, note: l.note || null, sources: l.sources || [] })) : null, look: p.looks ? (lookById.get(p.id) || p.looks[0].id) : null,
       selected: selectedId ? partInfo(selectedId) : null,
       timeline: timeline ? {
         t: timeline.t, duration: timeline.duration, playing: timeline.playing, speed: timeline.speed,
@@ -548,6 +552,7 @@ export function createEngine(container, opts = {}) {
     cam.updateMatrixWorld();
   }
   function drawScene(scene, cam, x = 0, y = 0, w = size.w, h = size.h, target = null) {
+    const b = scene.userData.built; if (b && b.view) b.view(cam);   // camera-dependent state (level of detail, minimum line width)
     renderer.setRenderTarget(target);
     if (!target) { renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); }
     renderer.render(scene, cam);
@@ -564,7 +569,9 @@ export function createEngine(container, opts = {}) {
     const dist = cam.position.distanceTo(controls.target);
     for (const m of inst.markers) {
       const r = m.child.anchor.radius;
-      const s = Math.max(r * 3.4, dist * 0.06) * (1 + 0.08 * Math.sin(performance.now() / 420));
+      let s0 = Math.max(r * 3.4, dist * 0.06);
+      if (m.child.anchor.zoomK) s0 = Math.max(Math.min(s0, dist * 0.1), dist * 0.06);   // a child as big as this place's whole view: a small glow on its middle, not a haze over everything
+      const s = s0 * (1 + 0.08 * Math.sin(performance.now() / 420));
       m.sprite.scale.set(s, s, 1);
       m.sprite.material.opacity = Math.min(0.95, Math.max(0.22, dist / (r * 14))) * (guided() ? 0.25 : 1);   // while a step is being shown the glow must not hide what it explains
     }
@@ -962,7 +969,8 @@ export function createEngine(container, opts = {}) {
     camera.getWorldDirection(fwd);
     for (const c of registry.children(p.id)) {
       const a = c.anchor;
-      if (TR.shouldZoomIn(arr(camera.position), arr(fwd), a, 6, 0.45) || TR.shouldZoomIn(arr(camera.position), arr(fwd), a, 2.5, 1.0)) { startIn(c.id); return; }
+      const zk = a.zoomK ?? 1;   // a child that is as big as its parent's whole view needs a tighter trigger
+      if (TR.shouldZoomIn(arr(camera.position), arr(fwd), a, 6 * zk, 0.45) || TR.shouldZoomIn(arr(camera.position), arr(fwd), a, 2.5 * zk, 1.0)) { startIn(c.id); return; }
     }
     if (p.parent && TR.shouldZoomOut(camera.position.distanceTo(controls.target), effMax(p))) startOut();
   }
@@ -1020,6 +1028,13 @@ export function createEngine(container, opts = {}) {
     },
     setStopAtSteps(on) { stopAtSteps = !!on; if (timeline) timeline.stopAtSteps = stopAtSteps; emit(true); },
     setFocus(on) { focus = !!on; guideStep = -1; if (!focus) fly = null; emit(true); },
+    // choose one of the place's looks (place.looks), e.g. a stained rather than a realistic picture
+    setLook(id) {
+      const p = place(); if (!p.looks || !p.looks.some(l => l.id === id)) return;
+      lookById.set(p.id, id);
+      variants().forEach(([v]) => { const b = getInstance(p.id, v).built; if (b.setLook) b.setLook(id); });
+      invalidate(3); emit(true);
+    },
     setLayer(name) {
       if (!['healthy', 'alzheimers', 'side'].includes(name)) return;
       layer = name; selectedId = null;

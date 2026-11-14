@@ -8,7 +8,7 @@ import { smooth } from '../kit/membrane.js';
 import { tubeGeometry, smoothPoints, mergeGeos } from '../kit/tube.js';
 import { InstSet } from '../kit/instances.js';
 import { VIEWS, anchorFor } from './layout.js';
-import { OBLIQUE_ANCHOR } from './neurons.js';
+import { OBLIQUE_ANCHOR } from './neuron.js';
 
 const R = 0.5;                       // shaft radius
 const SHAFT_Y = (x) => 0.18 * Math.sin(x * 0.35);
@@ -104,7 +104,7 @@ function build(ctx) {
 }
 
 register({
-  id: 'dendrite', name: 'Dendrite', parent: 'neurons',
+  id: 'dendrite', name: 'Dendrite', parent: 'neuron',
   text: 'About 10 micrometres of dendrite with about 30 spines of three kinds. Axons pass by and touch spine heads at synapses. Zoom into the marker on the mushroom spine that points straight up.',
   what: 'about 10 µm of dendrite (the thick lilac shaft) covered in small knobs called spines, where signals arrive. Thin axons (blue-purple) from other neurons pass along it and touch spine heads at synapses.',
   legend: { title: 'Colours', items: [['#d495c4', 'dendrite shaft'], ['#e3a2cf', 'spines'], ['#b8a0dc', 'passing axons'], ['#c9b2ea', 'boutons (axon swellings)']] },
@@ -114,7 +114,7 @@ register({
   ],
   span: VIEWS.dendrite.span,
   camera: { ...VIEWS.dendrite.camera, minDist: 1.2, maxDist: 34 },
-  anchor: anchorFor('neurons', 'dendrite', OBLIQUE_ANCHOR),
+  anchor: anchorFor('neuron', 'dendrite', OBLIQUE_ANCHOR),
   fitWidth: 16,
   build,
 });

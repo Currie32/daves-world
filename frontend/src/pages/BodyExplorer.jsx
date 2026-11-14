@@ -6,6 +6,7 @@ import PartCard from '../components/explorer/PartCard';
 import StepList from '../components/explorer/StepList';
 import Timeline from '../components/explorer/Timeline';
 import LayerToggle from '../components/explorer/LayerToggle';
+import LookToggle from '../components/explorer/LookToggle';
 import StepCaption from '../components/explorer/StepCaption';
 import ContextMap from '../components/explorer/ContextMap';
 import TracePanel from '../components/explorer/TracePanel';
@@ -194,6 +195,7 @@ export default function BodyExplorer() {
           <Breadcrumb path={st.path} onGo={id => api.goTo(id)} />
           <ScaleBar scale={st.scale} up={!!st.timeline} />
 
+          {st.looks && !st.hasLayers && <LookToggle looks={st.looks} look={st.look} onChange={l => api.setLook(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
           {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
           {st.timeline && (
             <div className={`bx-dock${sheet ? ' sheetopen' : ''}`} ref={dock}>
@@ -206,7 +208,7 @@ export default function BodyExplorer() {
               <span>{st.selected ? st.selected.name : st.place.name}</span><span aria-hidden="true">{sheet ? '▾' : '▴'}</span>
             </button>
             <PartCard selected={st.selected} place={st.place} onClear={() => api.select(null)} compact={!!st.timeline} placeId={st.placeId} onGoPlace={id => api.goTo(id)} onGoTo={id => api.goTo(id)} />
-            <ContextMap placeId={st.placeId} onGo={id => api.goTo(id)} onFlyIn={() => api.flyFrom('neurons')} />
+            <ContextMap placeId={st.placeId} onGo={id => api.goTo(id)} onFlyIn={() => api.flyFrom('neuron')} />
             {st.panels && st.panels.length > 0 && (
               <section className="bx-block bx-traces" aria-label="Live measurements">
                 {st.panels.filter(p => p.kind === 'trace').map(p => <TracePanel key={`${st.placeId}:${p.id}`} api={api} desc={p} />)}

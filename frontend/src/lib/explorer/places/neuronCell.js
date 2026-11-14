@@ -24,7 +24,7 @@ import { tubeGeometry } from '../kit/tube.js';
 import { sdfGeometry, tubeSd, smin, cutSegments, mottle } from '../kit/sdf.js';
 import { sheetGeometry, poreGeometry, mitoGeometries, rodGeometry, spineGeometry, lumpGeometry } from '../kit/organelles.js';
 import { VIEWS, anchorFor } from './layout.js';
-import { SOMA_ANCHOR } from './neurons.js';
+import { SOMA_ANCHOR } from './neuron.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const Z = V3(0, 0, 1);
@@ -735,7 +735,7 @@ function build() {
 }
 
 register({
-  id: 'neuronCell', name: 'Inside a neuron', parent: 'neurons',
+  id: 'neuronCell', name: 'Inside a neuron', parent: 'neuron',
   text: 'The cell body of one CA1 pyramidal neuron, about 30 µm across the view, cut open at the front so you can look in, with the first stretch of its dendrites and axon. Everything is at true size: the nucleus (about 10 µm), mitochondria (0.5 × 1.5 µm), ribosomes (28 nm) and microtubules (25 nm). Step through the five stages, or click a part.',
   what: 'the cell body of one neuron, cut in half. The pale lining is the cell membrane seen from inside, with the dendrites leaving at the top and bottom and the axon starting at the bottom. The nucleus (violet), enclosed by the nuclear envelope, is in the middle.',
   legend: { title: 'Colours', items: [['#eacfbf', 'cell membrane (inner face)'], ['#7d4a56', 'membrane cut edge'], ['#d9d3ea', 'nucleus'], ['#6e6395', 'chromatin'], ['#54447c', 'nucleolus'], ['#73a7b8', 'rough ER'], ['#33485a', 'ribosomes'], ['#c6d392', 'smooth ER'], ['#d6b052', 'Golgi'], ['#d48a5a', 'mitochondria'], ['#8b8444', 'lysosomes'], ['#6faf8c', 'microtubules'], ['#bba9d1', 'neurofilaments'], ['#d98fb5', 'cargo vesicles']] },
@@ -750,7 +750,7 @@ register({
   span: VIEWS.neuronCell.span,
   camera: { ...VIEWS.neuronCell.camera, minDist: 1.6, maxDist: 135 },
   limits: { minAzimuth: -1.25, maxAzimuth: 1.25, minPolar: 0.55, maxPolar: 2.4 },
-  anchor: anchorFor('neurons', 'neuronCell', SOMA_ANCHOR),
+  anchor: anchorFor('neuron', 'neuronCell', SOMA_ANCHOR),
   fitWidth: 36,
   build,
   timeline: neuronCellTimeline,
