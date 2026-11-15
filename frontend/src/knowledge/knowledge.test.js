@@ -73,7 +73,7 @@ describe('the knowledge files', () => {
 
   it('the generated parts index is up to date (run npm run knowledge:parts)', () => {
     expect(JSON.parse(JSON.stringify(buildAll().index))).toEqual(PARTS);
-  });
+  }, 60000);   // builds every place
 });
 
 describe('the checker catches each kind of mistake', () => {

@@ -53,7 +53,7 @@ describe('places build', () => {
         b.update(0, 0.016, null);
         b.update(5, 0.016, null);
       }
-    });
+    }, 60000);   // the hippocampus paints its section picture on first build
   }
   it('building twice gives the same geometry (seeded)', () => {
     const p = registry.get('dendrite');

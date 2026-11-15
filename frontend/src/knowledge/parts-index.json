@@ -233,30 +233,125 @@
   },
   {
    "place": "hippocampus",
+   "id": "head",
+   "name": "Head (pes hippocampi)",
+   "body": "hippocampus",
+   "xrefs": []
+  },
+  {
+   "place": "hippocampus",
+   "id": "body",
+   "name": "Body",
+   "body": "hippocampus",
+   "xrefs": []
+  },
+  {
+   "place": "hippocampus",
+   "id": "tail",
+   "name": "Tail",
+   "body": "hippocampus",
+   "xrefs": []
+  },
+  {
+   "place": "hippocampus",
+   "id": "fimbria",
+   "name": "Fimbria and fornix",
+   "body": "hippocampus",
+   "xrefs": [
+    [
+     "UBERON:0002310",
+     "hippocampus fimbria"
+    ],
+    [
+     "UBERON:0000052",
+     "fornix of brain"
+    ]
+   ]
+  },
+  {
+   "place": "hippocampus",
+   "id": "section",
+   "name": "Cut surface",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "hippocampus",
+   "id": "alveus",
+   "name": "Alveus (white matter)",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0007639",
+     "hippocampus alveus"
+    ]
+   ]
+  },
+  {
+   "place": "hippocampus",
    "id": "so",
    "name": "Stratum oriens",
    "body": null,
-   "xrefs": []
+   "xrefs": [
+    [
+     "UBERON:0005371",
+     "hippocampus stratum oriens"
+    ]
+   ]
+  },
+  {
+   "place": "hippocampus",
+   "id": "sp",
+   "name": "Stratum pyramidale",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0002313",
+     "hippocampus pyramidal layer"
+    ]
+   ]
   },
   {
    "place": "hippocampus",
    "id": "sr",
    "name": "Stratum radiatum",
    "body": null,
-   "xrefs": []
+   "xrefs": [
+    [
+     "UBERON:0005372",
+     "hippocampus stratum radiatum"
+    ]
+   ]
   },
   {
    "place": "hippocampus",
    "id": "slm",
    "name": "Stratum lacunosum-moleculare",
    "body": null,
-   "xrefs": []
+   "xrefs": [
+    [
+     "UBERON:0007640",
+     "hippocampus stratum lacunosum moleculare"
+    ]
+   ]
+  },
+  {
+   "place": "hippocampus",
+   "id": "sulcus",
+   "name": "Hippocampal sulcus",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0002899",
+     "hippocampal sulcus"
+    ]
+   ]
   },
   {
    "place": "hippocampus",
    "id": "subiculum",
    "name": "Subiculum",
-   "body": null,
+   "body": "hippocampus",
    "xrefs": [
     [
      "UBERON:0002191",
@@ -281,27 +376,30 @@
    "id": "ca2",
    "name": "CA2",
    "body": null,
-   "xrefs": []
+   "xrefs": [
+    [
+     "UBERON:0003882",
+     "CA2 field of hippocampus"
+    ]
+   ]
   },
   {
    "place": "hippocampus",
    "id": "ca3",
    "name": "CA3",
    "body": null,
-   "xrefs": []
-  },
-  {
-   "place": "hippocampus",
-   "id": "sp",
-   "name": "Stratum pyramidale",
-   "body": null,
-   "xrefs": []
+   "xrefs": [
+    [
+     "UBERON:0003883",
+     "CA3 field of hippocampus"
+    ]
+   ]
   },
   {
    "place": "hippocampus",
    "id": "dentate",
    "name": "Dentate gyrus",
-   "body": null,
+   "body": "hippocampus",
    "xrefs": [
     [
      "UBERON:0001885",
@@ -311,15 +409,91 @@
   },
   {
    "place": "hippocampus",
+   "id": "dml",
+   "name": "Dentate molecular layer",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0004679",
+     "dentate gyrus molecular layer"
+    ]
+   ]
+  },
+  {
+   "place": "hippocampus",
+   "id": "gcl",
+   "name": "Granule cell layer",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0005381",
+     "dentate gyrus granule cell layer"
+    ]
+   ]
+  },
+  {
+   "place": "hippocampus",
    "id": "hilus",
    "name": "Hilus",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0002136",
+     "hilus of dentate gyrus"
+    ]
+   ]
+  },
+  {
+   "place": "hippocampus",
+   "id": "entorhinal",
+   "name": "Entorhinal cortex (parahippocampal gyrus)",
+   "body": "entorhinal",
+   "xrefs": [
+    [
+     "UBERON:0002728",
+     "entorhinal cortex"
+    ],
+    [
+     "UBERON:0002973",
+     "parahippocampal gyrus"
+    ]
+   ]
+  },
+  {
+   "place": "hippocampus",
+   "id": "perforant",
+   "name": "Perforant path",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:0034931",
+     "perforant path"
+    ]
+   ]
+  },
+  {
+   "place": "hippocampus",
+   "id": "mossy",
+   "name": "Mossy fibres",
+   "body": null,
+   "xrefs": [
+    [
+     "UBERON:2002210",
+     "mossy fiber"
+    ]
+   ]
+  },
+  {
+   "place": "hippocampus",
+   "id": "schaffer",
+   "name": "Schaffer collaterals",
    "body": null,
    "xrefs": []
   },
   {
    "place": "hippocampus",
-   "id": "tissue",
-   "name": "Surrounding tissue",
+   "id": "ca1sub",
+   "name": "CA1 to subiculum",
    "body": null,
    "xrefs": []
   },

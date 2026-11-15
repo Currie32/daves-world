@@ -1,0 +1,11 @@
+{
+  "place": "hippocampus",
+  "note": "The five steps of the hippocampus place: the whole organ, the cut across its body and its layers, the fields, the circuit, and why it matters. Steps stay 'draft' until a person has checked each claim against its sources.",
+  "steps": [
+    { "id": "hippocampus/where", "title": "A seahorse of cortex in the temporal lobe", "prev": null, "next": "hippocampus/layers", "models": [], "sources": ["amaral-witter-1989", "duvernoy-2005", "ding-van-hoesen-2015"], "status": "draft" },
+    { "id": "hippocampus/layers", "title": "Cut across: layers folded into two C shapes", "prev": "hippocampus/where", "next": "hippocampus/fields", "models": [], "sources": ["amaral-witter-1989", "duvernoy-2005", "kadar-2009"], "status": "draft" },
+    { "id": "hippocampus/fields", "title": "CA1, CA3 and the dentate gyrus", "prev": "hippocampus/layers", "next": "hippocampus/circuit", "models": [], "sources": ["amaral-witter-1989", "duvernoy-2005", "ding-van-hoesen-2015"], "status": "draft" },
+    { "id": "hippocampus/circuit", "title": "A loop with one direction", "prev": "hippocampus/fields", "next": "hippocampus/memory", "models": [], "sources": ["witter-2007", "claiborne-1986", "ishizuka-1990", "amaral-witter-1989"], "status": "draft" },
+    { "id": "hippocampus/memory", "title": "Why it matters: memory, and Alzheimer's", "prev": "hippocampus/circuit", "next": null, "models": [], "sources": ["scoville-milner-1957", "braak-braak-1991", "hyman-1984", "west-1994"], "status": "draft" }
+  ]
+}

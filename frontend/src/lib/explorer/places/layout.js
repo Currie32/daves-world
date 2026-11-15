@@ -10,7 +10,7 @@ function view(pos, target, unit) {
 
 export const VIEWS = {
   brain: view([0.3, 0.6, 17], [0.3, -0.5, 0], 0.0125),
-  hippocampus: view([1.2, 1.1, 14], [0, 0.4, 0], 1.2e-3),
+  hippocampus: view([0.9, 0.15, 14], [-0.31, -0.55, 0], 1.2e-3),   // face-on to the cut across the body (see places/hippocampus.js)
   neurons: view([0, -0.5, 25], [0, -0.5, 0], 30e-6),
   neuronCell: view([5.5, 2.5, 47], [0.5, 0.4, 0], 1e-6),
   dendrite: view([0, 0.6, 15.5], [0, 0.6, 0], 1e-6),
