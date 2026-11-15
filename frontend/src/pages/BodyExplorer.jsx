@@ -195,7 +195,7 @@ export default function BodyExplorer() {
           <Breadcrumb path={st.path} onGo={id => api.goTo(id)} />
           <ScaleBar scale={st.scale} up={!!st.timeline} />
 
-          {st.looks && !st.hasLayers && <LookToggle looks={st.looks} look={st.look} onChange={l => api.setLook(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
+          {st.looks && !st.hasLayers && <LookToggle looks={st.looks} here={st.looksHere} look={st.look} onChange={l => api.setLook(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
           {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
           {st.timeline && (
             <div className={`bx-dock${sheet ? ' sheetopen' : ''}`} ref={dock}>

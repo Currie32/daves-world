@@ -201,6 +201,8 @@ export function createEngine(container, opts = {}) {
       children: registry.children(p.id).map(c => ({ id: c.id, name: c.name })),
       layer, hasLayers: !!p.layers, focus, stopAtSteps,
       looks: p.looks ? p.looks.map(l => ({ id: l.id, label: l.label, note: l.note || null, sources: l.sources || [] })) : null, look: p.looks ? (lookById.get(p.id) || p.looks[0].id) : null,
+      // a place can limit its looks to some steps (place.looksSteps), e.g. a stain only changes the cut face, not the whole organ
+      looksHere: !!p.looks && (!p.looksSteps || !tls || p.looksSteps.includes(p.timeline.steps[tls.stepIndex].id)),
       selected: selectedId ? partInfo(selectedId) : null,
       timeline: timeline ? {
         t: timeline.t, duration: timeline.duration, playing: timeline.playing, speed: timeline.speed,
