@@ -302,6 +302,25 @@
    "verified": "2026-11-11"
   },
   {
+   "id": "source:claiborne-1986",
+   "kind": "source",
+   "label": "Claiborne BJ et al. (1986) A light and electron microscopic analysis of the mossy fibers of the rat dentate gyrus",
+   "type": "article",
+   "authors": [
+    "Claiborne BJ",
+    "Amaral DG",
+    "Cowan WM"
+   ],
+   "title": "A light and electron microscopic analysis of the mossy fibers of the rat dentate gyrus",
+   "container": "Journal of Comparative Neurology",
+   "year": 1986,
+   "volume": "246",
+   "pages": "435-458",
+   "doi": "10.1002/cne.902460403",
+   "url": "https://doi.org/10.1002/cne.902460403",
+   "verified": "2026-11-13"
+  },
+  {
    "id": "source:cogliati-2013",
    "kind": "source",
    "label": "Cogliati S et al. (2013) Mitochondrial Cristae Shape Determines Respiratory Chain Supercomplexes Assembly and Respiratory Efficiency",
@@ -366,6 +385,24 @@
    "verified": null
   },
   {
+   "id": "source:ding-van-hoesen-2015",
+   "kind": "source",
+   "label": "Ding SL et al. (2015) Organization and detailed parcellation of human hippocampal head and body regions based on a combined analysis of cyto- and chemoarchitecture",
+   "type": "article",
+   "authors": [
+    "Ding SL",
+    "Van Hoesen GW"
+   ],
+   "title": "Organization and detailed parcellation of human hippocampal head and body regions based on a combined analysis of cyto- and chemoarchitecture",
+   "container": "Journal of Comparative Neurology",
+   "year": 2015,
+   "volume": "523",
+   "pages": "2233-2253",
+   "doi": "10.1002/cne.23786",
+   "url": "https://doi.org/10.1002/cne.23786",
+   "verified": "2026-11-13"
+  },
+  {
    "id": "source:doyle-1998",
    "kind": "source",
    "label": "Doyle DA et al. (1998) The structure of the potassium channel: molecular basis of K+ conduction and selectivity",
@@ -412,6 +449,21 @@
    "doi": "10.1016/j.cell.2014.07.023",
    "url": "https://doi.org/10.1016/j.cell.2014.07.023",
    "verified": "2026-11-11"
+  },
+  {
+   "id": "source:duvernoy-2005",
+   "kind": "source",
+   "label": "Duvernoy HM (2005) The Human Hippocampus: Functional Anatomy, Vascularization and Serial Sections with MRI, 3rd edition",
+   "type": "book",
+   "authors": [
+    "Duvernoy HM"
+   ],
+   "title": "The Human Hippocampus: Functional Anatomy, Vascularization and Serial Sections with MRI, 3rd edition",
+   "container": "Springer",
+   "year": 2005,
+   "doi": null,
+   "url": null,
+   "verified": null
   },
   {
    "id": "source:farquhar-1998",
@@ -560,6 +612,45 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:hyman-1984",
+   "kind": "source",
+   "label": "Hyman BT et al. (1984) Alzheimer's disease: cell-specific pathology isolates the hippocampal formation",
+   "type": "article",
+   "authors": [
+    "Hyman BT",
+    "Van Hoesen GW",
+    "Damasio AR",
+    "Barnes CL"
+   ],
+   "title": "Alzheimer's disease: cell-specific pathology isolates the hippocampal formation",
+   "container": "Science",
+   "year": 1984,
+   "volume": "225",
+   "pages": "1168-1170",
+   "doi": "10.1126/science.6474172",
+   "url": "https://doi.org/10.1126/science.6474172",
+   "verified": "2026-11-13"
+  },
+  {
+   "id": "source:ishizuka-1990",
+   "kind": "source",
+   "label": "Ishizuka N et al. (1990) Organization of intrahippocampal projections originating from CA3 pyramidal cells in the rat",
+   "type": "article",
+   "authors": [
+    "Ishizuka N",
+    "Weber J",
+    "Amaral DG"
+   ],
+   "title": "Organization of intrahippocampal projections originating from CA3 pyramidal cells in the rat",
+   "container": "Journal of Comparative Neurology",
+   "year": 1990,
+   "volume": "295",
+   "pages": "580-623",
+   "doi": "10.1002/cne.902950407",
+   "url": "https://doi.org/10.1002/cne.902950407",
+   "verified": "2026-11-13"
+  },
+  {
    "id": "source:ishizuka-1995",
    "kind": "source",
    "label": "Ishizuka N et al. (1995) A quantitative analysis of the dendritic organization of pyramidal cells in the rat hippocampus",
@@ -577,6 +668,26 @@
    "doi": "10.1002/cne.903620103",
    "url": "https://doi.org/10.1002/cne.903620103",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:kadar-2009",
+   "kind": "source",
+   "label": "Kádár A et al. (2009) Improved method for combination of immunocytochemistry and Nissl staining",
+   "type": "article",
+   "authors": [
+    "Kádár A",
+    "Wittmann G",
+    "Liposits Z",
+    "Fekete C"
+   ],
+   "title": "Improved method for combination of immunocytochemistry and Nissl staining",
+   "container": "Journal of Neuroscience Methods",
+   "year": 2009,
+   "volume": "184",
+   "pages": "115-118",
+   "doi": "10.1016/j.jneumeth.2009.07.010",
+   "url": "https://doi.org/10.1016/j.jneumeth.2009.07.010",
+   "verified": "2026-11-13"
   },
   {
    "id": "source:kandel-2021",
@@ -839,6 +950,24 @@
    "doi": "10.1002/cne.901600304",
    "url": "https://doi.org/10.1002/cne.901600304",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:scoville-milner-1957",
+   "kind": "source",
+   "label": "Scoville WB et al. (1957) Loss of recent memory after bilateral hippocampal lesions",
+   "type": "article",
+   "authors": [
+    "Scoville WB",
+    "Milner B"
+   ],
+   "title": "Loss of recent memory after bilateral hippocampal lesions",
+   "container": "Journal of Neurology, Neurosurgery and Psychiatry",
+   "year": 1957,
+   "volume": "20",
+   "pages": "11-21",
+   "doi": "10.1136/jnnp.20.1.11",
+   "url": "https://doi.org/10.1136/jnnp.20.1.11",
+   "verified": "2026-11-13"
   },
   {
    "id": "source:shankar-2008",
@@ -1165,6 +1294,43 @@
    "doi": null,
    "url": null,
    "verified": null
+  },
+  {
+   "id": "source:west-1994",
+   "kind": "source",
+   "label": "West MJ et al. (1994) Differences in the pattern of hippocampal neuronal loss in normal ageing and Alzheimer's disease",
+   "type": "article",
+   "authors": [
+    "West MJ",
+    "Coleman PD",
+    "Flood DG",
+    "Troncoso JC"
+   ],
+   "title": "Differences in the pattern of hippocampal neuronal loss in normal ageing and Alzheimer's disease",
+   "container": "The Lancet",
+   "year": 1994,
+   "volume": "344",
+   "pages": "769-772",
+   "doi": "10.1016/s0140-6736(94)92338-8",
+   "url": "https://doi.org/10.1016/s0140-6736(94)92338-8",
+   "verified": "2026-11-13"
+  },
+  {
+   "id": "source:witter-2007",
+   "kind": "source",
+   "label": "Witter MP (2007) The perforant path: projections from the entorhinal cortex to the dentate gyrus",
+   "type": "article",
+   "authors": [
+    "Witter MP"
+   ],
+   "title": "The perforant path: projections from the entorhinal cortex to the dentate gyrus",
+   "container": "Progress in Brain Research",
+   "year": 2007,
+   "volume": "163",
+   "pages": "43-61",
+   "doi": "10.1016/s0079-6123(07)63003-9",
+   "url": "https://doi.org/10.1016/s0079-6123(07)63003-9",
+   "verified": "2026-11-13"
   },
   {
    "id": "source:yuan-2017",
@@ -1722,9 +1888,69 @@
    "body": null
   },
   {
+   "id": "part:hippocampus/head",
+   "kind": "part",
+   "label": "Head (pes hippocampi)",
+   "body": "hippocampus"
+  },
+  {
+   "id": "part:hippocampus/body",
+   "kind": "part",
+   "label": "Body",
+   "body": "hippocampus"
+  },
+  {
+   "id": "part:hippocampus/tail",
+   "kind": "part",
+   "label": "Tail",
+   "body": "hippocampus"
+  },
+  {
+   "id": "part:hippocampus/fimbria",
+   "kind": "part",
+   "label": "Fimbria and fornix",
+   "body": "hippocampus"
+  },
+  {
+   "id": "xref:UBERON:0002310",
+   "kind": "xref",
+   "label": "hippocampus fimbria",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002310"
+  },
+  {
+   "id": "xref:UBERON:0000052",
+   "kind": "xref",
+   "label": "fornix of brain",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0000052"
+  },
+  {
+   "id": "part:hippocampus/section",
+   "kind": "part",
+   "label": "Cut surface",
+   "body": null
+  },
+  {
+   "id": "part:hippocampus/alveus",
+   "kind": "part",
+   "label": "Alveus (white matter)",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0007639",
+   "kind": "xref",
+   "label": "hippocampus alveus",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0007639"
+  },
+  {
    "id": "part:hippocampus/so",
    "kind": "part",
    "label": "Stratum oriens",
+   "body": null
+  },
+  {
+   "id": "part:hippocampus/sp",
+   "kind": "part",
+   "label": "Stratum pyramidale",
    "body": null
   },
   {
@@ -1740,10 +1966,22 @@
    "body": null
   },
   {
+   "id": "part:hippocampus/sulcus",
+   "kind": "part",
+   "label": "Hippocampal sulcus",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0002899",
+   "kind": "xref",
+   "label": "hippocampal sulcus",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002899"
+  },
+  {
    "id": "part:hippocampus/subiculum",
    "kind": "part",
    "label": "Subiculum",
-   "body": null
+   "body": "hippocampus"
   },
   {
    "id": "xref:UBERON:0002191",
@@ -1764,22 +2002,28 @@
    "body": null
   },
   {
+   "id": "xref:UBERON:0003882",
+   "kind": "xref",
+   "label": "CA2 field of hippocampus",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0003882"
+  },
+  {
    "id": "part:hippocampus/ca3",
    "kind": "part",
    "label": "CA3",
    "body": null
   },
   {
-   "id": "part:hippocampus/sp",
-   "kind": "part",
-   "label": "Stratum pyramidale",
-   "body": null
+   "id": "xref:UBERON:0003883",
+   "kind": "xref",
+   "label": "CA3 field of hippocampus",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0003883"
   },
   {
    "id": "part:hippocampus/dentate",
    "kind": "part",
    "label": "Dentate gyrus",
-   "body": null
+   "body": "hippocampus"
   },
   {
    "id": "xref:UBERON:0001885",
@@ -1788,15 +2032,87 @@
    "url": "http://purl.obolibrary.org/obo/UBERON_0001885"
   },
   {
+   "id": "part:hippocampus/dml",
+   "kind": "part",
+   "label": "Dentate molecular layer",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0004679",
+   "kind": "xref",
+   "label": "dentate gyrus molecular layer",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0004679"
+  },
+  {
+   "id": "part:hippocampus/gcl",
+   "kind": "part",
+   "label": "Granule cell layer",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0005381",
+   "kind": "xref",
+   "label": "dentate gyrus granule cell layer",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0005381"
+  },
+  {
    "id": "part:hippocampus/hilus",
    "kind": "part",
    "label": "Hilus",
    "body": null
   },
   {
-   "id": "part:hippocampus/tissue",
+   "id": "xref:UBERON:0002136",
+   "kind": "xref",
+   "label": "hilus of dentate gyrus",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002136"
+  },
+  {
+   "id": "part:hippocampus/entorhinal",
    "kind": "part",
-   "label": "Surrounding tissue",
+   "label": "Entorhinal cortex (parahippocampal gyrus)",
+   "body": "entorhinal"
+  },
+  {
+   "id": "xref:UBERON:0002973",
+   "kind": "xref",
+   "label": "parahippocampal gyrus",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0002973"
+  },
+  {
+   "id": "part:hippocampus/perforant",
+   "kind": "part",
+   "label": "Perforant path",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:0034931",
+   "kind": "xref",
+   "label": "perforant path",
+   "url": "http://purl.obolibrary.org/obo/UBERON_0034931"
+  },
+  {
+   "id": "part:hippocampus/mossy",
+   "kind": "part",
+   "label": "Mossy fibres",
+   "body": null
+  },
+  {
+   "id": "xref:UBERON:2002210",
+   "kind": "xref",
+   "label": "mossy fiber",
+   "url": "http://purl.obolibrary.org/obo/UBERON_2002210"
+  },
+  {
+   "id": "part:hippocampus/schaffer",
+   "kind": "part",
+   "label": "Schaffer collaterals",
+   "body": null
+  },
+  {
+   "id": "part:hippocampus/ca1sub",
+   "kind": "part",
+   "label": "CA1 to subiculum",
    "body": null
   },
   {
@@ -4135,6 +4451,36 @@
    "status": "sourced"
   },
   {
+   "id": "step:hippocampus/where",
+   "kind": "step",
+   "label": "A seahorse of cortex in the temporal lobe",
+   "status": "draft"
+  },
+  {
+   "id": "step:hippocampus/layers",
+   "kind": "step",
+   "label": "Cut across: layers folded into two C shapes",
+   "status": "draft"
+  },
+  {
+   "id": "step:hippocampus/fields",
+   "kind": "step",
+   "label": "CA1, CA3 and the dentate gyrus",
+   "status": "draft"
+  },
+  {
+   "id": "step:hippocampus/circuit",
+   "kind": "step",
+   "label": "A loop with one direction",
+   "status": "draft"
+  },
+  {
+   "id": "step:hippocampus/memory",
+   "kind": "step",
+   "label": "Why it matters: memory, and Alzheimer's",
+   "status": "draft"
+  },
+  {
    "id": "step:neuron/whole",
    "kind": "step",
    "label": "One neuron, about half a millimetre tall",
@@ -4519,9 +4865,89 @@
    "kind": "located-in"
   },
   {
+   "source": "part:hippocampus/head",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/head",
+   "target": "body-page:hippocampus",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:hippocampus/body",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/body",
+   "target": "body-page:hippocampus",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:hippocampus/tail",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/tail",
+   "target": "body-page:hippocampus",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:hippocampus/fimbria",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/fimbria",
+   "target": "xref:UBERON:0002310",
+   "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/fimbria",
+   "target": "xref:UBERON:0000052",
+   "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/fimbria",
+   "target": "body-page:hippocampus",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:hippocampus/section",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/alveus",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/alveus",
+   "target": "xref:UBERON:0007639",
+   "kind": "xref"
+  },
+  {
    "source": "part:hippocampus/so",
    "target": "place:hippocampus",
    "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/so",
+   "target": "xref:UBERON:0005371",
+   "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/sp",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/sp",
+   "target": "xref:UBERON:0002313",
+   "kind": "xref"
   },
   {
    "source": "part:hippocampus/sr",
@@ -4529,9 +4955,29 @@
    "kind": "located-in"
   },
   {
+   "source": "part:hippocampus/sr",
+   "target": "xref:UBERON:0005372",
+   "kind": "xref"
+  },
+  {
    "source": "part:hippocampus/slm",
    "target": "place:hippocampus",
    "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/slm",
+   "target": "xref:UBERON:0007640",
+   "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/sulcus",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/sulcus",
+   "target": "xref:UBERON:0002899",
+   "kind": "xref"
   },
   {
    "source": "part:hippocampus/subiculum",
@@ -4542,6 +4988,11 @@
    "source": "part:hippocampus/subiculum",
    "target": "xref:UBERON:0002191",
    "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/subiculum",
+   "target": "body-page:hippocampus",
+   "kind": "described-by"
   },
   {
    "source": "part:hippocampus/ca1",
@@ -4564,14 +5015,19 @@
    "kind": "located-in"
   },
   {
+   "source": "part:hippocampus/ca2",
+   "target": "xref:UBERON:0003882",
+   "kind": "xref"
+  },
+  {
    "source": "part:hippocampus/ca3",
    "target": "place:hippocampus",
    "kind": "located-in"
   },
   {
-   "source": "part:hippocampus/sp",
-   "target": "place:hippocampus",
-   "kind": "located-in"
+   "source": "part:hippocampus/ca3",
+   "target": "xref:UBERON:0003883",
+   "kind": "xref"
   },
   {
    "source": "part:hippocampus/dentate",
@@ -4584,12 +5040,87 @@
    "kind": "xref"
   },
   {
+   "source": "part:hippocampus/dentate",
+   "target": "body-page:hippocampus",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:hippocampus/dml",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/dml",
+   "target": "xref:UBERON:0004679",
+   "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/gcl",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/gcl",
+   "target": "xref:UBERON:0005381",
+   "kind": "xref"
+  },
+  {
    "source": "part:hippocampus/hilus",
    "target": "place:hippocampus",
    "kind": "located-in"
   },
   {
-   "source": "part:hippocampus/tissue",
+   "source": "part:hippocampus/hilus",
+   "target": "xref:UBERON:0002136",
+   "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/entorhinal",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/entorhinal",
+   "target": "xref:UBERON:0002728",
+   "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/entorhinal",
+   "target": "xref:UBERON:0002973",
+   "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/entorhinal",
+   "target": "body-page:entorhinal",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:hippocampus/perforant",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/perforant",
+   "target": "xref:UBERON:0034931",
+   "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/mossy",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/mossy",
+   "target": "xref:UBERON:2002210",
+   "kind": "xref"
+  },
+  {
+   "source": "part:hippocampus/schaffer",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:hippocampus/ca1sub",
    "target": "place:hippocampus",
    "kind": "located-in"
   },
@@ -6801,6 +7332,136 @@
   {
    "source": "step:actionPotential/travel",
    "target": "source:morth-2007",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/where",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:hippocampus/where",
+   "target": "step:hippocampus/layers",
+   "kind": "next"
+  },
+  {
+   "source": "step:hippocampus/where",
+   "target": "source:amaral-witter-1989",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/where",
+   "target": "source:duvernoy-2005",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/where",
+   "target": "source:ding-van-hoesen-2015",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/layers",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:hippocampus/layers",
+   "target": "step:hippocampus/fields",
+   "kind": "next"
+  },
+  {
+   "source": "step:hippocampus/layers",
+   "target": "source:amaral-witter-1989",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/layers",
+   "target": "source:duvernoy-2005",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/layers",
+   "target": "source:kadar-2009",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/fields",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:hippocampus/fields",
+   "target": "step:hippocampus/circuit",
+   "kind": "next"
+  },
+  {
+   "source": "step:hippocampus/fields",
+   "target": "source:amaral-witter-1989",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/fields",
+   "target": "source:duvernoy-2005",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/fields",
+   "target": "source:ding-van-hoesen-2015",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/circuit",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:hippocampus/circuit",
+   "target": "step:hippocampus/memory",
+   "kind": "next"
+  },
+  {
+   "source": "step:hippocampus/circuit",
+   "target": "source:witter-2007",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/circuit",
+   "target": "source:claiborne-1986",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/circuit",
+   "target": "source:ishizuka-1990",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/circuit",
+   "target": "source:amaral-witter-1989",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/memory",
+   "target": "place:hippocampus",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:hippocampus/memory",
+   "target": "source:scoville-milner-1957",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/memory",
+   "target": "source:braak-braak-1991",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/memory",
+   "target": "source:hyman-1984",
+   "kind": "cites"
+  },
+  {
+   "source": "step:hippocampus/memory",
+   "target": "source:west-1994",
    "kind": "cites"
   },
   {

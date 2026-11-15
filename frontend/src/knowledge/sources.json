@@ -1098,5 +1098,154 @@
     "url": "https://doi.org/10.1016/j.brainresrev.2007.05.002",
     "verified": "2026-11-12",
     "note": null
+  },
+  "ding-van-hoesen-2015": {
+    "id": "ding-van-hoesen-2015",
+    "type": "article",
+    "authors": [
+      "Ding SL",
+      "Van Hoesen GW"
+    ],
+    "title": "Organization and detailed parcellation of human hippocampal head and body regions based on a combined analysis of cyto- and chemoarchitecture",
+    "container": "Journal of Comparative Neurology",
+    "year": 2015,
+    "volume": "523",
+    "pages": "2233-2253",
+    "doi": "10.1002/cne.23786",
+    "url": "https://doi.org/10.1002/cne.23786",
+    "verified": "2026-11-13"
+  },
+  "witter-2007": {
+    "id": "witter-2007",
+    "type": "article",
+    "authors": [
+      "Witter MP"
+    ],
+    "title": "The perforant path: projections from the entorhinal cortex to the dentate gyrus",
+    "container": "Progress in Brain Research",
+    "year": 2007,
+    "volume": "163",
+    "pages": "43-61",
+    "doi": "10.1016/s0079-6123(07)63003-9",
+    "url": "https://doi.org/10.1016/s0079-6123(07)63003-9",
+    "verified": "2026-11-13"
+  },
+  "claiborne-1986": {
+    "id": "claiborne-1986",
+    "type": "article",
+    "authors": [
+      "Claiborne BJ",
+      "Amaral DG",
+      "Cowan WM"
+    ],
+    "title": "A light and electron microscopic analysis of the mossy fibers of the rat dentate gyrus",
+    "container": "Journal of Comparative Neurology",
+    "year": 1986,
+    "volume": "246",
+    "pages": "435-458",
+    "doi": "10.1002/cne.902460403",
+    "url": "https://doi.org/10.1002/cne.902460403",
+    "verified": "2026-11-13"
+  },
+  "ishizuka-1990": {
+    "id": "ishizuka-1990",
+    "type": "article",
+    "authors": [
+      "Ishizuka N",
+      "Weber J",
+      "Amaral DG"
+    ],
+    "title": "Organization of intrahippocampal projections originating from CA3 pyramidal cells in the rat",
+    "container": "Journal of Comparative Neurology",
+    "year": 1990,
+    "volume": "295",
+    "pages": "580-623",
+    "doi": "10.1002/cne.902950407",
+    "url": "https://doi.org/10.1002/cne.902950407",
+    "verified": "2026-11-13"
+  },
+  "hyman-1984": {
+    "id": "hyman-1984",
+    "type": "article",
+    "authors": [
+      "Hyman BT",
+      "Van Hoesen GW",
+      "Damasio AR",
+      "Barnes CL"
+    ],
+    "title": "Alzheimer's disease: cell-specific pathology isolates the hippocampal formation",
+    "container": "Science",
+    "year": 1984,
+    "volume": "225",
+    "pages": "1168-1170",
+    "doi": "10.1126/science.6474172",
+    "url": "https://doi.org/10.1126/science.6474172",
+    "verified": "2026-11-13"
+  },
+  "scoville-milner-1957": {
+    "id": "scoville-milner-1957",
+    "type": "article",
+    "authors": [
+      "Scoville WB",
+      "Milner B"
+    ],
+    "title": "Loss of recent memory after bilateral hippocampal lesions",
+    "container": "Journal of Neurology, Neurosurgery and Psychiatry",
+    "year": 1957,
+    "volume": "20",
+    "pages": "11-21",
+    "doi": "10.1136/jnnp.20.1.11",
+    "url": "https://doi.org/10.1136/jnnp.20.1.11",
+    "verified": "2026-11-13"
+  },
+  "west-1994": {
+    "id": "west-1994",
+    "type": "article",
+    "authors": [
+      "West MJ",
+      "Coleman PD",
+      "Flood DG",
+      "Troncoso JC"
+    ],
+    "title": "Differences in the pattern of hippocampal neuronal loss in normal ageing and Alzheimer's disease",
+    "container": "The Lancet",
+    "year": 1994,
+    "volume": "344",
+    "pages": "769-772",
+    "doi": "10.1016/s0140-6736(94)92338-8",
+    "url": "https://doi.org/10.1016/s0140-6736(94)92338-8",
+    "verified": "2026-11-13"
+  },
+  "kadar-2009": {
+    "id": "kadar-2009",
+    "type": "article",
+    "authors": [
+      "Kádár A",
+      "Wittmann G",
+      "Liposits Z",
+      "Fekete C"
+    ],
+    "title": "Improved method for combination of immunocytochemistry and Nissl staining",
+    "container": "Journal of Neuroscience Methods",
+    "year": 2009,
+    "volume": "184",
+    "pages": "115-118",
+    "doi": "10.1016/j.jneumeth.2009.07.010",
+    "url": "https://doi.org/10.1016/j.jneumeth.2009.07.010",
+    "verified": "2026-11-13"
+  },
+  "duvernoy-2005": {
+    "id": "duvernoy-2005",
+    "type": "book",
+    "authors": [
+      "Duvernoy HM"
+    ],
+    "title": "The Human Hippocampus: Functional Anatomy, Vascularization and Serial Sections with MRI, 3rd edition",
+    "container": "Springer",
+    "year": 2005,
+    "doi": null,
+    "url": null,
+    "verified": null,
+    "note": "A textbook, so no DOI. Serial sections of the human hippocampus: size, layers, digitations of the head."
   }
 }

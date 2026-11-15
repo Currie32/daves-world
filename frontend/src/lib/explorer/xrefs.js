@@ -40,6 +40,22 @@ export const XREFS = {
   'hippocampus/dentate': [['UBERON:0001885', 'dentate gyrus of hippocampal formation']],
   'hippocampus/ca1': [['UBERON:0003881', 'CA1 field of hippocampus']],
   'hippocampus/subiculum': [['UBERON:0002191', 'subiculum']],
+  // the realistic hippocampus (every id looked up in the EBI OLS by exact label, 2026-11-13; no standard term exists for the head, body or tail, nor for Schaffer collaterals, so none is given)
+  'hippocampus/fimbria': [['UBERON:0002310', 'hippocampus fimbria'], ['UBERON:0000052', 'fornix of brain']],
+  'hippocampus/alveus': [['UBERON:0007639', 'hippocampus alveus']],
+  'hippocampus/so': [['UBERON:0005371', 'hippocampus stratum oriens']],
+  'hippocampus/sp': [['UBERON:0002313', 'hippocampus pyramidal layer']],
+  'hippocampus/sr': [['UBERON:0005372', 'hippocampus stratum radiatum']],
+  'hippocampus/slm': [['UBERON:0007640', 'hippocampus stratum lacunosum moleculare']],
+  'hippocampus/sulcus': [['UBERON:0002899', 'hippocampal sulcus']],
+  'hippocampus/ca2': [['UBERON:0003882', 'CA2 field of hippocampus']],
+  'hippocampus/ca3': [['UBERON:0003883', 'CA3 field of hippocampus']],
+  'hippocampus/dml': [['UBERON:0004679', 'dentate gyrus molecular layer']],
+  'hippocampus/gcl': [['UBERON:0005381', 'dentate gyrus granule cell layer']],
+  'hippocampus/hilus': [['UBERON:0002136', 'hilus of dentate gyrus']],
+  'hippocampus/entorhinal': [['UBERON:0002728', 'entorhinal cortex'], ['UBERON:0002973', 'parahippocampal gyrus']],
+  'hippocampus/perforant': [['UBERON:0034931', 'perforant path']],
+  'hippocampus/mossy': [['UBERON:2002210', 'mossy fiber']],
 
   // neurons
   'neurons/neuron': [['CL:0000598', 'pyramidal neuron']],

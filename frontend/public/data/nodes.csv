@@ -15,11 +15,14 @@ source:bretscher-1972,source,BRETSCHER MS (1972) Asymmetrical lipid bilayer stru
 source:catterall-2012,source,"Catterall WA (2012) Voltage-gated sodium channels at 60: structure, function and pathophysiology",,10.1113/jphysiol.2011.224204,https://doi.org/10.1113/jphysiol.2011.224204
 source:cenquizca-swanson-2007,source,Cenquizca LA et al. (2007) Spatial organization of direct hippocampal field CA1 axonal projections to the rest of the cerebral cortex,,10.1016/j.brainresrev.2007.05.002,https://doi.org/10.1016/j.brainresrev.2007.05.002
 source:chen-2000,source,Chen L et al. (2000) Stargazin regulates synaptic targeting of AMPA receptors by two distinct mechanisms,,10.1038/35050030,https://doi.org/10.1038/35050030
+source:claiborne-1986,source,Claiborne BJ et al. (1986) A light and electron microscopic analysis of the mossy fibers of the rat dentate gyrus,,10.1002/cne.902460403,https://doi.org/10.1002/cne.902460403
 source:cogliati-2013,source,Cogliati S et al. (2013) Mitochondrial Cristae Shape Determines Respiratory Chain Supercomplexes Assembly and Respiratory Efficiency,,10.1016/j.cell.2013.08.032,https://doi.org/10.1016/j.cell.2013.08.032
 source:danbolt-2001,source,Danbolt NC (2001) Glutamate uptake,,10.1016/s0301-0082(00)00067-8,https://doi.org/10.1016/s0301-0082(00)00067-8
 source:dayan-abbott-2001,source,Dayan P et al. (2001) Theoretical Neuroscience,,,
+source:ding-van-hoesen-2015,source,Ding SL et al. (2015) Organization and detailed parcellation of human hippocampal head and body regions based on a combined analysis of cyto- and chemoarchitecture,,10.1002/cne.23786,https://doi.org/10.1002/cne.23786
 source:doyle-1998,source,Doyle DA et al. (1998) The structure of the potassium channel: molecular basis of K+ conduction and selectivity,,10.1126/science.280.5360.69,https://doi.org/10.1126/science.280.5360.69
 source:durr-2014,source,"Dürr K et al. (2014) Structure and dynamics of AMPA receptor GluA2 in resting, pre-open, and desensitized states",,10.1016/j.cell.2014.07.023,https://doi.org/10.1016/j.cell.2014.07.023
+source:duvernoy-2005,source,"Duvernoy HM (2005) The Human Hippocampus: Functional Anatomy, Vascularization and Serial Sections with MRI, 3rd edition",,,
 source:farquhar-1998,source,Farquhar MG et al. (1998) The Golgi apparatus: 100 years of progress and controversy,,10.1016/s0962-8924(97)01187-2,https://doi.org/10.1016/s0962-8924(97)01187-2
 source:ferguson-2018,source,Ferguson SM (2018) Axonal transport and maturation of lysosomes,,10.1016/j.conb.2018.02.020,https://doi.org/10.1016/j.conb.2018.02.020
 source:goldstein-2001,source,Goldstein SAN et al. (2001) Potassium leak channels and the KCNK family of two-p-domain subunits,,10.1038/35058574,https://doi.org/10.1038/35058574
@@ -28,7 +31,10 @@ source:hanus-2008,source,Hanus C et al. (2008) Secretory Outposts for the Local 
 source:hirokawa-2010,source,"Hirokawa N et al. (2010) Molecular Motors in Neurons: Transport Mechanisms and Roles in Brain Function, Development, and Disease",,10.1016/j.neuron.2010.09.039,https://doi.org/10.1016/j.neuron.2010.09.039
 source:hodgkin-huxley-1939,source,HODGKIN AL et al. (1939) Action potentials recorded from inside a nerve fibre,,10.1038/144710a0,https://doi.org/10.1038/144710a0
 source:hodgkin-huxley-1952,source,Hodgkin AL et al. (1952) A quantitative description of membrane current and its application to conduction and excitation in nerve,,10.1113/jphysiol.1952.sp004764,https://doi.org/10.1113/jphysiol.1952.sp004764
+source:hyman-1984,source,Hyman BT et al. (1984) Alzheimer's disease: cell-specific pathology isolates the hippocampal formation,,10.1126/science.6474172,https://doi.org/10.1126/science.6474172
+source:ishizuka-1990,source,Ishizuka N et al. (1990) Organization of intrahippocampal projections originating from CA3 pyramidal cells in the rat,,10.1002/cne.902950407,https://doi.org/10.1002/cne.902950407
 source:ishizuka-1995,source,Ishizuka N et al. (1995) A quantitative analysis of the dendritic organization of pyramidal cells in the rat hippocampus,,10.1002/cne.903620103,https://doi.org/10.1002/cne.903620103
+source:kadar-2009,source,Kádár A et al. (2009) Improved method for combination of immunocytochemistry and Nissl staining,,10.1016/j.jneumeth.2009.07.010,https://doi.org/10.1016/j.jneumeth.2009.07.010
 source:kandel-2021,source,"Kandel ER et al. (2021) Principles of Neural Science, 6th edition",,,
 source:kapitein-2015,source,Kapitein LC et al. (2015) Building the Neuronal Microtubule Cytoskeleton,,10.1016/j.neuron.2015.05.046,https://doi.org/10.1016/j.neuron.2015.05.046
 source:kole-2012,source,Kole MH et al. (2012) Signal Processing in the Axon Initial Segment,,10.1016/j.neuron.2012.01.007,https://doi.org/10.1016/j.neuron.2012.01.007
@@ -43,6 +49,7 @@ source:ohvo-rekila-2002,source,Ohvo-Rekilä H (2002) Cholesterol interactions wi
 source:palade-1952,source,Palade GE (1952) The fine structure of mitochondria,,10.1002/ar.1091140304,https://doi.org/10.1002/ar.1091140304
 source:palay-1955,source,Palay SL et al. (1955) THE FINE STRUCTURE OF NEURONS,,10.1083/jcb.1.1.69,https://doi.org/10.1083/jcb.1.1.69
 source:pasternak-woolsey-1975,source,"Pasternak JF et al. (1975) On the ""selectivity"" of the Golgi-Cox method",,10.1002/cne.901600304,https://doi.org/10.1002/cne.901600304
+source:scoville-milner-1957,source,Scoville WB et al. (1957) Loss of recent memory after bilateral hippocampal lesions,,10.1136/jnnp.20.1.11,https://doi.org/10.1136/jnnp.20.1.11
 source:shankar-2008,source,Shankar GM et al. (2008) Amyloid-β protein dimers isolated directly from Alzheimer's brains impair synaptic plasticity and memory,,10.1038/nm1782,https://doi.org/10.1038/nm1782
 source:singer-nicolson-1972,source,Singer SJ et al. (1972) The fluid mosaic model of the structure of cell membranes,,10.1126/science.175.4023.720,https://doi.org/10.1126/science.175.4023.720
 source:snyder-2005,source,Snyder EM et al. (2005) Regulation of NMDA receptor trafficking by amyloid-β,,10.1038/nn1503,https://doi.org/10.1038/nn1503
@@ -57,6 +64,8 @@ source:vale-1985,source,"Vale RD et al. (1985) Identification of a novel force-g
 source:van-meer-2008,source,van Meer G et al. (2008) Membrane lipids: where they are and how they behave,,10.1038/nrm2330,https://doi.org/10.1038/nrm2330
 source:varki-2015,source,Varki A et al. (2015) Symbol Nomenclature for Graphical Representations of Glycans,,10.1093/glycob/cwv091,https://doi.org/10.1093/glycob/cwv091
 source:varki-2022,source,"Varki A et al. (2022) Essentials of Glycobiology, 4th edition",,,
+source:west-1994,source,West MJ et al. (1994) Differences in the pattern of hippocampal neuronal loss in normal ageing and Alzheimer's disease,,10.1016/s0140-6736(94)92338-8,https://doi.org/10.1016/s0140-6736(94)92338-8
+source:witter-2007,source,Witter MP (2007) The perforant path: projections from the entorhinal cortex to the dentate gyrus,,10.1016/s0079-6123(07)63003-9,https://doi.org/10.1016/s0079-6123(07)63003-9
 source:yuan-2017,source,Yuan A et al. (2017) Neurofilaments and Neurofilament Proteins in Health and Disease,,10.1101/cshperspect.a018309,https://doi.org/10.1101/cshperspect.a018309
 model:hodgkin-huxley,model,Hodgkin-Huxley model of the action potential,sourced,,
 place:brain,place,Brain,,,
@@ -102,19 +111,44 @@ part:brain/entorhinal,part,Entorhinal cortex,,,
 xref:UBERON:0002728,xref,entorhinal cortex,,,http://purl.obolibrary.org/obo/UBERON_0002728
 part:brain/lateral-sulcus,part,Lateral sulcus,,,
 part:brain/central-sulcus,part,Central sulcus,,,
+part:hippocampus/head,part,Head (pes hippocampi),,,
+part:hippocampus/body,part,Body,,,
+part:hippocampus/tail,part,Tail,,,
+part:hippocampus/fimbria,part,Fimbria and fornix,,,
+xref:UBERON:0002310,xref,hippocampus fimbria,,,http://purl.obolibrary.org/obo/UBERON_0002310
+xref:UBERON:0000052,xref,fornix of brain,,,http://purl.obolibrary.org/obo/UBERON_0000052
+part:hippocampus/section,part,Cut surface,,,
+part:hippocampus/alveus,part,Alveus (white matter),,,
+xref:UBERON:0007639,xref,hippocampus alveus,,,http://purl.obolibrary.org/obo/UBERON_0007639
 part:hippocampus/so,part,Stratum oriens,,,
+part:hippocampus/sp,part,Stratum pyramidale,,,
 part:hippocampus/sr,part,Stratum radiatum,,,
 part:hippocampus/slm,part,Stratum lacunosum-moleculare,,,
+part:hippocampus/sulcus,part,Hippocampal sulcus,,,
+xref:UBERON:0002899,xref,hippocampal sulcus,,,http://purl.obolibrary.org/obo/UBERON_0002899
 part:hippocampus/subiculum,part,Subiculum,,,
 xref:UBERON:0002191,xref,subiculum,,,http://purl.obolibrary.org/obo/UBERON_0002191
 part:hippocampus/ca1,part,CA1,,,
 part:hippocampus/ca2,part,CA2,,,
+xref:UBERON:0003882,xref,CA2 field of hippocampus,,,http://purl.obolibrary.org/obo/UBERON_0003882
 part:hippocampus/ca3,part,CA3,,,
-part:hippocampus/sp,part,Stratum pyramidale,,,
+xref:UBERON:0003883,xref,CA3 field of hippocampus,,,http://purl.obolibrary.org/obo/UBERON_0003883
 part:hippocampus/dentate,part,Dentate gyrus,,,
 xref:UBERON:0001885,xref,dentate gyrus of hippocampal formation,,,http://purl.obolibrary.org/obo/UBERON_0001885
+part:hippocampus/dml,part,Dentate molecular layer,,,
+xref:UBERON:0004679,xref,dentate gyrus molecular layer,,,http://purl.obolibrary.org/obo/UBERON_0004679
+part:hippocampus/gcl,part,Granule cell layer,,,
+xref:UBERON:0005381,xref,dentate gyrus granule cell layer,,,http://purl.obolibrary.org/obo/UBERON_0005381
 part:hippocampus/hilus,part,Hilus,,,
-part:hippocampus/tissue,part,Surrounding tissue,,,
+xref:UBERON:0002136,xref,hilus of dentate gyrus,,,http://purl.obolibrary.org/obo/UBERON_0002136
+part:hippocampus/entorhinal,part,Entorhinal cortex (parahippocampal gyrus),,,
+xref:UBERON:0002973,xref,parahippocampal gyrus,,,http://purl.obolibrary.org/obo/UBERON_0002973
+part:hippocampus/perforant,part,Perforant path,,,
+xref:UBERON:0034931,xref,perforant path,,,http://purl.obolibrary.org/obo/UBERON_0034931
+part:hippocampus/mossy,part,Mossy fibres,,,
+xref:UBERON:2002210,xref,mossy fiber,,,http://purl.obolibrary.org/obo/UBERON_2002210
+part:hippocampus/schaffer,part,Schaffer collaterals,,,
+part:hippocampus/ca1sub,part,CA1 to subiculum,,,
 part:neurons/neuron,part,CA1 pyramidal neuron,,,
 part:neurons/apical,part,Apical dendrite,,,
 part:neurons/oblique,part,Oblique branches,,,
@@ -473,6 +507,11 @@ step:actionPotential/rise,step,Na⁺ channels open: the rising phase,sourced,,
 step:actionPotential/fall,step,"Na⁺ channels inactivate, K⁺ channels open",sourced,,
 step:actionPotential/undershoot,step,Undershoot and the refractory period,sourced,,
 step:actionPotential/travel,step,The wave travels on; the pump restores the balance,sourced,,
+step:hippocampus/where,step,A seahorse of cortex in the temporal lobe,draft,,
+step:hippocampus/layers,step,Cut across: layers folded into two C shapes,draft,,
+step:hippocampus/fields,step,"CA1, CA3 and the dentate gyrus",draft,,
+step:hippocampus/circuit,step,A loop with one direction,draft,,
+step:hippocampus/memory,step,"Why it matters: memory, and Alzheimer's",draft,,
 step:neuron/whole,step,"One neuron, about half a millimetre tall",sourced,,
 step:neuron/dendrites,step,"Dendrites receive: about 30,000 inputs",sourced,,
 step:neuron/soma,step,The cell body combines the inputs,sourced,,
