@@ -2280,19 +2280,19 @@
   {
    "id": "part:dendrite/mushroom",
    "kind": "part",
-   "label": "Mushroom spines",
+   "label": "Mushroom dendritic spines",
    "body": null
   },
   {
    "id": "part:dendrite/thin",
    "kind": "part",
-   "label": "Thin spines",
+   "label": "Thin dendritic spines",
    "body": null
   },
   {
    "id": "part:dendrite/stubby",
    "kind": "part",
-   "label": "Stubby spines",
+   "label": "Stubby dendritic spines",
    "body": null
   },
   {
@@ -2562,7 +2562,7 @@
   {
    "id": "part:synapse/spine",
    "kind": "part",
-   "label": "Spine (smaller head)",
+   "label": "Dendritic spine (smaller head)",
    "body": "synapse"
   },
   {
@@ -2760,7 +2760,7 @@
   {
    "id": "part:synapse/caSp",
    "kind": "part",
-   "label": "Calcium ions (Ca²⁺) in the spine",
+   "label": "Calcium ions (Ca²⁺) in the dendritic spine",
    "body": null
   },
   {
@@ -2964,7 +2964,7 @@
   {
    "id": "part:membrane/glyco",
    "kind": "part",
-   "label": "Sugar coat (glycocalyx)",
+   "label": "Glycocalyx: N-glycan chains on proteins",
    "body": null
   },
   {
@@ -2972,6 +2972,12 @@
    "kind": "xref",
    "label": "glycocalyx",
    "url": "http://purl.obolibrary.org/obo/GO_0030112"
+  },
+  {
+   "id": "part:membrane/gang",
+   "kind": "part",
+   "label": "Glycocalyx: ganglioside sugar chains on lipids",
+   "body": null
   },
   {
    "id": "part:membrane/bilayer",
@@ -4555,7 +4561,7 @@
   {
    "id": "step:synapse/nmda-ca",
    "kind": "step",
-   "label": "Calcium enters the spine",
+   "label": "Calcium enters the dendritic spine",
    "status": "draft"
   },
   {
@@ -6103,6 +6109,11 @@
    "source": "part:membrane/glyco",
    "target": "xref:GO:0030112",
    "kind": "xref"
+  },
+  {
+   "source": "part:membrane/gang",
+   "target": "place:membrane",
+   "kind": "located-in"
   },
   {
    "source": "part:membrane/bilayer",

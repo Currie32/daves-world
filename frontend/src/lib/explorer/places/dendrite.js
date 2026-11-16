@@ -93,24 +93,24 @@ function build(ctx) {
   bset.flush(); root.add(bset.mesh);
 
   parts.push(
-    { id: 'dendrite', name: 'Dendrite', text: 'A stretch of dendrite about 1 µm thick, the branch of the neuron that receives signals. Microtubules run inside along its length. The roughly 30 spines drawn here are a typical stretch; real dendrites carry about one or two spines per micrometre.', objects: [shaft], sources: [{ cite: 'Bourne & Harris, Annual Review of Neuroscience, 2008' }] },
-    { id: 'mushroom', name: 'Mushroom spines', text: 'Mushroom spines have a large head on a thin neck. They are the most stable spines, usually carry the strongest synapses and hold the most receptors. The one pointing straight up has a marker: zoom into its synapse.', objects: [sets.mushroom.mesh], sources: [{ cite: 'Bourne & Harris, Annual Review of Neuroscience, 2008' }] },
-    { id: 'thin', name: 'Thin spines', text: 'Thin spines have a small head on a long thin neck. They are the more changeable ones and are often called "learning spines", because they can grow into mushroom spines when strengthened. The three-way classification is a simplification.', objects: [sets.thin.mesh], sources: [{ cite: 'Bourne & Harris, Annual Review of Neuroscience, 2008' }] },
-    { id: 'stubby', name: 'Stubby spines', text: 'Stubby spines are short and wide, with no clear neck. They are most common in young animals and their role is less clear.', objects: [sets.stubby.mesh] },
-    { id: 'axon', name: 'Passing axons', body: 'axon', text: 'Axons from other neurons pass along the dendrite. Where an axon swells into a bouton and touches a spine head, there is a synapse.', objects: [axons] },
-    { id: 'bouton', name: 'Axonal boutons', body: 'synapse', text: 'Boutons are swellings on an axon, packed with vesicles of neurotransmitter. Each one here touches a spine head to form a synapse.', objects: [bset.mesh] },
+    { id: 'dendrite', name: 'Dendrite', text: 'A stretch of dendrite about 1 µm thick, the branch of the neuron that receives signals. Microtubules run inside along its length. The roughly 30 dendritic spines drawn here (each a tiny bump where one synapse sits; nothing to do with the spinal column) are a typical stretch; real dendrites carry about one or two dendritic spines per micrometre.', objects: [shaft], sources: [{ cite: 'Bourne & Harris, Annual Review of Neuroscience, 2008' }] },
+    { id: 'mushroom', name: 'Mushroom dendritic spines', text: 'Mushroom dendritic spines have a large head on a thin neck. They are the most stable dendritic spines, usually carry the strongest synapses and hold the most receptors. The one pointing straight up has a marker: zoom into its synapse.', objects: [sets.mushroom.mesh], sources: [{ cite: 'Bourne & Harris, Annual Review of Neuroscience, 2008' }] },
+    { id: 'thin', name: 'Thin dendritic spines', text: 'Thin dendritic spines have a small head on a long thin neck. They are the more changeable ones and are often called "learning dendritic spines", because they can grow into mushroom dendritic spines when strengthened. The three-way classification is a simplification.', objects: [sets.thin.mesh], sources: [{ cite: 'Bourne & Harris, Annual Review of Neuroscience, 2008' }] },
+    { id: 'stubby', name: 'Stubby dendritic spines', text: 'Stubby dendritic spines are short and wide, with no clear neck. They are most common in young animals and their role is less clear.', objects: [sets.stubby.mesh] },
+    { id: 'axon', name: 'Passing axons', body: 'axon', text: 'Axons from other neurons pass along the dendrite. Where an axon swells into a bouton and touches a dendritic spine head, there is a synapse.', objects: [axons] },
+    { id: 'bouton', name: 'Axonal boutons', body: 'synapse', text: 'Presynaptic boutons (the sending neuron\'s terminals) are swellings on an axon, packed with vesicles of neurotransmitter. Each one here touches a dendritic spine head to form a synapse.', objects: [bset.mesh] },
   );
   return { root, parts, update() {}, setLayer() {} };
 }
 
 register({
   id: 'dendrite', name: 'Dendrite', parent: 'neuron',
-  text: 'About 10 micrometres of dendrite with about 30 spines of three kinds. Axons pass by and touch spine heads at synapses. Zoom into the marker on the mushroom spine that points straight up.',
-  what: 'about 10 µm of dendrite (the thick lilac shaft) covered in small knobs called spines, where signals arrive. Thin axons (blue-purple) from other neurons pass along it and touch spine heads at synapses.',
-  legend: { title: 'Colours', items: [['#d495c4', 'dendrite shaft'], ['#e3a2cf', 'spines'], ['#b8a0dc', 'passing axons'], ['#c9b2ea', 'boutons (axon swellings)']] },
+  text: 'About 10 micrometres of dendrite with about 30 dendritic spines of three kinds (a dendritic spine is a tiny bump on a dendrite where one synapse sits; nothing to do with the spinal column). Axons pass by and touch dendritic spine heads at synapses. Zoom into the marker on the mushroom dendritic spine that points straight up.',
+  what: 'about 10 µm of dendrite (the thick lilac shaft) covered in tiny bumps called dendritic spines, where signals arrive (nothing to do with the spinal column). Thin axons (blue-purple) from other neurons pass along it and touch dendritic spine heads at synapses.',
+  legend: { title: 'Colours', items: [['#d495c4', 'dendrite shaft'], ['#e3a2cf', 'dendritic spines'], ['#b8a0dc', 'passing axons'], ['#c9b2ea', 'presynaptic boutons (axon terminals)']] },
   labels: [
-    { part: 'dendrite', text: 'dendrite shaft', side: -1, up: 1 }, { part: 'mushroom', text: 'spine (mushroom type)', side: 1, up: -1 },
-    { part: 'axon', text: 'axon from another neuron', side: -1, up: -1 }, { part: 'bouton', text: 'bouton: where the axon touches a spine', side: 1, up: 1 },
+    { part: 'dendrite', text: 'dendrite shaft', side: -1, up: 1 }, { part: 'mushroom', text: 'dendritic spine (mushroom type)', side: 1, up: -1 },
+    { part: 'axon', text: 'axon from another neuron', side: -1, up: -1 }, { part: 'bouton', text: 'presynaptic bouton (sending neuron\'s\nterminal): touches a dendritic spine', side: 1, up: 1 },
   ],
   span: VIEWS.dendrite.span,
   camera: { ...VIEWS.dendrite.camera, minDist: 1.2, maxDist: 34 },

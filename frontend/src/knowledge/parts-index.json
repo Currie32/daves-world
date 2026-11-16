@@ -732,7 +732,7 @@
   {
    "place": "dendrite",
    "id": "mushroom",
-   "name": "Mushroom spines",
+   "name": "Mushroom dendritic spines",
    "body": null,
    "xrefs": [
     [
@@ -744,7 +744,7 @@
   {
    "place": "dendrite",
    "id": "thin",
-   "name": "Thin spines",
+   "name": "Thin dendritic spines",
    "body": null,
    "xrefs": [
     [
@@ -756,7 +756,7 @@
   {
    "place": "dendrite",
    "id": "stubby",
-   "name": "Stubby spines",
+   "name": "Stubby dendritic spines",
    "body": null,
    "xrefs": [
     [
@@ -1080,7 +1080,7 @@
   {
    "place": "synapse",
    "id": "spine",
-   "name": "Spine (smaller head)",
+   "name": "Dendritic spine (smaller head)",
    "body": "synapse",
    "xrefs": [
     [
@@ -1324,7 +1324,7 @@
   {
    "place": "synapse",
    "id": "caSp",
-   "name": "Calcium ions (Ca²⁺) in the spine",
+   "name": "Calcium ions (Ca²⁺) in the dendritic spine",
    "body": null,
    "xrefs": []
   },
@@ -1564,7 +1564,7 @@
   {
    "place": "membrane",
    "id": "glyco",
-   "name": "Sugar coat (glycocalyx)",
+   "name": "Glycocalyx: N-glycan chains on proteins",
    "body": null,
    "xrefs": [
     [
@@ -1572,6 +1572,13 @@
      "glycocalyx"
     ]
    ]
+  },
+  {
+   "place": "membrane",
+   "id": "gang",
+   "name": "Glycocalyx: ganglioside sugar chains on lipids",
+   "body": null,
+   "xrefs": []
   },
   {
    "place": "membrane",

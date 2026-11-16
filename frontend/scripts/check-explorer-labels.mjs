@@ -30,7 +30,9 @@ for (const [W, H] of sizes) {
   let id = 0; const pending = new Map(), errors = [];
   ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m.result); pending.delete(m.id); } if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.text + ' ' + (m.params.exceptionDetails.exception?.description || '').slice(0, 200)); });
   const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-  const ev = async e => (await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true })).result?.value;
+  // an evaluation can come back without a result while the page is still (re)loading or its context is replaced (a dev-server reload);
+  // wait and ask again instead of crashing
+  const ev = async e => { for (let k = 0; k < 40; k++) { const r = await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (r && r.result) return r.result.value; await sleep(250); } throw new Error('page did not answer: ' + e.slice(0, 80)); };
   const shot = async name => writeFileSync(join(OUT, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   await send('Page.enable'); await send('Runtime.enable');
   await send('Page.navigate', { url: `${base}/science/explore#brain` });
@@ -47,14 +49,27 @@ for (const [W, H] of sizes) {
     const st = await ev('window.__explorer.getState()');
     const cases = st.timeline ? st.timeline.steps.flatMap((s, i) => [[i, s.t0 + (s.t1 - s.t0) * 0.5, s.title], [i, s.t0 + (s.t1 - s.t0) * 0.8, s.title]]) : [[null, null, 'default view']];
     for (const [si, t, title] of cases) {
-      if (si !== null) { await ev(`window.__explorer.goToStep(${si})`); await settle(); await ev(`window.__explorer.setTime(${t})`); }
+      // the guide flies the camera to the step once it has started (it waits a moment after a place is entered)
+      if (si !== null) { await ev(`window.__explorer.goToStep(${si})`); for (let k = 0; k < 400 && (await ev('window.__explorer.info().guideStep')) !== si; k++) await sleep(150); await settle(); await ev(`window.__explorer.setTime(${t})`); }
       await settle();
       // the overlay is laid out on the next drawn frame; wait until the report stops changing
       let rep = null, prev = '';
       let same = 0; for (let k = 0; k < 60 && same < 4; k++) { await sleep(500); rep = await ev('window.__explorer.labelReport()'); const sig = JSON.stringify(rep.map(r => [r.kind, r.text, r.shown, r.targetOk, r.box && Math.round(r.box.x / 8), r.box && Math.round(r.box.y / 8)])); same = sig === prev && !/flight|transition|fades|want/.test((await ev('window.__explorer.info().why')) || '') ? same + 1 : 0; prev = sig; }   // stable for 4 polls in a row (a slow machine may not have drawn a frame between two polls)
+      // step labels must stay still while the step plays: play for half a second and compare the boxes (at most 2 px)
+      let drift = [];
+      if (si !== null && Math.abs(t - (st.timeline.steps[si].t0 + (st.timeline.steps[si].t1 - st.timeline.steps[si].t0) * 0.5)) < 1e-6) {
+        await ev('window.__explorer.play()'); await sleep(500);
+        const rep2 = await ev('window.__explorer.labelReport()'); await ev('window.__explorer.pause()');
+        for (const r of rep) {
+          if (r.kind !== 'label' && r.kind !== 'note') continue;
+          const r2 = rep2.find(x => x.kind === r.kind && x.text === r.text);
+          if (r.box && r2 && r2.box && (Math.abs(r.box.x - r2.box.x) > 2 || Math.abs(r.box.y - r2.box.y) > 2)) drift.push(`"${r.text}": its box moved while the step played (${Math.round(r.box.x)},${Math.round(r.box.y)} to ${Math.round(r2.box.x)},${Math.round(r2.box.y)})`);
+          else if (r.box && r2 && !r2.box) drift.push(`"${r.text}": its box disappeared while the step played`);
+        }
+      }
       checked++;
       const where = `${W}x${H} ${pid}${si !== null ? ` step ${si + 1} "${title}" t=${t.toFixed(2)}` : ''}`;
-      const local = [];
+      const local = [...drift];
       const view = await ev(`(() => { const c = document.querySelector('.bx-canvas canvas').getBoundingClientRect(); return { w: c.width, h: c.height }; })()`);
       for (const r of rep) {
         if ((r.kind === 'label' || r.kind === 'note') && !r.targetOk) local.push(`"${r.text}": its target is not visible from the camera (would point at nothing)`);

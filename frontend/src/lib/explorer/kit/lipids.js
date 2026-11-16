@@ -49,40 +49,51 @@ export function cholesterolGeometry() {
   return mergeColored(parts);
 }
 
-// A water molecule: oxygen (red) with two hydrogens (white) at 104.5 degrees. Real size would be
-// invisible, so callers draw it larger.
+// A water molecule at true size: oxygen (red) with two hydrogens (white), O-H 0.096 nm, H-O-H 104.5 degrees.
 export function waterGeometry() {
-  const half = 52.25 * Math.PI / 180, d = 0.096 * 3.4;   // the bond length is drawn 3.4 times too long, so the V reads
+  const half = 52.25 * Math.PI / 180, d = 0.096;
   return mergeColored([
     [new THREE.SphereGeometry(0.15, 8, 6), 0xf3a3a3],
-    [put(new THREE.SphereGeometry(0.09, 6, 5), Math.sin(half) * d, Math.cos(half) * d, 0), 0xffffff],
-    [put(new THREE.SphereGeometry(0.09, 6, 5), -Math.sin(half) * d, Math.cos(half) * d, 0), 0xffffff],
+    [put(new THREE.SphereGeometry(0.1, 6, 5), Math.sin(half) * d * 1.9, Math.cos(half) * d * 1.9, 0), 0xffffff],
+    [put(new THREE.SphereGeometry(0.1, 6, 5), -Math.sin(half) * d * 1.9, Math.cos(half) * d * 1.9, 0), 0xffffff],
   ]);
 }
 
-// ---- sugar chains, with the standard symbols (SNFG): GlcNAc/Glc blue, Man green, Gal/GalNAc yellow,
-// sialic acid purple diamond, fucose red. Squares are cubes, circles spheres, diamonds octahedra. ----
-const BLUE = 0x7aa8f2, GREEN = 0x78d492, YELLOW = 0xf6d963, PURPLE = 0xb98be6, RED = 0xf28080;
-const SUGAR_R = 0.3;
+// ---- sugar chains. Each sugar is a six-membered ring (a pyranose: five carbons and the ring oxygen), about
+// 0.5 nm across, drawn as a ball-and-stick ring facing the viewer with its side groups; sialic acid is the
+// nine-carbon sugar (ring plus a glycerol side chain and a carboxylate). Colours follow the international
+// glycan symbol standard (SNFG): GlcNAc and Glc blue, mannose green, galactose and GalNAc yellow, sialic acid
+// purple, fucose red. Sugars are joined by glycosidic bonds into branched chains. ----
+const BLUE = 0x6f9cf0, GREEN = 0x5fc27e, YELLOW = 0xf2cf45, PURPLE = 0xa97ae0, RED = 0xe96a6a;
+const SUGAR_COL = { GlcNAc: BLUE, Glc: BLUE, Man: GREEN, Gal: YELLOW, GalNAc: YELLOW, Sia: PURPLE, Fuc: RED };
+const SUGAR_RING = 0.25;                               // distance from the ring centre to each ring atom (nm)
 function sugar(kind, x, y, z) {
-  let g, hex;
-  switch (kind) {
-    case 'GlcNAc': g = new THREE.BoxGeometry(0.5, 0.5, 0.5); hex = BLUE; break;
-    case 'Glc': g = new THREE.SphereGeometry(SUGAR_R, 9, 6); hex = BLUE; break;
-    case 'Man': g = new THREE.SphereGeometry(SUGAR_R, 9, 6); hex = GREEN; break;
-    case 'Gal': g = new THREE.SphereGeometry(SUGAR_R, 9, 6); hex = YELLOW; break;
-    case 'GalNAc': g = new THREE.BoxGeometry(0.5, 0.5, 0.5); hex = YELLOW; break;
-    case 'Sia': g = new THREE.OctahedronGeometry(0.36); hex = PURPLE; break;
-    case 'Fuc': g = new THREE.ConeGeometry(0.3, 0.5, 5); hex = RED; break;
-    default: throw new Error(kind);
-  }
-  return [put(g, x, y, z), hex];
+  const hex = SUGAR_COL[kind]; if (hex === undefined) throw new Error(kind);
+  const light = new THREE.Color(hex).lerp(new THREE.Color(0xffffff), 0.35).getHex();
+  const parts = [];
+  const V = [];
+  for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k + 0.3; V.push(new THREE.Vector3(x + SUGAR_RING * Math.cos(a), y + SUGAR_RING * Math.sin(a), z + (k % 2 ? 0.05 : -0.05))); }
+  V.forEach((v, k) => { parts.push([put(new THREE.SphereGeometry(k === 5 ? 0.075 : 0.065, 8, 6), v.x, v.y, v.z), k === 5 ? 0xe58a8a : hex]); parts.push([tubeGeometry([v, V[(k + 1) % 6]], 0.03, 4, false), light]); });
+  const out = k => { const v = V[k]; return new THREE.Vector3(v.x - x, v.y - y, 0).normalize(); };
+  const stub = (k, len, r, col = light) => { const o = out(k), v = V[k], e = v.clone().addScaledVector(o, len); parts.push([tubeGeometry([v, e], 0.025, 4, false), light]); parts.push([put(new THREE.SphereGeometry(r, 6, 5), e.x, e.y, e.z), col]); return e; };
+  if (kind === 'GlcNAc' || kind === 'GalNAc') {            // N-acetyl group on carbon 2: N, then the carbonyl carbon with its oxygen and methyl
+    const n = stub(1, 0.17, 0.06, 0x8aa6e8), c = n.clone().addScaledVector(out(1), 0.15);
+    parts.push([tubeGeometry([n, c], 0.025, 4, false), light]); parts.push([put(new THREE.SphereGeometry(0.06, 6, 5), c.x, c.y, c.z + 0.05), hex]);
+  } else if (kind === 'Sia') {                              // side chain of three carbons, and the carboxylate
+    let p = V[3].clone();
+    for (let i = 1; i <= 3; i++) { const q = p.clone().addScaledVector(out(3), 0.16).add(new THREE.Vector3(0, 0, i % 2 ? 0.07 : -0.07)); parts.push([tubeGeometry([p, q], 0.025, 4, false), light]); parts.push([put(new THREE.SphereGeometry(0.06, 6, 5), q.x, q.y, q.z), hex]); p = q; }
+    stub(1, 0.17, 0.06, 0xe58a8a); stub(0, 0.15, 0.055, 0xe58a8a);
+  } else if (kind === 'Fuc') { stub(4, 0.17, 0.065, hex); stub(2, 0.13, 0.05); }
+  else { stub(1, 0.13, 0.05); stub(2, 0.13, 0.05); stub(3, 0.13, 0.05); }
+  return parts;
 }
-function chain(nodes, links) {
-  const parts = nodes.map(([k, x, y, z]) => sugar(k, x, y, z));
-  for (const [a, b] of links) {
-    const A = nodes[a], B = nodes[b];
-    parts.push([tubeGeometry([new THREE.Vector3(A[1], A[2], A[3]), new THREE.Vector3(B[1], B[2], B[3])], 0.055, 4, false), 0xcfc7bb]);
+function chain(nodes0, links) {
+  const nodes = nodes0.map(([k, x, y, z]) => [k, x * 1.2, y * 1.2, z * 1.2]);   // room for rings 0.5 nm across
+  const parts = nodes.flatMap(([k, x, y, z]) => sugar(k, x, y, z));
+  for (const [a, b] of links) {      // the glycosidic bond (an oxygen bridge between two rings)
+    const A = new THREE.Vector3(nodes[a][1], nodes[a][2], nodes[a][3]), B = new THREE.Vector3(nodes[b][1], nodes[b][2], nodes[b][3]);
+    const d = B.clone().sub(A).normalize(), P = A.clone().addScaledVector(d, SUGAR_RING + 0.04), Q = B.clone().addScaledVector(d, -(SUGAR_RING + 0.04)), M = P.clone().add(Q).multiplyScalar(0.5);
+    parts.push([tubeGeometry([P, Q], 0.03, 4, false), 0xcfc7bb]); parts.push([put(new THREE.SphereGeometry(0.06, 6, 5), M.x, M.y, M.z), 0xe58a8a]);
   }
   return mergeColored(parts);
 }

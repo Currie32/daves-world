@@ -303,6 +303,7 @@ part:membrane/k2p,place:membrane,located-in
 part:membrane/peripheral,place:membrane,located-in
 part:membrane/glyco,place:membrane,located-in
 part:membrane/glyco,xref:GO:0030112,xref
+part:membrane/gang,place:membrane,located-in
 part:membrane/bilayer,place:membrane,located-in
 part:membrane/bilayer,xref:GO:0005886,xref
 part:membrane/water,place:membrane,located-in
