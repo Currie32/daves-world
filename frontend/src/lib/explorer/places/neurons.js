@@ -64,7 +64,11 @@ function build(ctx) {
   [0.28, 0.72].forEach((u, i) => { const p = capCurve.getPointAt(u); nucs.set(i, p.x, p.y + 0.12, p.z + 0.06, 1.5, 0.5, 0.8); });
   nucs.flush(); root.add(nucs.mesh);
   const NR = 7;
-  const rbc = new InstSet(new THREE.SphereGeometry(0.1, 14, 10), phys(0xc23b32, { r: 0.4, cc: 0.4, sh: 0 }), NR, 30);
+  // a red blood cell: a biconcave disc, about 7.5 um across and 2 um thick at the rim (1 unit = 30 um)
+  const rbcProfile = [];
+  for (let k = 0; k <= 12; k++) { const rho = k / 12, h = Math.sqrt(1 - rho * rho) * (0.4 + 2.2 * rho * rho) / 30; rbcProfile.push(new THREE.Vector2(rho * 3.75 / 30, h)); }
+  for (let k = 11; k >= 0; k--) { const rho = k / 12, h = Math.sqrt(1 - rho * rho) * (0.4 + 2.2 * rho * rho) / 30; rbcProfile.push(new THREE.Vector2(rho * 3.75 / 30, -h)); }
+  const rbc = new InstSet(new THREE.LatheGeometry(rbcProfile, 18), phys(0xc23b32, { r: 0.4, cc: 0.4, sh: 0 }), NR, 30);
   root.add(rbc.mesh);
   let flow = 0;
   const q = new THREE.Quaternion(), up = new THREE.Vector3(1, 0, 0);
@@ -73,7 +77,7 @@ function build(ctx) {
       const u = (((i / NR + flow) % 1) + 1) % 1, p = capCurve.getPointAt(0.02 + 0.96 * u), tg = capCurve.getTangentAt(0.02 + 0.96 * u);
       q.setFromUnitVectors(up, tg);
       const e = new THREE.Euler().setFromQuaternion(q);
-      rbc.set(i, p.x, p.y, p.z, 1.2, 0.55, 1.2, e.x, e.y, e.z);
+      rbc.set(i, p.x, p.y, p.z, 1, 1, 1, e.x, e.y, e.z);
     }
     rbc.flush();
   }
@@ -81,20 +85,20 @@ function build(ctx) {
 
   parts.push(
     { id: 'neuron', name: 'CA1 pyramidal neuron', body: 'neuron', text: 'A CA1 pyramidal neuron: a triangular cell body about 15 to 20 µm across, one long apical dendrite, several basal dendrites and a thin axon. One cell receives of the order of 30,000 synaptic inputs. Here the neurons are shortened so that they fit in view.', objects: somas },
-    { id: 'apical', name: 'Apical dendrite', text: 'The apical dendrite climbs from the top of the cell body through stratum radiatum to a tuft in stratum lacunosum-moleculare. Dendrites receive signals and are covered in tiny spines (too small to draw at this scale).', objects: [apicalMesh] },
-    { id: 'oblique', name: 'Oblique branches', text: 'Oblique branches leave the apical dendrite in stratum radiatum. They are studded with dendritic spines that receive input from CA3 neurons. Zoom into the marker to see the spines.', objects: [oblMesh] },
+    { id: 'apical', name: 'Apical dendrite', text: 'The apical dendrite climbs from the top of the cell body through stratum radiatum to a tuft in stratum lacunosum-moleculare. Dendrites receive signals and are covered in tiny dendritic spines (too small to draw at this scale).', objects: [apicalMesh] },
+    { id: 'oblique', name: 'Oblique branches', text: 'Oblique branches leave the apical dendrite in stratum radiatum. They are studded with dendritic spines that receive input from CA3 neurons. Zoom into the marker to see the dendritic spines (tiny bumps on a dendrite where one synapse sits; nothing to do with the spinal column).', objects: [oblMesh] },
     { id: 'basal', name: 'Basal dendrites', text: 'Basal dendrites spread from the base of the cell body into stratum oriens and receive input from neighbouring cells.', objects: [basalMesh] },
     { id: 'axon', name: 'Axon', body: 'axon', text: 'The axon is a thin cable that carries the neuron\'s output away from the cell body, here down towards the white matter and on to its targets. Only its start is drawn; the lower edge of the view cuts it off.', objects: [axonMesh] },
     { id: 'astrocyte', name: 'Astrocyte', body: 'astrocyte', text: 'Astrocytes are star-shaped support cells. Their fine processes wrap synapses and touch capillaries, linking neurons to the blood supply.', objects: [...astroSoma, astroProc] },
     { id: 'capillary', name: 'Capillary', body: 'bbb', text: 'A capillary, the smallest kind of blood vessel. It is about 6 µm wide, so red blood cells pass through nearly in single file. Its wall forms the blood-brain barrier.', objects: [cap, nucs.mesh] },
-    { id: 'rbc', name: 'Red blood cells', text: 'Red blood cells carry oxygen to the neurons. Their disc shape is drawn here as a flattened ball, and they flow along the capillary.', objects: [rbc.mesh] },
+    { id: 'rbc', name: 'Red blood cells', text: 'Red blood cells carry oxygen to the neurons. Each is a biconcave disc about 7.5 µm across, drawn at life size, and they flow along the capillary.', objects: [rbc.mesh] },
   );
   return { root, parts, update(t, dt) { flow = (flow + Math.max(0, dt || 0) * 0.03) % 1; placeRbc(); }, setLayer() {} };
 }
 
 register({
   id: 'neurons', name: 'CA1 neurons', parent: 'hippocampus',
-  text: 'About 300 micrometres of CA1 tissue: four pyramidal neurons, two astrocytes and a capillary. The picture is turned so the apical dendrites point up, and the neurons are shortened to fit. Zoom into the marker on an oblique branch to see its spines.',
+  text: 'About 300 micrometres of CA1 tissue: four pyramidal neurons, two astrocytes and a capillary. The picture is turned so the apical dendrites point up, and the neurons are shortened to fit. Zoom into the marker on an oblique branch to see its dendritic spines.',
   what: 'about 300 µm of CA1 tissue: four pyramidal neurons (their cell bodies at the bottom, apical dendrites reaching up), two star-shaped astrocytes and a blood vessel. The thin axons (blue-purple) carry each neuron\'s output away.',
   legend: { title: 'Colours', items: [['#d495c4', 'neuron: cell body and dendrites'], ['#b8a0dc', 'axon'], ['#7fc4aa', 'astrocyte'], ['#f0a898', 'capillary (blood vessel)']] },
   labels: [

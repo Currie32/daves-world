@@ -59,7 +59,7 @@ function build(ctx) {
   // layers of CA1 to CA3 (inner side positive)
   const layerSpec = [
     ['so', 'Stratum oriens', [-0.55, -0.14], 0xd8cbe6, 'Stratum oriens is the layer next to the white matter (the alveus). It holds the basal dendrites of the pyramidal neurons and some interneurons.'],
-    ['sr', 'Stratum radiatum', [0.14, 0.95], 0xf1e4b8, 'Stratum radiatum is the thick layer where the apical dendrites of pyramidal cells receive input from CA3 (the Schaffer collaterals). Zooming in here reaches those dendrites and their spines.'],
+    ['sr', 'Stratum radiatum', [0.14, 0.95], 0xf1e4b8, 'Stratum radiatum is the thick layer where the apical dendrites of pyramidal cells receive input from CA3 (the Schaffer collaterals). Zooming in here reaches those dendrites and their dendritic spines (tiny bumps on a dendrite where one synapse sits; nothing to do with the spinal column).'],
     ['slm', 'Stratum lacunosum-moleculare', [0.95, 1.4], 0xe3d4ec, 'Stratum lacunosum-moleculare is the innermost layer, where the tips of the apical dendrites receive input from the entorhinal cortex.'],
   ];
   const so = {};

@@ -208,9 +208,8 @@ register({
   legend: { title: 'Colours', items: [['#eab3a0', 'frontal lobe'], ['#e6cb96', 'parietal lobe'], ['#6fa9d0', 'temporal lobe'], ['#b9cfa2', 'occipital lobe'], ['#cfa9c0', 'cerebellum'], ['#d9482a', 'hippocampus']] },
   labels: [
     { part: 'frontal', text: 'frontal lobe: planning, movement', side: -1, up: -1 }, { part: 'parietal', text: 'parietal lobe: touch, space', side: 1, up: -1 },
-    { part: 'occipital', text: 'occipital lobe: vision', side: 1, up: -1 }, { part: 'temporal', text: 'temporal lobe: hearing, language', side: -1, up: 1 },
+    { part: 'occipital', text: 'occipital lobe: vision', side: 1, up: -1 }, { part: 'temporal', text: 'temporal lobe: hearing, language\n(the hippocampus, red, lies inside it)', side: -1, up: 1 },
     { part: 'cerebellum', text: 'cerebellum: balance', side: 1, up: 1 }, { part: 'brainstem', text: 'brainstem', side: 1, up: 1 },
-    { part: 'hippocampus', text: 'hippocampus (memory), inside the temporal lobe', side: -1, up: 1 },
   ],
   span: VIEWS.brain.span,
   camera: { ...VIEWS.brain.camera, minDist: 3, maxDist: 34 },

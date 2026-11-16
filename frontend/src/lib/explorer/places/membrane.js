@@ -1,18 +1,18 @@
 // Level 6 (beside the action potential): the cell membrane, about 25 nm across, at true scale.
-// Scene units: 1 unit is 2.5 nm. A patch of the postsynaptic (spine) membrane cut open at z = 0, so
+// Scene units: 1 unit is 2.5 nm. A patch of the postsynaptic (dendritic spine) membrane cut open at z = 0, so
 // the lipid bilayer shows edge-on like a textbook figure, with the extracellular side (the cleft) up.
 //
 // What is drawn, and how:
 //  - Every phospholipid is its own molecule: a head sphere (0.84 nm) and two fatty-acid tails (one
 //    kinked, where a cis double bond bends the chain), on a loose hexagonal lattice, 0.84 nm apart.
-//    Cholesterol sits between them. The outer face is mostly phosphatidylcholine and sphingomyelin;
-//    the inner face carries phosphatidylserine and phosphatidylethanolamine. All instanced.
+//    Cholesterol sits between them. The outer leaflet is mostly phosphatidylcholine and sphingomyelin;
+//    the inner leaflet carries phosphatidylserine and phosphatidylethanolamine. All instanced.
 //  - Motion is a pure function of the loop time (30 s, so the loop has no seam): lipids jiggle, tails
 //    flex, whole lipids drift sideways slowly (a smooth, nearly incompressible flow, so neighbours move
 //    together), and one lipid flips to the other leaflet and back. Real flip-flop takes hours; drawn once.
 //  - Proteins are the organic blobs of kit/proteins.js at true size (AMPA receptor 16 nm tall), cut
 //    through the middle by the cut-away so the pore shows. The glycocalyx is a few sugar chains on
-//    lipids and proteins, coloured by the standard sugar symbols.
+//    lipids and proteins: every sugar is a six-membered ring about 0.5 nm across, coloured by the SNFG scheme.
 //  - Not drawn: the sizes and numbers of lipids are those of a model patch, not a count of a real membrane.
 import * as THREE from 'three';
 import { register } from '../registry.js';
@@ -47,26 +47,28 @@ const MILLER = { cite: 'Miller & Long, Science 2012;335:432-436', note: 'Crystal
 const GOLDSTEIN = { cite: 'Goldstein et al., Nature Reviews Neuroscience 2001;2:175-184', note: 'Potassium leak channels and the KCNK family of two-P-domain subunits' };
 
 const TXT = {
-  pc: ['Phosphatidylcholine (peach) is the commonest phospholipid in animal cell membranes. Its water-loving head carries one positive and one negative charge, so it is neutral overall. Most of it sits on the outer face, with a smaller share inside.'],
-  sm: ['Sphingomyelin (rose) is a sphingolipid: a choline head like phosphatidylcholine, but with mostly straight, saturated tails. It sits mainly on the outer face and packs tightly with cholesterol.'],
-  ps: ['Phosphatidylserine (violet) is negatively charged, and the cell keeps almost all of it on the inner face. Cells that are dying expose it on the outside, which tells other cells to clear them away.'],
-  pe: ['Phosphatidylethanolamine (mint) has a small head and is the other main lipid of the inner face. Its shape helps the membrane bend, for example when a vesicle buds off.'],
+  pc: ['Phosphatidylcholine (peach) is the commonest phospholipid in animal cell membranes. Its water-loving head carries one positive and one negative charge, so it is neutral overall. Most of it sits in the outer leaflet, with a smaller share inside.'],
+  sm: ['Sphingomyelin (rose) is a sphingolipid: a choline head like phosphatidylcholine, but with mostly straight, saturated tails. It sits mainly in the outer leaflet and packs tightly with cholesterol.'],
+  ps: ['Phosphatidylserine (violet) is negatively charged, and the cell keeps almost all of it in the inner leaflet. A cell that is dying exposes it on the outer leaflet, which signals other cells to clear it away.'],
+  pe: ['Phosphatidylethanolamine (mint) has a small head and is the other main lipid of the inner leaflet. Its shape helps the membrane bend, for example when a vesicle buds off.'],
   bilayer: ['The lipid bilayer is the cell membrane itself: two layers of lipid molecules, tails inside and heads outside, about 5 nm from edge to edge. The bracket marks that thickness.'],
   tails: ['Each phospholipid has two fatty-acid tails, oily chains about 1.5 nm long that avoid water. A kink in one tail marks a double bond (an unsaturated fat); it stops the tails packing tightly, which keeps the membrane fluid. The tails flex and sway all the time.'],
   chol: ['Cholesterol is a small, flat, rigid molecule that wedges between the phospholipids, with its tiny hydroxyl head near the lipid heads. It stiffens the membrane and makes it less leaky while keeping it fluid. It can be 20 to 40 percent of the lipid molecules in an animal cell membrane.'],
   ampa: ['An AMPA receptor floats in the membrane like an island. Its helices cross the oily core, and its large extracellular part (about 11 nm wide) reaches into the cleft. It is cut through the middle here so the pore shows, and drawn at true size.'],
   k2p: ['A K⁺ leak channel (a two-pore-domain, K2P, channel): a pair of subunits around one pore for potassium, with a cap on the outside. It is open at rest, so K⁺ slowly leaks out of the cell, which helps make the voltage inside a neuron negative. A simplified shape, cut through the middle.'],
-  peripheral: ['A peripheral membrane protein: it clings to the inner face instead of crossing the membrane. Many are held on by lipid chains, drawn here as two anchors dipping into the inner leaflet. A generic shape, not a particular protein.'],
-  glyco: ['The glycocalyx: short branched chains of sugars attached to lipids and proteins on the outer face only. They use the standard symbols: blue squares and circles (N-acetylglucosamine, glucose), green circles (mannose), yellow (galactose), purple diamonds (sialic acid). Together they form a fuzzy coat a few nanometres thick that cells use for recognition and protection.'],
-  water: ['Water molecules, each an oxygen (red) with two hydrogens (white) in a V. Only a few are drawn, and each is enlarged about 2 times, or it would be hard to see. Water is what pushes the lipid tails together and keeps them in the oily middle of the membrane.'],
-  flip: ['One lipid flipping from the outer layer to the inner one and back (flip-flop). It is very rare: for a phospholipid it takes hours or longer, because the water-loving head has to cross the oily core. Enzymes called flippases move lipids such as phosphatidylserine across to keep the two faces different. Shown once, sped up enormously.'],
+  peripheral: ['A peripheral membrane protein: it clings to the inner leaflet instead of crossing the membrane. Many are held on by lipid chains, drawn here as two anchors dipping into the inner leaflet. A generic shape, not a particular protein.'],
+  glyco: ['The glycocalyx: short branched chains of sugars attached to lipids and proteins on the outer leaflet only. Each sugar is a six-membered ring about 0.5 nm across, coloured by type: blue is N-acetylglucosamine (GlcNAc, the base of the chain on many proteins), green is mannose, yellow is galactose, purple is sialic acid (N-acetylneuraminic acid, usually at the chain tips, carrying a negative charge) and red is fucose. Together the chains form a fuzzy coat a few nanometres thick that cells use for recognition and protection.'],
+  gang: ['A ganglioside: a sphingolipid whose head group carries a short branched chain of sugar rings, here glucose, galactose, N-acetylgalactosamine and sialic acid (purple, which carries a negative charge). It sits in the outer leaflet and adds to the glycocalyx. Each sugar ring is about 0.5 nm across, drawn at life size.'],
+  water: ['Water molecules, each an oxygen (red) with two hydrogens (white) in a V, drawn at life size (about 0.28 nm across). Only a few of the very many are drawn. Water is what pushes the lipid tails together and keeps them in the oily middle of the membrane.'],
+  flip: ['One lipid flipping from the outer leaflet to the inner one and back (flip-flop). It is very rare: for a phospholipid it takes hours or longer, because the water-loving head has to cross the oily core. Enzymes called flippases move lipids such as phosphatidylserine across to keep the two leaflets different. Shown once, sped up enormously.'],
 };
 const SRC = {
   pc: [VANMEER, BRETSCHER], sm: [VANMEER], ps: [VANMEER, BRETSCHER], pe: [VANMEER], bilayer: [GORTER, ALBERTS],
   tails: [ALBERTS], chol: [OHVO, VANMEER],
-  ampa: [SOBOLEVSKY], k2p: [MILLER, GOLDSTEIN], peripheral: [ALBERTS], glyco: [VARKI], water: [ALBERTS], flip: [KORNBERG, BRETSCHER],
+  ampa: [SOBOLEVSKY], k2p: [MILLER, GOLDSTEIN], peripheral: [ALBERTS], glyco: [VARKI], gang: [VARKI], water: [ALBERTS], flip: [KORNBERG, BRETSCHER],
 };
 
+const BRACKET_AT = [(X_MIN - 0.9) * K, 0, 0.25 * K];   // the thickness bracket, left of the patch
 const OVERVIEW = { at: [0, 1.0, -0.8], r: 1.7 };   // spot radii are half-widths of a box to frame: the camera ends up about 9 radii away
 export const membraneTimeline = {
   duration: T,
@@ -75,12 +77,12 @@ export const membraneTimeline = {
     { id: 'sea', t0: 0, t1: 6, title: 'A sea of lipids',
       text: 'Zoom far enough in and the boundary of a cell is a sea of molecules, in a view only 25 nm across. Animal cells have a membrane, not a cell wall (plants, fungi and bacteria have walls); it is their only barrier, and every molecule in it keeps moving.',
       highlight: ['pc', 'sm', 'ps', 'pe', 'tails', 'chol', 'bilayer'], focusOn: [OVERVIEW],
-      labels: [{ part: 'pc', text: 'outer face (towards the cleft)' }, { part: 'ps', text: 'inner face (towards the inside of the spine)', up: 1 }, { part: 'bilayer', text: 'about 5 nm thick', side: 1, up: 1 }, { part: 'tails', text: 'every ball with two tails\nis one lipid molecule', side: 1, up: -1 }],
+      labels: [{ part: 'pc', text: 'outer leaflet (faces the cleft):\nphosphatidylcholine (peach) and\nsphingomyelin (rose) head groups' }, { part: 'ps', text: 'inner leaflet (faces the cytoplasm):\nphosphatidylserine (violet) and\nphosphatidylethanolamine (mint)' }, { part: 'bilayer', at: BRACKET_AT, text: 'about 5 nm thick' }, { part: 'tails', text: 'each phospholipid: a polar head group\nwith two fatty-acid tails' }],
       sources: [ALBERTS, GORTER] },
     { id: 'why', t0: 6, t1: 12, title: 'Why it forms',
       text: 'In water the tails hide from it by pairing up with other tails, with the heads facing outwards: two layers, tails between them. The bilayer assembles by itself and seals itself when torn.',
       highlight: ['pc', 'sm', 'ps', 'pe', 'tails', 'water'], focusOn: [{ at: [1.6, 0, -0.9], r: 0.7 }],
-      labels: [{ part: 'pc', text: 'water-loving head (faces the water)' }, { part: 'tails', text: 'water-fearing tails\nhide in the middle', up: 1 }, { part: 'water', text: 'water (red and white)', side: 1, up: -1 }],
+      labels: [{ part: 'pc', text: 'polar head group (water-loving,\nfaces the water)' }, { part: 'tails', text: 'water-fearing tails\nhide in the middle', up: 1 }, { part: 'water', text: 'water (red and white)', side: 1, up: -1 }],
       sources: [ALBERTS, GORTER] },
     { id: 'chol', t0: 12, t1: 18, title: 'Cholesterol stiffens it',
       text: 'Its rigid rings hold the neighbouring tails straighter, so the membrane becomes thicker, stiffer and less leaky, yet stays fluid. In animal cells it can be 20 to 40 percent of the lipid molecules.',
@@ -90,12 +92,12 @@ export const membraneTimeline = {
     { id: 'mosaic', t0: 18, t1: 24, title: 'Proteins float in it',
       text: 'Proteins drift in the membrane like icebergs in a sea: the fluid mosaic. The pores of the two channels show where they are cut open. Proteins make up about half of a typical membrane by mass.',
       highlight: ['ampa', 'k2p', 'peripheral'], focusOn: [{ at: [0.4, 1.0, -0.8], r: 1.6 }],
-      labels: [{ part: 'ampa', text: 'AMPA receptor: a channel\nacross the membrane (cut open)' }, { part: 'k2p', text: 'K⁺ leak channel', up: -1 }, { part: 'peripheral', text: 'peripheral protein:\nclings to the inside face', up: 1 }],
+      labels: [{ part: 'ampa', text: 'AMPA receptor: a channel\nacross the membrane (cut open)' }, { part: 'k2p', text: 'K⁺ leak channel', up: -1 }, { part: 'peripheral', text: 'peripheral protein:\nclings to the inner leaflet', up: 1 }],
       sources: [SINGER, SOBOLEVSKY, MILLER] },
-    { id: 'coat', t0: 24, t1: 30, title: 'The sugar coat and the two faces',
-      text: 'The two faces differ: sugar chains on the outside, phosphatidylserine on the inside. Lipids almost never swap sides, and enzymes keep the two faces different. The sugar symbols are the standard ones (blue squares and circles, green, yellow, purple diamonds).',
-      highlight: ['glyco', 'pc', 'sm', 'ps', 'pe', 'flip'], focusOn: [{ at: [0.1, 1.5, -0.5], r: 1.3 }],
-      labels: [{ part: 'glyco', text: 'sugar chains (glycocalyx),\nonly on the outer face' }, { part: 'flip', text: 'one lipid flipping sides\n(very rare; slowed enormously)', up: 1 }, { part: 'ps', text: 'inner face: mostly\nphosphatidylserine (violet)', side: -1, up: 1 }],
+    { id: 'coat', t0: 24, t1: 30, title: 'The glycocalyx and the two leaflets (outer vs inner)',
+      text: 'The bilayer is two layers of lipids, called leaflets, and each has a different mix of lipids. The outer leaflet faces outside the cell; the inner leaflet faces the cytoplasm, the cell\'s inside. Sugar chains (the glycocalyx) are attached only to the outer leaflet, while phosphatidylserine is kept on the inner one. Lipids almost never swap sides on their own, and enzymes called flippases keep it that way. Phosphatidylserine appearing on the outer leaflet is a signal that a cell is dying.',
+      highlight: ['glyco', 'gang', 'pc', 'sm', 'ps', 'pe', 'flip'], focusOn: [{ at: [0.1, 1.5, -0.5], r: 1.3 }],
+      labels: [{ part: 'gang', text: 'glycocalyx: sugar chains on the\nouter surface only' }, { part: 'sm', text: 'outer leaflet: faces outside the cell' }, { part: 'pe', text: 'inner leaflet: faces the cytoplasm' }, { part: 'ps', text: 'phosphatidylserine:\nkept on the inner leaflet' }, { part: 'glyco', text: 'glycan chain: GlcNAc, mannose,\ngalactose, sialic acid' }, { part: 'flip', text: 'one lipid flipping sides\n(very rare; slowed enormously)' }],
       sources: [BRETSCHER, KORNBERG, VARKI] },
   ],
 };
@@ -167,7 +169,7 @@ function build(ctx) {
     const q = rng.next();
     s.type = s.leaf > 0 ? (q < 0.66 ? 'PC' : 'SM') : (q < 0.34 ? 'PS' : q < 0.8 ? 'PE' : 'PC');
   }
-  // one lipid flips: a phosphatidylcholine of the outer face near the front, where it shows
+  // one lipid flips: a phosphatidylcholine of the outer leaflet near the front, where it shows
   let flip = null, best = 1e9;
   for (const s of sites) if (s.leaf > 0 && s.type === 'PC') { const d = Math.hypot(s.x - 2.4, s.z + 0.6); if (d < best) { best = d; flip = s; } }
   flip.flip = true;
@@ -260,7 +262,8 @@ function build(ctx) {
   const nGly = new InstSet(nGlyG, pastel(0xffffff, { r: 0.45 }), Math.max(1, protGly.length), 18);
   const gang = new InstSet(ganG, pastel(0xffffff, { r: 0.45 }), glyco.length, 18);
   root.add(nGly.mesh, gang.mesh);
-  mk('glyco', 'Sugar coat (glycocalyx)', [nGly.mesh, gang.mesh]);
+  mk('glyco', 'Glycocalyx: N-glycan chains on proteins', [nGly.mesh]);
+  mk('gang', 'Glycocalyx: ganglioside sugar chains on lipids', [gang.mesh]);
 
   // ---- a bracket beside the patch marking the bilayer's thickness (5 nm), clickable as 'the bilayer' ----
   const bx = X_MIN - 0.9, bz = 0.25, hy = 2.5 + 0.02;
@@ -282,7 +285,7 @@ function build(ctx) {
       water.push({ x, y, z, side, ph: [rng.range(0, 6.283), rng.range(0, 6.283), rng.range(0, 6.283)], k: [rng.int(5, 13), rng.int(5, 13), rng.int(5, 13)], kr: rng.int(2, 7), ax: rng.range(0, 6.283), az: rng.range(0, 6.283) });
     }
   }
-  const waterG = waterGeometry(); waterG.scale(1.9 * K, 1.9 * K, 1.9 * K);
+  const waterG = waterGeometry(); waterG.scale(K, K, K);   // true size
   const waterSet = new InstSet(waterG, pastel(0xffffff, { r: 0.4 }), water.length, 18);
   root.add(waterSet.mesh);
   mk('water', 'Water molecules', [waterSet.mesh]);
@@ -381,12 +384,12 @@ function build(ctx) {
 
 register({
   id: 'membrane', name: 'Cell membrane', parent: 'synapse',
-  text: 'The cell membrane of the spine, 25 nm across, at true scale and cut open so the two layers of lipid show edge-on. Every phospholipid and cholesterol is drawn as a molecule, with two kinds of protein floating among them and a coat of sugar chains on the outside. Animal cells have a membrane, not a cell wall. Press play, or step through the five stages.',
-  what: 'the cell membrane of the spine, sliced open so you see its two layers edge-on, like a textbook figure. The outside of the cell (the cleft) is above and the inside of the spine below. Each ball with two tails is one lipid molecule.',
-  legend: { title: 'Colours', items: [['#f6bf9c', 'phosphatidylcholine'], ['#ee9bb4', 'sphingomyelin'], ['#c7a0e6', 'phosphatidylserine'], ['#a4d8c8', 'phosphatidylethanolamine'], ['#f4dc62', 'cholesterol'], ['#f6e6bb', 'fatty-acid tails'], ['#93a9ee', 'AMPA receptor'], ['#f3a0b0', 'K⁺ leak channel']] },
+  text: 'The cell membrane of a dendritic spine (a tiny bump on a dendrite where one synapse sits; nothing to do with the spinal column), 25 nm across, at true scale and cut open so the two layers of lipid show edge-on. Every phospholipid and cholesterol is drawn as a molecule, with two kinds of protein floating among them and a coat of sugar chains on the outside. Animal cells have a membrane, not a cell wall. Press play, or step through the five stages.',
+  what: 'the cell membrane of a dendritic spine (a tiny bump on a dendrite where one synapse sits; nothing to do with the spinal column), sliced open so you see its two leaflets (layers of lipid) edge-on, like a textbook figure. The outside of the cell (the cleft) is above and the cytoplasm below. Each phospholipid is a polar head group with two fatty-acid tails.',
+  legend: { title: 'Colours', items: [['#f6bf9c', 'phosphatidylcholine'], ['#ee9bb4', 'sphingomyelin'], ['#c7a0e6', 'phosphatidylserine'], ['#a4d8c8', 'phosphatidylethanolamine'], ['#f4dc62', 'cholesterol'], ['#f6e6bb', 'fatty-acid tails'], ['#93a9ee', 'AMPA receptor'], ['#f3a0b0', 'K⁺ leak channel'], ['#6f9cf0', 'sugar: N-acetylglucosamine (GlcNAc)'], ['#5fc27e', 'sugar: mannose'], ['#f2cf45', 'sugar: galactose'], ['#a97ae0', 'sugar: sialic acid'], ['#e96a6a', 'sugar: fucose']] },
   regions: [
-    { at: [-3.5, 4.0, -0.9], text: 'outside the cell (the cleft)', steps: ['sea'] }, { at: [-3.5, -4.0, -0.9], text: 'inside the spine', steps: ['sea'] },
-    { at: [-3.5, 3.0, -0.9], text: 'outside the cell (the cleft)', steps: ['mosaic'] }, { at: [-3.5, -3.0, -0.9], text: 'inside the spine', steps: ['mosaic'] },
+    { at: [-3.5, 4.0, -0.9], text: 'outside the cell (the cleft)', steps: ['sea'] }, { at: [-3.5, -4.0, -0.9], text: 'inside the dendritic spine', steps: ['sea'] },
+    { at: [-3.5, 3.0, -0.9], text: 'outside the cell (the cleft)', steps: ['mosaic'] }, { at: [-3.5, -3.0, -0.9], text: 'inside the dendritic spine', steps: ['mosaic'] },
     { at: [-3.0, 1.95, -0.9], text: 'outside the cell', steps: ['why'] }, { at: [-3.0, -1.95, -0.9], text: 'inside the cell', steps: ['why'] },
     { at: [-0.5, 1.45, -0.9], text: 'outside the cell', steps: ['chol'] }, { at: [-0.5, -1.45, -0.9], text: 'inside the cell', steps: ['chol'] },
     { at: [-3.2, 3.0, -0.9], text: 'outside the cell', steps: ['coat'] }, { at: [-3.2, -3.0, -0.9], text: 'inside the cell', steps: ['coat'] },

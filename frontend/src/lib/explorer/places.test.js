@@ -5,6 +5,7 @@ import './places/index.js';
 import { createRng } from './rng.js';
 import * as kit from './kit/index.js';
 import { stateAt } from './timeline.js';
+import { glutamateGeometry } from './kit/ampaParts.js';
 
 const chain = ['brain', 'hippocampus', 'neurons', 'dendrite', 'synapse', 'actionPotential'];
 const ids = [...chain, 'membrane', 'ampa'];
@@ -327,7 +328,7 @@ describe('action potential: ion labels match the way the ions move', () => {
   const WAY = { na: -1, naPump: 1, k: 1, kPump: -1 };
   const read = (part) => {
     const out = [], m = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
-    for (const o of part.objects) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.decompose(v, q, s); out.push({ r: Math.hypot(v.y, v.z), vis: s.x >= 0.6, v: v.clone() }); }
+    for (const o of part.objects) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.decompose(v, q, s); out.push({ r: Math.hypot(v.y, v.z), vis: Math.hypot(m.elements[0], m.elements[1], m.elements[2]) >= 0.6, v: v.clone() }); }
     return out;
   };
   it('every label on an ion part rings an ion that moves the way the label says (radial change over 0.2 s)', () => {
@@ -354,7 +355,32 @@ describe('action potential: ion labels match the way the ions move', () => {
   });
   it('the channel ion parts hold no pump ions', () => {
     const count = id => b.parts.find(x => x.id === id).objects.reduce((n, o) => n + o.count, 0);
-    expect(count('na')).toBe(320 * 3); expect(count('k')).toBe(110 * 3);
+    expect(count("na")).toBe(320 * 6); expect(count("k")).toBe(110 * 6);
     expect(count('naPump')).toBe(26 * 3); expect(count('kPump')).toBe(26 * 2);
+  });
+});
+
+describe('true size: nothing is enlarged', () => {
+  const buildOf = id => { const p = registry.get(id); return p.build({ THREE, rng: createRng(p.id), kit, layer: null }); };
+  // radius of a part's first mesh, in nm (units: the place's metres per scene unit)
+  const radiusNm = (b, id, unitNm) => { const g = b.parts.find(x => x.id === id).objects[0].geometry; g.computeBoundingSphere(); return g.boundingSphere.radius * unitNm; };
+  const within = (v, want) => { expect(v).toBeGreaterThan(want * 0.75); expect(v).toBeLessThan(want * 1.25); };
+  it('hydrated ions are about 0.4 nm across (radius 0.2 nm) in the action potential, synapse and AMPA receptor places', () => {
+    const ap = buildOf('actionPotential'), syn = buildOf('synapse'), am = buildOf('ampa');
+    for (const id of ['na', 'k', 'naPump', 'kPump']) within(radiusNm(ap, id, 100), 0.2);
+    for (const id of ['ca', 'caSp', 'na', 'mg']) within(radiusNm(syn, id, 150), 0.2);
+    for (const id of ['na', 'k']) within(radiusNm(am, id, 1) , 0.2);   // the AMPA geometry is written in nm
+  });
+  it('glutamate is about 0.7 nm long in the synapse and AMPA places', () => {
+    const syn = buildOf('synapse');
+    within(radiusNm(syn, 'glu', 150) * 2, 0.7);       // a sphere of the molecule's size
+    const g = glutamateGeometry(); g.computeBoundingBox(); const s = new THREE.Vector3(); g.boundingBox.getSize(s);   // written in nm, drawn at scale 1
+    within(Math.max(s.x, s.y, s.z) - 0.2, 0.7);   // minus one atom diameter: the length between the end atoms' centres
+  });
+  it('channels and pumps in the action potential place are drawn at 1 times life size', () => {
+    const ap = buildOf('actionPotential');
+    const g = ap.parts.find(x => x.id === 'nav').objects[0].geometry; g.computeBoundingBox();
+    const s = new THREE.Vector3(); g.boundingBox.getSize(s);
+    within(Math.max(s.x, s.y, s.z) * 100, 10);   // a Na+ channel is about 10 nm
   });
 });

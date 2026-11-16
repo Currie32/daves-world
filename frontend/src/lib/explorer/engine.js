@@ -296,7 +296,7 @@ export function createEngine(container, opts = {}) {
     const fov = THREE.MathUtils.degToRad(camera.fov), aspect = fitAspect();
     const fit = r / Math.sin(Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * aspect)) / 2) * 1.6;
     const d = Math.min(Math.max(fit, (lim.minDist ?? 0) * 1.15), effMax(place()) * 0.85);   // never fly far enough to trigger zoom-out
-    const dir = camera.position.clone().sub(controls.target).normalize();
+    const dir = step.viewDir ? V3(step.viewDir).normalize() : camera.position.clone().sub(controls.target).normalize();   // a step may name the side to look from
     return { pos: c.clone().addScaledVector(dir, d), target: c };
   }
   function startFly(pose, dur = 1.1) { manual = false; fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pose.pos, t1: pose.target, u: 0, dur }; }
@@ -616,12 +616,13 @@ export function createEngine(container, opts = {}) {
   const LABEL_CSS = 'position:absolute;left:0;top:0;background:rgba(255,255,255,0.94);border:1px solid rgba(0,0,0,0.12);color:#2a2320;font:600 13px/1.25 var(--font-body,sans-serif);padding:4px 9px;border-radius:7px;box-shadow:0 1px 6px rgba(0,0,0,0.14);white-space:pre;opacity:0;';   // no fade: a leader must never show without its box
   function clearStepLabels() { for (const l of stepLabels) { l.el.remove(); l.line.remove(); l.ring.remove(); } stepLabels = []; }
   // the first visible (not faded) surface along the ray from the camera through a world point
-  function firstHit(world) {
+  function firstHit(world, skip = null) {
     _dir.copy(world).sub(camera.position); const dist = _dir.length(); _dir.divideScalar(dist);
     rayV.set(camera.position, _dir); rayV.near = camera.near; rayV.far = dist * 1.6;
     const hits = rayV.intersectObjects(mainInstance().pickables, false);
     for (const h of hits) {
       const m = h.object.material; if (!m || (m.userData && m.userData._f !== undefined && m.userData._f < 0.5) || (m.opacity ?? 1) < 0.25 || !visibleChain(h.object)) continue;
+      if (skip && skip(h)) continue;
       return { h, dist };
     }
     return null;
@@ -634,14 +635,16 @@ export function createEngine(container, opts = {}) {
     if (inst !== undefined && inst >= 0 && r.h.instanceId !== undefined && r.h.object.isInstancedMesh) return r.h.instanceId === inst || r.h.distance > r.dist * 0.98;
     return true;
   }
-  // choose a copy of the part that is in view and visible; return its world point
-  function pickAnchor(part, L) {
+  // choose a copy of the part that is in view and visible; return its anchor. `exclude` holds copies already used by
+  // another label of the same part in this step, so two labels never ring the same copy.
+  function pickAnchor(part, L, exclude) {
     // a part can hold several meshes (e.g. low and high detail); use one that is actually drawn
     const meshes = []; for (const x of part.objects) x.traverse(m => { if (m.isMesh && visibleChain(m)) meshes.push(m); });
     const o = meshes.find(m => m.isInstancedMesh) || meshes[0];
     if (!o) return null;
     o.updateWorldMatrix(true, true);
     if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    const onPart = h => part.objects.some(q => { let x = h.object; while (x) { if (x === q) return true; x = x.parent; } return false; });
     if (!o.isInstancedMesh) {
       // try the centre, then points across the bounding sphere, until one is visible on the part itself
       const c = o.geometry.boundingSphere.center, rr = o.geometry.boundingSphere.radius;
@@ -652,12 +655,24 @@ export function createEngine(container, opts = {}) {
         if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.9 || Math.abs(_ndc.y) > 0.9) continue;
         // snap onto the drawn surface under that screen point
         const r = firstHit(_cv);
-        if (r && part.objects.some(q => { let x = r.h.object; while (x) { if (x === q) return true; x = x.parent; } return false; })) return { o, i: -1, local: r.h.point.clone() };
+        if (r && onPart(r.h)) return { o, i: -1, local: r.h.point.clone() };
       }
-      return null;
+      // a shape whose middle is empty (a ring, a hollow shell): look for a vertex of its surface that is in view and drawn
+      const P = o.geometry.attributes.position, stride = Math.max(1, Math.floor(P.count / 900));
+      let best = null, bs = Infinity;
+      for (let k = 0; k < P.count; k += stride) {
+        _cv.fromBufferAttribute(P, k).applyMatrix4(o.matrixWorld);
+        _ndc.copy(_cv).project(camera);
+        if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.85 || Math.abs(_ndc.y) > 0.8) continue;
+        const sc = _ndc.x * _ndc.x + _ndc.y * _ndc.y; if (sc >= bs) continue;
+        const r = firstHit(_cv);
+        if (r && onPart(r.h) && Math.abs(r.h.distance - r.dist) < 0.03 * r.dist) { best = r.h.point.clone(); bs = sc; }
+      }
+      return best ? { o, i: -1, local: best } : null;
     }
     const cands = [];
     for (let i = 0; i < o.count; i++) {
+      if (exclude && exclude.has(i)) continue;
       if (!anchorPos({ o, i }, _cv)) continue;
       if (part.anchorPenalty && _sv.x < (part.anchorMinScale ?? 0.9)) continue;
       if (part.anchorOk && !part.anchorOk(i, L)) continue;   // the copy must match what the label says (e.g. an open channel)
@@ -666,13 +681,43 @@ export function createEngine(container, opts = {}) {
       cands.push([_ndc.x * _ndc.x + _ndc.y * _ndc.y + 0.6 * _cv.distanceTo(camera.position) / Math.max(camera.position.distanceTo(controls.target), 1e-6) + (part.anchorPenalty ? part.anchorPenalty(_cv) : 0), i]);
     }
     cands.sort((p, q) => p[0] - q[0]);
-    for (const [, i] of cands.slice(0, 24)) { anchorPos({ o, i }, _cv); if (visibleOn(part, _cv, i)) return { o, i }; }
+    for (const [, i] of cands.slice(0, 24)) {
+      anchorPos({ o, i }, _cv);
+      if (visibleOn(part, _cv, i)) return { o, i, off: null };
+      // the copy's centre can be buried (a channel sunk in a membrane): ring a visible bit of the copy's own surface instead,
+      // found by casting rays at the copy from the camera, a little to each side of its centre
+      camera.updateMatrixWorld();
+      const centre = _cv.clone(), rr = Math.max(o.geometry.boundingSphere.radius * _sv.x, 1e-9), E = camera.matrixWorld.elements;
+      for (const [dx, dy] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5], [0.3, 0.3], [-0.3, -0.3]]) {
+        const T = centre.clone().addScaledVector(_dir.set(E[0], E[1], E[2]), dx * rr).addScaledVector(_dir.set(E[4], E[5], E[6]), dy * rr);
+        _dir.copy(T).sub(camera.position).normalize(); rayV.set(camera.position, _dir); rayV.near = camera.near; rayV.far = camera.position.distanceTo(T) * 1.6;
+        const own = rayV.intersectObject(o, false).find(h => h.instanceId === i);
+        if (!own) continue;
+        const P = own.point.clone(), r = firstHit(P);
+        if (r && onPart(r.h) && r.h.instanceId === i) return { o, i, off: P.sub(centre) };
+      }
+    }
     return null;
   }
   function anchorWorld(a, out) {
     if (!visibleChain(a.o)) return false;
-    if (a.local) { out.copy(a.local); return true; }
-    return anchorPos(a, out);
+    if (a.i < 0) { if (a.local) { out.copy(a.local); return true; } return anchorPos(a, out); }
+    if (!anchorPos(a, out)) return false;
+    if (a.off) out.add(a.off);
+    return true;
+  }
+  // does a label still ring the right thing? (the copy is still in view, still on the part, still matches the wording)
+  function anchorStillGood(l) {
+    const a = l.a; if (!a || !anchorWorld(a, _lp)) return false;
+    if (a.i >= 0 && l.part.anchorOk && !l.part.anchorOk(a.i, l.L)) return false;
+    _ndc.copy(_lp).project(camera);
+    if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.9 || Math.abs(_ndc.y) > 0.9) return false;
+    // a point on a surface stays a good target when small moving particles (instanced) drift in front of it for a moment
+    const r = firstHit(_lp, a.i < 0 ? h => { const o = h.object; if (!o.isInstancedMesh || l.part.objects.includes(o)) return false; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); return o.geometry.boundingSphere.radius / Math.max(h.distance, 1e-9) < 0.012; } : null); if (!r) return false;
+    const own = l.part.objects.some(q => { let x = r.h.object; while (x) { if (x === q) return true; x = x.parent; } return false; });
+    if (!own) return false;
+    if (a.i >= 0 && a.off === null) return visibleOn(l.part, _lp, a.i);
+    return a.i < 0 || r.h.instanceId === a.i;
   }
   // screen rectangles of the page's own controls that sit over the 3D view
   function uiRects() {
@@ -685,8 +730,19 @@ export function createEngine(container, opts = {}) {
     return out;
   }
   const hit = (a, b, pad = 4) => a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
+  // does the line segment [x1, y1, x2, y2] cross the rectangle?
+  function segHitsRect(s, r, pad = 2) {
+    const [x1, y1, x2, y2] = s, dx = x2 - x1, dy = y2 - y1;
+    let t0 = 0, t1 = 1;
+    for (const [p, q] of [[-dx, x1 - (r.x - pad)], [dx, r.x + r.w + pad - x1], [-dy, y1 - (r.y - pad)], [dy, r.y + r.h + pad - y1]]) {
+      if (p === 0) { if (q < 0) return false; continue; }
+      const t = q / p;
+      if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+    }
+    return true;
+  }
   const toScreen = (w, vw) => { _rp.copy(w).project(camera); return { x: (_rp.x * 0.5 + 0.5) * vw, y: (-_rp.y * 0.5 + 0.5) * size.h, front: _rp.z < 1 }; };
-  // place a w x h box near (ax, ay): try offsets in order of preference, return the first free spot
+  // place a w x h box near (ax, ay): try offsets in order of preference, return the first free spot (used by live marks)
   function placeBox(ax, ay, w, h, prefs, taken, vw, dists = [56, 90, 135, 190], ok = null) {
     for (const d of dists) for (const [sx, sy] of prefs) {
       const cx = ax + sx * d, cy = ay + sy * d * 0.75;
@@ -699,11 +755,61 @@ export function createEngine(container, opts = {}) {
     return null;
   }
   const PREFS = [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]];
+  // ---- step labels live in columns along the left and right edges of the view (margin EDGE), each on the side nearer its
+  // target; a box that cannot go in a column takes the next free slot along the top or bottom edge, never the middle of the scene ----
+  const EDGE = 16, SLOT_GAP = 6;
+  // a target's ring is a 28 px circle: a box need only keep 2 px clear of it; anything else keeps SLOT_GAP clear
+  const freeAt = (box, taken) => !taken.some(t => t.kind === 'target' ? hit(box, { x: t.x + 2, y: t.y + 2, w: 28, h: 28 }, 2) : hit(box, t, SLOT_GAP));
+  function slotInColumn(x, w, h, idealY, taken, vh, ok) {
+    const lo = EDGE, hi = vh - EDGE - h; if (hi < lo) return null;
+    const cands = [idealY, lo, hi];
+    for (const t of taken) if (t.x < x + w + SLOT_GAP && t.x + t.w + SLOT_GAP > x) cands.push(t.y + t.h + SLOT_GAP + 1, t.y - h - SLOT_GAP - 1);
+    cands.sort((a, b) => Math.abs(a - idealY) - Math.abs(b - idealY));
+    for (const c of cands) { const y = Math.min(hi, Math.max(lo, c)), box = { x, y, w, h }; if (freeAt(box, taken) && (!ok || ok(box))) return box; }
+    return null;
+  }
+  function slotInRow(y, w, h, idealX, taken, vw, ok) {
+    const lo = EDGE, hi = vw - EDGE - w; if (hi < lo) return null;
+    const cands = [idealX, lo, hi];
+    for (const t of taken) if (t.y < y + h + SLOT_GAP && t.y + t.h + SLOT_GAP > y) cands.push(t.x + t.w + SLOT_GAP + 1, t.x - w - SLOT_GAP - 1);
+    cands.sort((a, b) => Math.abs(a - idealX) - Math.abs(b - idealX));
+    for (const c of cands) { const x = Math.min(hi, Math.max(lo, c)), box = { x, y, w, h }; if (freeAt(box, taken) && (!ok || ok(box))) return box; }
+    return null;
+  }
+  // lay out the step labels whose targets are placed: top to bottom by target height (so leaders do not cross), each keeping its
+  // previous slot when that slot is still free
+  function layoutColumns(items, taken, vw, vh) {
+    const okFor = l => { if (!l.L.above) return null; const ap = toScreen(V3(l.L.above), vw); return b => b.y + b.h < ap.y - 4; };
+    // what a label's box must keep clear of: everything placed so far, and every other label's target; its own ring only needs its own small circle kept clear
+    const clear = (l, box) => freeAt(box, taken.filter(t => t.owner !== l)) && !hit(box, { x: l.sx - 14, y: l.sy - 14, w: 28, h: 28 }, 2);
+    const put = (l, box) => { l.box = box; if (box) { l.prev = { x: box.x, y: box.y }; taken.push({ ...box, kind: 'label' }); } };
+    for (const l of items) l.box = null;
+    // pass 1: every label whose previous slot is still free keeps it, so a label that has to move never pushes a still one around
+    const rest = [];
+    for (const l of [...items].sort((a, b) => a.sy - b.sy)) {
+      const w = l.el.offsetWidth, h = l.el.offsetHeight, okFn = okFor(l);
+      const b = l.prev ? { x: l.prev.x, y: l.prev.y, w, h } : null;
+      if (b && b.x >= EDGE - 1 && b.y >= EDGE - 1 && b.x + w <= vw - EDGE + 1 && b.y + h <= vh - EDGE + 1 && clear(l, b) && (!okFn || okFn(b))) put(l, b); else rest.push(l);
+    }
+    // pass 2: the others, top to bottom by target height (so leaders do not cross), in the edge column nearer the target, else along the top or bottom edge
+    for (const l of rest) {
+      const w = l.el.offsetWidth, h = l.el.offsetHeight, okFn = okFor(l), ok = b => clear(l, b) && (!okFn || okFn(b));
+      let box = null;
+      const left = l.sx < vw / 2;
+      for (const side of left ? [0, 1] : [1, 0]) if (!box) box = slotInColumn(side ? vw - EDGE - w : EDGE, w, h, l.sy - h / 2, taken.filter(t => t.owner !== l), vh, ok);
+      const rowsFirst = l.sy < vh / 2 ? [EDGE, vh - EDGE - h] : [vh - EDGE - h, EDGE];
+      for (const y of rowsFirst) if (!box) box = slotInRow(y, w, h, l.sx - w / 2, taken.filter(t => t.owner !== l), vw, ok);
+      // last resort: beside its own ring, still as close to the edge as the ring allows (a target that sits right on an edge column)
+      if (!box) for (const x of left ? [Math.max(EDGE, l.sx + 20), vw - EDGE - w] : [Math.min(vw - EDGE - w, l.sx - 20 - w), EDGE]) if (!box && x >= EDGE && x + w <= vw - EDGE) box = slotInColumn(x, w, h, l.sy - h / 2, taken.filter(t => t.owner !== l), vh, ok);
+      put(l, box);
+    }
+  }
+  let laidKey = null, laidCam = null, laidOk = null, laidSize = '';
   function layoutOverlays(show, showLabels = show) {
     const hasTl = !!(timeline && place().timeline);
     const key = showLabels && hasTl ? `${current.id}:${timeline.state().stepIndex}:${layer}` : showLabels && place().labels ? `${current.id}:place:${layer}` : null;
     if (key !== stepLabelKey) {
-      clearStepLabels(); stepLabelKey = key;
+      clearStepLabels(); stepLabelKey = key; laidKey = null;
       if (key) {
         const list = hasTl ? place().timeline.steps[timeline.state().stepIndex].labels : place().labels, inst = mainInstance();
         (list || []).forEach(L => {
@@ -712,8 +818,8 @@ export function createEngine(container, opts = {}) {
           const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
           line.setAttribute('stroke', 'rgba(40,30,25,0.7)'); line.setAttribute('stroke-width', '1.3'); stepLabelSvg.appendChild(line);
           const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', '#c0622f'); ring.setAttribute('stroke-width', '2.2'); stepLabelSvg.appendChild(ring);
-          stepLabels.push({ L, part, el, line, ring, a: null, checked: 0 });
+          ring.setAttribute('fill', L.note ? '#c0622f' : 'none'); ring.setAttribute('stroke', '#c0622f'); ring.setAttribute('stroke-width', '2.2'); stepLabelSvg.appendChild(ring);
+          stepLabels.push({ L, part, el, line, ring, a: null, checked: 0, prev: null, box: null });
         });
       }
     }
@@ -721,53 +827,74 @@ export function createEngine(container, opts = {}) {
     const report = [];
     const taken = show ? uiRects() : [];
     report.push(...taken.map(t => ({ kind: 'ui', box: t })));
+    const settled = showLabels && !fly;   // while the guide flies the camera the labels wait; they are placed once, when it has settled
     // 1. resolve every step label's target first, so boxes can keep clear of all of them
-    const targets = [];
+    const targets = [], used = new Map();
+    for (const l of stepLabels) {   // copies already ringed, so a second label of the same part rings another copy
+      if (l.a && l.a.i >= 0) { if (!used.has(l.part)) used.set(l.part, new Set()); used.get(l.part).add(l.a.i); }
+    }
     for (const l of stepLabels) {
       l.ok = false;
-      if (!showLabels) continue;
+      if (!settled) continue;
       if (l.L.at) {
         // a fixed point: snap it onto whatever surface is drawn there (the named part, if one is given)
         _lp.set(...l.L.at);
         const r = firstHit(_lp);
         if (r && (!l.part || l.part.objects.some(q => { let x = r.h.object; while (x) { if (x === q) return true; x = x.parent; } return false; }))) { l.world = r.h.point.clone(); l.ok = true; }
       } else {
-        const stale = fly || !l.a || !anchorWorld(l.a, _lp) || now - l.checked > 400;
-        if (stale) { l.a = pickAnchor(l.part, l.L); l.checked = now; }
+        // keep ringing the same copy while it stays a good target; look for another only when it is not (checked every 0.4 s)
+        if (!l.a || now - l.checked > 400) {
+          if (!l.a || !anchorStillGood(l)) {
+            if (l.a && l.a.i >= 0 && used.get(l.part)) used.get(l.part).delete(l.a.i);
+            const ex = used.get(l.part);
+            l.a = pickAnchor(l.part, l.L, ex);
+            if (l.a && l.a.i >= 0) { if (!used.has(l.part)) used.set(l.part, new Set()); used.get(l.part).add(l.a.i); }
+          }
+          l.checked = now;
+        }
         if (l.a && anchorWorld(l.a, _lp)) { l.world = _lp.clone(); l.ok = true; }
       }
       if (l.ok) { const sp = toScreen(l.world, vw); l.sx = sp.x; l.sy = sp.y; l.ok = sp.front && sp.x > 4 && sp.x < vw - 4 && sp.y > 4 && sp.y < size.h - 4; }
-      if (l.ok && !l.L.note) targets.push({ x: l.sx - 16, y: l.sy - 16, w: 32, h: 32, kind: 'target' });
+      if (l.ok) targets.push({ x: l.sx - 16, y: l.sy - 16, w: 32, h: 32, kind: 'target', owner: l });
     }
     taken.push(...targets);
-    // 2. step label boxes
+    // 2. step label boxes: laid out once, then kept still. They are laid out again only when the user moves the camera or
+    // resizes, a target leaves the view or is hidden, or a target moves under a box; each box keeps its slot if still free.
+    const camSig = [camera.position.x, camera.position.y, camera.position.z, controls.target.x, controls.target.y, controls.target.z];
+    const sizeSig = `${vw}x${size.h}`;
+    const camMoved = !laidCam || camSig.some((v, i) => Math.abs(v - laidCam[i]) > 1e-4 * Math.max(1, camera.position.distanceTo(controls.target)));
+    const okSig = stepLabels.map(l => l.ok ? 1 : 0).join('');
+    const rings = stepLabels.filter(l => l.ok && !l.L.note).map(l => ({ x: l.sx - 14, y: l.sy - 14, w: 28, h: 28, l }));
+    const covered = stepLabels.some(l => l.ok && l.box && (l.box.w !== l.el.offsetWidth || rings.some(r => r.l !== l && r.x + r.w > l.box.x - 2 && r.x < l.box.x + l.box.w + 2 && r.y + r.h > l.box.y - 2 && r.y < l.box.y + l.box.h + 2)));
+    const need = settled && (laidKey !== key || camMoved || okSig !== laidOk || sizeSig !== laidSize || covered);
+    if (need) {
+      const base = taken.filter(t => t.kind === 'ui' || t.kind === 'target');
+      const items = stepLabels.filter(l => l.ok);
+      if (laidKey !== key) items.forEach(l => { l.prev = null; });
+      layoutColumns(items, base, vw, size.h);
+      for (const l of stepLabels) if (!l.ok) l.box = null;
+      laidKey = key; laidCam = camSig; laidOk = okSig; laidSize = sizeSig;
+      // a label (or note) whose box did not fit anywhere stays hidden
+      for (const l of items) if (l.box) { l.el.style.transform = `translate(${Math.round(l.box.x)}px, ${Math.round(l.box.y)}px)`; }
+    }
+    const segs = [];
     for (const l of stepLabels) {
-      const w = l.el.offsetWidth, h = l.el.offsetHeight;
-      let box = null;
-      if (l.ok) {
-        let prefs = PREFS;
-        if (l.L.box) { const bp = toScreen(V3(l.L.box), vw); const dx = Math.sign(bp.x - l.sx), dy = Math.sign(bp.y - l.sy); prefs = [[dx, dy], ...PREFS]; }
-        else if (l.L.side || l.L.up) prefs = [[l.L.side || 1, l.L.up || -1], ...PREFS];
-        // L.above: a world point the whole box must sit above on screen (e.g. keep a lab-probe label outside the cell)
-        let okFn = null;
-        if (l.L.above) { const ap = toScreen(V3(l.L.above), vw); okFn = b => b.y + b.h < ap.y - 4; }
-        // L.note: a colour/area note sitting on the spot it describes (no ring or leader)
-        if (l.L.note) box = placeBox(l.sx, l.sy, w, h, [[0, 0], [0, -1], [0, 1], [1, 0], [-1, 0]], taken.filter(t => t.kind !== 'target' || Math.hypot(t.x + 16 - l.sx, t.y + 16 - l.sy) > 1), vw, [0, 40, 80], okFn);
-        else box = placeBox(l.sx, l.sy, w, h, prefs, taken, vw, undefined, okFn);
-      }
-      const vis = !!box;
-      l.el.style.opacity = vis ? 1 : 0; l.line.setAttribute('opacity', vis && !l.L.note ? 1 : 0); l.ring.setAttribute('opacity', vis && !l.L.note ? 0.9 : 0);
+      const box = settled && l.ok ? l.box : null, vis = !!box;
+      l.el.style.opacity = vis ? 1 : 0; l.line.setAttribute('opacity', vis ? 1 : 0); l.ring.setAttribute('opacity', vis ? (l.L.note ? 0.9 : 0.9) : 0);
       if (vis) {
         taken.push({ ...box, kind: 'label' });
-        l.el.style.transform = `translate(${Math.round(box.x)}px, ${Math.round(box.y)}px)`;
+        const w = box.w, h = box.h;
         const ex = Math.min(Math.max(l.sx, box.x), box.x + w), ey = Math.min(Math.max(l.sy, box.y), box.y + h);
-        const len = Math.hypot(ex - l.sx, ey - l.sy) || 1, k = 14 / len;   // the leader starts at the ring, not its centre
-        l.line.setAttribute('x1', l.sx + (ex - l.sx) * k); l.line.setAttribute('y1', l.sy + (ey - l.sy) * k); l.line.setAttribute('x2', ex); l.line.setAttribute('y2', ey);
-        l.ring.setAttribute('cx', l.sx); l.ring.setAttribute('cy', l.sy); l.ring.setAttribute('r', (12 + 2 * Math.sin(now / 260)).toFixed(1));
+        const rr = l.L.note ? 4 : 12, len = Math.hypot(ex - l.sx, ey - l.sy) || 1, k = (rr + 2) / len;   // the leader starts at the ring, not its centre
+        const seg = [l.sx + (ex - l.sx) * k, l.sy + (ey - l.sy) * k, ex, ey];
+        l.line.setAttribute('x1', seg[0]); l.line.setAttribute('y1', seg[1]); l.line.setAttribute('x2', seg[2]); l.line.setAttribute('y2', seg[3]);
+        segs.push(seg);
+        l.ring.setAttribute('cx', l.sx); l.ring.setAttribute('cy', l.sy); l.ring.setAttribute('r', l.L.note ? 3.5 : (12 + 2 * Math.sin(now / 260)).toFixed(1));
       }
-      report.push({ kind: l.L.note ? 'note' : 'label', text: l.L.text || l.part?.name, part: l.L.part || null, above: !!l.L.above, shown: vis, targetOk: l.ok, target: l.ok ? [l.sx, l.sy] : null, box: vis ? box : null });
+      report.push({ kind: l.L.note ? 'note' : 'label', text: l.L.text || l.part?.name, part: l.L.part || null, above: !!l.L.above, shown: vis, targetOk: l.ok, target: l.ok ? [l.sx, l.sy] : null, box: vis ? { x: box.x, y: box.y, w: box.w, h: box.h } : null });
     }
-    // 3. live marks: a short note beside its subject; the subject point itself stays uncovered
+    // 3. live marks: a short note beside its subject; the subject point itself stays uncovered. A mark keeps its box while it
+    // is still free and near its subject, so it does not creep with the wave
     const stepId = hasTl ? place().timeline.steps[timeline.state().stepIndex].id : null;
     const live = show ? (mainInstance().built.marks || []).filter(m => !m.steps || m.steps.includes(stepId)) : [];
     while (liveEls.length < live.length) {
@@ -777,17 +904,24 @@ export function createEngine(container, opts = {}) {
     }
     liveEls.forEach((el, i) => {
       const m = live[i];
-      if (!m) { el.style.opacity = 0; return; }
-      if (el.textContent !== m.text) el.textContent = m.text;
+      if (!m) { el.style.opacity = 0; el._box = null; return; }
+      if (el.textContent !== m.text) { el.textContent = m.text; el._box = null; }
       el.style.background = m.strong ? 'rgba(150,45,20,0.92)' : 'rgba(30,55,120,0.9)';
       const sp = toScreen(V3(m.at), vw);
       const subj = { x: sp.x - 26, y: sp.y - 26, w: 52, h: 52 };
-      const box = sp.front ? placeBox(sp.x, sp.y, el.offsetWidth, el.offsetHeight, [[0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [-1, 0]], [...taken, subj], vw, [40, 80, 130, 190]) : null;
+      const w = el.offsetWidth, h = el.offsetHeight, others = [...taken, subj];
+      let box = null;
+      if (sp.front && el._box && now - (el._boxAt || 0) < 1e9) {
+        const b = el._box, cx = b.x + w / 2, cy = b.y + h / 2;
+        if (Math.hypot(cx - sp.x, cy - sp.y) < 170 && b.x >= 6 && b.y >= 6 && b.x + w <= vw - 6 && b.y + h <= size.h - 6 && !others.some(t => hit({ x: b.x, y: b.y, w, h }, t)) && !segs.some(s => segHitsRect(s, { x: b.x, y: b.y, w, h }, 2))) box = { x: b.x, y: b.y, w, h };
+      }
+      if (sp.front && !box) { box = placeBox(sp.x, sp.y, w, h, [[0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [-1, 0]], others, vw, [40, 80, 130, 190], b => !segs.some(s => segHitsRect(s, b, 2))); if (box) { box.x = Math.round(box.x / 8) * 8; box.y = Math.round(box.y / 8) * 8; if (others.some(t => hit(box, t)) || box.x < 6 || box.x + w > vw - 6) { /* snapping broke it: use the exact spot */ } } }
+      el._box = box;
       el.style.opacity = box ? 1 : 0;
       if (box) { el.style.transform = `translate(${Math.round(box.x)}px, ${Math.round(box.y)}px)`; taken.push({ ...box, kind: 'mark' }, { ...subj, kind: 'subject' }); }
       report.push({ kind: 'mark', text: m.text, shown: !!box, box });
     });
-    // 4. region labels, if there is room
+    // 4. region labels sit at their fixed scene points; one that would cover a step label's target, a leader line or another box is dropped
     const curStep = hasTl ? place().timeline.steps[timeline.state().stepIndex].id : null;
     for (const { R, el } of regionEls) {
       const want = show && (!R.steps || R.steps.includes(curStep));
@@ -796,7 +930,7 @@ export function createEngine(container, opts = {}) {
       if (want && sp.front) {
         const b0 = { x: sp.x - el.offsetWidth / 2, y: sp.y - el.offsetHeight / 2, w: el.offsetWidth, h: el.offsetHeight };
         const inView = b0.x >= 6 && b0.y >= 6 && b0.x + b0.w <= vw - 6 && b0.y + b0.h <= size.h - 6;
-        box = inView && !taken.some(t => hit(b0, t)) ? b0 : placeBox(sp.x, sp.y, b0.w, b0.h, [[0, 1], [0, -1], [1, 0], [-1, 0]], taken, vw, [24, 48]);
+        if (inView && !taken.some(t => hit(b0, t)) && !segs.some(s => segHitsRect(s, b0, 3))) box = b0;
       }
       el.style.opacity = box ? 1 : 0;
       if (box) { el.style.transform = `translate(${Math.round(box.x)}px, ${Math.round(box.y)}px)`; taken.push({ ...box, kind: 'region' }); }
@@ -1026,7 +1160,7 @@ export function createEngine(container, opts = {}) {
     // test hooks
     // lays the overlay out afresh for the current view, then reports it (used by scripts/check-explorer-labels.mjs)
     labelReport: () => { if (!tr) { camera.updateMatrixWorld(); const tl = timeline ? timeline.t : 0; for (const [v] of variants()) getInstance(current.id, v).built.update(tl, 0, timeline ? timeline.state() : null, camera); for (const [v] of variants()) getInstance(current.id, v).scene.updateMatrixWorld(true); updateStepLabels(focus || !timeline, true); } return layoutReport.map(r => ({ ...r })); },
-    info() { const i = renderer.info; return { why: activeWhy, fps: Math.round(lastFps), pixelRatio: +pr.toFixed(2), calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, scenes: cache.size }; },
+    info() { const i = renderer.info; return { why: activeWhy, guideStep, fps: Math.round(lastFps), pixelRatio: +pr.toFixed(2), calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, scenes: cache.size }; },
     isTransitioning: () => !!tr,
     partIds: () => [...mainInstance().parts.keys()],
     // live panel data for the page: [{ ...description, cursor }] (cursor from the timeline now)

@@ -39,7 +39,7 @@ export const HINGE = [0.9, 6.45, 2.3];
 export const LINKER_FROM = [2.1, 4.35, 2.05];
 export const M3_TOP = tp(0.72, 0, 2.9);          // closed
 export const M3_BOTTOM = tp(1.75, 0, -2.5);      // the helices tilt about this end
-export const M3_TOP_OPEN = tp(1.95, 0, 2.9);
+export const M3_TOP_OPEN = tp(1.27, 0, 2.9);     // the top of each helix moves about 0.55 nm (5 Å) when the gate opens
 // the glutamate pocket, in D1's frame (between D1 and D2, on the outer side of the clamshell)
 export const SITE = [2.55, 6.45, 2.3];
 // the middle of the clamshell, about which the dimer interface rotates when it lets go

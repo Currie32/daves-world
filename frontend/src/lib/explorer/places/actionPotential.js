@@ -13,13 +13,14 @@
 //  - Space is compressed: a real action potential is a wave about a millimetre long, so a 2 um
 //    patch sees almost the same voltage everywhere. To make the wave visible, the 2 um patch stands
 //    for 1 mm of axon. The trace panel is exact: it is the voltage at one point against real time.
-//  - Ions are enlarged (a real ion is about 0.2 nm). Channel numbers are illustrative; their
-//    Na+:K+ ratio roughly follows the maximum conductances (120 : 36 mS/cm2).
+//  - Everything is drawn at true size: channels and pumps about 10 nm, hydrated ions about 0.4 nm across.
+//    Small things are seen by zooming in. Channel numbers are illustrative; their Na+:K+ ratio roughly
+//    follows the maximum conductances (120 : 36 mS/cm2). A cluster of channels sits beside the electrode
+//    so that a close-up there always shows each kind.
 import * as THREE from 'three';
 import { register } from '../registry.js';
 import { phys, std } from '../kit/materials.js';
 import { InstSet } from '../kit/instances.js';
-import { FlowArrows } from '../kit/flow.js';
 import { moleculeLods, LodSwitch } from '../kit/proteins.js';
 import { pastelMaterial } from '../kit/blobs.js';
 import { VIEWS, anchorFor } from './layout.js';
@@ -30,7 +31,7 @@ const RM = RO - 0.025;                   // middle of the bilayer (5 nm thick)
 const XL = 10;                           // the patch runs from -XL to +XL (2 um)
 const XE = 0;                            // where the electrode is (scene x)
 const HALF = Math.PI / 2;
-const CS = 1.6;                          // channels and pumps are drawn this much larger than life, so they show at the default view
+const CS = 1;                            // true size
 const NMU = 0.01;                        // scene units per nanometre
 const LOD_NEAR = 10;                     // camera closer than this (to the middle of the patch): detailed shapes
 
@@ -106,21 +107,21 @@ const DAYAN = { cite: 'Dayan & Abbott, Theoretical Neuroscience, MIT Press, 2001
 const CATTERALL = { cite: 'Catterall, J Physiol 2012;590:2577-2589', note: 'Voltage-gated sodium channels at 60: structure, function and pathophysiology' };
 const DOYLE = { cite: 'Doyle et al., Science 1998;280:69-77', note: 'The structure of the potassium channel' };
 const MORTH = { cite: 'Morth et al., Nature 2007;450:1043-1049', note: 'Crystal structure of the sodium-potassium pump' };
-const ARMSTRONG = { cite: 'Armstrong & Bezanilla, J Gen Physiol 1977;70:567-590', note: 'Inactivation of the sodium channel (the ball-and-chain picture is a classic simplification)' };
+const ARMSTRONG = { cite: 'Armstrong & Bezanilla, J Gen Physiol 1977;70:567-590', note: 'Inactivation of the sodium channel (the classic ball-and-chain model of fast inactivation)' };
 const SINGER = { cite: 'Singer & Nicolson, Science 1972;175:720-731', note: 'The fluid mosaic model of the structure of cell membranes' };
 const HH39 = { cite: 'Hodgkin & Huxley, Nature 1939;144:710-711', note: 'Action potentials recorded from inside a nerve fibre' };
 
 const TXT = {
   bilayer: ['The cell membrane is a lipid bilayer about 5 nm thick: two leaflets with the oily tails facing each other (cream) and the water-loving heads outside (coloured). Here the heads are coloured by the voltage across the membrane, from blue (about −70 mV) to warm (+30 mV).'],
   axon: ['The axon is the thin cable that carries a neuron\'s output away from the cell body. This one is 0.6 µm across, a typical size for a fine unmyelinated axon, cut open along its length. Zoomed right out, the patch you see is only 2 µm long.'],
-  nav: ['Voltage-gated Na⁺ channels open when the membrane depolarises. Open, they let Na⁺ flow in, which depolarises it further and opens more channels. About 10 nm tall in life, drawn 1.6 times larger so it shows; the number is illustrative.'],
-  ball: ['A moving part of the Na⁺ channel (the "inactivation gate", drawn as a ball) plugs the pore a fraction of a millisecond after it opens. This stops the flow and is why a spike ends and cannot restart at once. The ball-and-chain picture is a classic simplification.'],
-  kv: ['Voltage-gated K⁺ channels open more slowly than the Na⁺ channels. Open, they let K⁺ flow out of the axon, which pushes the voltage back down. Four subunits form the pore. Drawn 1.6 times life size.'],
-  pump: ['The Na⁺/K⁺ pump uses ATP to push 3 Na⁺ out and 2 K⁺ in. It keeps Na⁺ low and K⁺ high inside, which is what the channels draw on. It is slow, so there are only a few here (drawn 1.6 times life size), and the Hodgkin-Huxley model does not include it.'],
-  na: ['Sodium ions (Na⁺, small pale-blue balls) are far more concentrated outside the axon, so they rush in when Na⁺ channels open. Ions are enlarged many times (a real ion is about 0.2 nm), and only the ones crossing open channels are drawn.'],
-  k: ['Potassium ions (K⁺, purple) are concentrated inside the axon, so they flow out when K⁺ channels open. Ions are enlarged many times, and only the ones crossing open channels are drawn.'],
-  naPump: ['Sodium ions (Na⁺) being pushed OUT of the axon by the Na⁺/K⁺ pump, three per cycle, using ATP. Drawn smaller and paler than the ions crossing the channels, and shown only before and after the spike.'],
-  kPump: ['Potassium ions (K⁺) being pushed INTO the axon by the Na⁺/K⁺ pump, two per cycle, using ATP. Drawn smaller and paler than the ions crossing the channels, and shown only before and after the spike.'],
+  nav: ['Voltage-gated Na⁺ channels open when the membrane depolarises. Open, they let Na⁺ flow in, which depolarises it further and opens more channels. About 10 nm tall, drawn at life size (zoom in to see it); the number of channels is illustrative.'],
+  ball: ['The inactivation gate: the III–IV linker of the Na⁺ channel, whose IFM motif (isoleucine-phenylalanine-methionine) swings in and blocks the pore a fraction of a millisecond after it opens (shown simplified, in orange). This stops the flow and is why a spike ends and cannot restart at once. Historically this was called the "ball-and-chain" model; the IFM motif is the modern name for the plug.'],
+  kv: ['Voltage-gated K⁺ channels open more slowly than the Na⁺ channels. Open, they let K⁺ flow out of the axon, which pushes the voltage back down. Four subunits form the pore. About 10 nm across, drawn at life size.'],
+  pump: ['The Na⁺/K⁺ pump uses ATP to push 3 Na⁺ out and 2 K⁺ in. It keeps Na⁺ low and K⁺ high inside, which is what the channels draw on. It is slow, so there are only a few here (about 10 × 12 nm, drawn at life size), and the Hodgkin-Huxley model does not include it.'],
+  na: ['Na⁺ ions (pale blue) are far more concentrated outside the axon, so they rush in when Na⁺ channels open. Each is drawn at life size as a hydrated ion (the ion with its shell of water), about 0.4 nm across, so you have to zoom right in; only the ones crossing open channels are drawn.'],
+  k: ['K⁺ ions (purple) are concentrated inside the axon, so they flow out when K⁺ channels open. Each is drawn at life size as a hydrated ion, about 0.4 nm across; only the ones crossing open channels are drawn.'],
+  naPump: ['Sodium ions (Na⁺) being pushed OUT of the axon by the Na⁺/K⁺ pump, three per cycle, using ATP. Drawn paler than the ions crossing the channels, and shown only before and after the spike.'],
+  kPump: ['Potassium ions (K⁺) being pushed INTO the axon by the Na⁺/K⁺ pump, two per cycle, using ATP. Drawn paler than the ions crossing the channels, and shown only before and after the spike.'],
   electrode: ['A recording electrode: a glass micropipette that physiologists push into an axon to record the voltage across the membrane at one point. It is a lab instrument, not part of the body, and is drawn only so you can see what is being measured. This is how Hodgkin and Huxley recorded the action potential (1939, and the 1952 model). The graph in the side panel is what it records, in real milliseconds, while the picture around it is slowed down thousands of times and the 2 µm patch stands for 1 mm of axon.'],
 };
 const SRC = {
@@ -129,8 +130,15 @@ const SRC = {
 };
 
 const SPOT = (x, y, z, r) => ({ at: [x, y, z], r });
-const OVERVIEW = SPOT(0, 0, -1.4, 1.8);
-const CLOSE = SPOT(XE + 0.6, RM, -0.15, 0.32);    // the membrane edge-on at the cut, beside the electrode: channels span it, ions cross it
+const OVERVIEW = SPOT(0, 0.6, -1.4, 1.8);   // a little above the axon's middle, so the top edge sits low enough for a label above it
+// close-ups on one channel of the cluster (about 18 nm across, so a 0.4 nm ion is about 20 px): build() moves these onto a channel that is open during the step
+const HERO_NA = SPOT(XE + 1, RM - 0.02, -0.1, 0.045), HERO_K = SPOT(XE + 1, RM - 0.02, -0.1, 0.06);
+const CLOSE = SPOT(XE + 0.75, RM - 0.1, -0.3, 0.16);   // about 190 nm wide: the electrode on the left, a cluster of channels beside it, the membrane edge-on at the cut (channels span it, ions cross it)
+const THRESH = SPOT(XE - 3.7, RM - 1.1, -1.0, 1.3);   // about 1.3 µm wide: the front of the wave on its way to the electrode, with channels 14 px across
+const UNDER = SPOT(XE - 1.5, RM - 1.0, -1.0, 0.8);
+const X_THRESH = [XE - 5.5, XE + 0.4], X_UNDER = [XE - 5.5, XE + 2.5];   // where the live marks may sit: inside the views above
+// a spot on the inner wall (the curved face seen from inside), for a colour note
+const wallAt = (x, y) => [x, y, -Math.sqrt(RM * RM - y * y)];
 
 export const apTimeline = {
   duration: 27.4,
@@ -138,28 +146,28 @@ export const apTimeline = {
   steps: [
     { id: 'rest', t0: 0, t1: 3.4, title: 'Resting membrane (−65 mV)',
       text: 'At rest the inside of the axon is about 65 mV more negative than the outside, which is why the membrane is blue. The Na⁺/K⁺ pump keeps Na⁺ low and K⁺ high inside, and almost all the voltage-gated channels are shut. The real spike lasts about 1 ms; here it is slowed down thousands of times.',
-      highlight: ['pump', 'bilayer', 'naPump'], focusOn: [CLOSE],
-      labels: [{ part: 'pump', text: 'Na⁺/K⁺ pump', side: -1, up: -1 }, { part: 'nav', text: 'Na⁺ channel (closed)', side: 1, up: -1 }, { part: 'bilayer', text: 'membrane: blue = resting voltage (−65 mV)', note: true }, { part: 'electrode', at: [XE, RO + 0.55, 0], text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: 1, up: -1, above: [XE, RO + 0.05, 0] }],
+      highlight: ['pump', 'bilayer', 'naPump', 'electrode'], focusOn: [CLOSE],
+      labels: [{ part: 'pump', text: 'Na⁺/K⁺ pump', side: -1, up: -1 }, { part: 'nav', text: 'Na⁺ channel (closed)', side: 1, up: -1 }, { part: 'bilayer', at: wallAt(XE + 1.3, RM - 0.55), text: 'membrane: blue = resting voltage (−65 mV)', note: true }, { part: 'electrode', at: [XE, RO + 0.2, -0.28], text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: 1, up: -1, above: [XE, RO + 0.05, 0] }],
       sources: [HH52, KANDEL] },
     { id: 'threshold', t0: 3.4, t1: 6.8, title: 'Threshold is reached',
       text: 'Current from the part of the axon that has already fired flows ahead and depolarises the membrane. A few Na⁺ channels open. Once the inside passes about −55 mV (the threshold) so many open that the voltage runs away upwards.',
-      highlight: ['nav', 'electrode'], focusOn: [OVERVIEW],
-      labels: [{ part: 'nav', text: 'Na⁺ channels starting to open', side: 1, up: 1 }, { part: 'bilayer', text: 'orange = has fired, blue = not yet', note: true }, { part: 'electrode', at: [XE, RO + 0.55, 0], text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: 1, up: -1, above: [XE, RO + 0.05, 0] }],
+      highlight: ['nav', 'electrode'], focusOn: [THRESH],
+      labels: [{ part: 'nav', text: 'Na⁺ channels: almost all still shut,\na few starting to open', side: 1, up: 1 }, { part: 'bilayer', at: wallAt(XE - 4.5, RM - 1.4), text: 'orange = has fired, blue = not yet', note: true }, { part: 'electrode', at: [XE, RO + 0.2, -0.28], text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: 1, up: -1, above: [XE, RO + 0.05, 0] }],
       sources: [HH52, KANDEL] },
     { id: 'rise', t0: 6.8, t1: 11, title: 'Na⁺ channels open: the rising phase',
-      text: 'There is far more sodium outside, so it rushes in. This pushes the inside from −55 mV up to about +40 mV in under half a millisecond, close to the Na⁺ equilibrium voltage of +50 mV. Each ion leaves a tail showing where it came from.',
-      highlight: ['nav', 'na'], focusOn: [CLOSE],
-      labels: [{ part: 'nav', text: 'open Na⁺ channel' }, { part: 'na', text: 'Na⁺ flowing in ↓', side: 1, up: 1 }, { part: 'electrode', at: [XE, RO + 0.55, 0], text: 'recording electrode (a lab probe,\nnot part of the axon)\nmeasures the voltage graph →', side: 1, up: -1, above: [XE, RO + 0.05, 0] }],
+      text: 'There is far more sodium outside, so it rushes in. This pushes the inside from −55 mV up to about +40 mV in under half a millisecond, close to the Na⁺ equilibrium voltage of +50 mV. Ions queue at the outer mouth of each open channel, cross the pore, and build up on the inside.',
+      highlight: ['nav', 'na'], focusOn: [HERO_NA], viewDir: [0, 0.3, 1],
+      labels: [{ part: 'nav', text: 'open Na⁺ channel' }, { part: 'na', text: 'Na⁺ flowing in ↓', side: 1, up: 1 }],
       sources: [HH52, CATTERALL] },
     { id: 'fall', t0: 11, t1: 16, title: 'Na⁺ channels inactivate, K⁺ channels open',
-      text: 'Within about a millisecond each Na⁺ channel is plugged by its inactivation gate (the orange ball on a tether), and the slower K⁺ channels open. Potassium is concentrated inside, so it flows out, carrying positive charge away, and the voltage falls back towards −65 mV.',
-      highlight: ['ball', 'kv', 'k'], focusOn: [CLOSE],
+      text: 'Within about a millisecond each Na⁺ channel is plugged by its inactivation gate (the III–IV linker\'s IFM motif, orange, which swings in and blocks the pore), and the slower K⁺ channels open. Potassium is concentrated inside, so it flows out, carrying positive charge away, and the voltage falls back towards −65 mV.',
+      highlight: ['ball', 'kv', 'k'], focusOn: [HERO_K], viewDir: [0, 0.3, 1],
       labels: [{ part: 'ball', text: 'inactivation gate plugs the pore' }, { part: 'kv', text: 'open K⁺ channel', side: 1, up: 1 }, { part: 'k', text: 'K⁺ flowing out ↑', side: -1, up: 1 }],
       sources: [HH52, ARMSTRONG, DOYLE] },
     { id: 'undershoot', t0: 16, t1: 21.4, title: 'Undershoot and the refractory period',
       text: 'The K⁺ channels close slowly, so for a few milliseconds the voltage dips below rest, to about −76 mV (the membrane turns a deeper blue). The Na⁺ channels are still plugged, so a second spike is hard or impossible for a short time: the refractory period.',
-      highlight: ['ball', 'kv'], focusOn: [OVERVIEW],
-      labels: [{ part: 'ball', text: 'Na⁺ channels still inactivated' }, { part: 'kv', text: 'K⁺ channels closing', side: 1, up: 1 }, { part: 'bilayer', text: 'deeper blue = below rest', note: true }],
+      highlight: ['ball', 'kv'], focusOn: [UNDER],
+      labels: [{ part: 'ball', text: 'Na⁺ channels still inactivated' }, { part: 'kv', text: 'K⁺ channels: shut again', side: 1, up: 1 }, { part: 'bilayer', text: 'deeper blue = below rest', note: true }],
       sources: [HH52, KANDEL] },
     { id: 'travel', t0: 21.4, t1: 27.4, title: 'The wave travels on; the pump restores the balance',
       text: 'The gates reset and the membrane is ready again, while the wave has moved on along the axon. One spike moves only a tiny fraction of the ions; the Na⁺/K⁺ pump slowly restores the balance over seconds (it is drawn working throughout, and is not part of the model).',
@@ -212,7 +220,7 @@ const smoothstep = u => u * u * (3 - 2 * u);
 const lerp = (a, b, u) => a + (b - a) * u;
 
 const BLOCK = 0.25;          // seconds of timeline between fresh random draws for each channel
-const NI = 3;                // ions in flight per open channel
+const NI = 6;                // ions in flight per open channel
 const N_NA = 320, N_K = 110, N_PUMP = 26;
 const NA_CLOSED = 0x6f8f8a, NA_OPEN = 0x00f5c8, K_CLOSED = 0xcfc6dc, K_OPEN = 0xe020ff, BALL_FREE = 0xd9ccaa, BALL_PLUG = 0xe8892b;
 
@@ -257,9 +265,9 @@ function build(ctx) {
 
   // ---- where the proteins go: scattered with a minimum spacing ----
   const placed = [];
-  const spot = (minD, aMin = -HALF + 0.03, aMax = HALF - 0.03) => {
+  const spot = (minD, aMin = -HALF + 0.03, aMax = HALF - 0.03, xMin = -XL + 0.4, xMax = XL - 0.4) => {
     for (let tries = 0; tries < 400; tries++) {
-      const x = rng.range(-XL + 0.4, XL - 0.4), a = rng.range(aMin, aMax), s = a * RM;
+      const x = rng.range(xMin, xMax), a = rng.range(aMin, aMax), s = a * RM;
       if (placed.every(p => (p[0] - x) ** 2 + (p[1] - s) ** 2 > minD * minD)) { placed.push([x, s, minD]); return { x, a }; }
     }
     const x = rng.range(-XL, XL), a = rng.range(aMin, aMax); placed.push([x, a * RM]); return { x, a };
@@ -271,9 +279,14 @@ function build(ctx) {
     q.premultiply(new THREE.Quaternion().setFromAxisAngle(u, roll));
     return { x, a, u, q, P: new THREE.Vector3(x, RM * u.y, RM * u.z) };
   };
-  const pumps = Array.from({ length: N_PUMP }, () => { const s = spot(0.2); return frame(s.x, s.a, rng.range(0, 6.28)); });
-  const nas = Array.from({ length: N_NA }, () => { const s = spot(0.19); return frame(s.x, s.a, rng.range(0, 6.28)); });
-  const ks = Array.from({ length: N_K }, () => { const s = spot(0.17); return frame(s.x, s.a, rng.range(0, 6.28)); });
+  // a cluster on the lower wall, facing the camera, so the close-ups always have each kind of channel in view and ions can be seen coming through the pores
+  const cl = n => Array.from({ length: n }, () => spot(0.11, 0.1, 0.5, XE + 0.1, XE + 1.4));
+  const clNa = cl(60), clK = cl(16);
+  // the pumps sit in the strip along the cut edge that the first and last steps look at
+  const clP = Array.from({ length: 4 }, () => spot(0.2, HALF - 0.5, HALF - 0.2, XE + 0.1, XE + 1.4));
+  const pumps = Array.from({ length: N_PUMP }, (_, i) => { const s = i < clP.length ? clP[i] : spot(0.2); return frame(s.x, s.a, rng.range(0, 6.28)); });
+  const nas = Array.from({ length: N_NA }, (_, i) => { const s = i < clNa.length ? clNa[i] : spot(0.19); return frame(s.x, s.a, rng.range(0, 6.28)); });
+  const ks = Array.from({ length: N_K }, (_, i) => { const s = i < clK.length ? clK[i] : spot(0.17); return frame(s.x, s.a, rng.range(0, 6.28)); });
   const lookup = c => { c.L = M.loc(c.x); };
   [...nas, ...ks, ...pumps].forEach(lookup);
   nas.forEach((c, i) => { c.id = i; c.u1 = rng.next(); c.u2 = rng.next(); });
@@ -296,14 +309,12 @@ function build(ctx) {
   root.add(naBody.mesh, naGate.mesh, naBall.mesh, kBody.mesh, kGate.mesh, pumpBody.mesh);
 
   // ions: two per channel, three Na+ out and two K+ in per pump
-  const ionNa = new InstSet(sph(0.042, 6, 4), std(0x8fb2e0, { r: 0.3, em: 0x6f98d0, ei: 0.6 }), N_NA * NI, 14);
-  const ionK = new InstSet(sph(0.042, 6, 4), std(0x9b59d0, { r: 0.3, em: 0x8a3fc8, ei: 0.6 }), N_K * NI, 14);
+  const ionNa = new InstSet(sph(0.002, 8, 6), std(0x8fb2e0, { r: 0.3, em: 0x6f98d0, ei: 0.6 }), N_NA * NI, 14);
+  const ionK = new InstSet(sph(0.002, 8, 6), std(0x9b59d0, { r: 0.3, em: 0x8a3fc8, ei: 0.6 }), N_K * NI, 14);
   // the pump's own ions are separate parts (they move the opposite way: Na+ out, K+ in) and are drawn smaller and paler
-  const ionNaP = new InstSet(sph(0.03, 6, 4), std(0xc9d6e8, { r: 0.4, em: 0x8aa0c0, ei: 0.3 }), N_PUMP * 3, 14);
-  const ionKP = new InstSet(sph(0.03, 6, 4), std(0xcdb3e0, { r: 0.4, em: 0x9a78b8, ei: 0.3 }), N_PUMP * 2, 14);
+  const ionNaP = new InstSet(sph(0.002, 8, 6), std(0xc9d6e8, { r: 0.4, em: 0x8aa0c0, ei: 0.3 }), N_PUMP * 3, 14);
+  const ionKP = new InstSet(sph(0.002, 8, 6), std(0xcdb3e0, { r: 0.4, em: 0x9a78b8, ei: 0.3 }), N_PUMP * 2, 14);
   root.add(ionNa.mesh, ionK.mesh, ionNaP.mesh, ionKP.mesh);
-  const arrNa = new FlowArrows(N_NA * NI, { color: 0xbfd6ff, em: 0x5f8ee0 }), arrK = new FlowArrows(N_K * NI, { color: 0xe0b0ff, em: 0xa030e0 });
-  root.add(arrNa.mesh, arrK.mesh);
 
   // static bodies
   const _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _lq = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -334,7 +345,7 @@ function build(ctx) {
   mk('kv', 'Voltage-gated K⁺ channel', [kBody.mesh, kGate.mesh]);
   // labels pick a copy whose state matches what the label says ("open Na⁺ channel" never rings a shut one)
   const byId = id => parts.find(q => q.id === id);
-  byId('nav').anchorOk = (i, L) => { const c = nas[i]; if (!c || c.open === undefined) return true; return /open/.test(L?.text || '') ? c.open > 0.5 : /clos|shut/.test(L?.text || '') ? c.open < 0.1 : true; };
+  byId('nav').anchorOk = (i, L) => { const c = nas[i]; if (!c || c.open === undefined) return true; return /shut|clos/.test(L?.text || '') ? c.open < 0.1 : /starting/.test(L?.text || '') ? c.open > 0.04 : /open/.test(L?.text || '') ? c.open > 0.5 : /clos|shut/.test(L?.text || '') ? c.open < 0.1 : true; };
   byId('ball').anchorOk = (i, L) => { const c = nas[i]; if (!c || c.h === undefined) return true; return /plug|inactivat/.test(L?.text || '') ? c.h < 0.3 : true; };
   byId('kv').anchorOk = (i, L) => { const c = ks[i]; if (!c || c.open === undefined) return true; return /open/.test(L?.text || '') ? c.open > 0.5 : /clos/.test(L?.text || '') ? c.open > 0.08 && c.open < 0.6 : true; };
   mk('pump', 'Na⁺/K⁺ pump', [pumpBody.mesh], 'm_nakpump');
@@ -343,10 +354,9 @@ function build(ctx) {
   mk('naPump', 'Na⁺ pumped out', [ionNaP.mesh]);
   mk('kPump', 'K⁺ pumped in', [ionKP.mesh]);
   parts.find(p => p.id === 'axon').body = 'axon';
-  // labels for the ions hang on a copy that is inside the pore or just on the side it is heading for
-  const inPore = (rIn, rOut) => v => { const r = Math.hypot(v.y, v.z); return (r < RM - rIn ? 3 + (RM - rIn - r) : 0) + (r > RM + rOut ? 3 + (r - RM - rOut) : 0) + 0.6 * Math.max(0, RM - v.y); };
-  parts.find(p => p.id === 'na').anchorPenalty = inPore(0.5, -0.02);
-  parts.find(p => p.id === 'k').anchorPenalty = inPore(0.1, 0.5);
+  // labels for the ions hang on a copy just outside the mouth it is heading for (the pore itself is hidden by the channel protein)
+  const nearMouth = v => 30 * Math.abs(Math.hypot(v.y, v.z) - (RM - 0.06)) + 0.6 * Math.max(0, RM - v.y);   // just inside the inner mouth, in the open
+  for (const id of ['na', 'k']) { const q = parts.find(p => p.id === id); q.anchorPenalty = nearMouth; q.anchorMinScale = 0.5; }
   parts.find(p => p.id === 'naPump').anchorPenalty = () => 0;   // (only copies that are fully visible)
   parts.find(p => p.id === 'kPump').anchorPenalty = () => 0;
 
@@ -380,20 +390,21 @@ function build(ctx) {
 
   // One ion's life, s from 0 to 1. Na+ (dir +1) starts OUTSIDE at full size, is drawn in towards the channel mouth,
   // crosses the pore, then drifts away from the mouth on the inside, spreading out as it fades: so the ions pile up on
-  // the inside. K+ (dir -1) is the mirror image. A trailing cone arrow shows the way it is going.
+  // the inside. K+ (dir -1) is the mirror image.
   const sstep = (a0, a1, x) => { const u = Math.min(1, Math.max(0, (x - a0) / (a1 - a0))); return u * u * (3 - 2 * u); };
-  const ionPos = (set, arrows, i, c, j, s, dir, open, wob) => {
-    const d = dir > 0 ? 0.7 - 1.5 * s : -0.7 + 1.5 * s;
-    const e = sstep(0, 0.1, s) * (1 - sstep(0.62, 1, s)) * open;
-    if (e < 0.01) { set.hide(i); arrows.hide(i); return; }
+  const ionPos = (set, i, c, j, s, dir, open, wob) => {
+    // along the pore axis, in nm/100: the ion waits crowded at the mouth it comes from (0 to 0.4), crosses the pore quickly (0.4 to 0.6),
+    // then drifts away from the other mouth (0.6 to 1); the pore is 5 nm long and the ion starts and ends 7 nm from the middle
+    const g = s < 0.4 ? -0.07 + 0.025 * (s / 0.4) : s < 0.6 ? -0.045 + 0.09 * ((s - 0.4) / 0.2) : 0.045 + 0.025 * ((s - 0.6) / 0.4);
+    const d = dir > 0 ? -g : g;
+    const e = sstep(0, 0.08, s) * (1 - sstep(0.72, 0.86, s)) * open;
+    if (e < 0.01) { set.hide(i); return; }
     const lx = hash01(c.id * 13 + j * 7 + 1) * 2 - 1, lt = hash01(c.id * 29 + j * 3 + 5) * 2 - 1;
-    const amp = 0.3 * (1 - sstep(0, 0.42, s)) + 0.4 * sstep(0.5, 1, s);       // drawn in towards the mouth, then spread out
-    const w = 0.012 * Math.sin(wob);
+    const amp = 0.03 * (1 - sstep(0, 0.36, s)) + 0.04 * sstep(0.6, 1, s);       // funnelled in towards the mouth it comes from, then spread out on the far side
+    const w = 0.002 * Math.sin(wob);
     const x = c.P.x + w + lx * amp, tt = lt * amp;
     const px = c.P.y + c.u.y * d + c.u.z * tt, pz = c.P.z + c.u.z * d - c.u.y * tt;
     set.set(i, x, px, pz, e);
-    const k = sstep(0.1, 0.25, s) * (1 - sstep(0.7, 0.88, s)) * open;     // arrows near the pore only
-    arrows.set(i, x, px, pz, 0, -dir * c.u.y, -dir * c.u.z, k);
   };
   const lodCentre = new THREE.Vector3(0, RM - 0.5, -0.8);
   // live labels that ride on the wave, so the colour explains itself
@@ -403,11 +414,11 @@ function build(ctx) {
     let xp = null, vp = -1e9, xu = null, vu = 1e9;
     for (let j = 0; j <= 120; j++) {
       const x = -XL + (2 * XL) * j / 120, v = M.bil(M.res.V, T, M.loc(x));
-      if (v > vp) { vp = v; xp = x; }
-      if (v < vu) { vu = v; xu = x; }
+      if (x >= X_THRESH[0] && x <= X_THRESH[1] && v > vp) { vp = v; xp = x; }
+      if (x >= X_UNDER[0] && x <= X_UNDER[1] && v < vu) { vu = v; xu = x; }
     }
-    if (vp > -40) marks.push({ steps: ['threshold'], at: [xp, RO + 1.0, -0.2], text: `Action potential here (${Math.round(vp)} mV): Na⁺ rushes in, inside turns positive`, strong: true });
-    if (vu < -69 && xu !== null && (xp === null || Math.abs(xu - xp) > 2.5)) marks.push({ steps: ['undershoot'], at: [xu, RO + 1.0, -0.2], text: `Undershoot (${Math.round(vu)} mV): K⁺ flowing out, below rest` });
+    if (vp > -40) marks.push({ steps: ['threshold'], at: [xp, RO + 0.4, -0.2], text: vp < 0 ? `Threshold passed here (${Math.round(vp)} mV): more Na⁺ channels open, the voltage runs away upwards` : `Action potential here (${Math.round(vp)} mV): Na⁺ rushes in, inside turns positive`, strong: true });
+    if (vu < -69 && xu !== null && (xp === null || Math.abs(xu - xp) > 2.5)) marks.push({ steps: ['undershoot'], at: [xu, RO + 0.4, -0.2], text: `Undershoot (${Math.round(vu)} mV): K⁺ flowing out, below rest` });
   }
   function update(tl, dt, state, camera) {
     if (camera) { const d = camera.position.distanceTo(lodCentre); for (const l of lods) l.update(d); }
@@ -424,15 +435,15 @@ function build(ctx) {
       const open = a * h;
       c.open = open; c.h = h;
       putLocal(naGate, i, c, 0, -0.033, -0.015, rx(a * 1.45));   // the activation gate: a lens at the inner mouth of the pore, hinged at one edge
-      const pl = 1 - h;                                          // 1: the inactivation ball has swung in and plugs the pore
+      const pl = 1 - h;                                          // 1: the inactivation gate has swung in and plugs the pore
       putLocal(naBall, i, c, lerp(0.046, 0, pl), lerp(-0.074, -0.043, pl), lerp(0.028, 0, pl));
-      putLocal(naBody, i, c, 0, 0, 0, null, 1 + 0.16 * open);   // an open channel is also a little bigger
+      putLocal(naBody, i, c, 0, 0, 0);
       naBody.mesh.setColorAt(i, _c.copy(cNaC).lerp(cNaO, open));
       naBall.mesh.setColorAt(i, _c.copy(cBP).lerp(cBF, h));
       for (let j = 0; j < NI; j++) {
         const idx = i * NI + j;
-        if (open < 0.02) { if (c.shown) { ionNa.hide(idx); arrNa.hide(idx); } continue; }
-        ionPos(ionNa, arrNa, idx, c, j, ((phase + j / NI + c.u1 * 3) % 1 + 1) % 1, 1, open, tl * 7 + i + j);
+        if (open < 0.02) { if (c.shown) { ionNa.hide(idx); } continue; }
+        ionPos(ionNa, idx, c, j, ((phase + j / NI + c.u1 * 3) % 1 + 1) % 1, 1, open, tl * 7 + i + j);
       }
       c.shown = open >= 0.02;
     }
@@ -441,13 +452,13 @@ function build(ctx) {
       const c = ks[i];
       const o = lerp(stateAt(c, 0, k, T0, M.res.n, 4), stateAt(c, 0, k + 1, T1, M.res.n, 4), f);
       putLocal(kGate, i, c, 0, -0.033, -0.012, rx(o * 1.45));
-      putLocal(kBody, i, c, 0, 0, 0, null, 1 + 0.16 * o);
+      putLocal(kBody, i, c, 0, 0, 0);
       c.open = o;
       kBody.mesh.setColorAt(i, _c.copy(cKC).lerp(cKO, o));
       for (let j = 0; j < NI; j++) {
         const idx = i * NI + j;
-        if (o < 0.02) { if (c.shown) { ionK.hide(idx); arrK.hide(idx); } continue; }
-        ionPos(ionK, arrK, idx, c, j, ((phase * 0.9 + j / NI + c.u1 * 3) % 1 + 1) % 1, -1, o, tl * 6 + i + j);
+        if (o < 0.02) { if (c.shown) { ionK.hide(idx); } continue; }
+        ionPos(ionK, idx, c, j, ((phase * 0.9 + j / NI + c.u1 * 3) % 1 + 1) % 1, -1, o, tl * 6 + i + j);
       }
       c.shown = o >= 0.02;
     }
@@ -456,13 +467,31 @@ function build(ctx) {
     const pv = 1 - smoothstep(Math.min(1, Math.max(0, (tl - 5.4) / 1.4))) + smoothstep(Math.min(1, Math.max(0, (tl - 21.4) / 1.6)));
     for (let i = 0; i < N_PUMP; i++) {
       const c = pumps[i], pp = tl / 3.2 + i * 0.37;
-      for (let j = 0; j < 3; j++) { const s = (((pp + j / 3) % 1) + 1) % 1; const d = -0.5 + 1.0 * s, e = Math.sin(Math.PI * s) ** 0.6 * pv; ionNaP.set(i * 3 + j, c.P.x + 0.03, c.P.y + c.u.y * d, c.P.z + c.u.z * d, e); }
-      for (let j = 0; j < 2; j++) { const s = (((pp + 0.17 + j / 2) % 1) + 1) % 1; const d = 0.5 - 1.0 * s, e = Math.sin(Math.PI * s) ** 0.6 * pv; ionKP.set(i * 2 + j, c.P.x - 0.03, c.P.y + c.u.y * d, c.P.z + c.u.z * d, e); }
+      for (let j = 0; j < 3; j++) { const s = (((pp + j / 3) % 1) + 1) % 1; const d = -0.06 + 0.12 * s, e = Math.sin(Math.PI * s) ** 0.6 * pv; ionNaP.set(i * 3 + j, c.P.x + 0.004, c.P.y + c.u.y * d, c.P.z + c.u.z * d, e); }
+      for (let j = 0; j < 2; j++) { const s = (((pp + 0.17 + j / 2) % 1) + 1) % 1; const d = 0.06 - 0.12 * s, e = Math.sin(Math.PI * s) ** 0.6 * pv; ionKP.set(i * 2 + j, c.P.x - 0.004, c.P.y + c.u.y * d, c.P.z + c.u.z * d, e); }
     }
     for (const s of [naGate, naBall, kGate, ionNa, ionK, ionNaP, ionKP]) s.flush();
-    arrNa.flush(); arrK.flush();
     naBody.flush(); kBody.flush();
   }
+  // ---- the close-up channels: the cluster channel that is open for most of the step (drawn from the same model draws as update) ----
+  const openNaAt = (c, tl) => { const k = Math.floor(tl / BLOCK), f = smoothstep(tl / BLOCK - k), T0 = M.tloc(M.msAt(k * BLOCK)), T1 = M.tloc(M.msAt((k + 1) * BLOCK));
+    return lerp(stateAt(c, 0, k, T0, M.res.m, 3), stateAt(c, 0, k + 1, T1, M.res.m, 3), f) * lerp(stateAt(c, 1, k, T0, M.res.h, 1), stateAt(c, 1, k + 1, T1, M.res.h, 1), f); };
+  const openKAt = (c, tl) => { const k = Math.floor(tl / BLOCK), f = smoothstep(tl / BLOCK - k), T0 = M.tloc(M.msAt(k * BLOCK)), T1 = M.tloc(M.msAt((k + 1) * BLOCK));
+    return lerp(stateAt(c, 0, k, T0, M.res.n, 4), stateAt(c, 0, k + 1, T1, M.res.n, 4), f); };
+  const naHAt = (c, tl) => { const k = Math.floor(tl / BLOCK), f = smoothstep(tl / BLOCK - k), T0 = M.tloc(M.msAt(k * BLOCK)), T1 = M.tloc(M.msAt((k + 1) * BLOCK));
+    return lerp(stateAt(c, 1, k, T0, M.res.h, 1), stateAt(c, 1, k + 1, T1, M.res.h, 1), f); };
+  const hero = (spot, list, fn, t0, t1, extra = null) => {
+    const times = []; for (let t = t0; t <= t1 + 1e-9; t += 0.25) times.push(t);
+    let best = null, bs = -1;
+    for (const c of list) { const sc = Math.min(...[0.5, 0.8].map(u => fn(c, t0 + (t1 - t0) * u))) * 10 + times.reduce((n, t) => n + fn(c, t), 0) / times.length + (extra ? extra(c, t0, t1) : 0); if (sc > bs) { bs = sc; best = c; } }
+    const p = best.P.clone().addScaledVector(best.u, -0.02);
+    spot.at = [p.x, p.y, p.z];
+  };
+  const facing = c => Math.abs(c.a) < 0.6;   // on the lower wall, which faces the camera
+  hero(HERO_NA, nas.filter(facing), openNaAt, 6.8, 11);
+  // the K+ close-up should also hold a Na+ channel plugged by its inactivation gate (the step labels one), at both checked times
+  const plugged = (c, t0, t1) => { let best = 0; for (const n of nas.filter(facing)) if (Math.hypot(n.P.x - c.P.x, n.P.y - c.P.y, n.P.z - c.P.z) < 0.08) { const ok = [0.5, 0.8].every(u => naHAt(n, t0 + (t1 - t0) * u) < 0.2); if (ok) best = 30; } return best; };
+  hero(HERO_K, ks.slice(0, clK.length), openKAt, 11, 16, plugged);   // the K+ cluster sits among the dense Na+ cluster
   update(0);
 
   const tr = M.traces, tEnd = CABLE.tEnd;
@@ -493,7 +522,7 @@ register({
   ],
   span: VIEWS.actionPotential.span,
   anchor: anchorFor('synapse', 'actionPotential', [0, 2.7, 0]),
-  camera: { ...VIEWS.actionPotential.camera, minDist: 1.1, maxDist: 40 },
+  camera: { ...VIEWS.actionPotential.camera, minDist: 0.05, maxDist: 40 },
   limits: { minAzimuth: -0.9, maxAzimuth: 0.9, minPolar: 0.95, maxPolar: 2.0 },
   fitWidth: 5.5,
   build,

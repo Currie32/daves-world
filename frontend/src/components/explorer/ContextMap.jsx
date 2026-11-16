@@ -7,8 +7,8 @@ const SPOTS = {
   dendrite: { x: 150, y: 70, r: 22, note: 'one dendrite branch' },
   synapse: { x: 171, y: 56, r: 9, note: 'one synapse on that branch' },
   actionPotential: { x: 192, y: 52, r: 9, note: 'the incoming axon, just before the synapse' },
-  membrane: { x: 167, y: 60, r: 7, note: 'the membrane of the receiving spine' },
-  ampa: { x: 168, y: 58, r: 6, note: 'one receptor on the receiving spine' },
+  membrane: { x: 167, y: 60, r: 7, note: 'the membrane of the receiving dendritic spine' },
+  ampa: { x: 168, y: 58, r: 6, note: 'one receptor on the receiving dendritic spine' },
 };
 
 export default function ContextMap({ placeId, onGo, onFlyIn }) {
@@ -33,10 +33,10 @@ export default function ContextMap({ placeId, onGo, onFlyIn }) {
           <path d="M104 200 L104 228" stroke="#6b6fb0" strokeWidth="2" strokeDasharray="0" />
         </g>
         <path d="M90 196 L104 172 L118 196 Z" fill="#d68aa8" stroke="#a8607f" strokeWidth="2" style={{ cursor: 'pointer' }} onClick={go('neurons')} />
-        {/* the branch and the spine */}
+        {/* the branch and the dendritic spine */}
         <path d="M150 70 L172 58" stroke="#a8607f" strokeWidth="3" strokeLinecap="round" style={{ cursor: 'pointer' }} onClick={go('dendrite')} />
         <circle cx="168" cy="58" r="5" fill="#d68aa8" stroke="#a8607f" strokeWidth="1.5" style={{ cursor: 'pointer' }} onClick={go('synapse')} />
-        {/* sending neuron's axon (from CA3), ending in a bouton on the spine */}
+        {/* sending neuron's axon (from CA3), ending in a presynaptic bouton on the dendritic spine */}
         <path d="M296 30 C 260 40, 230 46, 178 54" stroke="#6b6fb0" strokeWidth="2.4" fill="none" style={{ cursor: 'pointer' }} onClick={go('actionPotential')} />
         <circle cx="177" cy="54" r="4.5" fill="#9b9fd6" stroke="#6b6fb0" strokeWidth="1.5" style={{ cursor: 'pointer' }} onClick={go('synapse')} />
         {/* labels */}
