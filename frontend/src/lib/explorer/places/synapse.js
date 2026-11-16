@@ -86,7 +86,7 @@ const txt = (k, ad) => (ad && TXT[k][1]) || TXT[k][0];
 
 // close-ups for the steps about particles that are 0.4 to 0.7 nm across: about 30 nm wide. build() moves each onto particles that are in view
 // at the times the step is checked, so the label can always ring one
-const HERO = { fuse: { at: [0.2, BOT + 0.1, -0.15], r: 0.12 }, na: { at: [0, TOP - 0.05, -0.1], r: 0.06 }, mg: { at: [0, TOP, -0.38], r: 0.05 }, ves: { at: [0, BOT + 0.3, -0.18], r: 0.14 } };
+const HERO = { fuse: { at: [0.2, BOT + 0.1, -0.15], r: 0.12 }, na: { at: [0, TOP - 0.05, -0.1], r: 0.06 }, mg: { at: [0, TOP, -0.38], r: 0.07 }, ves: { at: [0, BOT + 0.3, -0.18], r: 0.14 } };
 export const synapseTimeline = {
   duration: CYCLE,
   title: 'One signal, step by step',
@@ -547,7 +547,7 @@ function build(ctx) {
       nmda.colorLerp(i, NMDA_A, NMDA_B, nO);
       const out = seg(t, 6.8, 7.6) * (1 - seg(t, 10.8, 11.8));
       const jj = jit(400 + i, t, 0.003 * out);
-      mg.set(i, lerp(x, x - 0.01, out) + jj[0], lerp(TOP + 0.0, TOP + 0.1, out) + jj[1], lerp(z, z + 0.01, out) + jj[2], 1);   // out of the pore, up into the cleft
+      mg.set(i, lerp(x, x - 0.01, out) + jj[0], lerp(TOP + 0.0, TOP + 0.05, out) + jj[1], lerp(z, z + 0.01, out) + jj[2], 1);   // out of the pore, up into the cleft
     });
     if (ad) { nmda.set(nNmda, nmdaIn.position.x, nmdaIn.position.y - 0.02, nmdaIn.position.z, 0.8, 0.8, 0.8, Math.PI, 0.4, 0); nmda.colorLerp(nNmda, NMDA_A, NMDA_B, 0); }
     mg.flush(); nmda.flush();
