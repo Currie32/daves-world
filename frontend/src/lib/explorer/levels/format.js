@@ -1,5 +1,7 @@
 // Level packages: the decoder half of the binary format (the encoder is in bake.js, which only Node runs).
-// Pure: no three.js, no DOM, no Node modules, so the browser worker and the tests share it. Spec: SPEC.md "Level packages".
+// Pure: no three.js, no DOM, no Node modules, so the browser worker and the tests share it. The meshopt decoder
+// (three/examples/jsm/libs/meshopt_decoder.module.js, MIT) is handed in as `opts.decoder`, so the page itself never loads it:
+// only the decode worker (and Node) import it. Spec: SPEC.md "Level packages".
 //
 // A package is manifest.json (what is in it) and data.bin (deflate of the encoded buffers, each starting on a 4-byte
 // boundary; `offset` and `length` in the manifest count bytes of the inflated stream). Every buffer has a codec:
@@ -11,7 +13,6 @@
 //   raw         the bytes as they are
 // Decoding returns every buffer in its original layout and type, each one owning its own ArrayBuffer (so a worker can
 // transfer them without copying).
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 export const FORMAT = 1;
 export const TYPES = { float32: Float32Array, uint16: Uint16Array, uint32: Uint32Array, uint8: Uint8Array };
@@ -60,8 +61,11 @@ export function unfilterImage(src, width, height) {
   return out;
 }
 
+// opts: { decoder (MeshoptDecoder, required), inflate (bytes -> bytes; default DecompressionStream), skipHash }
 // -> { [bufferName]: TypedArray }
 export async function decodeData(manifest, compressed, opts = {}) {
+  const decoder = opts.decoder;
+  if (!decoder) throw new Error('decodeData needs opts.decoder (the meshopt decoder)');
   checkMagic(compressed);
   if (compressed.length !== manifest.data.bytes) throw new Error(`data.bin is ${compressed.length} bytes, the manifest says ${manifest.data.bytes} (an old copy is cached, or the file is cut short)`);
   const subtle = typeof crypto !== 'undefined' && crypto.subtle;
@@ -72,13 +76,13 @@ export async function decodeData(manifest, compressed, opts = {}) {
   const raw = await (opts.inflate || inflate)(compressed);
   const last = manifest.buffers.at(-1);
   if (last && raw.length < last.offset + last.length) throw new Error('data.bin is cut short');
-  await MeshoptDecoder.ready;
+  await decoder.ready;
   const out = {};
-  for (const b of manifest.buffers) out[b.name] = decodeBuffer(b, raw.subarray(b.offset, b.offset + b.length));
+  for (const b of manifest.buffers) out[b.name] = decodeBuffer(b, raw.subarray(b.offset, b.offset + b.length), decoder);
   return out;
 }
 
-export function decodeBuffer(b, src) {
+export function decodeBuffer(b, src, decoder) {
   const Type = TYPES[b.type];
   if (!Type) throw new Error(`buffer ${b.name}: unknown type ${b.type}`);
   switch (b.codec) {
@@ -90,17 +94,17 @@ export function decodeBuffer(b, src) {
     case 'image': return unfilterImage(src, b.width, b.height);
     case 'index': {
       const size = Type.BYTES_PER_ELEMENT, target = new Uint8Array(b.count * size);
-      MeshoptDecoder.decodeGltfBuffer(target, b.count, size, src, 'TRIANGLES');
+      decoder.decodeGltfBuffer(target, b.count, size, src, 'TRIANGLES');
       return new Type(target.buffer);
     }
     case 'attr-exp': {
       const stride = b.itemSize * 4, target = new Uint8Array(b.count * stride);
-      MeshoptDecoder.decodeGltfBuffer(target, b.count, stride, src, 'ATTRIBUTES', 'EXPONENTIAL');
+      decoder.decodeGltfBuffer(target, b.count, stride, src, 'ATTRIBUTES', 'EXPONENTIAL');
       return new Float32Array(target.buffer);
     }
     case 'attr-oct': {
       const target = new Uint8Array(b.count * 8);
-      MeshoptDecoder.decodeGltfBuffer(target, b.count, 8, src, 'ATTRIBUTES', 'OCTAHEDRAL');
+      decoder.decodeGltfBuffer(target, b.count, 8, src, 'ATTRIBUTES', 'OCTAHEDRAL');
       const i16 = new Int16Array(target.buffer), out = new Float32Array(b.count * 3);
       for (let i = 0; i < b.count; i++) {
         const x = i16[i * 4], y = i16[i * 4 + 1], z = i16[i * 4 + 2], l = Math.hypot(x, y, z) || 1;
@@ -110,7 +114,7 @@ export function decodeBuffer(b, src) {
     }
     case 'attr-color': {
       const target = new Uint8Array(b.count * 8);
-      MeshoptDecoder.decodeGltfBuffer(target, b.count, 8, src, 'ATTRIBUTES', 'COLOR');
+      decoder.decodeGltfBuffer(target, b.count, 8, src, 'ATTRIBUTES', 'COLOR');
       const u16 = new Uint16Array(target.buffer), out = new Float32Array(b.count * b.itemSize), k = (b.scale || 1) / 65535;   // the filter returns 0..65535 for 0..1
       for (let i = 0; i < b.count; i++) for (let c = 0; c < b.itemSize; c++) out[i * b.itemSize + c] = u16[i * 4 + c] * k;
       return out;

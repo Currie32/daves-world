@@ -2,11 +2,14 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import * as registry from './registry.js';
 import './places/index.js';
+import { loadLevelsForNode } from './levels/node.js';
 import { createRng } from './rng.js';
 import * as kit from './kit/index.js';
 import { stateAt } from './timeline.js';
 import { XREFS } from './xrefs.js';
 import { glutamateGeometry } from './kit/ampaParts.js';
+
+await loadLevelsForNode();   // the hippocampus is a level package: it builds from its baked files
 
 const chain = ['brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse', 'actionPotential'];
 const ids = [...chain, 'membrane', 'ampa', 'neuronCell'];
@@ -59,7 +62,7 @@ describe('places build', () => {
         b.update(0, 0.016, null);
         b.update(5, 0.016, null);
       }
-    }, 60000);   // the hippocampus paints its section picture on first build
+    }, 60000);
   }
   it('building twice gives the same geometry (seeded)', () => {
     const p = registry.get('dendrite');

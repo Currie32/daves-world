@@ -7,7 +7,12 @@ import * as kit from './kit/index.js';
 import { stateAt } from './timeline.js';
 import { XREFS } from './xrefs.js';
 import { CA, DG, KIND, classify, at, CA_LAYERS, DG_LAYERS, UNIT, OUTLINE, makeCells, pathways, srEnd, slmEnd, insideOutline } from './kit/hippoSection.js';
-import { CA1_ANCHOR } from './places/hippocampus.js';
+import { buildOrgan } from './kit/hippoOrgan.js';
+import { CA1_ANCHOR } from './levels/hippocampus/bake.js';
+import { loadLevelsForNode } from './levels/node.js';
+
+await loadLevelsForNode();   // the place is a level package: it builds from its baked files, the generators are tested below
+const organ = () => buildOrgan(new THREE.MeshBasicMaterial());   // the generator, run directly
 
 const place = registry.get('hippocampus');
 const build = () => place.build({ THREE, rng: createRng(place.id), kit, layer: null });
@@ -45,7 +50,7 @@ describe('hippocampus place', () => {
   });
 
   it('is life size: the organ is 35 to 50 mm along its axis; the section 8 to 15 mm wide', () => {
-    const { sp } = build().info.organ;
+    const { sp } = organ();
     let len = 0;
     for (let i = 1; i <= sp.organRings; i++) len += sp.P[i].distanceTo(sp.P[i - 1]);
     expect(len * UNIT * 1000).toBeGreaterThan(35); expect(len * UNIT * 1000).toBeLessThan(50);
@@ -55,7 +60,7 @@ describe('hippocampus place', () => {
   });
 
   it('the cut ring lies in the plane z = 0 and has the section outline', () => {
-    const { sp, pieces } = build().info.organ;
+    const { sp, pieces } = organ();
     expect(Math.abs(sp.P[sp.iCut].z)).toBeLessThan(1e-6);
     expect(sp.T[sp.iCut].z).toBeCloseTo(1, 6);
     const m = pieces['bodyP:alveus'].geometry.attributes.position;

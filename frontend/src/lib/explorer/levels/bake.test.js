@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { bakeLevel, joinParts, inputHash, inputFiles, indexEntry, levelIds } from './bake.js';
 import { decodeData } from './format.js';
 import { generate } from './hippocampus/bake.js';
@@ -13,7 +14,7 @@ let first, second, decoded, gen;
 beforeAll(async () => {
   first = await bakeLevel('hippocampus');
   second = await bakeLevel('hippocampus');
-  decoded = await decodeData(first.manifest, first.data, { inflate });
+  decoded = await decodeData(first.manifest, first.data, { inflate, decoder: MeshoptDecoder });
   gen = generate();
 }, 120000);
 

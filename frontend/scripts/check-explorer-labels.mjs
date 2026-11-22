@@ -32,20 +32,20 @@ for (const [W, H] of sizes) {
   const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   // an evaluation can come back without a result while the page is still (re)loading or its context is replaced (a dev-server reload);
   // wait and ask again instead of crashing
-  const ev = async e => { for (let k = 0; k < 40; k++) { const r = await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (r && r.result) return r.result.value; await sleep(250); } throw new Error('page did not answer: ' + e.slice(0, 80)); };
+  const ev = async e => { for (let k = 0; k < 40; k++) { const r = await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (r && r.exceptionDetails) throw new Error('the page threw: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text).slice(0, 400)); if (r && r.result) return r.result.value; await sleep(250); } throw new Error('page did not answer: ' + e.slice(0, 80)); };
   const shot = async name => writeFileSync(join(OUT, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   await send('Page.enable'); await send('Runtime.enable');
   await send('Page.navigate', { url: `${base}/science/explore#brain` });
   for (let k = 0; k < 80 && !(await ev('!!window.__explorer')); k++) await sleep(250);
   const places = await ev(`(() => { const s = window.__explorer.getState(); return null; })()`) ?? null;
   // every place reachable: walk the registry through the breadcrumb API
-  const ids = await ev(`(async () => { const seen = []; const q = ['brain']; while (q.length) { const p = q.shift(); if (seen.includes(p)) continue; seen.push(p); window.__explorer.goTo(p, { instant: true }); await new Promise(r => setTimeout(r, 50)); for (const c of window.__explorer.getState().children) q.push(c.id); } return seen; })()`);
+  const ids = await ev(`(async () => { const seen = []; const q = ['brain']; while (q.length) { const p = q.shift(); if (seen.includes(p)) continue; seen.push(p); window.__explorer.goTo(p, { instant: true }); for (let k = 0; k < 300 && window.__explorer.getState().placeId !== p; k++) await new Promise(r => setTimeout(r, 50));   /* a packaged level loads first */ await new Promise(r => setTimeout(r, 50)); for (const c of window.__explorer.getState().children) q.push(c.id); } return seen; })()`);
   void places;
   // wait until the camera stops moving (guided flights are slow under software rendering)
   const settle = async () => { for (let k = 0; k < 400; k++) { await sleep(150); const why = (await ev('window.__explorer.info().why')) || ''; if (!/flight|transition|fades|want/.test(why) && !(await ev('window.__explorer.isTransitioning()'))) return; } };   // wait until the engine is idle: no camera flight, no fade, no pending frames
   for (const pid of ids) {
     if (only && pid !== only) continue;
-    await ev(`window.__explorer.goTo('${pid}', { instant: true })`); await sleep(400);
+    await ev(`window.__explorer.goTo('${pid}', { instant: true })`); for (let k = 0; k < 300 && (await ev('window.__explorer.getState().placeId')) !== pid; k++) await sleep(100); await sleep(400);   // a packaged level loads first
     const st = await ev('window.__explorer.getState()');
     const cases = st.timeline ? st.timeline.steps.flatMap((s, i) => [[i, s.t0 + (s.t1 - s.t0) * 0.5, s.title], [i, s.t0 + (s.t1 - s.t0) * 0.8, s.title]]) : [[null, null, 'default view']];
     for (const [si, t, title] of cases) {

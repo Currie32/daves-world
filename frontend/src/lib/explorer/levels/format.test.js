@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { inflateRawSync } from 'node:zlib';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { encodePackage } from './bake.js';
 import { FORMAT, checkMagic, parseManifest, checkManifest, decodeData, decodeBuffer, unfilterImage } from './format.js';
 
 const inflate = bytes => new Uint8Array(inflateRawSync(bytes));
+const opts = { inflate, decoder: MeshoptDecoder };
 const roundTrip = async pkg => {
   const enc = await encodePackage({ id: 'test', ...pkg });
-  return { ...enc, buffers: await decodeData(enc.manifest, enc.data, { inflate }) };
+  return { ...enc, buffers: await decodeData(enc.manifest, enc.data, opts) };
 };
 // a small deterministic generator (no Math.random: the tests must repeat)
 const lcg = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
@@ -75,7 +77,7 @@ describe('level package format: codecs', () => {
     const { buffers } = await roundTrip({ textures: [{ name: 't', width: w, height: h, data: px }] });
     expect(buffers['tex:t']).toEqual(px);
     expect(unfilterImage(new Uint8Array(8), 2, 1)).toEqual(new Uint8Array(8));
-    const raw = decodeBuffer({ name: 'x', codec: 'raw', type: 'uint16', count: 3, itemSize: 1 }, new Uint8Array([1, 0, 2, 0, 3, 0, 9, 9]));
+    const raw = decodeBuffer({ name: 'x', codec: 'raw', type: 'uint16', count: 3, itemSize: 1 }, new Uint8Array([1, 0, 2, 0, 3, 0, 9, 9]), MeshoptDecoder);
     expect([...raw]).toEqual([1, 2, 3]);
   });
 
@@ -106,9 +108,10 @@ describe('level package format: safety checks', () => {
 
   it('data.bin that is cut short, swapped or a web page is refused', async () => {
     const { manifest, data } = await encodePackage({ id: 'test', meshes: [{ name: 'm', position: new Float32Array(90).map((_, i) => i) }] });
-    await expect(decodeData(manifest, data.subarray(0, data.length - 3), { inflate })).rejects.toThrow(/manifest says/);
+    await expect(decodeData(manifest, data.subarray(0, data.length - 3), opts)).rejects.toThrow(/manifest says/);
     const other = data.slice(); other[other.length - 1] ^= 1;
-    await expect(decodeData(manifest, other, { inflate })).rejects.toThrow(/does not match/);
-    await expect(decodeData(manifest, new TextEncoder().encode('<!doctype html><html>'), { inflate })).rejects.toThrow(/web page/);
+    await expect(decodeData(manifest, other, opts)).rejects.toThrow(/does not match/);
+    await expect(decodeData(manifest, new TextEncoder().encode('<!doctype html><html>'), opts)).rejects.toThrow(/web page/);
+    await expect(decodeData(manifest, data, { inflate })).rejects.toThrow(/needs opts.decoder/);
   });
 });

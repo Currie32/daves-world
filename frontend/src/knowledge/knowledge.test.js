@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { levelManifests } from '../lib/explorer/levels/node.js';
+import { levelManifests, loadLevelsForNode } from '../lib/explorer/levels/node.js';
 import * as registry from '../lib/explorer/registry.js';
 import '../lib/explorer/places/index.js';
 import { sources, models, results, stepFileList, resolveCite, getSource, attachKnowledge } from './index.js';
@@ -21,6 +21,7 @@ const FRONTEND = fileURLToPath(new URL('../../', import.meta.url));
 const modelList = Object.values(models);
 const testFiles = Object.fromEntries(modelList.map(m => [m.tests, existsSync(join(REPO, m.tests)) ? readFileSync(join(REPO, m.tests), 'utf8') : null]));
 const partFileList = Object.values(import.meta.glob('./parts/*.json', { eager: true, import: 'default' }));
+await loadLevelsForNode();   // packaged levels build from their baked files
 const manifests = await levelManifests();
 const placesNow = Object.fromEntries(registry.all().map(p => [p.id, { parent: p.parent || null, body: p.body || null, steps: (p.timeline?.steps || []).map(s => ({ id: s.id, title: s.title })) }]));
 

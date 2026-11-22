@@ -40,7 +40,7 @@ export function validate() {
     }
     if (!(p.span > 0)) problems.push(`${p.id}: missing span`);
     if (!p.camera || !p.camera.pos || !p.camera.target) problems.push(`${p.id}: missing camera`);
-    if (typeof p.build !== 'function') problems.push(`${p.id}: missing build`);
+    if (typeof p.build !== 'function' && !p.pkg) problems.push(`${p.id}: missing build`);   // a packaged level (pkg) gets its build() when it is loaded
   }
   if (roots.length === 1) {
     const reach = new Set([roots[0].id]);

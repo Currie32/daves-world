@@ -5,6 +5,9 @@ import * as registry from './registry.js';
 import './places/index.js';
 import { createRng } from './rng.js';
 import * as kit from './kit/index.js';
+import { loadLevelsForNode } from './levels/node.js';
+
+await loadLevelsForNode();
 
 const FORMAT = /^(UBERON|CL|GO|CHEBI|MONDO|PR):\d+$/;
 

@@ -9,7 +9,7 @@ import { growPyramidal, growAstrocyte, branchesGeometry, somaGeometry } from '..
 import { tubeGeometry } from '../kit/tube.js';
 import { InstSet } from '../kit/instances.js';
 import { VIEWS, anchorFor } from './layout.js';
-import { CA1_ANCHOR } from './hippocampus.js';
+import { levelPoint } from '../levels/index.js';
 
 const SOMA_Y = -3.6;
 const XS = [-4.3, -1.5, 1.4, 4.2];
@@ -104,7 +104,7 @@ register({
   ],
   span: VIEWS.neurons.span,
   camera: { ...VIEWS.neurons.camera, minDist: 1.5, maxDist: 44 },
-  anchor: anchorFor('hippocampus', 'neurons', CA1_ANCHOR),
+  anchor: anchorFor('hippocampus', 'neurons', levelPoint('hippocampus', 'ca1Anchor')),
   fitWidth: 16,
   build,
 });

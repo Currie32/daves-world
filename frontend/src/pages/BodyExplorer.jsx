@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createEngine } from '../lib/explorer/engine';
+import * as registry from '../lib/explorer/registry';
+import { loadLevel, isReady } from '../lib/explorer/levels/loader';
 import Breadcrumb from '../components/explorer/Breadcrumb';
 import ScaleBar from '../components/explorer/ScaleBar';
 import PartCard from '../components/explorer/PartCard';
@@ -105,30 +107,45 @@ export default function BodyExplorer() {
   }, [hasTimeline, sheet]);
 
   const [attempt, setAttempt] = useState(0);
+  const [loadError, setLoadError] = useState(null);
+  const [startName, setStartName] = useState(null);   // the first level is a package that is still being fetched
   useEffect(() => {
-    const start = (window.location.hash || '').replace('#', '');
-    let eng;
-    try {
-      eng = createEngine(holder.current, { start: start || 'brain' });
-    } catch (e) {
-      // The browser refused a 3D context (too many open, or the GPU was reset). Retry on our own a few
-      // times, a little later each time, before asking the reader to do anything.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setError(e.message || 'Could not start 3D graphics.');
-      if (attempt < 4) { const t = setTimeout(() => setAttempt(a => a + 1), 800 * (attempt + 1)); return () => clearTimeout(t); }
-      return undefined;
+    const hashStart = (window.location.hash || '').replace('#', '');
+    const start = registry.get(hashStart) ? hashStart : 'brain';
+    let eng = null, off = null, onHash = null, cancelled = false, retry = null;
+    const launch = () => {
+      try {
+        eng = createEngine(holder.current, { start });
+      } catch (e) {
+        // The browser refused a 3D context (too many open, or the GPU was reset). Retry on our own a few
+        // times, a little later each time, before asking the reader to do anything.
+        setError(e.message || 'Could not start 3D graphics.');
+        if (attempt < 4) retry = setTimeout(() => setAttempt(a => a + 1), 800 * (attempt + 1));
+        return;
+      }
+      setError(null);
+      setStartName(null);
+      window.__explorer = eng;
+      setApi(eng);
+      off = eng.onState(s => setSt(s));
+      onHash = () => { const h = window.location.hash.replace('#', ''); if (h && h !== eng.getState().placeId) eng.goTo(h); };
+      window.addEventListener('hashchange', onHash);
+    };
+    if (isReady(start)) launch();
+    else {
+      // a packaged level (levels/loader.js): fetch and decode it before the engine starts
+      setStartName(registry.get(start).name);   // eslint-disable-line react-hooks/set-state-in-effect
+      loadLevel(start).then(() => { if (!cancelled) launch(); }, e => { if (!cancelled) { setStartName(null); setLoadError(e.message || 'Could not load this level.'); } });
     }
-    setError(null);
-    window.__explorer = eng;
-    setApi(eng);
-    const off = eng.onState(s => setSt(s));
-    const onHash = () => { const h = window.location.hash.replace('#', ''); if (h && h !== eng.getState().placeId) eng.goTo(h); };
-    window.addEventListener('hashchange', onHash);
     return () => {
-      off();
-      window.removeEventListener('hashchange', onHash);
-      eng.dispose();
-      if (window.__explorer === eng) delete window.__explorer;
+      cancelled = true;
+      clearTimeout(retry);
+      if (off) off();
+      if (onHash) window.removeEventListener('hashchange', onHash);
+      if (eng) {
+        eng.dispose();
+        if (window.__explorer === eng) delete window.__explorer;
+      }
     };
   }, [attempt]);
 
@@ -178,6 +195,17 @@ export default function BodyExplorer() {
           </>
         )}
       </div>
+      {(startName || (st && st.loading)) && (
+        <div className="bx-card" style={{ position: 'absolute', left: 12, top: 56, padding: '0.25rem 0.7rem', fontSize: '0.8rem', color: 'var(--color-text-muted)', zIndex: 3 }} role="status">
+          Loading {startName || st.loadingName}…
+        </div>
+      )}
+      {loadError && (
+        <div className="bx-card" style={{ position: 'absolute', left: 16, top: 70, right: 16, padding: '1rem', zIndex: 4 }}>
+          <strong>This part of the explorer could not be loaded.</strong> Check your connection and reload the page.
+          <div style={{ marginTop: 6, fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>Details: {loadError}</div>
+        </div>
+      )}
       {error && (
         <div className="bx-card" style={{ position: 'absolute', left: 16, top: 70, right: 16, padding: '1rem', zIndex: 4 }}>
           {attempt < 4 ? <>Starting 3D graphics… (attempt {attempt + 2})</> : <>

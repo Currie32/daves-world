@@ -39,7 +39,8 @@ src/lib/explorer/
                      marching cubes on a summed Gaussian field, soft occlusion in vertex colours, pastel rim-light material),
                      proteins.js (the protein shapes written as envelopes, in nm, at two levels of detail; LodSwitch swaps
                      them by camera distance), lipids.js (lipid tails, cholesterol, water, sugar chains)
-  places/            brain.js, hippocampus.js, neurons.js, neuron.js, dendrite.js, neuronCell.js, synapse.js, actionPotential.js, membrane.js, ampa.js
+  places/            brain.js, neurons.js, neuron.js, dendrite.js, neuronCell.js, synapse.js, actionPotential.js, membrane.js, ampa.js
+  levels/            level packages (see "Level packages"): the hippocampus is the first; format.js, bake.js, loader.js, hippocampus/{bake,runtime}.js
 src/components/explorer/   React UI: Breadcrumb, ScaleBar, PartCard, Timeline, StepList, LayerToggle
 src/pages/BodyExplorer.jsx full-viewport page; lazy-loaded (React.lazy) so three.js stays out of the main bundle
 ```
@@ -74,6 +75,54 @@ register({
   3. The child becomes current.
 - **Zoom-out trigger:** past `camera.maxDist`, the reverse happens.
 - **Only the current place and its neighbours stay in memory.** Places are built lazily and the result is cached. Dispose of any scene more than one level away.
+
+## Level packages
+
+A level package is a level (a place) whose geometry is made ahead of time. The code that generates it runs once, in Node, at build time. The browser downloads the result, decodes it in a Web Worker and builds the three.js objects from it. Only the hippocampus is a package so far; the other places still build in the browser. Both kinds sit in the same registry.
+
+**Files** (`src/lib/explorer/levels/`)
+- `format.js`: the decoder. Pure: no three.js, no Node modules. The meshopt decoder is handed in.
+- `bake.js`: Node only. The encoder, the graph join, the input hash, `levels.json`. Run with `npm run bake:levels`.
+- `<id>/bake.js`: Node only. Runs the generators. Returns the place descriptor, the meshes, textures and arrays, and which objects each part is.
+- `<id>/runtime.js`: browser. `build(ctx, pkg, place)` makes the three.js objects and keeps the animation (`update`, `setLook`). It must not import a generator.
+- `loader.js`, `decodeWorker.js`: fetch, decode, import the runtime, give the place its `build()`.
+- `index.js`: registers every packaged level from `levels.json`. `node.js`: the same for tests (`await loadLevelsForNode()`).
+- `levels.json`: generated, committed. The index and the place descriptors.
+- `public/explorer/levels/<id>.<hash>/{manifest.json,data.bin}`: generated, not committed.
+
+**Format.** `manifest.json` lists the buffers, meshes, textures, arrays, parts and a little level-specific JSON (`extra`). `data.bin` is the encoded buffers, one after the other (each on a 4-byte boundary), compressed with raw deflate. Codecs:
+- `attr-exp`: Float32 attributes (positions, uvs, instance arrays). Meshopt exponential filter, 16 bits, one exponent per value, so a tiny value such as a 0.0006 offset keeps its relative precision. Error below 2^-15 of the value.
+- `attr-oct`: normals. Octahedral filter, 13 bits (12 bits leave 0.052 degrees). Error below 0.05 degrees.
+- `attr-color`: colours. Colour filter, 12 bits. A colour above 1 is divided by `scale` and multiplied back. Error below 1/2000.
+- `index`: triangle lists, meshopt index codec. Same triangles in the same order with the same winding; the codec may start a triangle at another corner.
+- `image`: RGBA8 with the PNG "Sub" filter per row. Exact.
+- `raw`: the bytes as they are.
+
+Decoding returns each buffer in its original layout and type, each with its own `ArrayBuffer`. Decoding uses the meshopt decoder that ships with three (MIT); encoding uses `meshoptimizer` 1.1.1 (MIT, a dev dependency).
+
+**Reproducible.** The same inputs give the same bytes and the same hash. `hash` is the first 10 hex characters of the sha256 of the manifest (without `hash`) and `data.bin`. The directory name holds it, so hosting can cache every file for a year.
+
+**Input hash and incremental bake.** `inputHash(id)` is the sha256 of: the level's `bake.js` and every local file it imports (transitively), `format.js`, `bake.js`, `sources.json`, `steps/<id>.json`, `parts/<id>.json`, and the versions of three and meshoptimizer. `npm run bake:levels` bakes a level only when this hash differs from the one in `levels.json`, or its directory is missing; `--force` bakes all. It runs before `dev`, `build` and `test`. A test fails if `levels.json` is not what a fresh bake gives.
+
+**The graph join.** The names, texts, bodies, sources and standard ids of the parts are not in the generator. They are in `src/knowledge/parts/<id>.json` (one node per part). The generator only lists `{ id, objects, noFade? }` per part, in the order a click must try them (an umbrella part before the parts inside it). The bake joins the two and fails if a part has no node, or a node has no part. The checker (`knowledge/check.js`) repeats this on the real files and also checks the sources and the standard ids of every node. `xrefsFor` reads the part files, so every caller sees them.
+
+**Loading in the page.**
+- A packaged place is registered with everything the engine needs at once (name, text, camera, anchor, timeline and labels, `points`) and a `pkg` instead of `build()`. `levelPoint(id, name)` gives a named point other places hang things on (the CA1 anchor of the hippocampus).
+- `loadLevel(id)`: fetch `manifest.json`, check `format`, `id` and `hash` against `levels.json` (a stale cache or the host's `/index.html` fallback gives a clear error, never geometry), decode `data.bin` in the worker while the runtime chunk downloads, then set `place.build`.
+- The engine does not move into a level that is not ready. It loads it, shows "Loading ..." (`state.loading`), and then makes the move it was asked for. If the load fails it stays where it is.
+- **Prefetch.** After it enters a place, when the page is idle, the engine loads the neighbours that are packages, builds them, starts compiling their shaders and uploads their textures, so a zoom is usually only the animation.
+- **Release.** When the engine drops a level from memory it also forgets the decoded data (`releaseLevel`).
+- The typed arrays are shared by every build of a level. A runtime must not change them.
+
+**How to migrate a level.**
+1. Make `levels/<id>/bake.js`. Move into it everything that generates: the geometry, the textures, the instance arrays. Use the same seeds in the same order. Export `generate()` returning `{ place, meshes, textures, arrays, parts, extra }` (see `hippocampus/bake.js`).
+2. Put in `place` what the registry and the engine need before the package loads: id, name, body, parent, text, camera, anchor, span, timeline with labels (steps' `sources` come from `steps/<id>.json` through `sourceRefs`). Name any point another level needs in `points`.
+3. Move the part names, texts, sources and standard ids to `src/knowledge/parts/<id>.json`; move the `<id>/...` entries out of `XREFS` into it. Copy them word for word.
+4. List the parts as bindings `{ id, objects: [names], noFade? }`, with the same order as before.
+5. Write `levels/<id>/runtime.js`: materials, meshes from `pkg.geometry(name)`, textures from `pkg.texture(name)`, arrays from `pkg.array(name)`, `update`, `setLook`. No generator imports. Resolve each part's `objects` by name from `pkg.manifest.parts`.
+6. Run `npm run bake:levels`, then delete the old `places/<id>.js` and point other places at `levelPoint(...)`.
+7. Port the tests: generator tests keep importing the kit; tests that build the place `await loadLevelsForNode()` first. Run `npm run knowledge`: `parts-index.json` and `public/data/*` must not change.
+8. Build, and check that no browser chunk contains a generator (`grep -l <a name from the generator> dist/assets/*.js`).
 
 ## Stage A (this build)
 

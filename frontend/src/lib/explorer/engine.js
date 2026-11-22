@@ -7,6 +7,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import * as registry from './registry.js';
 import './places/index.js';
+import { loadLevel, isReady, releaseLevel } from './levels/loader.js';
 import { Timeline, stateAt } from './timeline.js';
 import * as TR from './transition.js';
 import { createRng } from './rng.js';
@@ -108,6 +109,7 @@ export function createEngine(container, opts = {}) {
     const key = `${id}|${variant}`;
     if (cache.has(key)) return cache.get(key);
     const place = registry.get(id);
+    if (typeof place.build !== 'function') throw new Error(`place ${id} is a level package that is not loaded yet`);
     const built = place.build({ THREE, rng: createRng(place.id), kit, layer: layerFor(variant) });
     const scene = new THREE.Scene();
     scene.background = bgTex;
@@ -146,7 +148,62 @@ export function createEngine(container, opts = {}) {
     if (cp.parent) keep.add(cp.parent);
     for (const c of registry.children(current.id)) keep.add(c.id);
     if (tr) { keep.add(tr.from.id); keep.add(tr.to.id); }
-    for (const inst of [...cache.values()]) if (!keep.has(inst.id)) disposeInstance(inst);
+    for (const inst of [...cache.values()]) if (!keep.has(inst.id)) { disposeInstance(inst); if (registry.get(inst.id).pkg) releaseLevel(inst.id); }
+    // a packaged level that was loaded ahead of time but is no longer a neighbour
+    for (const p of registry.all()) if (p.pkg && isReady(p.id) && !keep.has(p.id) && p.id !== loading) releaseLevel(p.id);
+  }
+
+  // ---------- packaged levels: loading on demand, and loading ahead ----------
+  // A packaged level (see levels/loader.js) has no build() until its package is fetched and decoded. When a move needs one
+  // that is not there, the move waits (the page shows "Loading ..."), then carries on exactly as it was asked. Neighbours
+  // of the current place are loaded, built and compiled ahead of time while the page is idle, so a zoom is usually only
+  // the animation.
+  let loading = null;            // id of the packaged level being fetched for a move, or null
+  let ask = 0;                   // counts goTo calls: a move that waited for a load is dropped if the reader asked for something else meanwhile
+  let disposed = false;
+  function whenReady(id, resume) {
+    if (isReady(id)) return true;
+    if (loading) return false;   // one at a time; the caller's move is dropped (checkTriggers also waits while loading)
+    loading = id;
+    const mine = ask;
+    emit(true);
+    loadLevel(id).then(() => {
+      if (disposed) return;
+      loading = null; emit(true);
+      if (mine === ask) resume();
+    }, err => {
+      if (disposed) return;
+      console.error(`could not load level ${id}:`, err);
+      loading = null; queue = []; hold = 0; emit(true);
+    });
+    return false;
+  }
+  const idle = fn => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300));
+  const neighbours = () => { const p = registry.get(current.id); return [p.parent, ...registry.children(p.id).map(c => c.id)].filter(Boolean); };
+  // upload a place's textures now, so the first frame does not stall on it
+  function initTextures(inst) {
+    inst.scene.traverse(o => {
+      if (!o.material) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m.map && m.map.isTexture) renderer.initTexture(m.map);
+    });
+  }
+  function prefetch() {
+    const here = current.id;
+    for (const n of neighbours()) {
+      if (!registry.get(n).pkg) continue;
+      idle(() => {
+        if (disposed || current.id !== here) return;
+        (isReady(n) ? Promise.resolve() : loadLevel(n)).then(() => {
+          if (disposed) return;
+          if (!neighbours().includes(n) && n !== current.id) { if (!cache.has(`${n}|h`)) releaseLevel(n); return; }   // we moved on while it loaded
+          idle(() => {
+            if (disposed || !isReady(n) || tr || loading || !neighbours().includes(n)) return;
+            const inst = getInstance(n, 'h');
+            warmUp(inst); initTextures(inst);
+          });
+        }, err => console.warn(`could not load level ${n} ahead of time:`, err));
+      });
+    }
   }
 
   // ---------- state ----------
@@ -216,6 +273,7 @@ export function createEngine(container, opts = {}) {
       panels: panelDescs(),
       scale: scaleInfo,
       transitioning: !!tr,
+      loading, loadingName: loading ? registry.get(loading).name : null,   // a packaged level is being fetched for a move
     };
   }
   function emit(force) {
@@ -346,6 +404,7 @@ export function createEngine(container, opts = {}) {
     userMoved = false;
     prune();
     emit(true);
+    prefetch();
   }
 
   // ---------- transitions ----------
@@ -353,6 +412,7 @@ export function createEngine(container, opts = {}) {
   const lerpPose = (a, b, u) => ({ pos: a.pos.clone().lerp(b.pos, u), target: a.target.clone().lerp(b.target, u) });
 
   function startIn(childId, speed = 1) {
+    if (!whenReady(childId, () => startIn(childId, speed))) return;
     const child = registry.get(childId), from = mainInstance();
     const anchor = child.anchor;
     const childPose = defaultPose(child, size.w / size.h, size.w / size.h);
@@ -387,6 +447,7 @@ export function createEngine(container, opts = {}) {
     setTimeout(done, 4000);   // never wait longer than this, even if a driver never reports the shaders ready
   }
   function startOut(speed = 1) {
+    if (!whenReady(place().parent, () => startOut(speed))) return;
     const cur = place(), parent = registry.get(cur.parent);
     const from = mainInstance(), to = getInstance(parent.id, 'h');
     const anchor = cur.anchor;
@@ -432,6 +493,8 @@ export function createEngine(container, opts = {}) {
 
   function goTo(id, o = {}) {
     if (!registry.get(id)) return;
+    ask++;
+    if ((o.instant || !current) && !whenReady(id, () => goTo(id, o))) return;
     if (o.instant || !current) { tr = null; controls.enabled = true; queue = []; enter(id, { paused: o.paused }); return; }
     if (tr) { queue = [id]; return; }
     hold = 0;
@@ -1133,7 +1196,7 @@ export function createEngine(container, opts = {}) {
     if (dirty) emit(false);
   }
   function checkTriggers() {
-    if (tr || cooldown > 0 || !manual) return;
+    if (tr || cooldown > 0 || !manual || loading) return;
     const p = place();
     camera.getWorldDirection(fwd);
     for (const c of registry.children(p.id)) {
@@ -1226,6 +1289,7 @@ export function createEngine(container, opts = {}) {
     getPanels() { const tl = timeline ? timeline.t : 0; return panelList().map(p => ({ ...p, cursor: p.cursorAt ? p.cursorAt(tl) : null })); },
     cameraPose: () => ({ pos: arr(camera.position), target: arr(controls.target) }),
     dispose() {
+      disposed = true;
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onKey);
       ro.disconnect(); io.disconnect(); controls.dispose();

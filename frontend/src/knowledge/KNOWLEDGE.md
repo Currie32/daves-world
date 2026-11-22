@@ -18,7 +18,7 @@ The format is JSON files in `src/knowledge/`. Each file holds one kind of node, 
 | `model` | `models/<id>.json` | a quantitative model | `id`, `name`, `summary`, `equations` (LaTeX strings with `where` symbol definitions), `parameters`, `validation`, `code` (path to the implementation), `sources`, `status`, `limits` (plain list of what it does not capture) |
 | `step` | `steps/<placeId>.json` | one step of a process shown in a place | `id` (`<placeId>/<stepId>`), `title`, `prev`, `next` (step ids, may be in another place), `models`, `sources`, `status` |
 | `place` | (for now the explorer place files) | a zoomable 3D place | `id`, `parent`, `name`, `xrefs` |
-| `part` | (for now `lib/explorer/xrefs.js` and the place files) | a body part or molecule | `id`, `name`, `xrefs` |
+| `part` | `parts/<placeId>.json` for packaged levels (the hippocampus); for now `lib/explorer/xrefs.js` and the place files for the rest | a body part or molecule | `id`, `name`, `xrefs` |
 
 ### Field details
 

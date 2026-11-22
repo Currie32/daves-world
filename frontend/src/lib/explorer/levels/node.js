@@ -2,9 +2,13 @@
 // from public/explorer/levels/, or bakes in memory when they are not there (a fresh checkout that has not run
 // npm run bake:levels yet).
 import { readFileSync, existsSync } from 'node:fs';
+import { inflateRawSync } from 'node:zlib';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { join } from 'node:path';
+import '../places/index.js';   // registers every place (the packaged levels at their place in the order)
 import LEVELS from './levels.json';
 import { PUBLIC_LEVELS, bakeLevel } from './bake.js';
+import { setLevelSource, loadLevel } from './loader.js';
 
 const baked = new Map();
 
@@ -25,4 +29,16 @@ export async function levelManifests() {
   const out = {};
   for (const id of Object.keys(LEVELS.levels)) out[id] = JSON.parse((await levelFiles(id)).manifestText);
   return out;
+}
+
+// Gives every packaged place its build(): the loader reads the files here instead of fetching them, and decodes in this
+// thread. Call (await) it before building every place in a test or script.
+export async function loadLevelsForNode() {
+  setLevelSource({
+    manifest: async id => (await levelFiles(id)).manifestText,
+    data: async id => (await levelFiles(id)).data,
+    inflate: bytes => new Uint8Array(inflateRawSync(bytes)),
+    decoder: MeshoptDecoder,
+  });
+  for (const id of Object.keys(LEVELS.levels)) await loadLevel(id);
 }

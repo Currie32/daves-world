@@ -33,6 +33,7 @@ for (const s of Object.values(sources)) byKey.set(`${norm(familyOf(s.authors[0])
 // A place file cites as { cite: 'Hodgkin & Huxley, J Physiol 1952;117:500-544', note }. Find the registry entry:
 // the first author's family name plus the first four-digit year in the citation.
 export function resolveCite(c) {
+  if (c && typeof c === 'object' && c.id) return c.id;   // a level package's source reference already carries the registry id
   const cite = typeof c === 'string' ? c : c && c.cite;
   if (!cite) return null;
   const year = (cite.match(/\b(1[89]\d\d|20\d\d)\b/) || [])[1];
