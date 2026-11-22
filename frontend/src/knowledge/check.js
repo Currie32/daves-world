@@ -2,10 +2,12 @@
 // knowledge.test.js runs it on the real data, and on deliberately broken copies to show each rule bites.
 // Rules (KNOWLEDGE.md): no dangling id (source, model, step, place, part, body page); no missing source;
 // every parameter has a unit and a source; every `next` has the matching `prev` (and the other way round);
-// every step names a place and a step that exist; every validation test name exists in its test file.
+// every step names a place and a step that exist; every validation test name exists in its test file;
+// every part of a level package has a node in parts/<place>.json and every node there is a part of the package.
 
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 const STATUS = ['draft', 'sourced', 'reviewed'];
+const XREF = /^(UBERON|CL|GO|CHEBI|MONDO|PR):\d+$/;
 
 // the names of the describe() and it() blocks in a test file
 export function testNames(text) {
@@ -15,11 +17,12 @@ export function testNames(text) {
 
 // data: { sources, models: [model], results: {modelId: results}, stepFiles: [{place, steps}],
 //         places: { id: { steps: [{id,title}] , parent } }, parts: [{place,id,body}], atlas: {bodyPages, events},
+//         partFiles: [{place, parts: [node]}], packages: { placeId: manifest } (the packaged levels),
 //         testFiles: { path: text }, fileExists(path) }
 export function check(data) {
   const out = [];
   const bad = msg => out.push(msg);
-  const { sources, models, stepFiles, places, parts, atlas } = data;
+  const { sources, models, stepFiles, places, parts, atlas, partFiles = [], packages = {} } = data;
   const model = new Map(models.map(m => [m.id, m]));
 
   // sources
@@ -118,6 +121,32 @@ export function check(data) {
     if (p.body && !atlas.bodyPages[p.body]) bad(`part ${p.place}/${p.id}: body page ${p.body} is not in the atlas`);
   }
   for (const [id, p] of Object.entries(places)) if (p.body && !atlas.bodyPages[p.body]) bad(`place ${id}: body page ${p.body} is not in the atlas`);
+
+  // part files (parts/<place>.json) and the level packages they belong to
+  const fileOf = new Map();
+  for (const f of partFiles) {
+    fileOf.set(f.place, f);
+    if (!placeIds.has(f.place)) bad(`part file ${f.place}.json: there is no place ${f.place}`);
+    else if (!packages[f.place]) bad(`part file ${f.place}.json: place ${f.place} has no level package`);
+    const seen = new Set();
+    for (const p of f.parts) {
+      const at = `part ${f.place}/${p.id}`;
+      if (seen.has(p.id)) bad(`${at}: defined twice in parts/${f.place}.json`);
+      seen.add(p.id);
+      if (!ID.test(p.id)) bad(`${at}: bad id`);
+      if (!STATUS.includes(p.status)) bad(`${at}: status must be one of ${STATUS.join(', ')}`);
+      if (p.body && !atlas.bodyPages[p.body]) bad(`${at}: body page ${p.body} is not in the atlas`);
+      for (const src of p.sources || []) if (!hasSource(src)) bad(`${at}: source ${src} is not in the registry`);
+      for (const [x] of p.xrefs || []) if (!XREF.test(x)) bad(`${at}: malformed standard id ${x}`);
+    }
+  }
+  for (const [placeId, m] of Object.entries(packages)) {
+    const f = fileOf.get(placeId);
+    if (!f) { bad(`level package ${placeId}: there is no part file parts/${placeId}.json`); continue; }
+    const have = new Set(m.parts.map(p => p.id)), nodes = new Set(f.parts.map(p => p.id));
+    for (const id of have) if (!nodes.has(id)) bad(`level package ${placeId}: part ${id} has no node in parts/${placeId}.json`);
+    for (const id of nodes) if (!have.has(id)) bad(`part ${placeId}/${id}: the node is not a part of the level package`);
+  }
   for (const e of atlas.events) for (const b of e.parts) if (!atlas.bodyPages[b]) bad(`atlas event ${e.dz}/${e.id}: body page ${b} does not exist`);
   return out;
 }

@@ -85,3 +85,6 @@ scripts/running/out/
 scripts/running/.venv/
 scripts/running/out_hr/
 scripts/strava_exports/
+
+# generated level packages (npm run bake:levels)
+frontend/public/explorer/levels/

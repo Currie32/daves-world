@@ -6,7 +6,7 @@
 //
 // Keys are place ids or `placeId/partId`. Body-page ids (the atlas) share the same entries via `body`.
 
-export const XREFS = {
+const BASE = {
   // places
   brain: [['UBERON:0000955', 'brain']],
   hippocampus: [['UBERON:0002421', 'hippocampal formation']],
@@ -36,26 +36,7 @@ export const XREFS = {
   'brain/hippocampus': [['UBERON:0002421', 'hippocampal formation']],
   'brain/entorhinal': [['UBERON:0002728', 'entorhinal cortex']],
 
-  // hippocampus
-  'hippocampus/dentate': [['UBERON:0001885', 'dentate gyrus of hippocampal formation']],
-  'hippocampus/ca1': [['UBERON:0003881', 'CA1 field of hippocampus']],
-  'hippocampus/subiculum': [['UBERON:0002191', 'subiculum']],
-  // the realistic hippocampus (every id looked up in the EBI OLS by exact label, 2026-11-13; no standard term exists for the head, body or tail, nor for Schaffer collaterals, so none is given)
-  'hippocampus/fimbria': [['UBERON:0002310', 'hippocampus fimbria'], ['UBERON:0000052', 'fornix of brain']],
-  'hippocampus/alveus': [['UBERON:0007639', 'hippocampus alveus']],
-  'hippocampus/so': [['UBERON:0005371', 'hippocampus stratum oriens']],
-  'hippocampus/sp': [['UBERON:0002313', 'hippocampus pyramidal layer']],
-  'hippocampus/sr': [['UBERON:0005372', 'hippocampus stratum radiatum']],
-  'hippocampus/slm': [['UBERON:0007640', 'hippocampus stratum lacunosum moleculare']],
-  'hippocampus/sulcus': [['UBERON:0002899', 'hippocampal sulcus']],
-  'hippocampus/ca2': [['UBERON:0003882', 'CA2 field of hippocampus']],
-  'hippocampus/ca3': [['UBERON:0003883', 'CA3 field of hippocampus']],
-  'hippocampus/dml': [['UBERON:0004679', 'dentate gyrus molecular layer']],
-  'hippocampus/gcl': [['UBERON:0005381', 'dentate gyrus granule cell layer']],
-  'hippocampus/hilus': [['UBERON:0002136', 'hilus of dentate gyrus']],
-  'hippocampus/entorhinal': [['UBERON:0002728', 'entorhinal cortex'], ['UBERON:0002973', 'parahippocampal gyrus']],
-  'hippocampus/perforant': [['UBERON:0034931', 'perforant path']],
-  'hippocampus/mossy': [['UBERON:2002210', 'mossy fiber']],
+  // the parts of the hippocampus (dentate, CA1, fimbria, ...) are in src/knowledge/parts/hippocampus.json
 
   // neurons
   'neurons/neuron': [['CL:0000598', 'pyramidal neuron']],
@@ -152,6 +133,12 @@ export const XREFS = {
   'layer/alzheimers': [['MONDO:0004975', 'Alzheimer disease']],
   'process/ltp': [['GO:0060291', 'long-term synaptic potentiation']],
 };
+
+// the standard ids of a packaged level's parts live in its part file (src/knowledge/parts/<place>.json), next to the
+// parts' names and texts; they are merged in here so every caller sees one table
+export const XREFS = { ...BASE };
+const partFiles = import.meta.glob('../../knowledge/parts/*.json', { eager: true, import: 'default' });
+for (const f of Object.values(partFiles)) for (const p of f.parts) if (p.xrefs && p.xrefs.length) XREFS[`${f.place}/${p.id}`] = p.xrefs;
 
 export const PREFIX_URL = {
   UBERON: id => `http://purl.obolibrary.org/obo/${id.replace(':', '_')}`,

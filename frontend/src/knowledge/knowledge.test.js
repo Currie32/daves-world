@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { levelManifests } from '../lib/explorer/levels/node.js';
 import * as registry from '../lib/explorer/registry.js';
 import '../lib/explorer/places/index.js';
 import { sources, models, results, stepFileList, resolveCite, getSource, attachKnowledge } from './index.js';
@@ -19,11 +20,14 @@ const REPO = fileURLToPath(new URL('../../../', import.meta.url));
 const FRONTEND = fileURLToPath(new URL('../../', import.meta.url));
 const modelList = Object.values(models);
 const testFiles = Object.fromEntries(modelList.map(m => [m.tests, existsSync(join(REPO, m.tests)) ? readFileSync(join(REPO, m.tests), 'utf8') : null]));
+const partFileList = Object.values(import.meta.glob('./parts/*.json', { eager: true, import: 'default' }));
+const manifests = await levelManifests();
 const placesNow = Object.fromEntries(registry.all().map(p => [p.id, { parent: p.parent || null, body: p.body || null, steps: (p.timeline?.steps || []).map(s => ({ id: s.id, title: s.title })) }]));
 
 const real = () => ({
   sources: structuredClone(sources), models: structuredClone(modelList), results: structuredClone(results), stepFiles: structuredClone(stepFileList),
   places: structuredClone(placesNow), parts: structuredClone(PARTS.parts), atlas: structuredClone(ATLAS),
+  partFiles: structuredClone(partFileList), packages: structuredClone(manifests),
   testFiles, fileExists: p => existsSync(join(REPO, p)),
 });
 
@@ -101,6 +105,17 @@ describe('the checker catches each kind of mistake', () => {
   it('a place whose parent does not exist', () => broken(d => { d.places.synapse.parent = 'nowhere'; }, /parent nowhere does not exist/));
   it('an article without a DOI', () => broken(d => { delete d.sources['hodgkin-huxley-1952'].doi; }, /an article needs a DOI/));
   it('a validation results file that is out of date', () => broken(d => { delete d.results['hodgkin-huxley'].results['spike-peak']; }, /no entry for validation spike-peak/));
+
+  const partNode = (d, id) => d.partFiles[0].parts.find(p => p.id === id);
+  it('a part of a level package with no node in its part file', () => broken(d => { d.partFiles[0].parts = d.partFiles[0].parts.filter(p => p.id !== 'ca1'); }, /part ca1 has no node in parts\/hippocampus.json/));
+  it('a node in a part file that is not a part of the package', () => broken(d => { d.partFiles[0].parts.push({ id: 'ghost', name: 'Ghost', text: 'x', sources: [], xrefs: [], status: 'draft' }); }, /part hippocampus\/ghost: the node is not a part of the level package/));
+  it('a part node citing a source that is not in the registry', () => broken(d => { partNode(d, 'ca1').sources.push('nobody-1900'); }, /part hippocampus\/ca1: source nobody-1900 is not in the registry/));
+  it('a part node with a malformed standard id', () => broken(d => { partNode(d, 'ca1').xrefs.push(['UBERON-1', 'x']); }, /part hippocampus\/ca1: malformed standard id UBERON-1/));
+  it('a part file for a place that does not exist', () => broken(d => { d.partFiles[0].place = 'nowhere'; }, /part file nowhere.json: there is no place nowhere/));
+  it('a part file for a place that has no level package', () => broken(d => { d.partFiles.push({ place: 'brain', parts: [] }); }, /part file brain.json: place brain has no level package/));
+  it('a level package with no part file', () => broken(d => { d.partFiles = []; }, /level package hippocampus: there is no part file/));
+  it('a part node whose body page is not in the atlas', () => broken(d => { partNode(d, 'ca1').body = 'no_such_page'; }, /part hippocampus\/ca1: body page no_such_page is not in the atlas/));
+  it('a part node defined twice', () => broken(d => { d.partFiles[0].parts.push({ ...partNode(d, 'ca1') }); }, /part hippocampus\/ca1: defined twice/));
 
   it('reads test names from a test file', () => {
     const t = testNames("describe('Suite A', () => { it('does x', () => {}); it(\"does 'y'\", () => {}); });");
