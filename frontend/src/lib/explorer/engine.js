@@ -368,8 +368,23 @@ export function createEngine(container, opts = {}) {
       camEnd: { pos: V3(mapped.pos), target: V3(mapped.target) },
       childPose: cDef, childFit: childPose, toId: childId,
     };
+    warmUp(to);
     controls.enabled = false; selectedId = null; hoverId = null; tip.style.opacity = 0;
     emit(true);
+  }
+  // compile a place's shaders without blocking (in parallel where the GPU offers KHR_parallel_shader_compile), both for the
+  // cross-fade (drawn into a render target) and for the screen, which need different shader variants; the transition waits
+  // at the edge of the new place until they are ready instead of freezing on its first frame
+  function warmUp(inst) {
+    if (inst.warm) return;
+    ensureRT();
+    const prev = renderer.getRenderTarget();
+    renderer.setRenderTarget(rtB); const a = renderer.compileAsync(inst.scene, camera);
+    renderer.setRenderTarget(null); const b = renderer.compileAsync(inst.scene, camera);
+    renderer.setRenderTarget(prev);
+    const done = () => { inst.ready = true; invalidate(); };
+    inst.warm = Promise.all([a, b]).then(done, done);
+    setTimeout(done, 4000);   // never wait longer than this, even if a driver never reports the shaders ready
   }
   function startOut(speed = 1) {
     const cur = place(), parent = registry.get(cur.parent);
@@ -387,6 +402,7 @@ export function createEngine(container, opts = {}) {
       camMapped: { pos: V3(mapped.pos), target: V3(mapped.target) },
       camEnd: { pos: V3(land.pos), target: V3(land.target) }, toId: parent.id,
     };
+    warmUp(to);
     controls.enabled = false; selectedId = null; hoverId = null; tip.style.opacity = 0;
     emit(true);
   }
@@ -988,7 +1004,13 @@ export function createEngine(container, opts = {}) {
   }
 
   function renderTransition(tNow) {
-    const e = tNow - tr.start;
+    let e = tNow - tr.start;
+    // hold just before the new place is first drawn until its shaders are compiled (see warmUp)
+    if (!tr.to.ready) {
+      const hold = tr.kind === 'in' ? TR.FLY / tr.speed - 1e-4 : 0;
+      if (e > hold) { tr.start = tNow - hold; e = hold; }
+      if (tr.kind === 'out') { drawScene(tr.from.scene, camera); return; }   // zooming out starts with the cross-fade: keep showing this place
+    }
     const ph = TR.phaseAt(e, tr.kind, tr.speed);
     if (ph.phase === 'done') return finishTransition();
     const aspect = size.w / size.h;
@@ -1057,18 +1079,26 @@ export function createEngine(container, opts = {}) {
   canvas.addEventListener('pointermove', () => invalidate(), { passive: true });
   canvas.addEventListener('pointerdown', () => invalidate(), { passive: true });
   canvas.addEventListener('wheel', () => invalidate(), { passive: true });
-  // frame timing for auto quality (only counts back-to-back frames)
-  let qFrames = 0, qTime = 0, qLast = 0, fadesMoving = false;
+  // frame timing for auto quality (only counts back-to-back frames). Every change re-creates the drawing buffers, which
+  // itself costs a frame or more, so the resolution moves between a few fixed levels, only after two slow (or fast)
+  // seconds in a row, never during a zoom or camera flight, and not again for three seconds after a change.
+  let qFrames = 0, qTime = 0, qLast = 0, qVote = 0, qHoldUntil = 0, fadesMoving = false;
+  const PR_LEVELS = [...new Set([0.75, 1, 1.25, 1.5, 2].map(v => Math.min(Math.max(v, PR_MIN), PR_MAX)).concat(PR_MAX))].sort((a, b) => a - b);
   function tuneQuality(now) {
+    if (tr || fly || now < qHoldUntil) { qFrames = 0; qTime = 0; qLast = 0; qVote = 0; return; }
     if (qLast && now - qLast < 100) { qFrames++; qTime += now - qLast; }
     qLast = now;
     if (qTime < 1000) return;
     const fps = qFrames * 1000 / qTime; qFrames = 0; qTime = 0;
-    let next = pr;
-    if (fps < 40 && pr > PR_MIN) next = Math.max(PR_MIN, pr * 0.85);
-    else if (fps > 56 && pr < PR_MAX) next = Math.min(PR_MAX, pr * 1.1);
-    if (Math.abs(next - pr) > 0.01) { pr = next; renderer.setPixelRatio(pr); renderer.setSize(size.w, size.h, false); }
     lastFps = fps;
+    const vote = fps < 40 ? -1 : fps > 56 ? 1 : 0;
+    qVote = vote && Math.sign(qVote) === vote ? qVote + vote : vote;
+    if (Math.abs(qVote) < 2) return;
+    const i = PR_LEVELS.findIndex(v => v >= pr - 1e-6), next = PR_LEVELS[Math.min(Math.max(i + Math.sign(qVote), 0), PR_LEVELS.length - 1)];
+    qVote = 0;
+    if (Math.abs(next - pr) < 0.01) return;
+    pr = next; renderer.setPixelRatio(pr); renderer.setSize(size.w, size.h, false);
+    qHoldUntil = now + 3000;
   }
   let lastFps = 0, activeWhy = '';
   const fwd = new THREE.Vector3();
@@ -1126,9 +1156,10 @@ export function createEngine(container, opts = {}) {
   window.addEventListener('keydown', onKey);
 
   // ---------- resize ----------
-  function resize() {
-    const r = container.getBoundingClientRect();
-    size = { w: Math.max(2, Math.floor(r.width)), h: Math.max(2, Math.floor(r.height)) };
+  function resize(force = false) {
+    const r = container.getBoundingClientRect(), w = Math.max(2, Math.floor(r.width)), h = Math.max(2, Math.floor(r.height));
+    if (!force && size.w === w && size.h === h) return;   // setSize re-creates the drawing buffer even when nothing changed
+    size = { w, h };
     renderer.setSize(size.w, size.h, false);
     camera.aspect = size.w / size.h; camera.updateProjectionMatrix();
     invalidate(3);
@@ -1136,8 +1167,8 @@ export function createEngine(container, opts = {}) {
     if (current && !userMoved && !tr && guideStep < 0 && !fly) { const pose = defaultPose(place(), size.w / size.h, fitAspect()); setCam(pose.pos, pose.target); }
     dirty = true;
   }
-  const ro = new ResizeObserver(resize); ro.observe(container);
-  resize();
+  const ro = new ResizeObserver(() => resize()); ro.observe(container);
+  resize(true);
 
   // stop entirely in a background tab, or when the canvas is scrolled out of view
   let onScreen = true;
@@ -1184,7 +1215,7 @@ export function createEngine(container, opts = {}) {
     },
     onState(cb) { listeners.add(cb); cb(snapshot()); return () => listeners.delete(cb); },
     getState: snapshot,
-    resize, setCamera,
+    resize: () => resize(true), setCamera,
     // test hooks
     // lays the overlay out afresh for the current view, then reports it (used by scripts/check-explorer-labels.mjs)
     labelReport: () => { if (!tr) { camera.updateMatrixWorld(); const tl = timeline ? timeline.t : 0; for (const [v] of variants()) getInstance(current.id, v).built.update(tl, 0, timeline ? timeline.state() : null, camera); for (const [v] of variants()) getInstance(current.id, v).scene.updateMatrixWorld(true); updateStepLabels(focus || !timeline, true); } return layoutReport.map(r => ({ ...r })); },
