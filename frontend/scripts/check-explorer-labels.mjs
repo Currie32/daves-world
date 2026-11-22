@@ -32,7 +32,9 @@ for (const [W, H] of sizes) {
   const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   // an evaluation can come back without a result while the page is still (re)loading or its context is replaced (a dev-server reload);
   // wait and ask again instead of crashing
-  const ev = async e => { for (let k = 0; k < 40; k++) { const r = await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (r && r.exceptionDetails) throw new Error('the page threw: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text).slice(0, 400)); if (r && r.result) return r.result.value; await sleep(250); } throw new Error('page did not answer: ' + e.slice(0, 80)); };
+  // a page error is retried too (a dev-server reload, e.g. after new dependencies are optimised, briefly removes window.__explorer);
+  // it is reported only if it persists for 10 s
+  const ev = async e => { let err = null; for (let k = 0; k < 40; k++) { const r = await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (r && r.exceptionDetails) err = r.exceptionDetails.exception?.description || r.exceptionDetails.text; else if (r && r.result) return r.result.value; await sleep(250); } throw new Error(err ? 'the page threw: ' + err.slice(0, 400) : 'page did not answer: ' + e.slice(0, 80)); };
   const shot = async name => writeFileSync(join(OUT, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   await send('Page.enable'); await send('Runtime.enable');
   await send('Page.navigate', { url: `${base}/science/explore#brain` });
