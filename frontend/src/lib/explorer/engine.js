@@ -12,6 +12,9 @@ import * as TR from './transition.js';
 import { createRng } from './rng.js';
 import * as kit from './kit/index.js';
 import { baseEmissive } from './kit/materials.js';
+import { installFastRaycast } from './kit/raycast.js';
+
+installFastRaycast();
 
 const V3 = a => new THREE.Vector3(a[0], a[1], a[2]);
 const arr = v => [v.x, v.y, v.z];
