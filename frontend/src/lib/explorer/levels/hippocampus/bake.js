@@ -220,8 +220,9 @@ export function generate() {
   // ----- the cut face: the painted section (both looks painted in one pass) -----
   const r = paintSection(['nissl', 'natural'], PAINT_W);
   const ext = { x0: r.x0, y0: r.y0, W: r.W, H: r.H };
-  textures.push({ name: 'face:natural', width: r.w, height: r.h, data: r.images.natural });
-  textures.push({ name: 'face:nissl', width: r.w, height: r.h, data: r.images.nissl });
+  // lossy WebP: colour within about 2/255, alpha exact (the stained face is drawn transparent over the natural one)
+  textures.push({ name: 'face:natural', width: r.w, height: r.h, data: r.images.natural, codec: 'webp', quality: 90 });
+  textures.push({ name: 'face:nissl', width: r.w, height: r.h, data: r.images.nissl, codec: 'webp', quality: 90 });
   const ovalPoly = ellipsePoly(FIMBRIA);
   mesh('face:nat', shapeGeo(OUTLINE, Z_FACE, ext), null, true);
   mesh('face:nis', shapeGeo(OUTLINE, Z_FACE + 0.0006, ext), null, true);

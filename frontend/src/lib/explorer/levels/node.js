@@ -3,7 +3,9 @@
 // npm run bake:levels yet).
 import { readFileSync, existsSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
+import { createRequire } from 'node:module';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import decodeWebpImage, { init as initWebpDecoder } from '@jsquash/webp/decode.js';
 import { join } from 'node:path';
 import '../places/index.js';   // registers every place (the packaged levels at their place in the order)
 import LEVELS from './levels.json';
@@ -11,6 +13,18 @@ import { PUBLIC_LEVELS, bakeLevel } from './bake.js';
 import { setLevelSource, loadLevel } from './loader.js';
 
 const baked = new Map();
+
+// Node's WebP decoder: the same WASM decoder the page uses, started from the package's file
+let webpReady = null;
+async function decodeWebp(bytes) {
+  if (!webpReady) {
+    const dir = createRequire(import.meta.url).resolve('@jsquash/webp/package.json').replace(/package\.json$/, '');
+    webpReady = WebAssembly.compile(readFileSync(`${dir}codec/dec/webp_dec.wasm`)).then(m => initWebpDecoder(m));
+  }
+  await webpReady;
+  return new Uint8Array((await decodeWebpImage(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))).data);
+}
+export { decodeWebp };
 
 // -> { manifestText, data: Uint8Array }
 export async function levelFiles(id) {
@@ -39,6 +53,7 @@ export async function loadLevelsForNode() {
     data: async id => (await levelFiles(id)).data,
     inflate: bytes => new Uint8Array(inflateRawSync(bytes)),
     decoder: MeshoptDecoder,
+    webp: decodeWebp,
   });
   for (const id of Object.keys(LEVELS.levels)) await loadLevel(id);
 }

@@ -2,10 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { inflateRawSync } from 'node:zlib';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { encodePackage } from './bake.js';
+import { decodeWebp } from './node.js';
 import { FORMAT, checkMagic, parseManifest, checkManifest, decodeData, decodeBuffer, unfilterImage } from './format.js';
 
 const inflate = bytes => new Uint8Array(inflateRawSync(bytes));
-const opts = { inflate, decoder: MeshoptDecoder };
+const opts = { inflate, decoder: MeshoptDecoder, webp: decodeWebp };
 const roundTrip = async pkg => {
   const enc = await encodePackage({ id: 'test', ...pkg });
   return { ...enc, buffers: await decodeData(enc.manifest, enc.data, opts) };
@@ -79,6 +80,32 @@ describe('level package format: codecs', () => {
     expect(unfilterImage(new Uint8Array(8), 2, 1)).toEqual(new Uint8Array(8));
     const raw = decodeBuffer({ name: 'x', codec: 'raw', type: 'uint16', count: 3, itemSize: 1 }, new Uint8Array([1, 0, 2, 0, 3, 0, 9, 9]), MeshoptDecoder);
     expect([...raw]).toEqual([1, 2, 3]);
+  });
+
+  it('webp keeps alpha exact, the colour under alpha 0 kept (mean error under 3), and the mean colour error under 3/255', async () => {
+    const w = 64, h = 48, px = new Uint8Array(w * h * 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const o = (y * w + x) * 4, edge = x < 10 || (x + y) % 11 === 0;
+      px[o] = 40 + x * 3; px[o + 1] = 90 + y * 2; px[o + 2] = 160 - x - y;   // smooth colour, also under alpha 0
+      px[o + 3] = edge ? 0 : (x > 50 ? 128 : 255);
+    }
+    const { buffers, manifest } = await roundTrip({ textures: [{ name: 't', width: w, height: h, data: px, codec: 'webp', quality: 90 }] });
+    const out = buffers['tex:t'];
+    expect(manifest.buffers[0]).toMatchObject({ codec: 'webp', type: 'uint8', width: w, height: h });
+    expect(manifest.buffers[0].length).toBeLessThan(px.length / 4);
+    expect(out).toBeInstanceOf(Uint8Array);
+    expect(out.length).toBe(px.length);
+    expect(out.byteLength).toBe(out.buffer.byteLength);
+    let sum = 0, sumClear = 0, nClear = 0;
+    for (let i = 0; i < w * h; i++) {
+      expect(out[i * 4 + 3], `alpha ${i}`).toBe(px[i * 4 + 3]);
+      for (let c = 0; c < 3; c++) { const e = Math.abs(out[i * 4 + c] - px[i * 4 + c]); sum += e; if (px[i * 4 + 3] === 0) { sumClear += e; nClear++; } }
+    }
+    expect(sum / (w * h * 3)).toBeLessThan(3);
+    expect(sumClear / (nClear * 3), 'colour under alpha 0 (a zeroed colour would be about 100)').toBeLessThan(3);
+    const again = await encodePackage({ id: 'test', textures: [{ name: 't', width: w, height: h, data: px, codec: 'webp', quality: 90 }] });
+    expect(again.hash).toBe(manifest.hash);   // same input, same bytes
+    await expect(decodeData(manifest, (await encodePackage({ id: 'test', textures: [{ name: 't', width: w, height: h, data: px, codec: 'webp' }] })).data, { inflate, decoder: MeshoptDecoder })).rejects.toThrow();
   });
 
   it('every decoded buffer owns its own ArrayBuffer (a worker can transfer it)', async () => {
