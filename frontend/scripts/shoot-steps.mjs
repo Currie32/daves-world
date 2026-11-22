@@ -1,0 +1,102 @@
+// Screenshots of every timeline step of one explorer place (both looks where the place offers looks), and a pixel
+// comparison of two such sets. Used to prove that a change (e.g. moving a level to a baked package) looks the same.
+//   node scripts/shoot-steps.mjs shoot <baseUrl> <placeId> <outDir> [WxH]
+//   node scripts/shoot-steps.mjs diff <dirA> <dirB> [outDir]      (prints, per picture, the share of pixels that differ)
+// Needs Node 22+ (global WebSocket) and Google Chrome. Software rendering (SwiftShader), never the real GPU.
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const [mode, a1, a2, a3, a4] = process.argv.slice(2);
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function openChrome(W, H) {
+  const port = 9900 + Math.floor(Math.random() * 90);
+  const chrome = spawn(CHROME, ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', `--window-size=${W},${H}`, `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'bxshot-'))}`, 'about:blank']);
+  let page;
+  for (let k = 0; k < 40 && !page; k++) { await sleep(250); try { page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch { /* not up yet */ } }
+  const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise(r => ws.addEventListener('open', r));
+  let id = 0; const pending = new Map();
+  ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m.result); pending.delete(m.id); } });
+  const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  const ev = async e => { for (let k = 0; k < 40; k++) { const r = await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (r && r.result) return r.result.value; await sleep(250); } throw new Error('page did not answer: ' + e.slice(0, 80)); };
+  await send('Page.enable'); await send('Runtime.enable');
+  return { chrome, send, ev };
+}
+
+// wait until nothing moves except endless animations (e.g. signals running along fibres): no flight, transition or fade
+async function settle(ev, ms = 1500) {
+  let calm = 0;
+  for (let k = 0; k < 400 && calm < ms; k += 1) {
+    await sleep(100);
+    const why = (await ev('window.__explorer.isTransitioning() ? "transition" : window.__explorer.info().why')) || '';
+    calm = /transition|flight|fades|want/.test(why) ? 0 : calm + 100;
+  }
+}
+
+if (mode === 'shoot') {
+  const [base, placeId, outDir, size = '1440x900'] = [a1, a2, a3, a4];
+  const [W, H] = size.split('x').map(Number);
+  const out = resolve(outDir); mkdirSync(out, { recursive: true });
+  const { chrome, send, ev } = await openChrome(W, H);
+  await send('Page.navigate', { url: `${base}/science/explore#${placeId}` });
+  for (let k = 0; k < 160 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${placeId}' && !window.__explorer.isTransitioning()`)); k++) await sleep(250);
+  await sleep(2500);
+  const st = await ev('window.__explorer.getState()');
+  const steps = st.timeline ? st.timeline.steps.length : 0;
+  const shots = [];
+  for (let i = 0; i < Math.max(1, steps); i++) {
+    if (steps) await ev(`window.__explorer.goToStep(${i}); window.__explorer.pause(); 1`);
+    await sleep(600); await settle(ev);
+    const s = await ev('window.__explorer.getState()');
+    const looks = s.looks && s.looksHere ? s.looks.map(l => l.id) : [null];
+    for (const look of looks) {
+      if (look) { await ev(`window.__explorer.setLook('${look}'); 1`); await sleep(400); await settle(ev, 1000); }
+      const name = `${placeId}-${W}x${H}-step${i + 1}${look ? '-' + look : ''}`;
+      writeFileSync(join(out, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+      shots.push(name);
+    }
+  }
+  console.log(`${shots.length} screenshots in ${out}`);
+  chrome.kill(); process.exit(0);
+}
+
+if (mode === 'diff') {
+  const [dirA, dirB, outDir] = [resolve(a1), resolve(a2), a3 ? resolve(a3) : null];
+  if (outDir) mkdirSync(outDir, { recursive: true });
+  const names = readdirSync(dirA).filter(f => f.endsWith('.png'));
+  const { chrome, ev } = await openChrome(400, 300);
+  let worst = 0;
+  for (const n of names) {
+    let b64b; try { b64b = readFileSync(join(dirB, n)).toString('base64'); } catch { console.log(n.padEnd(48), 'missing in B'); worst = 1; continue; }
+    const b64a = readFileSync(join(dirA, n)).toString('base64');
+    // decode both in the page; count pixels whose largest channel difference exceeds 24 (of 255), and draw them red
+    const r = await ev(`(async () => {
+      const load = s => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.src = 'data:image/png;base64,' + s; });
+      const [A, B] = await Promise.all([load(${JSON.stringify(b64a)}), load(${JSON.stringify(b64b)})]);
+      if (A.width !== B.width || A.height !== B.height) return { size: true };
+      const c = document.createElement('canvas'); c.width = A.width; c.height = A.height; const g = c.getContext('2d');
+      g.drawImage(A, 0, 0); const da = g.getImageData(0, 0, c.width, c.height);
+      g.drawImage(B, 0, 0); const db = g.getImageData(0, 0, c.width, c.height);
+      let n = 0, sum = 0; const o = g.createImageData(c.width, c.height);
+      for (let i = 0; i < da.data.length; i += 4) {
+        const d = Math.max(Math.abs(da.data[i] - db.data[i]), Math.abs(da.data[i + 1] - db.data[i + 1]), Math.abs(da.data[i + 2] - db.data[i + 2]));
+        sum += d; const big = d > 24; if (big) n++;
+        const v = da.data[i] * 0.3 + da.data[i + 1] * 0.59 + da.data[i + 2] * 0.11;
+        o.data[i] = big ? 255 : v * 0.5 + 127; o.data[i + 1] = big ? 0 : v * 0.5 + 127; o.data[i + 2] = big ? 0 : v * 0.5 + 127; o.data[i + 3] = 255;
+      }
+      g.putImageData(o, 0, 0);
+      return { share: n / (da.data.length / 4), mean: sum / (da.data.length / 4), png: c.toDataURL('image/png').slice(22) };
+    })()`);
+    if (r.size) { console.log(n.padEnd(48), 'different sizes'); worst = 1; continue; }
+    worst = Math.max(worst, r.share);
+    console.log(n.padEnd(48), `${(r.share * 100).toFixed(3)}% of pixels differ by more than 24/255; mean difference ${r.mean.toFixed(2)}/255`);
+    if (outDir) writeFileSync(join(outDir, n.replace('.png', '-diff.png')), Buffer.from(r.png, 'base64'));
+  }
+  chrome.kill(); process.exit(worst > 0.01 ? 1 : 0);
+}
+
+console.log('usage: shoot <baseUrl> <placeId> <outDir> [WxH] | diff <dirA> <dirB> [outDir]');
+process.exit(2);
