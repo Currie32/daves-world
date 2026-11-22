@@ -17,9 +17,11 @@ const COLORS = {
   principal: '#c0622f',
   interest: '#5b9bd5',
   extra: '#6bae6b',
+  ratio: '#2f2f2f',
 };
 
 const CHART_PADDING = { top: 20, bottom: 35, left: 65, right: 15 };
+const YEARLY_RIGHT_PAD = 45;
 
 // ─── Styles ─────────────────────────────────────────────────────────────────
 
@@ -401,7 +403,7 @@ function YearlyBreakdownChart({ yearly }) {
     return () => obs.disconnect();
   }, []);
 
-  const chartW = width - CHART_PADDING.left - CHART_PADDING.right;
+  const chartW = width - CHART_PADDING.left - YEARLY_RIGHT_PAD;
   const chartH = height - CHART_PADDING.top - CHART_PADDING.bottom;
 
   const maxTotal = Math.max(...yearly.map((y) => y.principal + y.interest + y.extra), 1);
@@ -412,6 +414,12 @@ function YearlyBreakdownChart({ yearly }) {
   const barWidth = Math.max(2, chartW / yearly.length - 3);
   const gap = 2;
 
+  // Share of the scheduled payment (extras excluded) that goes to principal, per year.
+  const ratioOf = (y) => (y.principal + y.interest > 0 ? y.principal / (y.principal + y.interest) : 0);
+  const ratioX = (i) => CHART_PADDING.left + ((i + 0.5) / yearly.length) * chartW;
+  const ratioY = (r) => CHART_PADDING.top + chartH - r * chartH;
+  const ratioPath = yearly.map((y, i) => `${i === 0 ? 'M' : 'L'}${ratioX(i)},${ratioY(ratioOf(y))}`).join(' ');
+
   if (yearly.length === 0) return null;
 
   return (
@@ -420,18 +428,25 @@ function YearlyBreakdownChart({ yearly }) {
         <span style={styles.legendItem}><span style={styles.legendDot(COLORS.principal)} />Principal</span>
         <span style={styles.legendItem}><span style={styles.legendDot(COLORS.interest)} />Interest</span>
         <span style={styles.legendItem}><span style={styles.legendDot(COLORS.extra)} />Extra payments</span>
+        <span style={styles.legendItem}><span style={styles.legendDot(COLORS.ratio)} />Principal share of payment (right axis)</span>
       </div>
       <div ref={containerRef} style={{ position: 'relative' }}>
         <svg width={width} height={height} style={{ display: 'block' }}>
           {yTicks.map((v) => (
             <g key={`yb-${v}`}>
-              <line x1={CHART_PADDING.left} y1={CHART_PADDING.top + chartH - yScale(v)} x2={width - CHART_PADDING.right} y2={CHART_PADDING.top + chartH - yScale(v)}
+              <line x1={CHART_PADDING.left} y1={CHART_PADDING.top + chartH - yScale(v)} x2={width - YEARLY_RIGHT_PAD} y2={CHART_PADDING.top + chartH - yScale(v)}
                 stroke="var(--color-border)" strokeWidth={1} />
               <text x={CHART_PADDING.left - 8} y={CHART_PADDING.top + chartH - yScale(v) + 4} textAnchor="end"
                 fontSize={11} fontFamily="var(--font-body)" fill="var(--color-text-muted)">
                 {formatCurrency(v)}
               </text>
             </g>
+          ))}
+          {[0, 25, 50, 75, 100].map((pct) => (
+            <text key={`rt-${pct}`} x={width - YEARLY_RIGHT_PAD + 6} y={ratioY(pct / 100) + 4} textAnchor="start"
+              fontSize={11} fontFamily="var(--font-body)" fill={COLORS.ratio}>
+              {pct}%
+            </text>
           ))}
           {yearly.map((y, i) => {
             const x = CHART_PADDING.left + (i / yearly.length) * chartW + gap / 2;
@@ -468,12 +483,17 @@ function YearlyBreakdownChart({ yearly }) {
               </g>
             );
           })}
+          <path d={ratioPath} fill="none" stroke={COLORS.ratio} strokeWidth={2} strokeLinejoin="round" pointerEvents="none" />
+          {yearly.length <= 40 && yearly.map((y, i) => (
+            <circle key={`rd-${y.year}`} cx={ratioX(i)} cy={ratioY(ratioOf(y))} r={2.5} fill={COLORS.ratio} pointerEvents="none" />
+          ))}
         </svg>
         {hoverIdx !== null && (
           <div style={{ ...styles.tooltip, left: Math.min((hoverIdx / yearly.length) * chartW + CHART_PADDING.left, width - 180), top: 10 }}>
             <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)', marginBottom: '0.25rem' }}>Year {yearly[hoverIdx].year}</div>
             <div style={{ fontSize: '0.85rem' }}>Principal: <strong>{formatCurrency(yearly[hoverIdx].principal)}</strong></div>
             <div style={{ fontSize: '0.85rem' }}>Interest: <strong>{formatCurrency(yearly[hoverIdx].interest)}</strong></div>
+            <div style={{ fontSize: '0.85rem' }}>Principal share: <strong>{(ratioOf(yearly[hoverIdx]) * 100).toFixed(1)}%</strong></div>
             {yearly[hoverIdx].extra > 0 && (
               <div style={{ fontSize: '0.85rem' }}>Extra: <strong>{formatCurrency(yearly[hoverIdx].extra)}</strong></div>
             )}
