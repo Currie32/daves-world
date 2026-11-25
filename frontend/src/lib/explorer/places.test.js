@@ -570,6 +570,18 @@ describe('inside a neuron is the same cell as the whole neuron, cut open', () =>
     expect(bad.slice(0, 5)).toEqual([]);
     expect(LAYOUT.mts.length).toBeGreaterThan(80); expect(LAYOUT.mitos.length).toBeGreaterThan(45); expect(LAYOUT.mitos.length).toBeLessThan(65);
   });
+  it('the fixed points of step 1 (dendrites, axon) hit drawn surface from the step camera, also where the centre line itself is cut away', () => {
+    const b = build(), cam = new THREE.PerspectiveCamera(35, 1.6, 0.1, 1e4); cam.position.set(6, 8, 103); cam.lookAt(6, 8, -1); cam.updateMatrixWorld();
+    b.update(0, 0, null, cam); b.root.updateMatrixWorld(true);
+    const pick = []; for (const q of b.parts) for (const o of q.objects) o.traverse(m => { if (m.isMesh) pick.push(m); });
+    const ray = new THREE.Raycaster(), v = new THREE.Vector3();
+    for (const l of p.timeline.steps[0].labels.filter(x => x.at && !x.part)) {
+      const dir = new THREE.Vector3(...l.at).sub(cam.position).normalize(), dist = cam.position.distanceTo(v.set(...l.at));
+      ray.set(cam.position, dir); ray.near = 0.1; ray.far = dist * 1.6;
+      const hit = ray.intersectObjects(pick, false).find(h => !(h.object.material.clippingPlanes || []).some(pl => pl.distanceToPoint(h.point) < 0));
+      expect(hit, l.text).toBeTruthy();
+    }
+  });
   it('the marked spine is one of the cell\'s own spines, a mushroom spine behind the cut plane that faces sideways', async () => {
     const { MARKED, SPINE_AT } = await import('./places/neuronCell.js');
     expect(cell.spines.kind[MARKED.index]).toBe(0);

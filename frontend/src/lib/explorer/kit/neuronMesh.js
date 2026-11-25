@@ -399,7 +399,10 @@ export function updateSpineLod(sp, camera, zoomDist, fade = 1) {
 // mesh's own triangles are the wrong thing to hit-test. This replaces mesh.raycast with a test against the branch
 // centre lines, with the same minimum width, so hovering, clicking and label rings behave like the picture.
 // list: [{ b, i0, i1 }]
-export function attachTubePick(mesh, list, shared) {
+// plane (optional): a cut-away plane that removes part of the tube. A ray whose closest approach to the centre line is cut away then
+// answers with the point where it leaves the tube on the far side (the inner face of the membrane), if that is not cut away too.
+const _pp = new THREE.Vector3();
+export function attachTubePick(mesh, list, shared, plane = null) {
   const A = [], Bv = [], Rv = [];
   for (const { b, i0, i1 } of list) {
     for (let i = i0; i < i1; i++) {
@@ -423,7 +426,12 @@ export function attachTubePick(mesh, list, shared) {
       const px = o.x + d.x * t, py = o.y + d.y * t, pz = o.z + d.z * t;
       const qx = ax + ex * u, qy = ay + ey * u, qz = az + ez * u;
       const dist = Math.hypot(px - qx, py - qy, pz - qz), r = Math.max(Rv[k * 2] + (Rv[k * 2 + 1] - Rv[k * 2]) * u, minR);
-      if (dist <= r) best = { t, p: [px, py, pz] };
+      if (dist <= r) best = { t, p: [px, py, pz], r, dist };
+    }
+    if (best && plane && plane.distanceToPoint(_pp.set(...best.p)) < 0) {
+      const t2 = best.t + Math.sqrt(Math.max(0, best.r * best.r - best.dist * best.dist));
+      best = { t: t2, p: [o.x + d.x * t2, o.y + d.y * t2, o.z + d.z * t2] };
+      if (t2 > rc.far || plane.distanceToPoint(_pp.set(...best.p)) < 0) best = null;
     }
     if (best) hits.push({ distance: best.t, point: new THREE.Vector3(...best.p), object: this, face: null, faceIndex: 0 });
   };

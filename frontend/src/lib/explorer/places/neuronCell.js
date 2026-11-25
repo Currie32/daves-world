@@ -308,7 +308,7 @@ const REF = { rer: [-2.55, 6.1], ribo: [-3.65, 5.3, -0.9], ves: [0.6, 8.0], mito
 // points on the cell's own branches, for the labels: on the cut edge of the branch (where the cut plane meets its membrane), not in the
 // lumen, where filaments would hide them (rounded to 0.1 µm)
 const r1 = p => p.map(x => Math.round(x * 10) / 10);
-const edgeOf = (b, s, side = 1) => { const f = frameAt(b, s); return r1([f.p[0] + side * f.n[0] * f.r, f.p[1] + side * f.n[1] * f.r, 0]); };
+const edgeOf = (b, s, side = 1) => { const f = frameAt(b, s); return r1([f.p[0] + side * f.n[0] * f.r * 0.9, f.p[1] + side * f.n[1] * f.r * 0.9, 0]); };
 const LABEL_AT = { apical: edgeOf(trunk, 22, -1), basal: edgeOf(prims[0], 14, 1), axon: edgeOf(axon, 20, 1) };
 
 // ---------- text ----------
@@ -476,7 +476,7 @@ function build() {
   const tubes = [];   // [geometry]: the branch geometries, for the cut line
   const tube = (geo, id, part, o = {}, picks = null) => {
     const outer = new THREE.Mesh(geo, cellMat(PAL[id], o)), lin = new THREE.Mesh(geo, cellMat(lighter(PAL[id]), { ...o, side: THREE.BackSide, rough: 0.85 }));
-    if (picks) attachTubePick(outer, picks, shared);
+    if (picks) attachTubePick(outer, picks, shared, cutPlane);
     lin.raycast = () => {};   // the inner face is not picked separately; the outer mesh answers for the branch
     root.add(outer); within.add(lin); outerObjs[part].push(outer, lin); tubes.push(geo);
     return outer;
