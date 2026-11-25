@@ -14,6 +14,7 @@ import { createRng } from './rng.js';
 import * as kit from './kit/index.js';
 import { baseEmissive } from './kit/materials.js';
 import { installFastRaycast } from './kit/raycast.js';
+import * as LB from './labels.js';
 
 installFastRaycast();
 
@@ -286,20 +287,9 @@ export function createEngine(container, opts = {}) {
   }
 
   // ---------- poses ----------
-  function defaultPose(p, aspect = size.w / size.h, fitAspect) {
-    const pos = V3(p.camera.pos), target = V3(p.camera.target);
-    const off = pos.clone().sub(target), dist = off.length();
-    const vh = 2 * dist * Math.tan(TR.FOV * Math.PI / 360);
-    const fitW = p.fitWidth || vh * 1.25;
-    const need = (fitW / 2) / (Math.tan(TR.FOV * Math.PI / 360) * (fitAspect || aspect));
-    const k = Math.max(1, need / dist);
-    return { pos: target.clone().add(off.multiplyScalar(k)), target };
-  }
+  const defaultPose = (p, aspect = size.w / size.h, fitAspect) => LB.defaultPose(p, aspect, fitAspect);
   // the farthest the camera may go: the place's maxDist, or more on narrow screens where the fitted default is farther
-  function effMax(p) {
-    const pose = defaultPose(p, size.w / size.h, size.w / size.h / (isSide() ? 2 : 1));
-    return Math.max(p.camera.maxDist, pose.pos.distanceTo(pose.target) * 1.3);
-  }
+  const effMax = p => LB.effMax(p, size.w / size.h, isSide());
   function applyLimits(p) {
     const lim = p.limits || {};
     controls.minDistance = p.camera.minDist ?? 0.5;
@@ -315,58 +305,15 @@ export function createEngine(container, opts = {}) {
     camera.position.copy(pos); controls.target.copy(target); camera.lookAt(target); controls.update();
   }
 
-  // ---------- where a part is: visible instances only (hidden ones sit at the origin with scale 0) ----------
-  const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _sv = new THREE.Vector3(), _pv = new THREE.Vector3();
-  function instWorld(o, i, out) {
-    o.getMatrixAt(i, _m4); _m4.decompose(out, _q, _sv);
-    if (_sv.x < 1e-7) return false;
-    out.applyMatrix4(o.matrixWorld); return true;
+  // what the label functions (labels.js) read from the engine
+  const labelCtx = { camera, target: controls.target, isFaded: LB.liveFaded };
+  function lctx() {
+    const inst = mainInstance();
+    labelCtx.pickables = inst.pickables; labelCtx.parts = inst.parts; labelCtx.partOf = inst.partOf; labelCtx.place = place();
+    labelCtx.aspect = size.w / size.h; labelCtx.side = isSide();
+    return labelCtx;
   }
-  function partBox(part, box) {
-    box.makeEmpty();
-    for (const o of part.objects) {
-      o.updateWorldMatrix(true, true);
-      if (o.isInstancedMesh) {
-        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-        const r = o.geometry.boundingSphere.radius;
-        for (let i = 0; i < o.count; i++) if (instWorld(o, i, _pv)) { box.expandByPoint(_pv.clone().addScalar(r * _sv.x)); box.expandByPoint(_pv.addScalar(-2 * r * _sv.x)); }
-      } else { _b2.setFromObject(o); if (!_b2.isEmpty()) box.union(_b2); }
-    }
-    return box;
-  }
-  // a point on a part to hang a label on: the centre of the visible body of one instance (not its origin,
-  // which can sit off the shape), choosing the copy nearest the middle of the screen and facing the camera
-  const _cv = new THREE.Vector3(), _ndc = new THREE.Vector3();
-  function anchorPos(a, out) {
-    const c = a.o.geometry.boundingSphere.center;
-    if (a.i >= 0) {
-      a.o.getMatrixAt(a.i, _m4); _m4.decompose(_pv, _q, _sv);
-      if (_sv.x < 1e-7) return false;
-      out.copy(c).applyMatrix4(_m4).applyMatrix4(a.o.matrixWorld); return true;
-    }
-    if (!a.o.visible) return false;
-    out.copy(c).applyMatrix4(a.o.matrixWorld); return true;
-  }
-  // where to look for a step: frame its focusOn (or highlighted) parts, keeping the current viewing direction
-  const _box = new THREE.Box3(), _b2 = new THREE.Box3();
-  function stepPose(step) {
-    const inst = getInstance(current.id, variants()[0][0]);
-    const ids = step.focusOn || step.highlight || [];
-    _box.makeEmpty();
-    const _pb = new THREE.Box3();
-    for (const id of ids) {
-      if (id && typeof id === 'object') { _pb.setFromCenterAndSize(V3(id.at), new THREE.Vector3(1, 1, 1).multiplyScalar(2 * id.r)); _box.union(_pb); continue; }   // a spot: { at: [x, y, z], r }
-      const part = inst.parts.get(id); if (part && !partBox(part, _pb).isEmpty()) _box.union(_pb);
-    }
-    if (_box.isEmpty()) return null;
-    const c = _box.getCenter(new THREE.Vector3()), r = Math.max(_box.getSize(new THREE.Vector3()).length() / 2, 1e-6);
-    const lim = place().camera || {};
-    const fov = THREE.MathUtils.degToRad(camera.fov), aspect = fitAspect();
-    const fit = r / Math.sin(Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * aspect)) / 2) * 1.6;
-    const d = Math.min(Math.max(fit, (lim.minDist ?? 0) * 1.15), effMax(place()) * 0.85);   // never fly far enough to trigger zoom-out
-    const dir = step.viewDir ? V3(step.viewDir).normalize() : camera.position.clone().sub(controls.target).normalize();   // a step may name the side to look from
-    return { pos: c.clone().addScaledVector(dir, d), target: c };
-  }
+  const stepPose = step => LB.stepPose(lctx(), step);
   function startFly(pose, dur = 1.1) { manual = false; fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pose.pos, t1: pose.target, u: 0, dur }; }
   function stepFly(dt) {
     if (!fly) return;
@@ -510,7 +457,7 @@ export function createEngine(container, opts = {}) {
   // ---------- picking ----------
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
-  function visibleChain(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+  const visibleChain = LB.visibleChain;
   function pickAt(clientX, clientY) {
     if (tr) return null;
     const r = canvas.getBoundingClientRect();
@@ -575,21 +522,12 @@ export function createEngine(container, opts = {}) {
 
   // ---------- tints (hover, selection, step highlight) ----------
   function applyTints(inst, t) {
+    const step = timeline && inst.place.timeline ? stateAt(inst.place.timeline, timeline.t).step : null;
     const stepIds = new Set();
-    if (timeline && inst.place.timeline) {
-      const st = stateAt(inst.place.timeline, timeline.t);
-      (st.step.highlight || []).forEach(i => stepIds.add(i));
-      (st.step.labels || []).forEach(L => stepIds.add(L.part));
-    }
+    if (step) { (step.highlight || []).forEach(i => stepIds.add(i)); (step.labels || []).forEach(L => stepIds.add(L.part)); }
     const pulse = timeline && timeline.playing ? 0.2 + 0.1 * Math.sin(t * 5) : 0.25;
-    // focus: parts in the current step (plus the selected one) stay solid; the rest fade so they don't hide them
-    const keep = new Set(stepIds); if (selectedId) keep.add(selectedId);
-    const fading = focus && keep.size > 0;
-    const matFocus = new Map();
-    for (const [pid, part] of inst.parts) {
-      if (!part._mats) continue;
-      for (const mat of part._mats) matFocus.set(mat, (matFocus.get(mat) || false) || !fading || keep.has(pid) || !!part.noFade);
-    }
+    // focus: parts in the current step (plus the selected one) stay solid; the rest fade so they don't hide them (the rule is shared with the label tools: labels.js)
+    const matFocus = LB.keptMaterials(inst.parts, step, focus, selectedId);
     for (const [mat, kept] of matFocus) {
       const u = mat.userData;
       if (u._op0 === undefined) { u._op0 = mat.opacity; u._tr0 = mat.transparent; u._dw0 = mat.depthWrite; u._f = 1; }
@@ -607,12 +545,7 @@ export function createEngine(container, opts = {}) {
       if (stepIds.has(pid)) { k = pulse; col = STEP; }
       if (pid === selectedId) { k = Math.max(k, 0.32); col = SELECT; }
       if (pid === hoverId) { k = Math.max(k, 0.5); col = HOVER; }
-      if (!part._mats) {
-        part._mats = [];
-        const seen = new Set();
-        for (const o of part.objects) o.traverse(m => { if (m.isMesh && !seen.has(m.material)) { seen.add(m.material); part._mats.push(m.material); } });
-      }
-      for (const mat of part._mats) {
+      for (const mat of LB.partMats(part)) {
         if (!mat.emissive) continue;
         const b = baseEmissive(mat);
         if (k <= 0 && !mat.userData._tinted && !mat.userData._bkLive) { continue; }
@@ -706,115 +639,10 @@ export function createEngine(container, opts = {}) {
   stepLabelSvg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;';
   overlay.appendChild(stepLabelSvg);
   let stepLabels = [], stepLabelKey = null, layoutReport = [];
-  const _lp = new THREE.Vector3(), _rp = new THREE.Vector3(), _dir = new THREE.Vector3();
-  const rayV = new THREE.Raycaster();
+  const _lp = new THREE.Vector3(), _rp = new THREE.Vector3();
   const LABEL_CSS = 'position:absolute;left:0;top:0;background:rgba(255,255,255,0.94);border:1px solid rgba(0,0,0,0.12);color:#2a2320;font:600 13px/1.25 var(--font-body,sans-serif);padding:4px 9px;border-radius:7px;box-shadow:0 1px 6px rgba(0,0,0,0.14);white-space:pre;opacity:0;';   // no fade: a leader must never show without its box
   function clearStepLabels() { for (const l of stepLabels) { l.el.remove(); l.line.remove(); l.ring.remove(); } stepLabels = []; }
-  // the first visible (not faded) surface along the ray from the camera through a world point
-  function firstHit(world, skip = null) {
-    _dir.copy(world).sub(camera.position); const dist = _dir.length(); _dir.divideScalar(dist);
-    rayV.set(camera.position, _dir); rayV.near = camera.near; rayV.far = dist * 1.6;
-    const hits = rayV.intersectObjects(mainInstance().pickables, false);
-    for (const h of hits) {
-      const m = h.object.material; if (!m || (m.userData && m.userData._f !== undefined && m.userData._f < 0.5) || (m.opacity ?? 1) < 0.25 || !visibleChain(h.object)) continue;
-      const cp = m.clippingPlanes; if (cp && cp.some(pl => pl.distanceToPoint(h.point) < 0)) continue;   // cut away by the cut-away plane: not drawn, so it hides nothing
-      if (skip && skip(h)) continue;
-      return { h, dist };
-    }
-    return null;
-  }
-  // is this world point on the part, and not hidden behind something else?
-  function visibleOn(part, world, inst) {
-    const r = firstHit(world); if (!r) return false;
-    const ownHit = part.objects.some(o => { let x = r.h.object; while (x) { if (x === o) return true; x = x.parent; } return false; });
-    if (!ownHit) return false;
-    if (inst !== undefined && inst >= 0 && r.h.instanceId !== undefined && r.h.object.isInstancedMesh) return r.h.instanceId === inst || r.h.distance > r.dist * 0.98;
-    return true;
-  }
-  // choose a copy of the part that is in view and visible; return its anchor. `exclude` holds copies already used by
-  // another label of the same part in this step, so two labels never ring the same copy.
-  function pickAnchor(part, L, exclude) {
-    // a part can hold several meshes (e.g. low and high detail); use one that is actually drawn
-    const meshes = []; for (const x of part.objects) x.traverse(m => { if (m.isMesh && visibleChain(m)) meshes.push(m); });
-    const o = meshes.find(m => m.isInstancedMesh) || meshes[0];
-    if (!o) return null;
-    o.updateWorldMatrix(true, true);
-    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-    const onPart = h => part.objects.some(q => { let x = h.object; while (x) { if (x === q) return true; x = x.parent; } return false; });
-    if (!o.isInstancedMesh) {
-      // try the centre, then points across the bounding sphere, until one is visible on the part itself
-      const c = o.geometry.boundingSphere.center, rr = o.geometry.boundingSphere.radius;
-      const tries = [[0, 0, 0], [0.5, 0, 0], [-0.5, 0, 0], [0, 0.5, 0], [0, -0.5, 0], [0, 0, 0.5], [0.35, 0.35, 0], [-0.35, -0.35, 0], [0.35, -0.35, 0], [-0.35, 0.35, 0]];
-      for (const [dx, dy, dz] of tries) {
-        _cv.set(c.x + dx * rr, c.y + dy * rr, c.z + dz * rr).applyMatrix4(o.matrixWorld);
-        _ndc.copy(_cv).project(camera);
-        if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.9 || Math.abs(_ndc.y) > 0.9) continue;
-        // snap onto the drawn surface under that screen point
-        const r = firstHit(_cv);
-        if (r && onPart(r.h)) return { o, i: -1, local: r.h.point.clone() };
-      }
-      // a shape whose middle is empty (a ring, a hollow shell): look for a vertex of its surface that is in view and drawn
-      const P = o.geometry.attributes.position, stride = Math.max(1, Math.floor(P.count / 900));
-      let best = null, bs = Infinity;
-      for (let k = 0; k < P.count; k += stride) {
-        _cv.fromBufferAttribute(P, k).applyMatrix4(o.matrixWorld);
-        _ndc.copy(_cv).project(camera);
-        if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.85 || Math.abs(_ndc.y) > 0.8) continue;
-        const sc = _ndc.x * _ndc.x + _ndc.y * _ndc.y; if (sc >= bs) continue;
-        const r = firstHit(_cv);
-        if (r && onPart(r.h) && Math.abs(r.h.distance - r.dist) < 0.03 * r.dist) { best = r.h.point.clone(); bs = sc; }
-      }
-      return best ? { o, i: -1, local: best } : null;
-    }
-    const cands = [];
-    for (let i = 0; i < o.count; i++) {
-      if (exclude && exclude.has(i)) continue;
-      if (!anchorPos({ o, i }, _cv)) continue;
-      if (part.anchorPenalty && _sv.x < (part.anchorMinScale ?? 0.9)) continue;
-      if (part.anchorOk && !part.anchorOk(i, L)) continue;   // the copy must match what the label says (e.g. an open channel)
-      _ndc.copy(_cv).project(camera);
-      if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.8 || Math.abs(_ndc.y) > 0.75) continue;
-      cands.push([_ndc.x * _ndc.x + _ndc.y * _ndc.y + 0.6 * _cv.distanceTo(camera.position) / Math.max(camera.position.distanceTo(controls.target), 1e-6) + (part.anchorPenalty ? part.anchorPenalty(_cv) : 0), i]);
-    }
-    cands.sort((p, q) => p[0] - q[0]);
-    for (const [, i] of cands.slice(0, 24)) {
-      anchorPos({ o, i }, _cv);
-      if (visibleOn(part, _cv, i)) return { o, i, off: null };
-      // the copy's centre can be buried (a channel sunk in a membrane): ring a visible bit of the copy's own surface instead,
-      // found by casting rays at the copy from the camera, a little to each side of its centre
-      camera.updateMatrixWorld();
-      const centre = _cv.clone(), rr = Math.max(o.geometry.boundingSphere.radius * _sv.x, 1e-9), E = camera.matrixWorld.elements;
-      for (const [dx, dy] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5], [0.3, 0.3], [-0.3, -0.3]]) {
-        const T = centre.clone().addScaledVector(_dir.set(E[0], E[1], E[2]), dx * rr).addScaledVector(_dir.set(E[4], E[5], E[6]), dy * rr);
-        _dir.copy(T).sub(camera.position).normalize(); rayV.set(camera.position, _dir); rayV.near = camera.near; rayV.far = camera.position.distanceTo(T) * 1.6;
-        const own = rayV.intersectObject(o, false).find(h => h.instanceId === i);
-        if (!own) continue;
-        const P = own.point.clone(), r = firstHit(P);
-        if (r && onPart(r.h) && r.h.instanceId === i) return { o, i, off: P.sub(centre) };
-      }
-    }
-    return null;
-  }
-  function anchorWorld(a, out) {
-    if (!visibleChain(a.o)) return false;
-    if (a.i < 0) { if (a.local) { out.copy(a.local); return true; } return anchorPos(a, out); }
-    if (!anchorPos(a, out)) return false;
-    if (a.off) out.add(a.off);
-    return true;
-  }
-  // does a label still ring the right thing? (the copy is still in view, still on the part, still matches the wording)
-  function anchorStillGood(l) {
-    const a = l.a; if (!a || !anchorWorld(a, _lp)) return false;
-    if (a.i >= 0 && l.part.anchorOk && !l.part.anchorOk(a.i, l.L)) return false;
-    _ndc.copy(_lp).project(camera);
-    if (_ndc.z > 1 || Math.abs(_ndc.x) > 0.9 || Math.abs(_ndc.y) > 0.9) return false;
-    // a point on a surface stays a good target when small moving particles (instanced) drift in front of it for a moment
-    const r = firstHit(_lp, a.i < 0 ? h => { const o = h.object; if (!o.isInstancedMesh || l.part.objects.includes(o)) return false; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); return o.geometry.boundingSphere.radius / Math.max(h.distance, 1e-9) < 0.012; } : null); if (!r) return false;
-    const own = l.part.objects.some(q => { let x = r.h.object; while (x) { if (x === q) return true; x = x.parent; } return false; });
-    if (!own) return false;
-    if (a.i >= 0 && a.off === null) return visibleOn(l.part, _lp, a.i);
-    return a.i < 0 || r.h.instanceId === a.i;
-  }
+  const anchorWorld = LB.anchorWorld;
   // screen rectangles of the page's own controls that sit over the 3D view
   function uiRects() {
     const cr = canvas.getBoundingClientRect(), out = [];
@@ -935,15 +763,15 @@ export function createEngine(container, opts = {}) {
       if (l.L.at) {
         // a fixed point: snap it onto whatever surface is drawn there (the named part, if one is given)
         _lp.set(...l.L.at);
-        const r = firstHit(_lp);
+        const r = LB.firstHit(lctx(), _lp);
         if (r && (!l.part || l.part.objects.some(q => { let x = r.h.object; while (x) { if (x === q) return true; x = x.parent; } return false; }))) { l.world = r.h.point.clone(); l.ok = true; }
       } else {
         // keep ringing the same copy while it stays a good target; look for another only when it is not (checked every 0.4 s)
         if (!l.a || now - l.checked > 400) {
-          if (!l.a || !anchorStillGood(l)) {
+          if (!l.a || !LB.anchorStillGood(lctx(), l)) {
             if (l.a && l.a.i >= 0 && used.get(l.part)) used.get(l.part).delete(l.a.i);
             const ex = used.get(l.part);
-            l.a = pickAnchor(l.part, l.L, ex);
+            l.a = LB.pickAnchor(lctx(), l.part, l.L, ex);
             if (l.a && l.a.i >= 0) { if (!used.has(l.part)) used.set(l.part, new Set()); used.get(l.part).add(l.a.i); }
           }
           l.checked = now;
