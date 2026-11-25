@@ -122,7 +122,7 @@ export const synapseTimeline = {
     { id: 'mg-out', t0: 6.6, t1: 7.6, title: 'The magnesium block lifts',
       text: 'At rest a magnesium ion plugs each NMDA receptor, even with glutamate bound. The depolarisation (positive charge arriving in the dendritic spine) pushes the plug out of the pore.',
       ad: 'Some NMDA receptors have been pulled inside the dendritic spine.',
-      highlight: ['mg', 'nmda'], focusOn: [HERO.mg], labels: [{ part: 'mg', text: 'Mg²⁺ plug pushed out ↖' }, { part: 'nmda', text: 'NMDA receptor (was blocked)', side: 1, up: 1 }], sources: [{ cite: 'Nowak et al., Nature, 1984' }] },
+      highlight: ['mg', 'nmda'], focusOn: [HERO.mg], labels: [{ part: 'mg', text: 'Mg²⁺ plug pushed out ↑' }, { part: 'nmda', text: 'NMDA receptor (was blocked)', side: 1, up: 1 }], sources: [{ cite: 'Nowak et al., Nature, 1984' }] },
     { id: 'nmda-ca', t0: 7.6, t1: 8.6, title: 'Calcium enters the dendritic spine',
       text: 'The NMDA receptor opens only when both things happen: glutamate bound and the dendritic spine depolarised. That makes it a detector for the two cells being active together.',
       ad: 'Less calcium enters.',
@@ -548,10 +548,10 @@ function build(ctx) {
       const out = seg(t, 6.8, 7.6) * (1 - seg(t, 10.8, 11.8));
       const jj = jit(400 + i, t, 0.003 * out);
       // out of the pore: up about 2.5 nm to the level of the side openings between the ligand-binding domains and the
-      // membrane part (ions reach the pore through these, not through the top of the receptor), then sideways about 6 nm
-      // into the cleft, up and to the left, clear of the receptor's own domains (which would hide it)
+      // membrane part (ions reach the pore through these, not through the top of the receptor), then about 5 nm out of the
+      // opening that faces the default view (+z, a little +x) into the cleft, so the receptor's own domains never hide it
       const rise = Math.min(1, out * 3), side = seg(out, 0.33, 1);
-      mg.set(i, x - 0.03 * side + jj[0], TOP + 0.017 * rise + 0.013 * side + jj[1], z + 0.03 * side + jj[2], 1);
+      mg.set(i, x + 0.006 * side + jj[0], TOP + 0.017 * rise + 0.013 * side + jj[1], z + 0.035 * side + jj[2], 1);
     });
     if (ad) { nmda.set(nNmda, nmdaIn.position.x, nmdaIn.position.y - 0.02, nmdaIn.position.z, 0.8, 0.8, 0.8, Math.PI, 0.4, 0); nmda.colorLerp(nNmda, NMDA_A, NMDA_B, 0); }
     mg.flush(); nmda.flush();
