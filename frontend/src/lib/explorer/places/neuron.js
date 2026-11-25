@@ -19,7 +19,7 @@ import { attachKnowledge } from '../../../knowledge/steps.js';
 import { ca1, DS } from '../kit/pyramidal.js';
 import {
   makeShared, cellMaterial, setLookOn, dendriteGeometries, axonGeometries, somaGeometry, nucleusGeometry,
-  buildSpines, updateSpineLod, attachTubePick, spansOf,
+  buildSpines, updateSpineLod, attachTubePick, spansOf, PAL, LOOKS,
 } from '../kit/neuronMesh.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { NEURON_ANCHOR } from './neurons.js';
@@ -61,23 +61,6 @@ const nearSpines = (() => {
   return out;
 })();
 const SPINE_ON_SHAFT = r2([OBLIQUE_ANCHOR[0] + 5, OBLIQUE_ANCHOR[1] - 0.3, OBLIQUE_ANCHOR[2] + 0.45]);
-
-// ---------- looks ----------
-const PAL = {
-  soma: { real: [0xd98ab8, 0xa94f80], stain: [0x3b2614, 0x16100b] },
-  apical: { real: [0xd890b9, 0xb05f8c], stain: [0x3b2614, 0x1b130d] },
-  oblique: { real: [0xdf9cc3, 0xc274a1], stain: [0x4a2f18, 0x24180f] },
-  tuft: { real: [0xdf9cc3, 0xc274a1], stain: [0x4a2f18, 0x24180f] },
-  basal: { real: [0xdb94bc, 0xb86a97], stain: [0x45291a, 0x20150d] },
-  spines: { real: [0xe3a3cb, 0xcb82ae], stain: [0x4a2f18, 0x2a1b10] },
-  ais: { real: [0x8f6ce0, 0x6240c0], stain: [0x3b2614, 0x1b130d] },
-  axon: { real: [0x8f78dc, 0x6c52c0], stain: [0x4a2f18, 0x24180f] },
-  nucleus: { real: [0x8c80c0, 0x7468a8], stain: [0x3b2614, 0x16100b] },
-};
-const LOOKS = {
-  realistic: { bg: null, mot: 0.22, rim: 0.34, rimColor: 0xffe6f3, points: 0xe39ac5, fog: 0xe4ded4 },
-  stained: { bg: 0xeee2c0, mot: 0.12, rim: 0.3, rimColor: 0xcf9d5a, points: 0x2a1a10, fog: 0xeee2c0 },
-};
 
 function build() {
   const root = new THREE.Group();

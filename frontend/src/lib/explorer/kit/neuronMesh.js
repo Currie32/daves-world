@@ -51,6 +51,25 @@ export function setLookOn(mat, look) {
   mat.userData.uAlpha.value = look === 'stained' ? 1 : mat.userData.alpha;
 }
 
+// ---------- looks ----------
+// The colours of every part of the neuron, shared by "A whole neuron" and "Inside a neuron" so the two cannot drift apart.
+// { real: [thin, thick], stain: [thin, thick] } as hex numbers; the colour runs from the first to the second with thickness.
+export const PAL = {
+  soma: { real: [0xd98ab8, 0xa94f80], stain: [0x3b2614, 0x16100b] },
+  apical: { real: [0xd890b9, 0xb05f8c], stain: [0x3b2614, 0x1b130d] },
+  oblique: { real: [0xdf9cc3, 0xc274a1], stain: [0x4a2f18, 0x24180f] },
+  tuft: { real: [0xdf9cc3, 0xc274a1], stain: [0x4a2f18, 0x24180f] },
+  basal: { real: [0xdb94bc, 0xb86a97], stain: [0x45291a, 0x20150d] },
+  spines: { real: [0xe3a3cb, 0xcb82ae], stain: [0x4a2f18, 0x2a1b10] },
+  ais: { real: [0x8f6ce0, 0x6240c0], stain: [0x3b2614, 0x1b130d] },
+  axon: { real: [0x8f78dc, 0x6c52c0], stain: [0x4a2f18, 0x24180f] },
+  nucleus: { real: [0x8c80c0, 0x7468a8], stain: [0x3b2614, 0x16100b] },
+};
+export const LOOKS = {
+  realistic: { bg: null, mot: 0.22, rim: 0.34, rimColor: 0xffe6f3, points: 0xe39ac5, fog: 0xe4ded4 },
+  stained: { bg: 0xeee2c0, mot: 0.12, rim: 0.3, rimColor: 0xcf9d5a, points: 0x2a1a10, fog: 0xeee2c0 },
+};
+
 // ---------- tubes ----------
 class Acc {
   constructor() { this.pos = []; this.nor = []; this.r = []; this.sh = []; this.fa = []; this.idx = []; }
@@ -185,11 +204,19 @@ export function somaGeometry(cell, cellSize = 0.45) {
   g.setAttribute('aR', new THREE.BufferAttribute(R, 1)); g.setAttribute('aShade', new THREE.BufferAttribute(S, 1)); g.setAttribute('aFade', new THREE.BufferAttribute(F, 1));
   return g;
 }
+// The nucleus: a slightly lumpy ellipsoid (about 10 µm). nucleusPoint maps a direction on the unit sphere to the point of the
+// nuclear surface in that direction, so the faint nucleus of the whole-neuron place and the envelope of "Inside a neuron" coincide.
+const nucNoise = makeNoise3('neuron-nucleus');
+export const nucleusScale = (x, y, z) => 1 + 0.045 * nucNoise(x * 1.8 + 5, y * 1.8, z * 1.8) + 0.02 * nucNoise(x * 4 + 9, y * 4, z * 4 - 3);
+export function nucleusPoint(x, y, z) {
+  const k = nucleusScale(x, y, z), { c, r } = SOMA.nucleus;
+  return [c[0] + x * r[0] * k, c[1] + y * r[1] * k, c[2] + z * r[2] * k];
+}
 export function nucleusGeometry() {
-  const g = new THREE.SphereGeometry(1, 40, 28), P = g.attributes.position, noise = makeNoise3('neuron-nucleus');
+  const g = new THREE.SphereGeometry(1, 40, 28), P = g.attributes.position;
   for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 1 + 0.045 * noise(x * 1.8 + 5, y * 1.8, z * 1.8) + 0.02 * noise(x * 4 + 9, y * 4, z * 4 - 3);
-    P.setXYZ(i, SOMA.nucleus.c[0] + x * SOMA.nucleus.r[0] * k, SOMA.nucleus.c[1] + y * SOMA.nucleus.r[1] * k, SOMA.nucleus.c[2] + z * SOMA.nucleus.r[2] * k);
+    const q = nucleusPoint(P.getX(i), P.getY(i), P.getZ(i));
+    P.setXYZ(i, q[0], q[1], q[2]);
   }
   g.computeVertexNormals();
   const n = P.count;
