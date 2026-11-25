@@ -580,6 +580,7 @@ describe('inside a neuron is the same cell as the whole neuron, cut open', () =>
       ray.set(cam.position, dir); ray.near = 0.1; ray.far = dist * 1.6;
       const hit = ray.intersectObjects(pick, false).find(h => !(h.object.material.clippingPlanes || []).some(pl => pl.distanceToPoint(h.point) < 0));
       expect(hit, l.text).toBeTruthy();
+      expect(Math.abs(v.set(...l.at).project(cam).y), l.text + ' is inside the picture').toBeLessThan(0.9);
     }
   });
   it('the marked spine is one of the cell\'s own spines, a mushroom spine behind the cut plane that faces sideways', async () => {
