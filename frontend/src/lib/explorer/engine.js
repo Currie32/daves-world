@@ -15,6 +15,7 @@ import * as kit from './kit/index.js';
 import { baseEmissive } from './kit/materials.js';
 import { installFastRaycast } from './kit/raycast.js';
 import * as LB from './labels.js';
+import { pinFor } from './pins.js';
 
 installFastRaycast();
 
@@ -736,14 +737,17 @@ export function createEngine(container, opts = {}) {
       clearStepLabels(); stepLabelKey = key; laidKey = null;
       if (key) {
         const list = hasTl ? place().timeline.steps[timeline.state().stepIndex].labels : place().labels, inst = mainInstance();
-        (list || []).forEach(L => {
+        const pinKey = hasTl ? place().timeline.steps[timeline.state().stepIndex].id : 'place';
+        (list || []).forEach((L, idx) => {
           const part = L.part ? inst.parts.get(L.part) : null; if (L.part && !part) return;
+          // a pin (pins/<place>.json, made by npm run labels:pins) is an exact target on the healthy scene; without one the label searches
+          const pa = part && !L.at && variants()[0][0] === 'h' && pinFor(current.id, `${pinKey}/${idx}`, part), pinned = pa ? LB.pinAnchor(part, pa) : null;
           const el = document.createElement('div'); el.textContent = L.text || part.name; el.style.cssText = LABEL_CSS; overlay.appendChild(el);
           const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
           line.setAttribute('stroke', 'rgba(40,30,25,0.7)'); line.setAttribute('stroke-width', '1.3'); stepLabelSvg.appendChild(line);
           const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           ring.setAttribute('fill', L.note ? '#c0622f' : 'none'); ring.setAttribute('stroke', '#c0622f'); ring.setAttribute('stroke-width', '2.2'); stepLabelSvg.appendChild(ring);
-          stepLabels.push({ L, part, el, line, ring, a: null, checked: 0, prev: null, box: null });
+          stepLabels.push({ L, part, el, line, ring, a: pinned, pinned: !!pinned, pinOk: false, checked: 0, prev: null, box: null });
         });
       }
     }
@@ -765,6 +769,10 @@ export function createEngine(container, opts = {}) {
         _lp.set(...l.L.at);
         const r = LB.firstHit(lctx(), _lp);
         if (r && (!l.part || l.part.objects.some(q => { let x = r.h.object; while (x) { if (x === q) return true; x = x.parent; } return false; }))) { l.world = r.h.point.clone(); l.ok = true; }
+      } else if (l.pinned) {
+        // a pinned label rings exactly its pin; when the pin is hidden or out of view at this moment the label hides (checked every 0.4 s)
+        if (!l.checked || now - l.checked > 400) { l.pinOk = LB.anchorStillGood(lctx(), l); l.checked = now; }
+        if (l.pinOk && anchorWorld(l.a, _lp)) { l.world = _lp.clone(); l.ok = true; }
       } else {
         // keep ringing the same copy while it stays a good target; look for another only when it is not (checked every 0.4 s)
         if (!l.a || now - l.checked > 400) {
@@ -1110,7 +1118,7 @@ export function createEngine(container, opts = {}) {
     // test hooks
     // lays the overlay out afresh for the current view, then reports it (used by scripts/check-explorer-labels.mjs)
     labelReport: () => { if (!tr) { camera.updateMatrixWorld(); const tl = timeline ? timeline.t : 0; for (const [v] of variants()) getInstance(current.id, v).built.update(tl, 0, timeline ? timeline.state() : null, camera); for (const [v] of variants()) getInstance(current.id, v).scene.updateMatrixWorld(true); updateStepLabels(focus || !timeline, true); } return layoutReport.map(r => ({ ...r })); },
-    info() { const i = renderer.info; return { why: activeWhy, guideStep, fps: Math.round(lastFps), pixelRatio: +pr.toFixed(2), calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, scenes: cache.size }; },
+    info() { const i = renderer.info; return { view: [size.w, size.h], why: activeWhy, guideStep, fps: Math.round(lastFps), pixelRatio: +pr.toFixed(2), calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, scenes: cache.size }; },
     isTransitioning: () => !!tr,
     partIds: () => [...mainInstance().parts.keys()],
     // live panel data for the page: [{ ...description, cursor }] (cursor from the timeline now)
