@@ -547,7 +547,11 @@ function build(ctx) {
       nmda.colorLerp(i, NMDA_A, NMDA_B, nO);
       const out = seg(t, 6.8, 7.6) * (1 - seg(t, 10.8, 11.8));
       const jj = jit(400 + i, t, 0.003 * out);
-      mg.set(i, lerp(x, x - 0.01, out) + jj[0], lerp(TOP + 0.0, TOP + 0.05, out) + jj[1], lerp(z, z + 0.01, out) + jj[2], 1);   // out of the pore, up into the cleft
+      // out of the pore: up about 2.5 nm to the level of the side openings between the ligand-binding domains and the
+      // membrane part (ions reach the pore through these, not through the top of the receptor), then sideways about 6 nm
+      // into the cleft, up and to the left, clear of the receptor's own domains (which would hide it)
+      const rise = Math.min(1, out * 3), side = seg(out, 0.33, 1);
+      mg.set(i, x - 0.03 * side + jj[0], TOP + 0.017 * rise + 0.013 * side + jj[1], z + 0.03 * side + jj[2], 1);
     });
     if (ad) { nmda.set(nNmda, nmdaIn.position.x, nmdaIn.position.y - 0.02, nmdaIn.position.z, 0.8, 0.8, 0.8, Math.PI, 0.4, 0); nmda.colorLerp(nNmda, NMDA_A, NMDA_B, 0); }
     mg.flush(); nmda.flush();
