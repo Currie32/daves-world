@@ -76,6 +76,19 @@ register({
 - **Zoom-out trigger:** past `camera.maxDist`, the reverse happens.
 - **Only the current place and its neighbours stay in memory.** Places are built lazily and the result is cached. Dispose of any scene more than one level away.
 
+## Labels
+
+A step's `labels` (or a place's `labels`) each ring one target. Where the ring lands is decided by a **pin**, not by a search at run time.
+
+- **Pin.** An exact target: `{ part, mesh, instance?, at: [x, y, z] }`. `mesh` is the index in the part's mesh list (`meshesOf` in `labels.js`). `at` is in the mesh's local frame, or in the instance's local frame for an instanced part, so the pin moves with what it sits on.
+- **Where.** `pins/<placeId>.json`, generated and committed: `{ place, pins: { "<stepId>/<labelIndex>": pin, "place/<labelIndex>": pin } }`. `labelIndex` is the label's index in the step's `labels` array. `pins.js` loads them. Pins are made for the healthy scene; in the Alzheimer's layer labels search as before.
+- **Runtime.** A pinned label rings exactly its pin. If the pin is hidden or out of view at that moment the label hides. A label without a pin searches (`anchorCandidates` in `labels.js`, steered by `anchorPenalty` / `anchorOk`). A label with a fixed point (`at`) has no pin; it snaps onto the surface drawn there.
+- **`npm run labels:pins [placeId...] [--force]`** builds each place in Node, walks the steps as the browser checker does, and keeps the best candidate from the search that is in view and visible at both check times (50% and 80% through the step) and at both reference view sizes (`labelSizes.json`). It prints kept / new / FAILED with the reason. Existing pins are kept while they still validate.
+- **Reference view sizes.** `labelSizes.json` holds the engine's real view size (`api.info().view`) for a 1440x900 and a 1100x820 window, with and without a timeline. `node scripts/check-explorer-labels.mjs --measure-sizes` (Node 22) measures them.
+- **The fast check** (`labels.test.js`, part of `npm test`, about 15 s for all places, no browser) fails with one line per problem, for example `synapse/mg-out label 0 "Mg²⁺ plug pushed out": hidden behind nmda at t=7.10 (1100x820)`. Labels that cannot be pinned yet are listed in `UNPINNED` in that file and show as todo.
+- **The pure code** is `labels.js` (target search, visibility test, step framing, the focus-fade rule `keptMaterials` / `fadeFor` that the engine's `applyTints` also uses); `labelRig.js` runs it in Node.
+- **The browser checker** (`scripts/check-explorer-labels.mjs`) still covers what depends on fonts and the page: text boxes that overlap each other or the page's controls, boxes outside the view, and boxes that move while a step plays.
+
 ## Level packages
 
 A level package is a level (a place) whose geometry is made ahead of time. The code that generates it runs once, in Node, at build time. The browser downloads the result, decodes it in a Web Worker and builds the three.js objects from it. Only the hippocampus is a package so far; the other places still build in the browser. Both kinds sit in the same registry.
