@@ -1,0 +1,11 @@
+{
+  "place": "brain",
+  "pins": {
+    "place/0": {"part":"frontal","mesh":0,"at":[-2.391494,0.3391263,2.64864]},
+    "place/1": {"part":"parietal","mesh":0,"at":[1.499518,0.5939263,2.619245]},
+    "place/2": {"part":"occipital","mesh":0,"at":[4.408799,0.3108799,1.867284]},
+    "place/3": {"part":"temporal","mesh":0,"at":[0.120546,-1.010434,2.917122]},
+    "place/4": {"part":"cerebellum","mesh":0,"at":[-0.2043722,0.1355381,1.694974]},
+    "place/5": {"part":"brainstem","mesh":0,"at":[1.800123,-3.737687,-0.05545808]}
+  }
+}

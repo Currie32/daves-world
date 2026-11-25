@@ -1,0 +1,22 @@
+{
+  "place": "membrane",
+  "pins": {
+    "sea/0": {"part":"pc","mesh":0,"at":[0,0,0],"instance":8},
+    "sea/1": {"part":"ps","mesh":0,"at":[0,0,0],"instance":2},
+    "sea/3": {"part":"tails","mesh":0,"at":[2.775558e-17,-0.3304,0.005729493],"instance":7},
+    "why/0": {"part":"pc","mesh":0,"at":[0,0,0],"instance":31},
+    "why/1": {"part":"tails","mesh":0,"at":[1.110223e-16,-0.3304,0.005729493],"instance":10},
+    "why/2": {"part":"water","mesh":0,"at":[0,0.01233368,1.110223e-16],"instance":74},
+    "chol/0": {"part":"chol","mesh":0,"at":[0.02668405,-0.3092728,-1.110223e-16],"instance":28},
+    "chol/1": {"part":"tails","mesh":0,"at":[2.775558e-17,-0.3304,0.005729493],"instance":77},
+    "mosaic/0": {"part":"ampa","mesh":0,"at":[0.06566226,2.145936,-0.008496284],"instance":0},
+    "mosaic/1": {"part":"k2p","mesh":0,"at":[0.9731776,0.6647491,0.6830205],"instance":0},
+    "mosaic/2": {"part":"peripheral","mesh":0,"at":[-0.004876971,-2.177055,0.03813034],"instance":0},
+    "coat/0": {"part":"gang","mesh":0,"at":[-0.174125,0.4687528,0.03488367],"instance":8},
+    "coat/1": {"part":"sm","mesh":0,"at":[0,0,0],"instance":0},
+    "coat/2": {"part":"pe","mesh":0,"at":[-0.05585729,0.03283296,0.1519615],"instance":54},
+    "coat/3": {"part":"ps","mesh":0,"at":[0,0,0],"instance":79},
+    "coat/4": {"part":"glyco","mesh":0,"at":[-0.3542869,1.325387,0.09302144],"instance":5},
+    "coat/5": {"part":"flip","mesh":0,"at":[0.009721172,0.1139216,0.1139767],"instance":0}
+  }
+}

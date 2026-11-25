@@ -1,0 +1,15 @@
+{
+  "place": "actionPotential",
+  "pins": {
+    "rest/0": {"part":"pump","mesh":0,"at":[0.00108661,-0.06050057,-0.01269754],"instance":0},
+    "rest/1": {"part":"nav","mesh":0,"at":[-0.02697052,-0.03972818,-0.01862837],"instance":261},
+    "threshold/0": {"part":"nav","mesh":0,"at":[-0.01565722,0.03691757,0.0178909],"instance":136},
+    "rise/0": {"part":"nav","mesh":0,"at":[0.01918218,-0.04946778,0.02651958],"instance":193},
+    "fall/0": {"part":"ball","mesh":0,"at":[-0.003528207,0.0002159155,-0.0001317193],"instance":10},
+    "fall/1": {"part":"kv","mesh":0,"at":[-0.02174544,-0.06552971,-0.02616273],"instance":8},
+    "undershoot/0": {"part":"ball","mesh":0,"at":[-0.003528207,0.0002159155,-0.0001317193],"instance":120},
+    "undershoot/1": {"part":"kv","mesh":0,"at":[-0.01940567,0.02297599,0.003225114],"instance":30},
+    "undershoot/2": {"part":"bilayer","mesh":0,"at":[0.2676211,-0.7303453,-2.849132]},
+    "travel/0": {"part":"pump","mesh":0,"at":[0.001030056,0.02677851,-0.0160386],"instance":0}
+  }
+}

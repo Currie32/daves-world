@@ -1,0 +1,29 @@
+{
+  "place": "synapse",
+  "pins": {
+    "ap/0": {"part":"ap","mesh":0,"at":[-0.08628998,-0.9610392,0.03561785]},
+    "ap/1": {"part":"bouton","mesh":0,"at":[-0.284623,1.443008,-1.373727]},
+    "ca-in/0": {"part":"vgcc","mesh":0,"at":[0.01230125,0.003086666,0.00371979],"instance":2},
+    "ca-in/1": {"part":"ca","mesh":0,"at":[0,0,0],"instance":3},
+    "fuse/0": {"part":"snare","mesh":0,"at":[0.00000337977,0.03004461,0.000003330875],"instance":3},
+    "fuse/1": {"part":"vesicles","mesh":0,"at":[0,-5.551115e-17,0],"instance":2},
+    "fuse/2": {"part":"glu","mesh":0,"at":[0,1.387779e-17,-2.775558e-17],"instance":19},
+    "cross/0": {"part":"glu","mesh":0,"at":[0,0,0],"instance":68},
+    "cross/1": {"part":"ampa","mesh":0,"at":[0.001094371,0.0357656,-0.0001416039],"instance":3},
+    "ampa-open/0": {"part":"ampa","mesh":0,"at":[0.001094371,0.0357656,-0.0001416039],"instance":3},
+    "ampa-open/1": {"part":"glu","mesh":0,"at":[0,0,0],"instance":68},
+    "depol/0": {"part":"na","mesh":0,"at":[0,0,0],"instance":0},
+    "depol/1": {"part":"spine","mesh":0,"at":[-0.6679001,-0.5582606,-0.7615942]},
+    "mg-out/0": {"part":"mg","mesh":0,"at":[0,0,0],"instance":0},
+    "mg-out/1": {"part":"nmda","mesh":0,"at":[-0.0003440399,0.04099333,0.00003693439],"instance":1},
+    "nmda-ca/0": {"part":"nmda","mesh":0,"at":[-0.0003440399,0.04099333,0.00003693439],"instance":1},
+    "nmda-ca/1": {"part":"caSp","mesh":0,"at":[0,0,0],"instance":0},
+    "camkii/0": {"part":"camkii","mesh":0,"at":[-0.0007167049,0.0001442293,0.001016906],"instance":0},
+    "camkii/1": {"part":"caSp","mesh":0,"at":[0,0,0],"instance":9},
+    "insert/0": {"part":"endo","mesh":0,"at":[0.04144545,0.01304748,0.1843034]},
+    "insert/1": {"part":"ampaNew","mesh":0,"at":[0.001094371,0.0357656,-0.0001416039],"instance":0},
+    "uptake/0": {"part":"eaat","mesh":0,"at":[-0.0007817252,0.00221753,0.003498034],"instance":9},
+    "uptake/1": {"part":"astro","mesh":0,"at":[-0.5241667,-0.08379014,-1.690688]},
+    "recycle/0": {"part":"vesicles","mesh":0,"at":[0,0,0],"instance":19}
+  }
+}

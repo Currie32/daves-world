@@ -36,14 +36,26 @@ function setCamera(rig, pose, [w, h]) {
   camera.position.copy(pose.pos); target.copy(pose.target); camera.lookAt(target);
   camera.aspect = w / h; camera.near = Math.max(d * 0.02, 1e-5); camera.far = d * 120 + 60;
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-  rig.ctx.aspect = w / h;
+  rig.ctx.aspect = w / h; rig.size = [w, h];
+}
+// Some places ease towards their state with the real clock (the hippocampus turns and stains over a couple of seconds). The browser
+// checker waits until they have settled, so here the clock is replaced for a moment and the place is updated a dozen times at 0.4 s
+// steps: 4.8 s of settling at the same timeline time.
+const SETTLE_STEPS = 12, SETTLE_DT = 0.4;
+function withClock(fn) {
+  const real = performance.now;
+  let now = 1e6;
+  performance.now = () => now;
+  try { for (let k = 0; k < SETTLE_STEPS; k++) { now += SETTLE_DT * 1000; fn(); } } finally { performance.now = real; }
 }
 // bring the scene to time t as the engine's frame does
 function setTime(rig, t, step) {
   const { place, built, ctx } = rig;
-  built.update(t, 0, place.timeline ? stateAt(place.timeline, t) : null, ctx.camera);
-  if (built.view) built.view(ctx.camera);
-  built.root.updateMatrixWorld(true);
+  withClock(() => {
+    built.update(t, 0, place.timeline ? stateAt(place.timeline, t) : null, ctx.camera);
+    if (built.view) built.view(ctx.camera);
+    built.root.updateMatrixWorld(true);
+  });
   ctx.isFaded = step ? LB.fadedIn(LB.fadeFor(place, step, built)) : LB.fadedIn(new Set());
 }
 
@@ -79,11 +91,12 @@ export function labelProblem(rig, L, pin) {
   if (L.part && !part) return `there is no part "${L.part}"`;
   if (L.at) {
     // a fixed point is snapped onto whatever surface is drawn there
-    const p = new THREE.Vector3(...L.at), n = p.clone().project(ctx.camera);
-    if (n.z > 1 || Math.abs(n.x) > 0.9 || Math.abs(n.y) > 0.9) return 'out of view';
-    const r = LB.firstHit(ctx, p);
+    const p = new THREE.Vector3(...L.at), r = LB.firstHit(ctx, p);
     if (!r) return 'nothing is drawn at its point';
     if (part && !part.objects.some(q => { let x = r.h.object; while (x) { if (x === q) return true; x = x.parent; } return false; })) return `hidden behind ${ctx.partOf.get(r.h.object) ?? 'another object'}`;
+    // the ring must be on screen with the engine's 4 px margin
+    const n = r.h.point.clone().project(ctx.camera), x = (n.x * 0.5 + 0.5) * rig.size[0], y = (-n.y * 0.5 + 0.5) * rig.size[1];
+    if (n.z > 1 || x <= 4 || x >= rig.size[0] - 4 || y <= 4 || y >= rig.size[1] - 4) return 'out of view';
     return null;
   }
   if (!pin) return 'no pin';

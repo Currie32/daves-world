@@ -1,0 +1,9 @@
+{
+  "place": "dendrite",
+  "pins": {
+    "place/0": {"part":"dendrite","mesh":0,"at":[0,-0.01814819,-0.4971304]},
+    "place/1": {"part":"mushroom","mesh":0,"at":[0,0.5434708,0],"instance":0},
+    "place/2": {"part":"axon","mesh":0,"at":[0.003627456,0.5835543,2.201868]},
+    "place/3": {"part":"bouton","mesh":0,"at":[0,-8.881784e-16,-4.930381e-32],"instance":2}
+  }
+}
