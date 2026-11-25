@@ -4,16 +4,21 @@
 //   - any two text boxes that overlap, or a box over the page's bars, or outside the 3D view
 //   - a label marked `above` that is not above its line (e.g. a lab-probe label inside the cell)
 // Usage: (dev server running) node scripts/check-explorer-labels.mjs [baseUrl] [--sizes=1440x900,1100x820] [--only=place]
+// With --measure-sizes it checks nothing: it reads the engine's own view size (api.info().view) at each --sizes window, for a place with a
+// timeline and one without, and writes src/lib/explorer/labelSizes.json (the sizes the pin tool and the fast label check use).
 // Needs Node 22+ (global WebSocket) and Google Chrome. Uses software rendering, so it never touches the GPU
 // your own browser is using. Exits 1 if any problem is found; screenshots of failures go to ./label-check/.
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const args = process.argv.slice(2);
 const base = args.find(a => a.startsWith('http')) || 'http://127.0.0.1:5173';
 const sizes = (args.find(a => a.startsWith('--sizes='))?.slice(8) || '1440x900,1100x820').split(',').map(s => s.split('x').map(Number));
+const measure = args.includes('--measure-sizes');
+const measured = [];
 const only = args.find(a => a.startsWith('--only='))?.slice(7);
 const OUT = join(process.cwd(), 'label-check'); mkdirSync(OUT, { recursive: true });
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -43,6 +48,22 @@ for (const [W, H] of sizes) {
   // every place reachable: walk the registry through the breadcrumb API
   const ids = await ev(`(async () => { const seen = []; const q = ['brain']; while (q.length) { const p = q.shift(); if (seen.includes(p)) continue; seen.push(p); window.__explorer.goTo(p, { instant: true }); for (let k = 0; k < 300 && window.__explorer.getState().placeId !== p; k++) await new Promise(r => setTimeout(r, 50));   /* a packaged level loads first */ await new Promise(r => setTimeout(r, 50)); for (const c of window.__explorer.getState().children) q.push(c.id); } return seen; })()`);
   void places;
+  if (measure) {
+    // the engine's view is smaller than the window: the page's header, and a caption / timeline dock when the place has a timeline
+    const row = { window: [W, H], timeline: null, noTimeline: null };
+    for (const pid of ids) {
+      await ev(`window.__explorer.goTo('${pid}', { instant: true })`); for (let k = 0; k < 300 && (await ev('window.__explorer.getState().placeId')) !== pid; k++) await sleep(100); await sleep(300);
+      const hasTl = !!(await ev('!!window.__explorer.getState().timeline'));
+      const key = hasTl ? 'timeline' : 'noTimeline';
+      // the page lays itself out for a moment after a move: read until the view is the canvas and has not changed for three reads
+      let view, canvas, same = 0, prevSig = '';
+      for (let k = 0; k < 40 && same < 3; k++) { await sleep(700); view = await ev('window.__explorer.info().view'); canvas = await ev(`(() => { const c = document.querySelector('.bx-canvas canvas').getBoundingClientRect(); return [Math.floor(c.width), Math.floor(c.height)]; })()`); const sig = JSON.stringify([view, canvas]); same = sig === prevSig && view[0] === canvas[0] && view[1] === canvas[1] ? same + 1 : 0; prevSig = sig; }
+      if (process.env.MEASURE_ALL) console.log(W, H, pid, key, 'view', view, 'canvas', canvas);
+      if (!row[key]) row[key] = { place: pid, view };
+      if (row.timeline && row.noTimeline && !process.env.MEASURE_ALL) break;
+    }
+    measured.push(row); chrome.kill(); continue;
+  }
   // wait until the camera stops moving (guided flights are slow under software rendering)
   const settle = async () => { for (let k = 0; k < 400; k++) { await sleep(150); const why = (await ev('window.__explorer.info().why')) || ''; if (!/flight|transition|fades|want/.test(why) && !(await ev('window.__explorer.isTransitioning()'))) return; } };   // wait until the engine is idle: no camera flight, no fade, no pending frames
   for (const pid of ids) {
@@ -100,6 +121,11 @@ for (const [W, H] of sizes) {
   }
   if (errors.length) problems.push(...errors.map(e => `${W}x${H}: page error: ${e}`));
   chrome.kill();
+}
+if (measure) {
+  const out = { comment: `Engine view sizes (api.info().view, CSS px) read in headless Chrome (software rendering) by scripts/check-explorer-labels.mjs --measure-sizes. "timeline" is for a place with a timeline (caption and timeline dock shown), "noTimeline" for one without. Do not edit by hand.`, sizes: measured };
+  writeFileSync(fileURLToPath(new URL('../src/lib/explorer/labelSizes.json', import.meta.url)), JSON.stringify(out, null, 2) + '\n');
+  console.log(JSON.stringify(measured)); process.exit(0);
 }
 console.log(`Checked ${checked} views.`);
 if (problems.length) { console.log(`${problems.length} problem(s):\n` + problems.map(p => ' - ' + p).join('\n')); process.exit(1); }

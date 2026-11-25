@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "pretest": "npm run bake:levels",
     "test": "vitest run",
+    "labels:pins": "vite-node scripts/label-pins.mjs",
     "build:engine": "../science/build-wasm.sh",
     "knowledge:results": "node scripts/knowledge-results.mjs",
     "knowledge:parts": "vite-node scripts/build-parts-index.mjs",

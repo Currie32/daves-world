@@ -1,0 +1,45 @@
+{
+  "comment": "Engine view sizes (api.info().view, CSS px) read in headless Chrome (software rendering) by scripts/check-explorer-labels.mjs --measure-sizes. \"timeline\" is for a place with a timeline (caption and timeline dock shown), \"noTimeline\" for one without. Do not edit by hand.",
+  "sizes": [
+    {
+      "window": [
+        1440,
+        900
+      ],
+      "timeline": {
+        "place": "hippocampus",
+        "view": [
+          1076,
+          477
+        ]
+      },
+      "noTimeline": {
+        "place": "brain",
+        "view": [
+          1076,
+          697
+        ]
+      }
+    },
+    {
+      "window": [
+        1100,
+        820
+      ],
+      "timeline": {
+        "place": "hippocampus",
+        "view": [
+          736,
+          371
+        ]
+      },
+      "noTimeline": {
+        "place": "brain",
+        "view": [
+          736,
+          617
+        ]
+      }
+    }
+  ]
+}
