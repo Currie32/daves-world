@@ -422,6 +422,7 @@ export function createEngine(container, opts = {}) {
     const mapped = TR.poseToParent(anchor, s, { pos: arr(cDef.pos), target: arr(cDef.target) });
     savedDir.set(current.id, arr(camera.position.clone().sub(V3(anchor.at))));
     const to = getInstance(childId, child.layers ? (layer === 'alzheimers' ? 'alzheimers' : 'h') : 'h');
+    if (to.built.arrive) to.built.arrive();   // a place that opens or changes on arrival (e.g. the cut in "Inside a neuron") starts from the parent's picture
     tr = {
       kind: 'in', from, to, anchor, s, speed, start: performance.now() / 1000,
       camFrom: clone({ pos: camera.position, target: controls.target }),

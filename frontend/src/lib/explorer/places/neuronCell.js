@@ -1,94 +1,92 @@
 // Inside a neuron: the cell body (soma) of one CA1 pyramidal neuron, cut open, at true size. About 30 µm tall in the
-// default view; scene units are micrometres (1 unit = 1 µm). The cell is cut at the plane z = 0 (the front half, z > 0, is removed),
-// so you look into the far half.
+// default view; scene units are micrometres (1 unit = 1 µm) and the cell body is at the origin, exactly as in "A whole neuron".
+//
+// This is the SAME cell as the whole-neuron place, not a copy of it: the surface, the dendrites, the axon, the spines, the colours and
+// the position all come from the same functions (kit/neuronMesh.js, grown by kit/pyramidal.js). What this place adds is the cut and
+// what is inside. When you zoom in from "A whole neuron" the cell looks the same; about a quarter of a second after you arrive the
+// front half (z > 0) is cut away with a plane that sweeps across the cell, and the inside shows.
 //
 // What is drawn, and how:
-//  - One plasma membrane: the soma, the apical dendrite (with one oblique branch), three basal dendrites and the axon, as a
-//    single surface. Near the soma the surface is one marching-cubes mesh of a smooth union of shapes (so the dendrites flow out of
-//    the cell body with no seam); farther out each branch continues as a tube that starts inside that mesh. The bilayer is 5 nm thick,
-//    far less than a pixel, so the cut edge is drawn as a thin dark line (about 60 nm wide).
+//  - The outside of the cell is the parent's: the soma surface (one smooth marching-cubes mesh), the dendrite and axon tubes, and the
+//    spines. The bilayer is 5 nm thick, far less than a pixel, so the cut edge is drawn as a thin dark line (about 60 nm wide).
+//    Where the cut opens the cell, the inside face of the membrane shows in a paler tone of the same pink.
 //  - Inside, at true size: the nucleus (about 10 µm) with its double envelope, nuclear pores, chromatin and a nucleolus; rough ER as
 //    stacked sheets with ribosomes; smooth ER tubules; a Golgi stack with vesicles; mitochondria with cristae; lysosomes;
 //    microtubules (25 nm) and neurofilaments (10 nm) running into the branches; and cargo vesicles that motors carry along them.
 //  - Not drawn / simplified: the number and exact positions of organelles are a representative sample from a seeded generator, ribosomes
-//    are fewer than in life, the dendrites and axon are shortened, only a few dozen of the hundreds of microtubules are drawn, and cargo
-//    moves back and forth (real cargo goes one way for seconds at a time).
+//    are fewer than in life, organelles are only placed within about 50 µm of the cell body, only a few dozen of the hundreds of
+//    microtubules are drawn, and cargo moves back and forth (real cargo goes one way for seconds at a time).
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { register } from '../registry.js';
-import { phys } from '../kit/materials.js';
+import { register, get as getPlace } from '../registry.js';
+import { phys, CUT_PLANES } from '../kit/materials.js';
 import { createRng } from '../rng.js';
 import { makeNoise3 } from '../kit/noise.js';
 import { InstSet } from '../kit/instances.js';
-import { tubeGeometry } from '../kit/tube.js';
-import { sdfGeometry, tubeSd, smin, cutSegments, mottle } from '../kit/sdf.js';
-import { sheetGeometry, poreGeometry, mitoGeometries, rodGeometry, spineGeometry, lumpGeometry } from '../kit/organelles.js';
+import { cutSegments, mottle } from '../kit/sdf.js';
+import { sheetGeometry, poreGeometry, mitoGeometries, rodGeometry, lumpGeometry } from '../kit/organelles.js';
+import { ca1, DS, SOMA, frames } from '../kit/pyramidal.js';
+import {
+  makeShared, cellMaterial, somaSd, somaGeometry, stripStemCaps, dendriteGeometries, axonGeometries, nucleusGeometry, nucleusPoint, nucleusScale,
+  buildSpines, attachTubePick, spansOf, layerBands, cellView, PAL,
+} from '../kit/neuronMesh.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { SOMA_ANCHOR } from './neuron.js';
 
+const cell = ca1();
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const Z = V3(0, 0, 1);
-const SP = 0.5;                                  // spacing of the points along each branch (µm)
-const DOM = { min: [-15, -19, -9], max: [15, 19, 0.35] };   // where the soma surface is meshed
+const SP = 0.5;                                  // spacing of the points along filaments and ER tubes (µm)
 const DURATION = 30;
+const NEAR = { x: 50, y: 75, z: 30 };            // organelles, the cut line and the inner lining are limited to this box around the cell body (µm)
+const inNear = p => Math.abs(p[0]) < NEAR.x && Math.abs(p[1]) < NEAR.y && Math.abs(p[2]) < NEAR.z;
 
-// ---------- the nucleus: a slightly lumpy ellipsoid (true size about 10 µm) ----------
-const NUC = { c: [0, 0.5, -0.4], r: [5.0, 5.35, 4.85] };
-const noiseS = makeNoise3('neuronCell-shape');
-const nucScale = (dx, dy, dz) => 1 + 0.05 * noiseS(dx * 1.8 + 5, dy * 1.8, dz * 1.8) + 0.025 * noiseS(dx * 4.2 + 9, dy * 4.2, dz * 4.2 - 3);
-// the point of the outer nuclear membrane in direction d (unit vector)
-const nucPoint = (dx, dy, dz) => { const m = nucScale(dx, dy, dz); return [NUC.c[0] + dx * NUC.r[0] * m, NUC.c[1] + dy * NUC.r[1] * m, NUC.c[2] + dz * NUC.r[2] * m]; };
+// ---------- the nucleus: the whole neuron's own (slightly lumpy ellipsoid, true size about 10 µm) ----------
+const NUC = SOMA.nucleus;
+const nucPoint = nucleusPoint;   // the point of the outer nuclear membrane in direction d (unit vector)
 // signed distance from the nuclear surface (negative inside); good enough for placing things
 function nucDist(x, y, z) {
   const px = x - NUC.c[0], py = y - NUC.c[1], pz = z - NUC.c[2], L = Math.hypot(px, py, pz) || 1e-9;
-  const dx = px / L, dy = py / L, dz = pz / L, m = nucScale(dx, dy, dz);
+  const dx = px / L, dy = py / L, dz = pz / L, m = nucleusScale(dx, dy, dz);
   return L - Math.hypot(dx * NUC.r[0] * m, dy * NUC.r[1] * m, dz * NUC.r[2] * m);
 }
 const GAP = 0.03;   // the space between the two nuclear membranes (30 nm)
 
-// ---------- the branches ----------
-function sampleBranch(def) {
-  const curve = new THREE.CatmullRomCurve3(def.pts.map(p => V3(...p)), false, 'centripetal');
-  const len = curve.getLength(), n = Math.max(2, Math.round(len / SP));
-  const P = new Float32Array((n + 1) * 3), R = new Float32Array(n + 1), T = [];
-  const m = def.rad.length;
-  for (let i = 0; i <= n; i++) {
-    const u = i / n, p = curve.getPointAt(u), t = curve.getUtoTmapping(u), f = t * (m - 1), k = Math.min(m - 2, Math.floor(f)), w = f - k;
-    P[i * 3] = p.x; P[i * 3 + 1] = p.y; P[i * 3 + 2] = p.z;
-    R[i] = def.rad[k] + (def.rad[k + 1] - def.rad[k]) * w;
-    T.push(curve.getTangentAt(u));
-  }
-  const b = { ...def, P, R, T, n, len };
-  // where the soma mesh ends and the tube begins (the tube starts 2 µm inside the mesh, a little wider, so no gap shows)
-  const out = (i, mx, my) => Math.abs(P[i * 3]) > mx || Math.abs(P[i * 3 + 1]) > my;
-  let e = -1, s = -1;
-  for (let i = 0; i <= n; i++) { if (s < 0 && out(i, DOM.max[0] - 2, DOM.max[1] - 2)) s = i; if (e < 0 && out(i, DOM.max[0], DOM.max[1])) { e = i; break; } }
-  b.sdfEnd = e < 0 ? n : e; b.tubeStart = s < 0 ? null : s;
-  return b;
-}
-const BRANCH_DEFS = {
-  apical: { part: 'apical', pts: [[0.1, 6.9, -0.3], [0.2, 10, 0], [0.9, 20, -0.3], [0.2, 32, 0.3], [-1.2, 46, -0.2], [-0.5, 62, 0.2], [0.8, 78, 0]], rad: [2.2, 2.05, 1.65, 1.25, 1.0, 0.85, 0.75] },
-  oblique: { part: 'apical', pts: [[0.8, 11.5, 0], [5, 13.5, 0.2], [10.5, 17.5, -0.2], [17, 23, 0.3], [25, 28.5, 0], [33, 33, -0.2]], rad: [1.0, 0.95, 0.85, 0.72, 0.62, 0.55] },
-  basal1: { part: 'basal', pts: [[-5, -4.5, 0], [-9, -7, 0.2], [-16, -11, -0.3], [-24, -15.5, 0.3], [-32, -20, 0], [-40, -25, -0.2]], rad: [1.7, 1.45, 1.1, 0.85, 0.7, 0.6] },
-  basal2: { part: 'basal', pts: [[5, -4.8, 0], [9.5, -8, 0.1], [16, -13, -0.2], [22, -20, 0.2], [27, -29, 0], [31, -38, 0.1]], rad: [1.7, 1.45, 1.1, 0.85, 0.7, 0.6] },
-  basal3: { part: 'basal', pts: [[-2.8, -7, 0], [-4.2, -11, -0.2], [-8, -17, 0.3], [-10, -26, 0], [-13, -35, -0.2], [-14, -44, 0]], rad: [1.5, 1.3, 1.0, 0.8, 0.65, 0.55] },
-  axon: { part: 'axon', pts: [[1, -6, 0], [1.6, -10, 0], [1.9, -16, 0.1], [2, -28, 0.2], [2.4, -45, 0], [2.6, -62, 0]], rad: [2.4, 1.6, 0.62, 0.52, 0.5, 0.48] },
-};
-const BR = Object.fromEntries(Object.entries(BRANCH_DEFS).map(([k, d]) => [k, sampleBranch(d)]));
-const BRANCHES = Object.values(BR);
+// ---------- the cell body's surface: the whole neuron's own signed distance function (negative inside) ----------
+export const cellSd = somaSd(cell);
 
-// the soma, plus the start of every branch, as one signed distance function (negative inside)
-const ellipsoidSd = (x, y, z, c, r) => (Math.hypot((x - c[0]) / r[0], (y - c[1]) / r[1], (z - c[2]) / r[2]) - 1) * Math.min(r[0], r[1], r[2]);
-const CONE = { P: new Float32Array([0, -1.5, 0, 0, 9, 0]), R: new Float32Array([7, 2.7]) };
-function cellSd(x, y, z) {
-  let d = smin(ellipsoidSd(x, y, z, [0, -2, 0], [7.8, 7, 6.8]), tubeSd(x, y, z, CONE.P, CONE.R, 0, 1), 3);
-  for (const b of BRANCHES) d = smin(d, tubeSd(x, y, z, b.P, b.R, 0, b.sdfEnd), 1.5);
-  return d;
+// ---------- the branches: the cell's own, from kit/pyramidal.js ----------
+const nrm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+// A point, tangent, radius and cross-section frame at distance s (µm) along a branch: linear between the cell's own points (one every
+// DS µm), so everything that follows a branch lies on its grown centreline. n is sideways in the picture, w points away from the viewer.
+function frameAt(b, s) {
+  frames(b);
+  const f = Math.min(b.n - 1.0001, Math.max(0, s / DS)), i = Math.floor(f), w = f - i, L = (a, k) => a[i * 3 + k] + (a[i * 3 + 3 + k] - a[i * 3 + k]) * w;
+  const p = [L(b.P, 0), L(b.P, 1), L(b.P, 2)], t = nrm([L(b.T, 0), L(b.T, 1), L(b.T, 2)]), r = b.R[i] + (b.R[i + 1] - b.R[i]) * w;
+  let n = [t[1], -t[0], 0]; if (Math.hypot(n[0], n[1]) < 0.25) n = [-t[2], 0, t[0]];   // sideways in the picture (along the view direction for a branch running towards the viewer)
+  n = nrm(n);
+  let back = crs(n, t); if (back[2] > 0) back = back.map(x => -x);
+  return { p, t, r, n, w: back };
 }
-export { cellSd };
+// the part of a branch's first 60 µm that lies in the far half (z <= 2): branches that leave towards the viewer are cut away with the front half
+const behind = b => { let s = 0, m = 0; for (let i = 0; i < b.n && i * DS < 60; i++) { s += b.P[i * 3 + 2]; m++; } return s / m <= 2; };
+const trunk = cell.trunk, axon = cell.axon;
+const obliques = cell.branches.filter(b => b.kind === 'oblique' && b.parent === trunk.id && b.P[1] < 90 && behind(b));
+const prims = cell.branches.filter(b => b.kind === 'basal' && b.parent === null && behind(b));
+const forks = cell.branches.filter(b => b.kind === 'basal' && prims.some(q => q.id === b.parent) && behind(b) && inNear([b.P[0], b.P[1], b.P[2]]));
+// what lives in each branch: [microtubules, neurofilaments], mitochondria, smooth-ER tubes, and where along it (µm) mitochondria may sit
+const BR = [
+  { key: 'apical', b: trunk, mt: [30, 22], mito: 9, ser: 3, sM: [14, 45] },
+  ...obliques.map(b => ({ key: 'oblique', b, mt: [6, 4], mito: 1, ser: 2, sM: [5, 45] })),
+  ...prims.map(b => ({ key: 'basal', b, mt: [12, 7], mito: 3, ser: 3, sM: [5, 40] })),
+  ...forks.map(b => ({ key: 'fork', b, mt: [5, 3], mito: 0, ser: 0, sM: [3, 20] })),
+  { key: 'axon', b: axon, mt: [10, 8], mito: 4, ser: 3, sM: [5, 40] },
+];
+
+export const CONTENT_BRANCHES = BR.map(x => x.b);   // the cell's own branches that carry organelles and filaments
 
 // ---------- layout of everything inside (pure, seeded, computed once) ----------
-const nrm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 function segDist(p, a, b) {
   const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], L2 = bx * bx + by * by + bz * bz || 1e-9;
   let t = ((p[0] - a[0]) * bx + (p[1] - a[1]) * by + (p[2] - a[2]) * bz) / L2; t = Math.max(0, Math.min(1, t));
@@ -98,7 +96,7 @@ const GOLGI = { c: [0.6, 7.3, -1.1], axis: nrm([0.15, 1, 0.06]), radii: [1.05, 1
 
 function makeLayout() {
   const rng = createRng('neuronCell-layout');
-  const L = { stacks: [], mitos: [], lyso: [], vesicles: [], golgiVes: [], ser: [], spines: [], mts: [], nfs: [], cargo: [] };
+  const L = { stacks: [], mitos: [], lyso: [], vesicles: [], golgiVes: [], ser: [], mts: [], nfs: [], cargo: [] };
   // -- rough ER stacks (Nissl substance) around the nucleus
   const nC = NUC.c;
   for (let tries = 0; tries < 700 && L.stacks.length < 9; tries++) {
@@ -140,16 +138,13 @@ function makeLayout() {
     if (!endsOk(p, nrm(dir), len, 0.5) || clash(p, len) || nearStack(p, 0.5) || nearGolgi(p, len / 2)) continue;
     addMito(p, dir, w, len, rng.range(0, 6.28));
   }
-  const inBranch = { apical: 9, oblique: 4, basal1: 3, basal2: 3, basal3: 3, axon: 4 };
-  for (const [k, cnt] of Object.entries(inBranch)) {
-    const b = BR[k];
-    for (let j = 0, tries = 0; j < cnt && tries < 400; tries++) {
-      const s = rng.range(k === 'apical' ? 14 : 5, Math.min(b.len - 3, k === 'axon' ? 40 : 45)), i = Math.round(s / SP), T = b.T[i];
-      const len = rng.range(1.0, 1.9), w = Math.min(rng.range(0.4, 0.55), 1.5 * b.R[i]);
-      const N = V3().crossVectors(T, Z).normalize(), off = rng.range(-0.25, 0.25) * b.R[i];
-      const p = [b.P[i * 3] + N.x * off, b.P[i * 3 + 1] + N.y * off, b.P[i * 3 + 2] + rng.range(-0.1, 0.1) - 0.05];
-      const dir = [T.x, T.y, T.z + rng.range(-0.05, 0.05)];
-      if (clash(p, len)) continue;
+  for (const sp of BR) {
+    for (let j = 0, tries = 0; j < sp.mito && tries < 400; tries++) {
+      const hi = Math.min(sp.b.len - 3, sp.sM[1]), s = rng.range(sp.sM[0], Math.max(sp.sM[0] + 1, hi)), f = frameAt(sp.b, s);
+      const len = rng.range(1.0, 1.9), w = Math.min(rng.range(0.4, 0.55), 1.5 * f.r), off = rng.range(-0.25, 0.25) * f.r, dz = rng.range(-0.1, 0.1) + 0.05;
+      const p = [f.p[0] + f.n[0] * off + f.w[0] * dz, f.p[1] + f.n[1] * off + f.w[1] * dz, f.p[2] + f.n[2] * off + f.w[2] * dz];
+      const dir = [f.t[0], f.t[1], f.t[2] + rng.range(-0.05, 0.05)];
+      if (!inNear(p) || clash(p, len)) continue;
       addMito(p, dir, w, len, rng.range(0, 6.28)); j++;
     }
   }
@@ -161,9 +156,9 @@ function makeLayout() {
     if (L.lyso.some(o => Math.hypot(o.p[0] - p[0], o.p[1] - p[1], o.p[2] - p[2]) < 1.8)) continue;
     L.lyso.push({ p, r });
   }
-  for (const [k, ss] of [['apical', [18, 31]], ['oblique', [10]], ['basal1', [14]]]) for (const s of ss) {
-    const b = BR[k], i = Math.round(s / SP), r = 0.2;
-    L.lyso.push({ p: [b.P[i * 3], b.P[i * 3 + 1], -0.45], r });
+  for (const [b, ss] of [[trunk, [18, 31]], [obliques[0], [10]], [prims[0], [14]]]) for (const s of ss) {
+    const f = frameAt(b, s), r = 0.2, o = Math.min(0.45, f.r - r - 0.15);   // behind the axis, and wholly inside a thin branch
+    L.lyso.push({ p: [f.p[0] + f.w[0] * o, f.p[1] + f.w[1] * o, f.p[2] + f.w[2] * o], r });
   }
   // -- vesicles in the Golgi region (budding off the rims and the far face) and a few free ones
   const gp = (i, th, rr, dy) => {
@@ -205,44 +200,32 @@ function makeLayout() {
     if (!free([q[0], q[1], q[2]])) continue;
     const p = walk(q, rng.unit(), rng.int(8, 18)); if (p.length > 5) L.ser.push(p);
   }
-  for (const b of BRANCHES) for (let k = 0; k < 3; k++) {
-    const pts = [], a0 = rng.range(-0.55, 0.55), c0 = -rng.range(0.1, 0.6), i0 = rng.int(0, 6), i1 = Math.min(b.n, b.n - rng.int(0, 10));
-    for (let i = i0; i <= i1; i += 2) {
-      const T = b.T[i], N = V3().crossVectors(T, Z).normalize(), r = b.R[i], w = Math.sin(i * 0.11 + k * 2) * 0.1;
-      pts.push([b.P[i * 3] + N.x * (a0 + w) * r, b.P[i * 3 + 1] + N.y * (a0 + w) * r, b.P[i * 3 + 2] + c0 * r]);
+  for (const sp of BR) for (let k = 0; k < sp.ser; k++) {
+    const pts = [], a0 = rng.range(-0.55, 0.55), c0 = rng.range(0.1, 0.6), s0 = rng.range(0, 3), s1 = sp.b.len - rng.range(0, 5);
+    for (let s = s0; s <= s1; s += 1) {
+      const f = frameAt(sp.b, s), w = Math.sin(s * 0.22 + k * 2) * 0.1, r = f.r;
+      const q = [f.p[0] + f.n[0] * (a0 + w) * r + f.w[0] * c0 * r, f.p[1] + f.n[1] * (a0 + w) * r + f.w[1] * c0 * r, f.p[2] + f.n[2] * (a0 + w) * r + f.w[2] * c0 * r];
+      if (!inNear(q)) break;
+      pts.push(q);
     }
     if (pts.length > 3 && pts.every(q => q[2] < 0.1)) L.ser.push(pts);
-  }
-  // -- spines: only on the far parts of the branches (the first stretch near the cell body has none), pointing out to the side
-  const SPINE0 = { apical: 25, oblique: 3, basal1: 11, basal2: 11, basal3: 11 };
-  for (const [k, s0] of Object.entries(SPINE0)) {
-    const b = BR[k];
-    for (let s = s0; s < b.len - 1; s += rng.range(0.45, 1.3)) {
-      const i = Math.round(s / SP), N = V3().crossVectors(b.T[i], Z).normalize(), side = rng.chance(0.5) ? 1 : -1, g = rng.range(0, 0.6);
-      if (k === 'oblique' && Math.abs(s - 17) < 1.1) continue;   // room for the marked spine
-      const dir = V3(N.x * side * Math.cos(g), N.y * side * Math.cos(g), -Math.sin(g)).normalize(), r = b.R[i] - 0.1;
-      L.spines.push({ kind: rng.pick(['mushroom', 'thin', 'thin', 'stubby', 'mushroom', 'thin']), p: [b.P[i * 3] + N.x * side * r, b.P[i * 3 + 1] + N.y * side * r, b.P[i * 3 + 2]], dir: [dir.x, dir.y, dir.z], s: rng.range(0.85, 1.15), mark: false });
-    }
-  }
-  {   // the marked spine: a mushroom spine on the oblique branch, pointing down and out
-    const b = BR.oblique, i = Math.round(17 / SP), N = V3().crossVectors(b.T[i], Z).normalize(), dir = V3(N.x * Math.cos(0.45), N.y * Math.cos(0.45), -Math.sin(0.45)).normalize(), r = b.R[i] - 0.1;
-    L.spines.push({ kind: 'mushroom', p: [b.P[i * 3] + N.x * r, b.P[i * 3 + 1] + N.y * r, b.P[i * 3 + 2]], dir: [dir.x, dir.y, dir.z], s: 1, mark: true });
   }
   // -- microtubules and neurofilaments inside each branch (the part inside the cell body fans out from the root)
   const filament = (b, rMax, s0, s1, a0, c0, wob) => {
     const pts = [];
-    for (let i = Math.round(s0 / SP); i <= Math.min(b.n, Math.round(s1 / SP)); i++) {
-      const T = b.T[i], N = V3().crossVectors(T, Z).normalize(), r = b.R[i] * rMax, w = wob * Math.sin(i * 0.07 + a0 * 5) ;
-      pts.push([b.P[i * 3] + N.x * (a0 * r + w), b.P[i * 3 + 1] + N.y * (a0 * r + w), b.P[i * 3 + 2] + c0 * r]);
+    for (let s = s0; s <= Math.min(b.len, s1); s += SP) {
+      const f = frameAt(b, s), r = f.r * rMax, w = wob * Math.sin(s * 0.14 + a0 * 5), o = -c0 * r;
+      const q = [f.p[0] + f.n[0] * (a0 * r + w) + f.w[0] * o, f.p[1] + f.n[1] * (a0 * r + w) + f.w[1] * o, f.p[2] + f.n[2] * (a0 * r + w) + f.w[2] * o];
+      if (!inNear(q)) break;
+      pts.push(q);
     }
     return pts;
   };
   const diskPoint = () => { for (;;) { const a = rng.range(-1, 1), c = rng.range(-0.95, 0.12); if (a * a + c * c < 0.85) return [a, c]; } };
-  const COUNTS = { apical: [30, 22], oblique: [8, 5], basal1: [12, 7], basal2: [12, 7], basal3: [12, 7], axon: [10, 8] };
-  for (const [k, [nm, nn]] of Object.entries(COUNTS)) {
-    const b = BR[k];
-    for (let j = 0; j < nm; j++) { const [a, c] = diskPoint(), s0 = rng.range(0, 8), s1 = Math.min(b.len, s0 + rng.range(30, 80)); const pts = filament(b, 0.72, s0, s1, a, c, 0.05); if (pts.length > 4) L.mts.push({ branch: k, pts, c }); }
-    for (let j = 0; j < nn; j++) { const [a, c] = diskPoint(), s0 = rng.range(0, 8), s1 = Math.min(b.len, s0 + rng.range(30, 80)); const pts = filament(b, 0.82, s0, s1, a, c, 0.08); if (pts.length > 4) L.nfs.push({ branch: k, pts }); }
+  for (const sp of BR) {
+    const [nm, nn] = sp.mt, b = sp.b;
+    for (let j = 0; j < nm; j++) { const [a, c] = diskPoint(), s0 = rng.range(0, 8), s1 = Math.min(b.len, s0 + rng.range(30, 80)); const pts = filament(b, 0.72, s0, s1, a, c, 0.05); if (pts.length > 4) L.mts.push({ branch: sp.key, pts, c }); }
+    for (let j = 0; j < nn; j++) { const [a, c] = diskPoint(), s0 = rng.range(0, 8), s1 = Math.min(b.len, s0 + rng.range(30, 80)); const pts = filament(b, 0.82, s0, s1, a, c, 0.08); if (pts.length > 4) L.nfs.push({ branch: sp.key, pts }); }
   }
   // microtubule arcs round the nucleus, through the cell body
   for (let k = 0; k < 14; k++) {
@@ -257,8 +240,9 @@ function makeLayout() {
   }
   // cargo: vesicles carried along some of the microtubules (position at time t: start + amplitude * sin)
   const long = L.mts.map((m, i) => [m, i]).filter(([m]) => m.branch !== 'soma' && m.pts.length > 40 && m.c > -0.4);   // cargo rides microtubules on the near side of the branch, so other filaments do not hide it
+  const apicalLong = long.filter(([q]) => q.branch === 'apical');
   for (let k = 0; k < 56 && long.length; k++) {
-    const [m, i] = k < 30 ? long.filter(([q]) => q.branch === 'apical')[rng.int(0, long.filter(([q]) => q.branch === 'apical').length - 1)] : long[rng.int(0, long.length - 1)];
+    const [m, i] = k < 30 && apicalLong.length ? apicalLong[rng.int(0, apicalLong.length - 1)] : long[rng.int(0, long.length - 1)];
     const len = (m.pts.length - 1) * SP;
     L.cargo.push({ mt: i, s0: rng.range(4, Math.max(5, len - 5)), amp: rng.range(2.5, 4.5), cycles: rng.pick([1, 1, 2]), ph: rng.range(0, 6.28), psi: rng.range(0, 1.2), side: rng.chance(0.5) ? 1 : -1, r: rng.range(0.032, 0.048) });
   }
@@ -266,9 +250,25 @@ function makeLayout() {
 }
 export const LAYOUT = makeLayout();
 
+// The marked spine: one of the cell's own spines (the instanced ones the whole-neuron place draws), a mushroom spine on a basal dendrite, in
+// the far half and facing sideways, so it shows whole beside its dendrite. It stands for the spine whose membrane the Cell membrane place shows.
+export const MARKED = (() => {
+  const S = cell.spines;
+  let best = -1, score = Infinity;
+  for (let i = 0; i < S.n; i++) {
+    const b = cell.branches[S.branch[i]];
+    if (S.kind[i] !== 0 || b.kind !== 'basal' || b.parent !== null || !behind(b)) continue;
+    const k = S.scale[i], h = [0, 1, 2].map(a => S.pos[i * 3 + a] + S.dir[i * 3 + a] * 0.98 * k), dz = S.dir[i * 3 + 2];
+    if (h[2] > -0.3 || h[2] < -1.5 || dz > -0.3 || dz < -0.75 || Math.abs(S.dir[i * 3]) < 0.5 || Math.hypot(h[0], h[1]) < 20 || Math.abs(h[0]) > 45) continue;
+    const sc = Math.abs(h[2] + 0.8) + 0.02 * Math.hypot(h[0], h[1]);
+    if (sc < score) { score = sc; best = i; }
+  }
+  if (best < 0) throw new Error('no spine for the marked spine');
+  const k = S.scale[best];
+  return { index: best, branch: S.branch[best], at: [0, 1, 2].map(a => Math.round((S.pos[best * 3 + a] + S.dir[best * 3 + a] * 0.98 * k) * 100) / 100) };
+})();
 // the head of the marked spine, where the "membrane patch you saw" label points
-const MARKED = LAYOUT.spines.find(s => s.mark);
-export const SPINE_AT = [MARKED.p[0] + MARKED.dir[0] * 0.98, MARKED.p[1] + MARKED.dir[1] * 0.98, MARKED.p[2] + MARKED.dir[2] * 0.98];
+export const SPINE_AT = MARKED.at;
 // the middle of the busiest group of mitochondria, framed by step 4
 const MITO_HOT = (() => {
   let best = null, bn = -1;
@@ -305,6 +305,10 @@ const CARGO_HOT = (() => {
 // where each step's labels should ring (the label ring prefers copies of a part near these points)
 const REF = { rer: [-2.55, 6.1], ribo: [-3.65, 5.3, -0.9], ves: [0.6, 8.0], mito: MITO_HOT, crista: MITO_HOT };
 
+// points on the cell's own branches, for the labels (rounded to 0.1 µm)
+const r1 = p => p.map(x => Math.round(x * 10) / 10);
+const LABEL_AT = { apical: r1(frameAt(trunk, 22).p), basal: r1(frameAt(prims[0], 14).p), axon: r1(frameAt(axon, 20).p) };
+
 // ---------- text ----------
 const ALBERTS = (chapter) => ({ cite: 'Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014', note: chapter });
 const SPRUSTON = { cite: 'Spruston, Nature Reviews Neuroscience 2008;9:206-221', note: 'Pyramidal neurons: dendritic structure and synaptic integration' };
@@ -327,11 +331,11 @@ const BERRIDGE = { cite: 'Berridge, Cell Calcium 2002;32:235-249', note: 'The en
 const BOURNE = { cite: 'Bourne & Harris, Annual Review of Neuroscience 2008;31:47-67', note: 'Balancing structure and function at hippocampal dendritic spines' };
 
 const TXT = {
-  membrane: ['The plasma membrane (cell membrane) is one continuous surface that wraps the whole cell: the cell body, every dendrite and the axon. It is a lipid bilayer only 5 nm thick, far thinner than a pixel at this scale, so the cut edge is drawn as a dark line (1 to 2 pixels wide, never thinner than the real 5 nm). The pale surface is its inner face, seen because the front half of the cell has been cut away.'],
-  apical: ['The apical dendrite leaves the top of the cell body and carries on, thinning, for hundreds of micrometres; only the first 80 µm are drawn, with one oblique branch. It is the same membrane and the same cytoplasm as the cell body, and it carries most of the cell\'s spines.'],
-  basal: ['Basal dendrites leave the base of the cell body (a CA1 cell has several, each branching several times and reaching well over 100 µm; three unbranched ones are drawn, shortened). Like the apical dendrite they are lined with the same membrane and filled with the same cytoplasm.'],
-  axon: ['The axon leaves the base of the cell body. The cone where the cell body narrows into it is the axon hillock, and its first stretch, about 1 µm wide, is the axon initial segment, where the cell\'s action potentials start. It is much thinner than the dendrites and is cut off at the bottom of the view.'],
-  spines: ['Dendritic spines are small protrusions of the dendrite membrane, each receiving an excitatory synapse. They are drawn at true size (about 1 µm long, heads about 0.5 µm wide) and start well away from the cell body, as they do in life. The marked one stands for the spine whose membrane you saw in "Cell membrane".'],
+  membrane: ['The plasma membrane (cell membrane) is one continuous surface that wraps the whole cell: the cell body, every dendrite and the axon. It is a lipid bilayer only 5 nm thick, far thinner than a pixel at this scale, so the cut edge is drawn as a dark line (1 to 2 pixels wide, never thinner than the real 5 nm). The paler pink surface is its inner face, seen because the front half of the cell has been cut away.'],
+  apical: ['The apical dendrite leaves the top of the cell body and carries on, thinning, for about 300 µm to its tuft, with oblique branches off its sides (the whole cell is drawn, as in "A whole neuron"). It is the same membrane and the same cytoplasm as the cell body, and it carries most of the cell\'s spines.'],
+  basal: ['Basal dendrites leave the base of the cell body (this cell has six, each branching several times and reaching well over 100 µm; all are drawn, as in "A whole neuron", and those leaving towards you are cut away with the front half). Like the apical dendrite they are lined with the same membrane and filled with the same cytoplasm.'],
+  axon: ['The axon leaves the base of the cell body. The cone where the cell body narrows into it is the axon hillock, and its first stretch, about 1 µm wide, is the axon initial segment, where the cell\'s action potentials start. It is much thinner than the dendrites and runs on beyond the bottom of the view.'],
+  spines: ['Dendritic spines are small protrusions of the dendrite membrane, each receiving an excitatory synapse. They are the same spines as in "A whole neuron", drawn at true size (about 1 µm long, heads about 0.5 µm wide), and they start well away from the cell body, as they do in life. The marked one stands for the spine whose membrane you saw in "Cell membrane".'],
   nucleus: ['The nucleus is about 10 µm across, the largest structure in the cell, and holds its DNA. Cut open here, you look into its far half; the DNA is read in the nucleus to make RNA copies, which leave through the pores.'],
   envelope: ['The nuclear envelope is a double membrane: two lipid bilayers about 30 nm apart, drawn as two lines at the cut edge (wider than the real 5 nm bilayers so they show). The outer one is continuous with the endoplasmic reticulum.'],
   pores: ['Nuclear pores are channels through both layers of the envelope, each about 120 nm wide, at about ten per µm² of envelope (a nucleus has thousands). They are the only route for large molecules: messenger RNA leaves through them, and proteins that work on DNA come in.'],
@@ -367,14 +371,14 @@ export const neuronCellTimeline = {
   title: 'What is inside a neuron',
   steps: [
     { id: 'wrap', t0: 0, t1: 6, title: 'One membrane wraps the whole cell',
-      text: 'The cell membrane is a single continuous surface: it wraps the cell body (soma), runs on into the apical and basal dendrites, and narrows into the axon. The cell is cut open so you can see in. The bilayer is only 5 nm thick, so it shows here as a thin line. The membrane patch you saw in "Cell membrane" is a patch 25 nm across on a spine far out on a dendrite: invisible at this scale, but it is the same membrane.',
+      text: 'The cell membrane is a single continuous surface: it wraps the cell body (soma), runs on into the apical and basal dendrites, and narrows into the axon. The cell opens as you arrive: its front half is cut away so you can see in. The bilayer is only 5 nm thick, so it shows here as a thin line. The membrane patch you saw in "Cell membrane" is a patch 25 nm across on a spine far out on a dendrite: invisible at this scale, but it is the same membrane.',
       goTo: 'membrane', goToLabel: 'See the membrane patch up close ›',
       highlight: ['membrane', 'apical', 'basal', 'axon', 'spines'], focusOn: [spot([6, 8, -1], 104)],
       labels: [
         { part: 'membrane', text: 'plasma membrane:\none surface round the whole cell', side: -1, up: 1 },
-        { at: [1.2, 22, 0], text: 'apical dendrite', side: -1, up: -1 },
-        { at: [-14, -9.5, 0], text: 'basal dendrite', side: -1, up: 1 },
-        { at: [2.0, -24, 0], text: 'axon', side: 1, up: -1 },
+        { at: LABEL_AT.apical, text: 'apical dendrite', side: -1, up: -1 },
+        { at: LABEL_AT.basal, text: 'basal dendrite', side: -1, up: 1 },
+        { at: LABEL_AT.axon, text: 'axon', side: 1, up: -1 },
         { part: 'spines', at: SPINE_AT, text: 'the membrane patch you saw\nis out here, on a spine', side: 1, up: 1 },
       ],
       sources: [ALBERTS('chapter 10'), SPRUSTON] },
@@ -418,26 +422,30 @@ export const neuronCellTimeline = {
   ],
 };
 
-// tubeGeometry closes both ends; the end that meets the soma mesh must stay open so the lumen is continuous
-function dropStartCap(g, nPts, radial) {
-  const I = g.index.array, a = (nPts - 1) * radial * 6, len = radial * 3, out = new I.constructor(I.length - len);
-  out.set(I.subarray(0, a), 0); out.set(I.subarray(a + len), a);
-  for (let i = 0; i < out.length; i += 3) { const t = out[i + 1]; out[i + 1] = out[i + 2]; out[i + 2] = t; }   // tubeGeometry winds inwards: turn the faces so the outside is the front
-  g.setIndex(new THREE.BufferAttribute(out, 1));
-}
 
 // ---------- build ----------
 const mat = (c, o = {}) => phys(c, { r: 0.6, clip: true, ...o });
+const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
+const hex = c => '#' + new THREE.Color(c).getHexString();
+// the inner face of the membrane: a paler tone of the same pink (of the same palette entry, thin and thick)
+const lighter = pal => ({ real: pal.real.map(c => mix(c, 0xffffff, 0.45)), stain: pal.stain });
 const COL = {
-  outer: 0xd9b4a8, lining: 0xeacfbf, rim: 0x7d4a56,
+  rim: mix(PAL.soma.real[1], 0x000000, 0.5),
   nucOuter: 0x8d94bd, nucLining: 0xd9d3ea, chromatin: 0x56628f, euchromatin: 0x9aa3cc, nucleolus: 0x7b4f7a, envRim: 0x4d4a78,
   rer: 0x73a7b8, ribo: 0x33485a, ser: 0xc6d392, golgi: 0xd6b052, ves: 0xcdb1d9, coated: 0xb8a0d0,
   mitoOut: 0xd48a5a, mitoMatrix: 0xeec6a2, crista: 0xbc6a44, lyso: 0x8b8444,
-  mt: 0x6faf8c, nf: 0xbba9d1, cargo: 0xd98fb5, motor: 0x8f7bb0, spine: 0xdcb5aa,
+  mt: 0x6faf8c, nf: 0xbba9d1, cargo: 0xd98fb5, motor: 0x8f7bb0,
 };
+const LINING = lighter(PAL.soma);
+
+// the cut: a plane that keeps z <= CUT0 (nothing is cut) and then sweeps to z = 0 as the reader arrives
+const CUT0 = 30, CUT_DELAY = 0.25, CUT_TIME = 2.2, ORGANELLES_BELOW = 5.5;
+const clamp01 = x => Math.min(1, Math.max(0, x));
 
 function build() {
   const root = new THREE.Group();
+  const within = new THREE.Group();   // everything that only shows once the cell is cut open: lining, cut lines, organelles
+  within.visible = false;
   const parts = [];
   const noise = makeNoise3('neuronCell-surface');
   const rngB = createRng('neuronCell-build');
@@ -450,28 +458,43 @@ function build() {
   };
   const BIG = 120;
 
-  // ---- the plasma membrane: the soma mesh and the tubes that continue each branch ----
-  const somaGeo = sdfGeometry(cellSd, DOM.min, DOM.max, 0.35);
-  mottle(somaGeo, 0xffffff, noise, 0.06, 0.45);
-  const shell = (geo, list) => {
-    const o = new THREE.Mesh(geo, mat(COL.outer, { r: 0.55, side: THREE.FrontSide })); o.material.vertexColors = true;
-    const i = new THREE.Mesh(geo, mat(COL.lining, { r: 0.9, side: THREE.BackSide })); i.material.vertexColors = true;
-    root.add(o, i); list.push(o, i);
+  // ---- the cut plane (owned by this place) ----
+  const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+
+  // ---- the plasma membrane: the whole neuron's own meshes, in the whole neuron's own materials ----
+  const shared = makeShared();
+  const cellMat = (pal, o) => { const m = cellMaterial(shared, pal, o); m.clippingPlanes = [cutPlane]; return m; };
+  const somaGeo = stripStemCaps(somaGeometry(cell), cell);   // the cell body's vertices, without the domes that would close the branches off
+  const somaOuter = new THREE.Mesh(somaGeo, cellMat(PAL.soma, { alpha: 0.82 }));
+  somaOuter.renderOrder = 2;
+  const somaLining = new THREE.Mesh(somaGeo, cellMat(LINING, { side: THREE.BackSide, rough: 0.85 }));
+  root.add(somaOuter); within.add(somaLining);
+  const dg = dendriteGeometries(cell, { trim: true }), ag = axonGeometries(cell, { trim: true });
+  const outerObjs = { membrane: [somaOuter, somaLining], apical: [], basal: [], axon: [] };
+  const tubes = [];   // [geometry]: the branch geometries, for the cut line
+  const tube = (geo, id, part, o = {}, picks = null) => {
+    const outer = new THREE.Mesh(geo, cellMat(PAL[id], o)), lin = new THREE.Mesh(geo, cellMat(lighter(PAL[id]), { ...o, side: THREE.BackSide, rough: 0.85 }));
+    if (picks) attachTubePick(outer, picks, shared);
+    lin.raycast = () => {};   // the inner face is not picked separately; the outer mesh answers for the branch
+    root.add(outer); within.add(lin); outerObjs[part].push(outer, lin); tubes.push(geo);
+    return outer;
   };
-  const outerObjs = { membrane: [], apical: [], basal: [], axon: [] };
-  shell(somaGeo, outerObjs.membrane);
-  const tubeGeos = [];
-  for (const b of BRANCHES) {
-    if (b.tubeStart === null) continue;
-    const pts = [], rad = [];
-    for (let i = b.tubeStart; i <= b.n; i++) { pts.push(V3(b.P[i * 3], b.P[i * 3 + 1], b.P[i * 3 + 2])); rad.push(b.R[i] * 1.012); }
-    const g = tubeGeometry(pts, rad, 20, true);
-    dropStartCap(g, pts.length, 20);
-    mottle(g, 0xffffff, noise, 0.06, 0.4);
-    shell(g, outerObjs[b.part]);
-    tubeGeos.push(g);
-  }
-  // the cut rim: a dark line wherever a surface meets the cut plane. Its width follows the zoom (about 1.7 pixels, never thinner
+  for (const [k, part] of [['apical', 'apical'], ['oblique', 'apical'], ['tuft', 'apical'], ['basal', 'basal']]) tube(dg[k], k, part, {}, spansOf(cell, [k]));
+  const ax = axon, a1 = Math.round(cell.AIS.s1 / DS), a0 = Math.max(0, Math.round(11 / DS) - 2);
+  tube(ag.ais, 'ais', 'axon', { minK: 1.3 }, [{ b: ax, i0: a0, i1: a1 }]);
+  tube(ag.axon, 'axon', 'axon', { minK: 1.3 }, [{ b: ax, i0: a1, i1: ax.n - 1 }, ...spansOf(cell, ['collateral'])]);
+
+  // spines: the whole neuron's own, instanced, with the same levels of detail
+  const spineMat = cellMat(PAL.spines, { rough: 0.6, side: THREE.DoubleSide });
+  const sp = buildSpines(cell, spineMat);
+  root.add(sp.group);
+  // the faint nucleus the whole neuron shows through its membrane, until the cut opens and the envelope takes its place
+  const nucFaint = new THREE.Mesh(nucleusGeometry(), cellMaterial(shared, PAL.nucleus, { rough: 0.55 }));
+  root.add(nucFaint);
+  // the layers of the hippocampus behind the cell (the same backdrop as in the whole neuron)
+  root.add(layerBands());
+
+  // the cut line: a dark line wherever a surface meets the cut plane. Its width follows the zoom (about 1.7 pixels, never thinner
   // than the real 5 nm bilayer), because the true bilayer is far less than a pixel at most zooms.
   const lineSet = (segList, color, px) => {
     const n = segList.length / 4, set = new InstSet(new THREE.BoxGeometry(1, 1, 1), mat(color, { r: 0.6, clip: false }), n, BIG), ang = new Float32Array(n), len = new Float32Array(n);
@@ -484,8 +507,9 @@ function build() {
     set.fit = (unitPerPx) => { const w = Math.max(0.005, px * unitPerPx); if (Math.abs(w / set.width - 1) > 0.05) write(w); };
     return set;
   };
-  const rim = lineSet([...cutSegments(somaGeo), ...tubeGeos.flatMap(g => cutSegments(g))], COL.rim, 1.7);
-  root.add(rim.mesh);
+  const nearSeg = segs => { const out = []; for (let i = 0; i < segs.length; i += 4) { const mx = (segs[i] + segs[i + 2]) / 2, my = (segs[i + 1] + segs[i + 3]) / 2; if (Math.abs(mx) < NEAR.x && Math.abs(my) < NEAR.y) out.push(segs[i], segs[i + 1], segs[i + 2], segs[i + 3]); } return out; };
+  const rim = lineSet(nearSeg([...cutSegments(somaGeo), ...tubes.flatMap(g => cutSegments(g))]), COL.rim, 1.7);
+  within.add(rim.mesh);
   // `part.anchorPenalty` steers a label's ring to a chosen region of the line
   mk('membrane', 'Plasma membrane', [...outerObjs.membrane, rim.mesh], {
     anchorPenalty: p => 0.07 * Math.hypot(p.x + 7.3, p.y + 3, 0), anchorMinScale: 0,
@@ -493,16 +517,12 @@ function build() {
   mk('apical', 'Apical dendrite', outerObjs.apical);
   mk('basal', 'Basal dendrites', outerObjs.basal);
   mk('axon', 'Axon hillock and initial segment', outerObjs.axon);
+  mk('spines', 'Dendritic spines', sp.meshes, { anchorMinScale: 0 });
 
-  // ---- spines ----
-  const kinds = ['mushroom', 'thin', 'stubby'], sets = {};
-  for (const k of kinds) {
-    const list = LAYOUT.spines.filter(s => s.kind === k);
-    const set = new InstSet(spineGeometry(k), mat(COL.spine, { r: 0.6, side: THREE.DoubleSide }), list.length, BIG);
-    list.forEach((s, i) => { put(set, i, s.p, s.dir, 0, s.s, s.s, s.s); });
-    set.flush(); root.add(set.mesh); sets[k] = set;
-  }
-  mk('spines', 'Dendritic spines', kinds.map(k => sets[k].mesh), { anchorMinScale: 0 });
+  // per-view state of the cell materials and the spines: as in the whole neuron, starting in this place's default view
+  const defaultCam = (() => { const c = new THREE.PerspectiveCamera(35, 1.6, 1, 1e5); c.position.set(...VIEWS.neuronCell.camera.pos); c.lookAt(...VIEWS.neuronCell.camera.target); c.updateMatrixWorld(); return c; })();
+  root.add(within);
+  cellView(shared, sp, spineMat, defaultCam);
 
   // ---- the nucleus: envelope (two shells), nucleoplasm lining, pores, chromatin, nucleolus ----
   const shellGeo = (inset) => {
@@ -522,9 +542,9 @@ function build() {
   const nucOuter = new THREE.Mesh(envOuter, mat(COL.nucOuter, { r: 0.5, side: THREE.FrontSide }));
   const nucIn = new THREE.Mesh(envInner, mat(COL.nucLining, { r: 0.9, side: THREE.BackSide }));
   mottle(envInner, 0xffffff, noise, 0.08, 0.7); nucIn.material.vertexColors = true;
-  root.add(nucOuter, nucIn);
+  within.add(nucOuter, nucIn);
   const envRim = lineSet([...cutSegments(envOuter), ...cutSegments(envInner)], COL.envRim, 0.8);
-  root.add(envRim.mesh);
+  within.add(envRim.mesh);
   mk('nucleus', 'Nucleus', [nucIn], { anchorMinScale: 0 });
   mk('envelope', 'Nuclear envelope (double membrane)', [nucOuter, envRim.mesh], { anchorMinScale: 0, anchorPenalty: p => 0.05 * Math.hypot(p.x + 4.9, p.y - 1.2, 0) });
 
@@ -559,7 +579,7 @@ function build() {
     }
     const set = new InstSet(poreGeometry(8), mat(0x6f77a6, { r: 0.55, side: THREE.DoubleSide }), pores.length, BIG);
     pores.forEach((q, i) => put(set, i, q.p, q.n, rngB.range(0, 6.28), 1, 1, 1));
-    set.flush(); root.add(set.mesh);
+    set.flush(); within.add(set.mesh);
     mk('pores', 'Nuclear pores', [set.mesh], { anchorMinScale: 0 });
   }
 
@@ -583,12 +603,12 @@ function build() {
       if (c.edge) put(set, i, c.p, c.d, rngB.range(0, 6.28), c.size * 1.5, c.size * 0.5, c.size * 1.4); else put(set, i, c.p, rngB.unit(), rngB.range(0, 6.28), c.size, c.size * rngB.range(0.6, 1), c.size * rngB.range(0.8, 1.2));
       set.mesh.setColorAt(i, col.set(c.edge ? COL.chromatin : COL.euchromatin).multiplyScalar(rngB.range(0.85, 1.12)));
     });
-    set.flush(); root.add(set.mesh);
+    set.flush(); within.add(set.mesh);
     mk('chromatin', 'Chromatin (DNA and protein)', [set.mesh], { anchorMinScale: 0 });
     const nuGeo = lumpGeometry(NUCLEOLUS.r, noise, { detail: 3, amount: 0.12, freq: 1.1 });
     mottle(nuGeo, 0xffffff, noise, 0.28, 3.2);
     const nu = new THREE.Mesh(nuGeo, mat(COL.nucleolus, { r: 0.85 })); nu.material.vertexColors = true;
-    nu.position.set(...NUCLEOLUS.c); root.add(nu);
+    nu.position.set(...NUCLEOLUS.c); within.add(nu);
     mk('nucleolus', 'Nucleolus', [nu]);
   }
 
@@ -616,11 +636,11 @@ function build() {
         }
       }
     }
-    set.flush(); root.add(set.mesh);
+    set.flush(); within.add(set.mesh);
     mk('rer', 'Rough endoplasmic reticulum (Nissl substance)', [set.mesh], { anchorMinScale: 0.5, anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.rer[0], p.y - REF.rer[1]) });
     const rset = new InstSet(new THREE.IcosahedronGeometry(0.014, 0), mat(COL.ribo, { r: 0.6 }), ribo.length, BIG);
     ribo.forEach((p, i) => rset.set(i, p[0], p[1], p[2], 1));
-    rset.flush(); root.add(rset.mesh);
+    rset.flush(); within.add(rset.mesh);
     mk('ribosomes', 'Ribosomes', [rset.mesh], { anchorMinScale: 0.5, anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.ribo[0], p.y - REF.ribo[1], p.z - REF.ribo[2]) });
   }
 
@@ -630,7 +650,7 @@ function build() {
     for (const path of LAYOUT.ser) for (let i = 0; i < path.length - 1; i++) rods.push([path[i], path[i + 1]]);
     const set = new InstSet(rodGeometry(7), mat(COL.ser, { r: 0.55 }), rods.length, BIG);
     rods.forEach(([a, b], i) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) * 1.12; put(set, i, a, d, 0, 0.028, l, 0.028); });
-    set.flush(); root.add(set.mesh);
+    set.flush(); within.add(set.mesh);
     mk('ser', 'Smooth endoplasmic reticulum', [set.mesh], { anchorMinScale: 0 });
   }
 
@@ -643,13 +663,13 @@ function build() {
       const a = GOLGI.axis, h = i * GOLGI.step;
       put(set, i, [GOLGI.c[0] + a[0] * h, GOLGI.c[1] + a[1] * h, GOLGI.c[2] + a[2] * h], a, i * 0.9, R, 1, R * 0.88);
     });
-    set.flush(); root.add(set.mesh);
+    set.flush(); within.add(set.mesh);
     mk('golgi', 'Golgi apparatus', [set.mesh], { anchorMinScale: 0 });
     const list = [...LAYOUT.golgiVes, ...LAYOUT.vesicles.map(v => ({ ...v, kind: 'plain' }))];
     const vset = new InstSet(new THREE.IcosahedronGeometry(1, 1), mat(0xffffff, { r: 0.5 }), list.length, BIG);
     const col = new THREE.Color();
     list.forEach((v, i) => { vset.set(i, v.p[0], v.p[1], v.p[2], v.r); vset.mesh.setColorAt(i, col.set(v.kind === 'coated' ? COL.coated : COL.ves).multiplyScalar(rngB.range(0.92, 1.08))); });
-    vset.flush(); root.add(vset.mesh);
+    vset.flush(); within.add(vset.mesh);
     mk('vesicles', 'Vesicles', [vset.mesh], { anchorMinScale: 0, anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.ves[0], p.y - REF.ves[1]) });
   }
 
@@ -665,7 +685,7 @@ function build() {
       for (const s of [outer, inner, cr]) put(s, i, m.p, m.dir, m.roll, m.w / 2, m.L / 2, m.w / 2);
       outer.mesh.setColorAt(i, col.set(COL.mitoOut).multiplyScalar(0.92 + 0.14 * ((i * 37) % 11) / 11));
     });
-    for (const s of [outer, inner, cr]) { s.flush(); root.add(s.mesh); }
+    for (const s of [outer, inner, cr]) { s.flush(); within.add(s.mesh); }
     mk('mito', 'Mitochondria', [outer.mesh, inner.mesh], { anchorMinScale: 0.1, anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.mito[0], p.y - REF.mito[1]) });
     mk('cristae', 'Cristae', [cr.mesh], { anchorMinScale: 0.1, anchorOk: i => LAYOUT.mitos[i].p[2] > -0.22 && LAYOUT.mitos[i].p[2] < 0.2, /* only a mitochondrion that the cut plane has opened shows its cristae */ anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.crista[0], p.y - REF.crista[1]) });
   }
@@ -674,7 +694,7 @@ function build() {
   {
     const set = new InstSet(lumpGeometry(1, noise, { detail: 2, amount: 0.1, freq: 1.5 }), mat(COL.lyso, { r: 0.75 }), LAYOUT.lyso.length, BIG);
     LAYOUT.lyso.forEach((l, i) => put(set, i, l.p, rngB.unit(), rngB.range(0, 6.28), l.r, l.r, l.r));
-    set.flush(); root.add(set.mesh);
+    set.flush(); within.add(set.mesh);
     mk('lyso', 'Lysosomes', [set.mesh], { anchorMinScale: 0.1 });
   }
 
@@ -684,7 +704,7 @@ function build() {
     for (const f of list) for (let i = 0; i < f.pts.length - 1; i++) rods.push([f.pts[i], f.pts[i + 1]]);
     const set = new InstSet(rodGeometry(sides), mat(color, { r: 0.5 }), rods.length, BIG);
     rods.forEach(([a, b], i) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) * 1.06; put(set, i, a, d, 0, radius, l, radius); });
-    set.flush(); root.add(set.mesh);
+    set.flush(); within.add(set.mesh);
     mk(id, name, [set.mesh], { anchorMinScale: 0 });
   };
   rodsOf(LAYOUT.mts, 5, 0.0125, COL.mt, 'mt', 'Microtubules');
@@ -706,7 +726,7 @@ function build() {
   }
   const cargoSet = new InstSet(new THREE.IcosahedronGeometry(1, 1), mat(COL.cargo, { r: 0.45 }), LAYOUT.cargo.length, BIG);
   const motorSet = new InstSet(motorG, mat(COL.motor, { r: 0.5 }), LAYOUT.cargo.length, BIG);
-  root.add(cargoSet.mesh, motorSet.mesh);
+  within.add(cargoSet.mesh, motorSet.mesh);
   function placeCargo(t) {
     LAYOUT.cargo.forEach((c, i) => {
       const { at, up } = cargoPose(i, t), r0 = 0.0125;
@@ -719,16 +739,50 @@ function build() {
   placeCargo(0);
   mk('cargo', 'Cargo vesicle on a motor', [cargoSet.mesh, motorSet.mesh], { anchorMinScale: 0 });
 
+  // every organelle that the cut-away hides uses this place's own plane (the shared one would cut at z = 0 from the start)
+  root.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) if (m.clippingPlanes === CUT_PLANES) m.clippingPlanes = [cutPlane]; });
+
+  // ---- the opening of the cut, and the per-frame work ----
+  // The cell is built open (so everything that asks for it sees the finished picture). Zooming in from the whole neuron calls
+  // `arrive()` while the transition starts: the plane goes out in front of the cell, nothing is cut and nothing inside is drawn, so
+  // the cross-fade shows the whole neuron's own cell; once the place is entered the plane sweeps across and the inside shows.
+  const place = getPlace('neuronCell');
+  let cutC = 0, moving = false, born = -1, wall = 0, lastClock = -1;
+  function setCut(c) {
+    cutC = c; cutPlane.constant = c;
+    const on = c < ORGANELLES_BELOW;
+    within.visible = on; nucFaint.visible = !on;
+  }
+  setCut(0);
+  function arrive() {
+    setCut(CUT0); moving = true; born = -1; lastClock = -1;
+    cellView(shared, sp, spineMat, defaultCam);
+    if (place) place.animated = true;
+  }
   const fwd = new THREE.Vector3();
   return {
-    root, parts, setLayer() {},
+    root, parts, setLayer() {}, cutPlane, arrive,
+    get cut() { return cutC; },
     update(t, dt, state, camera) {
+      if (moving) {
+        // follows the real clock (not the frame time), so it takes the same time on a slow screen
+        const clock = typeof performance !== 'undefined' ? performance.now() / 1000 : wall;
+        const d = lastClock < 0 ? 0 : Math.min(0.5, Math.max(0, clock - lastClock));
+        lastClock = clock; wall += d;
+        if (born < 0) born = wall;
+        const p = clamp01((wall - born - CUT_DELAY) / CUT_TIME);
+        if (p >= 1) { setCut(0); moving = false; } else setCut(CUT0 * Math.pow(1 - p, 3));
+      }
+      if (place) place.animated = moving;
       placeCargo(t || 0);
-      if (camera && camera.getWorldDirection) {   // the cut lines keep a constant width on screen
+      if (camera && camera.getWorldDirection) {
+        cellView(shared, sp, spineMat, camera);
+        // the cut lines keep a constant width on screen, and grow in as the plane reaches z = 0
         camera.getWorldDirection(fwd);
         const d = fwd.z < -0.05 ? -camera.position.z / fwd.z : camera.position.length();
-        const unitPerPx = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / 800;
-        rim.fit(unitPerPx); envRim.fit(unitPerPx);
+        const unitPerPx = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / 800, k = clamp01(1 - cutC / 0.5);
+        rim.fit(unitPerPx * Math.max(k, 0.01)); envRim.fit(unitPerPx * Math.max(k, 0.01));
+        rim.mesh.visible = envRim.mesh.visible = k > 0.02;
       }
     },
   };
@@ -736,9 +790,9 @@ function build() {
 
 register({
   id: 'neuronCell', name: 'Inside a neuron', parent: 'neuron',
-  text: 'The cell body of one CA1 pyramidal neuron, about 30 µm across the view, cut open at the front so you can look in, with the first stretch of its dendrites and axon. Everything is at true size: the nucleus (about 10 µm), mitochondria (0.5 × 1.5 µm), ribosomes (28 nm) and microtubules (25 nm). Step through the five stages, or click a part.',
-  what: 'the cell body of one neuron, cut in half. The pale lining is the cell membrane seen from inside, with the dendrites leaving at the top and bottom and the axon starting at the bottom. The nucleus (violet), enclosed by the nuclear envelope, is in the middle.',
-  legend: { title: 'Colours', items: [['#eacfbf', 'cell membrane (inner face)'], ['#7d4a56', 'membrane cut edge'], ['#d9d3ea', 'nucleus'], ['#6e6395', 'chromatin'], ['#54447c', 'nucleolus'], ['#73a7b8', 'rough ER'], ['#33485a', 'ribosomes'], ['#c6d392', 'smooth ER'], ['#d6b052', 'Golgi'], ['#d48a5a', 'mitochondria'], ['#8b8444', 'lysosomes'], ['#6faf8c', 'microtubules'], ['#bba9d1', 'neurofilaments'], ['#d98fb5', 'cargo vesicles']] },
+  text: 'The cell body of the neuron from "A whole neuron", about 30 µm across the view, cut open at the front so you can look in. It is the same cell, with its dendrites, axon and spines. Everything inside is at true size: the nucleus (about 10 µm), mitochondria (0.5 × 1.5 µm), ribosomes (28 nm) and microtubules (25 nm). Step through the five stages, or click a part.',
+  what: 'the cell body of one neuron, cut in half. The outside is the same pink as in "A whole neuron"; the paler pink lining is the cell membrane seen from inside, with the dendrites leaving at the top and bottom and the axon starting at the bottom. The nucleus (violet), enclosed by the nuclear envelope, is in the middle.',
+  legend: { title: 'Colours', items: [[hex(mix(PAL.soma.real[1], PAL.soma.real[0], 0.2)), 'cell membrane (outside, as in "A whole neuron")'], [hex(mix(LINING.real[1], LINING.real[0], 0.2)), 'cell membrane (inner face)'], [hex(COL.rim), 'membrane cut edge'], ['#d9d3ea', 'nucleus'], ['#6e6395', 'chromatin'], ['#54447c', 'nucleolus'], ['#73a7b8', 'rough ER'], ['#33485a', 'ribosomes'], ['#c6d392', 'smooth ER'], ['#d6b052', 'Golgi'], ['#d48a5a', 'mitochondria'], ['#8b8444', 'lysosomes'], ['#6faf8c', 'microtubules'], ['#bba9d1', 'neurofilaments'], ['#d98fb5', 'cargo vesicles']] },
   regions: [
     { at: [-12.5, 4, -0.5], text: 'outside the cell', steps: ['wrap'] },
     { at: [-3.5, -6.8, -0.5], text: 'cytoplasm', steps: ['wrap'] },

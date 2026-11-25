@@ -19,7 +19,7 @@ import { attachKnowledge } from '../../../knowledge/steps.js';
 import { ca1, DS } from '../kit/pyramidal.js';
 import {
   makeShared, cellMaterial, setLookOn, dendriteGeometries, axonGeometries, somaGeometry, nucleusGeometry,
-  buildSpines, updateSpineLod, attachTubePick, spansOf, PAL, LOOKS,
+  buildSpines, attachTubePick, spansOf, PAL, LOOKS, layerBands, cellView,
 } from '../kit/neuronMesh.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { NEURON_ANCHOR } from './neurons.js';
@@ -96,12 +96,7 @@ function build() {
   const sp = buildSpines(cell, spineMat);
   root.add(sp.group);
   // layer bands behind the cell (a backdrop for the layer names)
-  const bands = new THREE.Group();
-  const BAND = [[-215, -14, 0xd9cfe6, 0.0], [-14, 24, 0xe6d3dc, 0.55], [24, 312, 0xe9e1ea, 0.0], [312, 470, 0xddd6e8, 0.0]];
-  BAND.forEach(([y0, y1, c, o], i) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1500, y1 - y0), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o > 0 ? o : (i % 2 ? 0.22 : 0.14), depthWrite: false, fog: false }));
-    m.position.set(180, (y0 + y1) / 2, -170); m.renderOrder = -5; m.raycast = () => {}; bands.add(m);
-  });
+  const bands = layerBands();
   root.add(bands);
 
   keep(0, 'soma', 'Cell body (soma)', TXT.soma, [somaMesh]);
@@ -115,18 +110,8 @@ function build() {
   keep(0, 'axon', 'Axon and collaterals', TXT.axon, [axonMesh]);
 
   // ---- per-view state: minimum line width, spine levels of detail, far-view dots ----
-  const fwd = new THREE.Vector3(), cen = new THREE.Vector3(10, 140, 0), tmp = new THREE.Vector3();
   const stats = { hi: 0, mid: 0, low: 0 };
-  function view(camera) {
-    if (!camera || !camera.getWorldDirection) return;
-    camera.getWorldDirection(fwd);
-    const depth = Math.max(4, Math.abs(tmp.copy(cen).sub(camera.position).dot(fwd)));
-    const px = 2 * depth * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / 900;   // µm per screen pixel (a 900 px tall view)
-    shared.uMinR.value = 0.8 * px;
-    const half = Math.min(170, 0.35 * depth);   // a little depth cue: what is farther behind the cell's middle fades into the background
-    shared.uFogN.value = depth; shared.uFogR.value = 2 * half;
-    Object.assign(stats, updateSpineLod(sp, camera, depth, spineMat.userData._f ?? 1));
-  }
+  function view(camera) { const r = cellView(shared, sp, spineMat, camera); if (r) Object.assign(stats, r); }
   // start in the default view (so a cross-fade into this place already shows the thin branches)
   { const c = new THREE.PerspectiveCamera(35, 1.6, 1, 1e5); c.position.set(...VIEWS.neuron.camera.pos); c.lookAt(...VIEWS.neuron.camera.target); c.updateMatrixWorld(); view(c); }
 
