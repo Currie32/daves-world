@@ -305,9 +305,11 @@ const CARGO_HOT = (() => {
 // where each step's labels should ring (the label ring prefers copies of a part near these points)
 const REF = { rer: [-2.55, 6.1], ribo: [-3.65, 5.3, -0.9], ves: [0.6, 8.0], mito: MITO_HOT, crista: MITO_HOT };
 
-// points on the cell's own branches, for the labels (rounded to 0.1 µm)
+// points on the cell's own branches, for the labels: on the cut edge of the branch (where the cut plane meets its membrane), not in the
+// lumen, where filaments would hide them (rounded to 0.1 µm)
 const r1 = p => p.map(x => Math.round(x * 10) / 10);
-const LABEL_AT = { apical: r1(frameAt(trunk, 22).p), basal: r1(frameAt(prims[0], 14).p), axon: r1(frameAt(axon, 20).p) };
+const edgeOf = (b, s, side = 1) => { const f = frameAt(b, s); return r1([f.p[0] + side * f.n[0] * f.r, f.p[1] + side * f.n[1] * f.r, 0]); };
+const LABEL_AT = { apical: edgeOf(trunk, 22, -1), basal: edgeOf(prims[0], 14, 1), axon: edgeOf(axon, 20, 1) };
 
 // ---------- text ----------
 const ALBERTS = (chapter) => ({ cite: 'Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014', note: chapter });
