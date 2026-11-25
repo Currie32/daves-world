@@ -26,28 +26,101 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const problems = [];
 let checked = 0;
-for (const [W, H] of sizes) {
+
+// one headless browser (software rendering). If it dies or drops the connection, every pending call fails at once with a
+// clear message, instead of the script waiting for an answer that never comes.
+async function openBrowser(W, H) {
   const port = 9600 + Math.floor(Math.random() * 300);
   const chrome = spawn(CHROME, ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', `--window-size=${W},${H}`, `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'bxcheck-'))}`, 'about:blank']);
   let page;
   for (let k = 0; k < 40 && !page; k++) { await sleep(250); try { page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch { /* not up yet */ } }
+  if (!page) { chrome.kill(); throw new Error('the browser did not start'); }
   const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise(r => ws.addEventListener('open', r));
-  let id = 0; const pending = new Map(), errors = [];
-  ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m.result); pending.delete(m.id); } if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.text + ' ' + (m.params.exceptionDetails.exception?.description || '').slice(0, 200)); });
-  const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  let id = 0, closed = null; const pending = new Map(), errors = [];
+  const fail = why => { if (closed) return; closed = why; for (const q of pending.values()) q.reject(new Error(why)); pending.clear(); };
+  ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id).resolve(m.result); pending.delete(m.id); } if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.text + ' ' + (m.params.exceptionDetails.exception?.description || '').slice(0, 200)); });
+  ws.addEventListener('close', () => fail('the browser closed the connection (it may have crashed)'));
+  chrome.on('exit', code => fail(`the browser exited (code ${code})`));
+  const send = (method, params = {}) => new Promise((resolve, reject) => { if (closed) { reject(new Error(closed)); return; } const i = ++id; pending.set(i, { resolve, reject }); ws.send(JSON.stringify({ id: i, method, params })); });
   // an evaluation can come back without a result while the page is still (re)loading or its context is replaced (a dev-server reload);
-  // wait and ask again instead of crashing
-  // a page error is retried too (a dev-server reload, e.g. after new dependencies are optimised, briefly removes window.__explorer);
-  // it is reported only if it persists for 10 s
+  // wait and ask again instead of crashing. A page error is retried too (a reload briefly removes window.__explorer); it is reported
+  // only if it persists for 10 s
   const ev = async e => { let err = null; for (let k = 0; k < 40; k++) { const r = await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (r && r.exceptionDetails) err = r.exceptionDetails.exception?.description || r.exceptionDetails.text; else if (r && r.result) return r.result.value; await sleep(250); } throw new Error(err ? 'the page threw: ' + err.slice(0, 400) : 'page did not answer: ' + e.slice(0, 80)); };
   const shot = async name => writeFileSync(join(OUT, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   await send('Page.enable'); await send('Runtime.enable');
-  await send('Page.navigate', { url: `${base}/science/explore#brain` });
-  for (let k = 0; k < 80 && !(await ev('!!window.__explorer')); k++) await sleep(250);
-  const places = await ev(`(() => { const s = window.__explorer.getState(); return null; })()`) ?? null;
+  return { send, ev, shot, errors, close: () => { if (!closed) closed = 'closed'; try { ws.close(); } catch { /* already closed */ } chrome.kill(); } };
+}
+
+// checks one place in its own browser; returns its problems (nothing is recorded if the browser dies part way)
+async function checkPlace(b, W, H, pid) {
+  const { ev, shot, errors } = b;
+  const problems = [];
+  let checked = 0;
+  await b.send('Page.navigate', { url: `${base}/science/explore#${pid}` });
+  for (let k = 0; k < 240 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${pid}' && !window.__explorer.isTransitioning()`)); k++) await sleep(250);   // a packaged level loads first
+  await sleep(400);
+  // wait until the camera stops moving (guided flights are slow under software rendering)
+  const settle = async () => { for (let k = 0; k < 400; k++) { await sleep(150); const why = (await ev('window.__explorer.info().why')) || ''; if (!/flight|transition|fades|want/.test(why) && !(await ev('window.__explorer.isTransitioning()'))) return; } };   // wait until the engine is idle: no camera flight, no fade, no pending frames
+  const st = await ev('window.__explorer.getState()');
+  const cases = st.timeline ? st.timeline.steps.flatMap((s, i) => [[i, s.t0 + (s.t1 - s.t0) * 0.5, s.title], [i, s.t0 + (s.t1 - s.t0) * 0.8, s.title]]) : [[null, null, 'default view']];
+  for (const [si, t, title] of cases) {
+    // the guide flies the camera to the step once it has started (it waits a moment after a place is entered)
+    if (si !== null) { await ev(`window.__explorer.goToStep(${si})`); for (let k = 0; k < 400 && (await ev('window.__explorer.info().guideStep')) !== si; k++) await sleep(150); await settle(); await ev(`window.__explorer.setTime(${t})`); }
+    await settle();
+    // the overlay is laid out on the next drawn frame; wait until the report stops changing
+    let rep = null, prev = '';
+    let same = 0; for (let k = 0; k < 60 && same < 4; k++) { await sleep(500); rep = await ev('window.__explorer.labelReport()'); const sig = JSON.stringify(rep.map(r => [r.kind, r.text, r.shown, r.targetOk, r.box && Math.round(r.box.x / 8), r.box && Math.round(r.box.y / 8)])); same = sig === prev && !/flight|transition|fades|want/.test((await ev('window.__explorer.info().why')) || '') ? same + 1 : 0; prev = sig; }   // stable for 4 polls in a row (a slow machine may not have drawn a frame between two polls)
+    // step labels must stay still while the step plays: play for half a second and compare the boxes (at most 2 px)
+    let drift = [];
+    if (si !== null && Math.abs(t - (st.timeline.steps[si].t0 + (st.timeline.steps[si].t1 - st.timeline.steps[si].t0) * 0.5)) < 1e-6) {
+      await ev('window.__explorer.play()'); await sleep(500);
+      const rep2 = await ev('window.__explorer.labelReport()'); await ev('window.__explorer.pause()');
+      for (const r of rep) {
+        if (r.kind !== 'label' && r.kind !== 'note') continue;
+        const r2 = rep2.find(x => x.kind === r.kind && x.text === r.text);
+        if (r.box && r2 && r2.box && (Math.abs(r.box.x - r2.box.x) > 2 || Math.abs(r.box.y - r2.box.y) > 2)) drift.push(`"${r.text}": its box moved while the step played (${Math.round(r.box.x)},${Math.round(r.box.y)} to ${Math.round(r2.box.x)},${Math.round(r2.box.y)})`);
+        else if (r.box && r2 && !r2.box) drift.push(`"${r.text}": its box disappeared while the step played`);
+      }
+    }
+    checked++;
+    const where = `${W}x${H} ${pid}${si !== null ? ` step ${si + 1} "${title}" t=${t.toFixed(2)}` : ''}`;
+    const local = [...drift];
+    const view = await ev(`(() => { const c = document.querySelector('.bx-canvas canvas').getBoundingClientRect(); return { w: c.width, h: c.height }; })()`);
+    for (const r of rep) {
+      if ((r.kind === 'label' || r.kind === 'note') && !r.targetOk) local.push(`"${r.text}": its target is not visible from the camera (would point at nothing)`);
+      else if ((r.kind === 'label' || r.kind === 'note' || r.kind === 'mark') && !r.shown) local.push(`"${r.text}": no free space to place it (hidden)`);
+      if (r.box && r.kind !== 'ui' && (r.box.x < 0 || r.box.y < 0 || r.box.x + r.box.w > view.w + 1 || r.box.y + r.box.h > view.h + 1)) local.push(`"${r.text}": outside the 3D view`);
+    }
+    const boxes = rep.filter(r => r.box && (r.shown || r.kind === 'ui'));
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i].box, b = boxes[j].box;
+      if (boxes[i].kind === 'ui' && boxes[j].kind === 'ui') continue;
+      const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      if (ox > 1 && oy > 1) local.push(`"${boxes[i].text || boxes[i].kind}" overlaps "${boxes[j].text || boxes[j].kind}"`);
+    }
+    // a ring must not sit under any text box
+    for (const r of rep.filter(x => x.kind === 'label' && x.shown && x.target)) for (const b of boxes) {
+      if (b === r) continue;
+      const [x, y] = r.target;
+      if (x > b.box.x - 2 && x < b.box.x + b.box.w + 2 && y > b.box.y - 2 && y < b.box.y + b.box.h + 2) local.push(`target of "${r.text}" is covered by "${b.text || b.kind}"`);
+    }
+    if (local.length) {
+      const name = `${W}x${H}_${pid}_${si ?? 'default'}_${t ? t.toFixed(1) : ''}`.replace(/[^\w.-]/g, '_');
+      await shot(name);
+      problems.push(...local.map(m => `${where}: ${m}  [${name}.png]`));
+    }
+  }
+  if (errors.length) problems.push(...errors.map(e => `${W}x${H} ${pid}: page error: ${e}`));
+  return { problems, checked };
+}
+
+for (const [W, H] of sizes) {
   // every place reachable: walk the registry through the breadcrumb API
+  const b = await openBrowser(W, H);
+  const { ev } = b;
+  await b.send('Page.navigate', { url: `${base}/science/explore#brain` });
+  for (let k = 0; k < 80 && !(await ev('!!window.__explorer')); k++) await sleep(250);
   const ids = await ev(`(async () => { const seen = []; const q = ['brain']; while (q.length) { const p = q.shift(); if (seen.includes(p)) continue; seen.push(p); window.__explorer.goTo(p, { instant: true }); for (let k = 0; k < 300 && window.__explorer.getState().placeId !== p; k++) await new Promise(r => setTimeout(r, 50));   /* a packaged level loads first */ await new Promise(r => setTimeout(r, 50)); for (const c of window.__explorer.getState().children) q.push(c.id); } return seen; })()`);
-  void places;
   if (measure) {
     // the engine's view is smaller than the window: the page's header, and a caption / timeline dock when the place has a timeline
     const row = { window: [W, H], timeline: null, noTimeline: null };
@@ -62,65 +135,26 @@ for (const [W, H] of sizes) {
       if (!row[key]) row[key] = { place: pid, view };
       if (row.timeline && row.noTimeline && !process.env.MEASURE_ALL) break;
     }
-    measured.push(row); chrome.kill(); continue;
+    measured.push(row); b.close(); continue;
   }
-  // wait until the camera stops moving (guided flights are slow under software rendering)
-  const settle = async () => { for (let k = 0; k < 400; k++) { await sleep(150); const why = (await ev('window.__explorer.info().why')) || ''; if (!/flight|transition|fades|want/.test(why) && !(await ev('window.__explorer.isTransitioning()'))) return; } };   // wait until the engine is idle: no camera flight, no fade, no pending frames
+  b.close();
+  // each place in a fresh browser (bounded memory; a crash costs one place, which is retried once)
   for (const pid of ids) {
     if (only && pid !== only) continue;
-    await ev(`window.__explorer.goTo('${pid}', { instant: true })`); for (let k = 0; k < 300 && (await ev('window.__explorer.getState().placeId')) !== pid; k++) await sleep(100); await sleep(400);   // a packaged level loads first
-    const st = await ev('window.__explorer.getState()');
-    const cases = st.timeline ? st.timeline.steps.flatMap((s, i) => [[i, s.t0 + (s.t1 - s.t0) * 0.5, s.title], [i, s.t0 + (s.t1 - s.t0) * 0.8, s.title]]) : [[null, null, 'default view']];
-    for (const [si, t, title] of cases) {
-      // the guide flies the camera to the step once it has started (it waits a moment after a place is entered)
-      if (si !== null) { await ev(`window.__explorer.goToStep(${si})`); for (let k = 0; k < 400 && (await ev('window.__explorer.info().guideStep')) !== si; k++) await sleep(150); await settle(); await ev(`window.__explorer.setTime(${t})`); }
-      await settle();
-      // the overlay is laid out on the next drawn frame; wait until the report stops changing
-      let rep = null, prev = '';
-      let same = 0; for (let k = 0; k < 60 && same < 4; k++) { await sleep(500); rep = await ev('window.__explorer.labelReport()'); const sig = JSON.stringify(rep.map(r => [r.kind, r.text, r.shown, r.targetOk, r.box && Math.round(r.box.x / 8), r.box && Math.round(r.box.y / 8)])); same = sig === prev && !/flight|transition|fades|want/.test((await ev('window.__explorer.info().why')) || '') ? same + 1 : 0; prev = sig; }   // stable for 4 polls in a row (a slow machine may not have drawn a frame between two polls)
-      // step labels must stay still while the step plays: play for half a second and compare the boxes (at most 2 px)
-      let drift = [];
-      if (si !== null && Math.abs(t - (st.timeline.steps[si].t0 + (st.timeline.steps[si].t1 - st.timeline.steps[si].t0) * 0.5)) < 1e-6) {
-        await ev('window.__explorer.play()'); await sleep(500);
-        const rep2 = await ev('window.__explorer.labelReport()'); await ev('window.__explorer.pause()');
-        for (const r of rep) {
-          if (r.kind !== 'label' && r.kind !== 'note') continue;
-          const r2 = rep2.find(x => x.kind === r.kind && x.text === r.text);
-          if (r.box && r2 && r2.box && (Math.abs(r.box.x - r2.box.x) > 2 || Math.abs(r.box.y - r2.box.y) > 2)) drift.push(`"${r.text}": its box moved while the step played (${Math.round(r.box.x)},${Math.round(r.box.y)} to ${Math.round(r2.box.x)},${Math.round(r2.box.y)})`);
-          else if (r.box && r2 && !r2.box) drift.push(`"${r.text}": its box disappeared while the step played`);
-        }
-      }
-      checked++;
-      const where = `${W}x${H} ${pid}${si !== null ? ` step ${si + 1} "${title}" t=${t.toFixed(2)}` : ''}`;
-      const local = [...drift];
-      const view = await ev(`(() => { const c = document.querySelector('.bx-canvas canvas').getBoundingClientRect(); return { w: c.width, h: c.height }; })()`);
-      for (const r of rep) {
-        if ((r.kind === 'label' || r.kind === 'note') && !r.targetOk) local.push(`"${r.text}": its target is not visible from the camera (would point at nothing)`);
-        else if ((r.kind === 'label' || r.kind === 'note' || r.kind === 'mark') && !r.shown) local.push(`"${r.text}": no free space to place it (hidden)`);
-        if (r.box && r.kind !== 'ui' && (r.box.x < 0 || r.box.y < 0 || r.box.x + r.box.w > view.w + 1 || r.box.y + r.box.h > view.h + 1)) local.push(`"${r.text}": outside the 3D view`);
-      }
-      const boxes = rep.filter(r => r.box && (r.shown || r.kind === 'ui'));
-      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-        const a = boxes[i].box, b = boxes[j].box;
-        if (boxes[i].kind === 'ui' && boxes[j].kind === 'ui') continue;
-        const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-        if (ox > 1 && oy > 1) local.push(`"${boxes[i].text || boxes[i].kind}" overlaps "${boxes[j].text || boxes[j].kind}"`);
-      }
-      // a ring must not sit under any text box
-      for (const r of rep.filter(x => x.kind === 'label' && x.shown && x.target)) for (const b of boxes) {
-        if (b === r) continue;
-        const [x, y] = r.target;
-        if (x > b.box.x - 2 && x < b.box.x + b.box.w + 2 && y > b.box.y - 2 && y < b.box.y + b.box.h + 2) local.push(`target of "${r.text}" is covered by "${b.text || b.kind}"`);
-      }
-      if (local.length) {
-        const name = `${W}x${H}_${pid}_${si ?? 'default'}_${t ? t.toFixed(1) : ''}`.replace(/[^\w.-]/g, '_');
-        await shot(name);
-        problems.push(...local.map(m => `${where}: ${m}  [${name}.png]`));
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const pb = await openBrowser(W, H);
+      try {
+        const r = await checkPlace(pb, W, H, pid);
+        problems.push(...r.problems); checked += r.checked;
+        console.log(`${W}x${H} ${pid}: ${r.checked} views, ${r.problems.length} problem(s)`);
+        pb.close(); break;
+      } catch (e) {
+        pb.close();
+        console.log(`${W}x${H} ${pid}: ${e.message}${attempt === 1 ? '; retrying in a fresh browser' : ''}`);
+        if (attempt === 2) problems.push(`${W}x${H} ${pid}: could not be checked: ${e.message}`);
       }
     }
   }
-  if (errors.length) problems.push(...errors.map(e => `${W}x${H}: page error: ${e}`));
-  chrome.kill();
 }
 if (measure) {
   const out = { comment: `Engine view sizes (api.info().view, CSS px) read in headless Chrome (software rendering) by scripts/check-explorer-labels.mjs --measure-sizes. "timeline" is for a place with a timeline (caption and timeline dock shown), "noTimeline" for one without. Do not edit by hand.`, sizes: measured };
