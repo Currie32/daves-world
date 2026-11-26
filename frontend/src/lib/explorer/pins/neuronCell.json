@@ -1,19 +1,19 @@
 {
   "place": "neuronCell",
   "pins": {
-    "wrap/0": {"part":"membrane","mesh":2,"at":[1.776357e-15,-7.105427e-15,0],"instance":670},
+    "wrap/0": {"part":"membrane","mesh":2,"at":[-1.776357e-15,1.421085e-14,0],"instance":303},
     "nucleus/0": {"part":"chromatin","mesh":0,"at":[-0.08776021,0.01903164,-0.0998255],"instance":103},
     "nucleus/1": {"part":"nucleolus","mesh":0,"at":[0.1458839,0.05194519,1.26775]},
     "nucleus/2": {"part":"pores","mesh":0,"at":[0.043,8.881784e-16,5.551115e-17],"instance":796},
     "nucleus/3": {"part":"envelope","mesh":1,"at":[-4.440892e-16,5.684342e-14,0],"instance":580},
-    "proteins/0": {"part":"rer","mesh":0,"at":[0.06787917,-8.881784e-16,-0.05021337],"instance":30},
-    "proteins/1": {"part":"ribosomes","mesh":0,"at":[0,0,0],"instance":4796},
     "proteins/2": {"part":"golgi","mesh":0,"at":[5.551115e-17,0.02,-2.220446e-16],"instance":0},
     "proteins/3": {"part":"vesicles","mesh":0,"at":[3.552714e-15,2.842171e-14,0],"instance":36},
+    "proteins/0": {"part":"rer","mesh":0,"at":[0.06787917,8.881784e-16,-0.05021337],"instance":34},
+    "proteins/1": {"part":"ribosomes","mesh":0,"at":[0,0,0],"instance":6020},
     "mito/0": {"part":"mito","mesh":0,"at":[-1.776357e-15,0,-6.661338e-16],"instance":3},
     "mito/1": {"part":"cristae","mesh":0,"at":[-0.001177579,4.440892e-16,0],"instance":2},
-    "cytoskeleton/0": {"part":"mt","mesh":0,"at":[0,0.5,0.0954915],"instance":1618},
-    "cytoskeleton/1": {"part":"nf","mesh":0,"at":[0,0.5,0.25],"instance":1616},
-    "cytoskeleton/2": {"part":"cargo","mesh":0,"at":[0,1.136868e-13,0],"instance":8}
+    "cytoskeleton/0": {"part":"mt","mesh":0,"at":[4.440892e-16,0.5,0.0954915],"instance":179},
+    "cytoskeleton/1": {"part":"nf","mesh":0,"at":[0,0.5,0.25],"instance":2142},
+    "cytoskeleton/2": {"part":"cargo","mesh":0,"at":[0,0,0],"instance":49}
   }
 }
