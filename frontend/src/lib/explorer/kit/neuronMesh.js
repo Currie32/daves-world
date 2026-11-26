@@ -51,6 +51,25 @@ export function setLookOn(mat, look) {
   mat.userData.uAlpha.value = look === 'stained' ? 1 : mat.userData.alpha;
 }
 
+// ---------- looks ----------
+// The colours of every part of the neuron, shared by "A whole neuron" and "Inside a neuron" so the two cannot drift apart.
+// { real: [thin, thick], stain: [thin, thick] } as hex numbers; the colour runs from the first to the second with thickness.
+export const PAL = {
+  soma: { real: [0xd98ab8, 0xa94f80], stain: [0x3b2614, 0x16100b] },
+  apical: { real: [0xd890b9, 0xb05f8c], stain: [0x3b2614, 0x1b130d] },
+  oblique: { real: [0xdf9cc3, 0xc274a1], stain: [0x4a2f18, 0x24180f] },
+  tuft: { real: [0xdf9cc3, 0xc274a1], stain: [0x4a2f18, 0x24180f] },
+  basal: { real: [0xdb94bc, 0xb86a97], stain: [0x45291a, 0x20150d] },
+  spines: { real: [0xe3a3cb, 0xcb82ae], stain: [0x4a2f18, 0x2a1b10] },
+  ais: { real: [0x8f6ce0, 0x6240c0], stain: [0x3b2614, 0x1b130d] },
+  axon: { real: [0x8f78dc, 0x6c52c0], stain: [0x4a2f18, 0x24180f] },
+  nucleus: { real: [0x8c80c0, 0x7468a8], stain: [0x3b2614, 0x16100b] },
+};
+export const LOOKS = {
+  realistic: { bg: null, mot: 0.22, rim: 0.34, rimColor: 0xffe6f3, points: 0xe39ac5, fog: 0xe4ded4 },
+  stained: { bg: 0xeee2c0, mot: 0.12, rim: 0.3, rimColor: 0xcf9d5a, points: 0x2a1a10, fog: 0xeee2c0 },
+};
+
 // ---------- tubes ----------
 class Acc {
   constructor() { this.pos = []; this.nor = []; this.r = []; this.sh = []; this.fa = []; this.idx = []; }
@@ -136,23 +155,24 @@ export function spansOf(cell, kinds) {
 
 // Dendrite tubes (apical trunk, oblique, tuft, basal): returns one geometry and the geometry of the trunk-and-obliques,
 // tuft and basal parts separately, so each can be tinted on its own.
-export function dendriteGeometries(cell) {
+// o.trim: the tubes start exactly where the soma surface ends (no short stub inside the cell body), for the cut-open view
+export function dendriteGeometries(cell, o = {}) {
   const by = { apical: new Acc(), oblique: new Acc(), tuft: new Acc(), basal: new Acc() };
   const key = k => (k === 'apical' ? 'apical' : k);
   for (const b of cell.branches) {
     if (!by[key(b.kind)]) continue;
     const acc = by[key(b.kind)];
-    const stem = isStem(b), end = stem ? stemEnd(b) : 0, i0 = stem ? Math.max(0, end - 2) : 0;
-    addTube(acc, b, i0, b.n - 1, { sdfEnd: stem ? end : undefined, cap: !b.forked });
+    const stem = isStem(b), end = stem ? stemEnd(b) : 0, i0 = stem ? (o.trim ? end : Math.max(0, end - 2)) : 0;
+    addTube(acc, b, i0, b.n - 1, { sdfEnd: stem && !o.trim ? end : undefined, cap: !b.forked });
     if (b.forked) addSphere(acc, [b.P[(b.n - 1) * 3], b.P[(b.n - 1) * 3 + 1], b.P[(b.n - 1) * 3 + 2]], b.R[b.n - 1] * 1.02, b.R[b.n - 1] > 0.5 ? 2 : 1);
   }
   return Object.fromEntries(Object.entries(by).map(([k, a]) => [k, a.geometry()]));
 }
 // The axon: the initial segment (a part of its own), the axon proper with its collaterals and swellings, fading out at the cut end.
-export function axonGeometries(cell) {
+export function axonGeometries(cell, o = {}) {
   const ais = new Acc(), rest = new Acc();
-  const ax = cell.axon, a0 = Math.max(0, Math.round(AXON_SOMA_S / DS) - 2), a1 = Math.round(cell.AIS.s1 / DS);
-  addTube(ais, ax, a0, a1, { sdfEnd: Math.round(AXON_SOMA_S / DS), radialMin: 12 });
+  const ax = cell.axon, a0 = o.trim ? Math.round(AXON_SOMA_S / DS) : Math.max(0, Math.round(AXON_SOMA_S / DS) - 2), a1 = Math.round(cell.AIS.s1 / DS);
+  addTube(ais, ax, a0, a1, { sdfEnd: o.trim ? undefined : Math.round(AXON_SOMA_S / DS), radialMin: 12 });
   const fadeFrom = ax.n - 80;
   addTube(rest, ax, a1, ax.n - 1, { radialMin: 8, fade: i => (i < fadeFrom ? 1 : clamp(1 - (i - fadeFrom) / 70)), cap: false });
   for (const b of cell.branches) if (b.kind === 'collateral') {
@@ -175,7 +195,14 @@ export function somaSd(cell) {
     return d + (w > 0 ? w * (0.32 * noise(x * 0.17, y * 0.17, z * 0.17) + 0.07 * noise(x * 0.6 + 4, y * 0.6, z * 0.6)) : 0);
   };
 }
+// the marching-cubes mesh takes about a second, so it is computed once per cell and every caller gets its own copy
+const somaMemo = new WeakMap();
 export function somaGeometry(cell, cellSize = 0.45) {
+  let m = somaMemo.get(cell); if (!m) somaMemo.set(cell, m = new Map());
+  if (!m.has(cellSize)) m.set(cellSize, buildSomaGeometry(cell, cellSize));
+  return m.get(cellSize).clone();
+}
+function buildSomaGeometry(cell, cellSize) {
   const g = sdfGeometry(somaSd(cell), SOMA_BOX.min, SOMA_BOX.max, cellSize);
   const P = g.attributes.position, n = P.count, noise = makeNoise3('neuron-soma-shade');
   const R = new Float32Array(n).fill(100), S = new Float32Array(n), F = new Float32Array(n).fill(1);
@@ -185,11 +212,72 @@ export function somaGeometry(cell, cellSize = 0.45) {
   g.setAttribute('aR', new THREE.BufferAttribute(R, 1)); g.setAttribute('aShade', new THREE.BufferAttribute(S, 1)); g.setAttribute('aFade', new THREE.BufferAttribute(F, 1));
   return g;
 }
+// The nucleus: a slightly lumpy ellipsoid (about 10 µm). nucleusPoint maps a direction on the unit sphere to the point of the
+// nuclear surface in that direction, so the faint nucleus of the whole-neuron place and the envelope of "Inside a neuron" coincide.
+const nucNoise = makeNoise3('neuron-nucleus');
+export const nucleusScale = (x, y, z) => 1 + 0.045 * nucNoise(x * 1.8 + 5, y * 1.8, z * 1.8) + 0.02 * nucNoise(x * 4 + 9, y * 4, z * 4 - 3);
+export function nucleusPoint(x, y, z) {
+  const k = nucleusScale(x, y, z), { c, r } = SOMA.nucleus;
+  return [c[0] + x * r[0] * k, c[1] + y * r[1] * k, c[2] + z * r[2] * k];
+}
+// The soma mesh is the union of the cell body and the first stretch of every stem, so each stem ends in a rounded dome just inside the
+// branch tube. Seen from outside the dome is hidden; in a cut-open view it would close the branch off from the cell body. This returns
+// a geometry that shares the soma's own vertices but leaves out the triangles of those domes (the branch tube carries on from the
+// ring where each stem ends, see the `trim` option of dendriteGeometries and axonGeometries).
+export function stripStemCaps(geometry, cell) {
+  const stems = cell.branches.filter(isStem).map(b => {
+    const e = b.kind === 'axon' ? Math.round(AXON_SOMA_S / DS) : stemEnd(b), a = Math.max(0, e - 1), c = Math.min(b.n - 1, e + 1);
+    let tx = b.P[c * 3] - b.P[a * 3], ty = b.P[c * 3 + 1] - b.P[a * 3 + 1], tz = b.P[c * 3 + 2] - b.P[a * 3 + 2]; const l = Math.hypot(tx, ty, tz) || 1;
+    return { p: [b.P[e * 3], b.P[e * 3 + 1], b.P[e * 3 + 2]], t: [tx / l, ty / l, tz / l], r: b.R[e] };
+  });
+  const P = geometry.attributes.position, I = geometry.index.array, keep = [];
+  for (let t = 0; t < I.length; t += 3) {
+    const cx = (P.getX(I[t]) + P.getX(I[t + 1]) + P.getX(I[t + 2])) / 3, cy = (P.getY(I[t]) + P.getY(I[t + 1]) + P.getY(I[t + 2])) / 3, cz = (P.getZ(I[t]) + P.getZ(I[t + 1]) + P.getZ(I[t + 2])) / 3;
+    let dome = false;
+    for (const s of stems) {
+      const dx = cx - s.p[0], dy = cy - s.p[1], dz = cz - s.p[2], ax = dx * s.t[0] + dy * s.t[1] + dz * s.t[2];
+      if (ax >= 0.2 && Math.hypot(dx - ax * s.t[0], dy - ax * s.t[1], dz - ax * s.t[2]) <= s.r + 0.15) { dome = true; break; }
+    }
+    if (!dome) keep.push(I[t], I[t + 1], I[t + 2]);
+  }
+  const g = new THREE.BufferGeometry();
+  for (const k of Object.keys(geometry.attributes)) g.setAttribute(k, geometry.attributes[k]);
+  g.setIndex(keep);
+  g.computeBoundingSphere();
+  return g;
+}
+
+// The faint bands behind the cell (the layers of the hippocampus): a backdrop for the layer names, shared by the whole-neuron place and
+// the cut-open cell so the background does not change when you zoom in.
+export function layerBands() {
+  const bands = new THREE.Group();
+  const BAND = [[-215, -14, 0xd9cfe6, 0.0], [-14, 24, 0xe6d3dc, 0.55], [24, 312, 0xe9e1ea, 0.0], [312, 470, 0xddd6e8, 0.0]];
+  BAND.forEach(([y0, y1, c, o], i) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1500, y1 - y0), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o > 0 ? o : (i % 2 ? 0.22 : 0.14), depthWrite: false, fog: false }));
+    m.position.set(180, (y0 + y1) / 2, -170); m.renderOrder = -5; m.raycast = () => {}; bands.add(m);
+  });
+  return bands;
+}
+
+// Per-view state of the cell materials and the spines, the same for both places: the minimum line width (a screen pixel), the depth
+// fog, and the spine levels of detail. Returns what the spine detail drew.
+const _fwd = new THREE.Vector3(), _cen = new THREE.Vector3(10, 140, 0), _tmp = new THREE.Vector3();
+export function cellView(shared, sp, spineMat, camera) {
+  if (!camera || !camera.getWorldDirection) return null;
+  camera.getWorldDirection(_fwd);
+  const depth = Math.max(4, Math.abs(_tmp.copy(_cen).sub(camera.position).dot(_fwd)));
+  const px = 2 * depth * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / 900;   // µm per screen pixel (a 900 px tall view)
+  shared.uMinR.value = 0.8 * px;
+  const half = Math.min(170, 0.35 * depth);   // a little depth cue: what is farther behind the cell's middle fades into the background
+  shared.uFogN.value = depth; shared.uFogR.value = 2 * half;
+  return updateSpineLod(sp, camera, depth, spineMat.userData._f ?? 1);
+}
+
 export function nucleusGeometry() {
-  const g = new THREE.SphereGeometry(1, 40, 28), P = g.attributes.position, noise = makeNoise3('neuron-nucleus');
+  const g = new THREE.SphereGeometry(1, 40, 28), P = g.attributes.position;
   for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 1 + 0.045 * noise(x * 1.8 + 5, y * 1.8, z * 1.8) + 0.02 * noise(x * 4 + 9, y * 4, z * 4 - 3);
-    P.setXYZ(i, SOMA.nucleus.c[0] + x * SOMA.nucleus.r[0] * k, SOMA.nucleus.c[1] + y * SOMA.nucleus.r[1] * k, SOMA.nucleus.c[2] + z * SOMA.nucleus.r[2] * k);
+    const q = nucleusPoint(P.getX(i), P.getY(i), P.getZ(i));
+    P.setXYZ(i, q[0], q[1], q[2]);
   }
   g.computeVertexNormals();
   const n = P.count;
@@ -311,7 +399,10 @@ export function updateSpineLod(sp, camera, zoomDist, fade = 1) {
 // mesh's own triangles are the wrong thing to hit-test. This replaces mesh.raycast with a test against the branch
 // centre lines, with the same minimum width, so hovering, clicking and label rings behave like the picture.
 // list: [{ b, i0, i1 }]
-export function attachTubePick(mesh, list, shared) {
+// plane (optional): a cut-away plane that removes part of the tube. A ray whose closest approach to the centre line is cut away then
+// answers with the point where it leaves the tube on the far side (the inner face of the membrane), if that is not cut away too.
+const _pp = new THREE.Vector3();
+export function attachTubePick(mesh, list, shared, plane = null) {
   const A = [], Bv = [], Rv = [];
   for (const { b, i0, i1 } of list) {
     for (let i = i0; i < i1; i++) {
@@ -335,7 +426,12 @@ export function attachTubePick(mesh, list, shared) {
       const px = o.x + d.x * t, py = o.y + d.y * t, pz = o.z + d.z * t;
       const qx = ax + ex * u, qy = ay + ey * u, qz = az + ez * u;
       const dist = Math.hypot(px - qx, py - qy, pz - qz), r = Math.max(Rv[k * 2] + (Rv[k * 2 + 1] - Rv[k * 2]) * u, minR);
-      if (dist <= r) best = { t, p: [px, py, pz] };
+      if (dist <= r) best = { t, p: [px, py, pz], r, dist };
+    }
+    if (best && plane && plane.distanceToPoint(_pp.set(...best.p)) < 0) {
+      const t2 = best.t + Math.sqrt(Math.max(0, best.r * best.r - best.dist * best.dist));
+      best = { t: t2, p: [o.x + d.x * t2, o.y + d.y * t2, o.z + d.z * t2] };
+      if (t2 > rc.far || plane.distanceToPoint(_pp.set(...best.p)) < 0) best = null;
     }
     if (best) hits.push({ distance: best.t, point: new THREE.Vector3(...best.p), object: this, face: null, faceIndex: 0 });
   };

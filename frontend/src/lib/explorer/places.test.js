@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import * as THREE from 'three';
 import * as registry from './registry.js';
 import './places/index.js';
@@ -8,6 +8,10 @@ import * as kit from './kit/index.js';
 import { stateAt } from './timeline.js';
 import { XREFS } from './xrefs.js';
 import { glutamateGeometry } from './kit/ampaParts.js';
+import * as TR from './transition.js';
+import { ca1 } from './kit/pyramidal.js';
+import { PAL, somaGeometry, dendriteGeometries, somaSd } from './kit/neuronMesh.js';
+import { tubeSd } from './kit/sdf.js';
 
 await loadLevelsForNode();   // the hippocampus is a level package: it builds from its baked files
 
@@ -478,6 +482,114 @@ describe('inside a neuron place', () => {
     expect(sp / n).toBeGreaterThan(0.1); expect(sp / n).toBeLessThan(3);
     // the loop has no seam
     expect(pos(0, 5).distanceTo(pos(30, 5))).toBeLessThan(1e-4);
+  });
+});
+
+
+describe('inside a neuron is the same cell as the whole neuron, cut open', () => {
+  const p = registry.get('neuronCell');
+  const build = () => p.build({ THREE, rng: createRng(p.id), kit, layer: null });
+  const part = (b, id) => b.parts.find(x => x.id === id);
+  const cell = ca1();
+  const key = (x, y, z) => `${x.toFixed(3)},${y.toFixed(3)},${z.toFixed(3)}`;
+  afterEach(() => { vi.restoreAllMocks(); });
+  it('the soma surface has exactly the vertices of the whole neuron soma', () => {
+    const b = build(), outer = part(b, 'membrane').objects[0], ref = somaGeometry(cell).attributes.position.array, got = outer.geometry.attributes.position.array;
+    expect(got.length).toBe(ref.length);
+    for (let i = 0; i < ref.length; i++) if (got[i] !== ref[i]) { expect(got[i]).toBe(ref[i]); break; }
+    expect(outer.geometry.index.count).toBeLessThan(somaGeometry(cell).index.count);   // only the domes that would close the branches off are left out
+    expect(outer.geometry.index.count).toBeGreaterThan(0.9 * somaGeometry(cell).index.count);
+  });
+  it('every vertex of every branch tube is a vertex of the whole neuron tubes, and the centrelines used are the cell\'s own branches', async () => {
+    const b = build(), parent = dendriteGeometries(cell);
+    // find the child's tube meshes through the parts: each outer (front-side) mesh of the apical / basal parts
+    const mine = [...part(b, 'apical').objects, ...part(b, 'basal').objects].filter(o => o.material.side === THREE.FrontSide);
+    expect(mine.length).toBe(4);
+    const all = new Set(); for (const k of ['apical', 'oblique', 'tuft', 'basal']) { const pa = parent[k].attributes.position; for (let i = 0; i < pa.count; i++) all.add(key(pa.getX(i), pa.getY(i), pa.getZ(i))); }
+    for (const m of mine) { const pa = m.geometry.attributes.position; expect(pa.count).toBeGreaterThan(100); for (let i = 0; i < pa.count; i++) if (!all.has(key(pa.getX(i), pa.getY(i), pa.getZ(i)))) { expect(key(pa.getX(i), pa.getY(i), pa.getZ(i))).toBe('in the parent'); break; } }
+    const { CONTENT_BRANCHES } = await import('./places/neuronCell.js');
+    expect(CONTENT_BRANCHES.length).toBeGreaterThan(8);
+    for (const br of CONTENT_BRANCHES) expect(cell.branches.includes(br)).toBe(true);
+  });
+  it('the spines drawn are the cell\'s own spines, in the whole neuron\'s material', () => {
+    const b = build(), sp = part(b, 'spines');
+    const cam = new THREE.PerspectiveCamera(35, 1.6, 0.1, 1e4); cam.position.set(-27, -16, 20); cam.lookAt(-27, -16, 0); cam.updateMatrixWorld();
+    b.update(0, 0, null, cam);
+    const S = cell.spines, pos = new Set(); for (let i = 0; i < S.n; i++) pos.add(key(S.pos[i * 3], S.pos[i * 3 + 1], S.pos[i * 3 + 2]));
+    const m4 = new THREE.Matrix4(), v = new THREE.Vector3(); let n = 0;
+    for (const o of sp.objects) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); expect(pos.has(key(v.x, v.y, v.z))).toBe(true); n++; }
+    expect(n).toBeGreaterThan(5);
+    expect(sp.objects[0].material.userData.pal).toBe(PAL.spines);
+  });
+  it('the outside uses the whole neuron\'s palette entries (the same objects)', () => {
+    const b = build(), pal = id => part(b, id).objects.filter(o => o.material.side !== THREE.BackSide).map(o => o.material.userData.pal);
+    expect(pal('membrane')[0]).toBe(PAL.soma);
+    for (const x of pal('apical')) expect([PAL.apical, PAL.oblique, PAL.tuft]).toContain(x);
+    expect(pal('basal')).toEqual([PAL.basal]);
+    expect(pal('axon')).toEqual([PAL.ais, PAL.axon]);
+    // the inner face is a lighter tone of the same colours
+    const lin = part(b, 'membrane').objects[1].material.userData.pal.real, out = PAL.soma.real, lum = c => new THREE.Color(c).getHSL({}).l;
+    lin.forEach((c, i) => expect(lum(c)).toBeGreaterThan(lum(out[i])));
+  });
+  it('a zoom from the whole neuron into the cell body keeps the scale: the child maps onto the parent 1 to 1', () => {
+    const vh = TR.viewHeight(p.camera.pos, p.camera.target);
+    expect(TR.childScale(p.anchor, vh)).toBeGreaterThan(0.99); expect(TR.childScale(p.anchor, vh)).toBeLessThan(1.01);
+    expect(p.anchor.at).toEqual([0, 0, 0]);
+  });
+  it('the cut starts with nothing cut and nothing inside drawn, sweeps to z = 0 after arrival, and then the inside shows', () => {
+    const b = build(), org = part(b, 'mito').objects[0], rim = part(b, 'membrane').objects.find(o => o.isInstancedMesh);
+    let now = 1000; vi.spyOn(performance, 'now').mockImplementation(() => now);
+    expect(b.cut).toBe(0);   // built open: the finished picture for everything that does not come from a zoom
+    b.arrive();
+    expect(b.cutPlane.constant).toBeGreaterThanOrEqual(25);
+    const hidden = o => { for (let q = o; q; q = q.parent) if (!q.visible) return true; return false; };
+    b.root.updateMatrixWorld(true);
+    expect(hidden(org)).toBe(true); expect(hidden(rim)).toBe(true);
+    for (const o of part(b, 'membrane').objects.filter(x => x.isMesh && !x.isInstancedMesh)) expect(o.material.clippingPlanes).toEqual([b.cutPlane]);
+    expect(org.material.clippingPlanes).toEqual([b.cutPlane]);   // organelles use the same plane
+    const cam = new THREE.PerspectiveCamera(35, 1.6, 0.1, 1e4); cam.position.set(...p.camera.pos); cam.lookAt(...p.camera.target); cam.updateMatrixWorld();
+    b.update(0, 0, null, cam); expect(b.cutPlane.constant).toBeGreaterThanOrEqual(25); expect(hidden(org)).toBe(true);
+    let last = b.cutPlane.constant;
+    for (let k = 0; k < 40; k++) { now += 100; b.update(0, 0, null, cam); expect(b.cutPlane.constant).toBeLessThanOrEqual(last + 1e-9); last = b.cutPlane.constant; }
+    expect(b.cutPlane.constant).toBe(0);
+    expect(hidden(org)).toBe(false); expect(hidden(rim)).toBe(false);
+    expect(p.animated).toBe(false);
+  });
+  it('after the cut every organelle, filament and cargo path lies inside the cell body or a branch tube', async () => {
+    const { LAYOUT, cellSd, CONTENT_BRANCHES } = await import('./places/neuronCell.js');
+    expect(cellSd(0, 0, 0)).toBeLessThan(0); expect(somaSd(cell)(0, 0, 0)).toBe(cellSd(0, 0, 0));
+    const inside = (q, m = 0) => cellSd(q[0], q[1], q[2]) < -m || CONTENT_BRANCHES.some(br => tubeSd(q[0], q[1], q[2], br.P, br.R, 0, br.n - 1) < -m);
+    const bad = [];
+    const chk = (what, q, m) => { if (!inside(q, m)) bad.push(what + ' ' + q.map(v => v.toFixed(2))); };
+    for (const m of LAYOUT.mitos) for (const sgn of [-1, 0, 1]) chk('mito', [m.p[0] + m.dir[0] * m.L / 2 * sgn, m.p[1] + m.dir[1] * m.L / 2 * sgn, m.p[2] + m.dir[2] * m.L / 2 * sgn], 0.1);
+    for (const l of LAYOUT.lyso) chk('lyso', l.p, l.r * 0.5);
+    for (const v of LAYOUT.vesicles) chk('vesicle', v.p, 0.1);
+    for (const v of LAYOUT.golgiVes) chk('golgi vesicle', v.p, 0.1);
+    for (const st of LAYOUT.stacks) chk('stack', st.c, 0.3);
+    for (const t of LAYOUT.ser) for (const q of t) chk('ser', q, 0.02);
+    for (const f of [...LAYOUT.mts, ...LAYOUT.nfs]) for (const q of f.pts) chk(f.branch + ' filament', q, 0.02);
+    expect(bad.slice(0, 5)).toEqual([]);
+    expect(LAYOUT.mts.length).toBeGreaterThan(80); expect(LAYOUT.mitos.length).toBeGreaterThan(45); expect(LAYOUT.mitos.length).toBeLessThan(65);
+  });
+  it('the fixed points of step 1 (dendrites, axon) hit drawn surface from the step camera, also where the centre line itself is cut away', () => {
+    const b = build(), cam = new THREE.PerspectiveCamera(35, 1.6, 0.1, 1e4); cam.position.set(6, 8, 103); cam.lookAt(6, 8, -1); cam.updateMatrixWorld();
+    b.update(0, 0, null, cam); b.root.updateMatrixWorld(true);
+    const pick = []; for (const q of b.parts) for (const o of q.objects) o.traverse(m => { if (m.isMesh) pick.push(m); });
+    const ray = new THREE.Raycaster(), v = new THREE.Vector3();
+    for (const l of p.timeline.steps[0].labels.filter(x => x.at && !x.part)) {
+      const dir = new THREE.Vector3(...l.at).sub(cam.position).normalize(), dist = cam.position.distanceTo(v.set(...l.at));
+      ray.set(cam.position, dir); ray.near = 0.1; ray.far = dist * 1.6;
+      const hit = ray.intersectObjects(pick, false).find(h => !(h.object.material.clippingPlanes || []).some(pl => pl.distanceToPoint(h.point) < 0));
+      expect(hit, l.text).toBeTruthy();
+      expect(Math.abs(v.set(...l.at).project(cam).y), l.text + ' is inside the picture').toBeLessThan(0.9);
+    }
+  });
+  it('the marked spine is one of the cell\'s own spines, a mushroom spine behind the cut plane that faces sideways', async () => {
+    const { MARKED, SPINE_AT } = await import('./places/neuronCell.js');
+    expect(cell.spines.kind[MARKED.index]).toBe(0);
+    expect(cell.branches[cell.spines.branch[MARKED.index]].kind).toBe('basal');
+    expect(Math.hypot(...SPINE_AT.slice(0, 2))).toBeGreaterThan(20);
+    expect(SPINE_AT[2]).toBeLessThan(-0.2);
   });
 });
 

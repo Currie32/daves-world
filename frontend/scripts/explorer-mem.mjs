@@ -22,7 +22,7 @@ const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise(r => ws.a
 let id = 0; const pending = new Map();
 ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m.result); pending.delete(m.id); } });
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-const ev = async e => { for (let k = 0; k < 40; k++) { const r = await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (r && r.result) return r.result.value; await sleep(250); } };
+const ev = async e => { for (let k = 0; k < 400; k++) { const r = await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }); if (r && r.result) return r.result.value; await sleep(250); } };
 await send('Page.enable'); await send('Runtime.enable'); await send('Performance.enable');
 await send('Page.navigate', { url: `${base}/science/explore#brain` });
 for (let k = 0; k < 120 && !(await ev('!!window.__explorer')); k++) await sleep(250);
