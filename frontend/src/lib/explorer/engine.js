@@ -105,6 +105,17 @@ export function createEngine(container, opts = {}) {
   // ---------- place instances ----------
   const cache = new Map(); // `${id}|${variant}` -> instance
   const lookById = new Map();   // the chosen look (e.g. 'stained') of the places that offer looks
+  const lookChosen = new Set();   // places whose look the reader picked (a look taken over from the parent does not count)
+  // A child starts in the look its parent is in, if it offers a look of the same id (zooming in must not change the picture), unless the
+  // reader chose a look in the child. A child that does not offer the parent's look is in its first look.
+  function inheritLook(id) {
+    const p = registry.get(id);
+    if (!p || !p.looks || lookChosen.has(id)) return;
+    const pl = p.parent && lookById.get(p.parent), want = pl && p.looks.some(l => l.id === pl) ? pl : p.looks[0].id;
+    if ((lookById.get(id) || p.looks[0].id) === want) return;
+    lookById.set(id, want);
+    for (const inst of cache.values()) if (inst.id === id && inst.built.setLook) inst.built.setLook(want);
+  }
   const layerFor = v => (v === 'alzheimers' ? 'alzheimers' : null);
 
   function getInstance(id, variant = 'h') {
@@ -341,6 +352,7 @@ export function createEngine(container, opts = {}) {
     current = { id, place: registry.get(id) };
     const p = place();
     selectedId = null; hoverId = null; tip.style.opacity = 0;
+    inheritLook(id);
     variants().forEach(([v]) => getInstance(id, v));
     timeline = p.timeline ? new Timeline(p.timeline) : null;
     if (timeline) { timeline.setSpeed(0.5); timeline.stopAtSteps = stopAtSteps; }   // 1× is fast for a first look
@@ -369,6 +381,7 @@ export function createEngine(container, opts = {}) {
     const s = TR.childScale(anchor, vh);
     const mapped = TR.poseToParent(anchor, s, { pos: arr(cDef.pos), target: arr(cDef.target) });
     savedDir.set(current.id, arr(camera.position.clone().sub(V3(anchor.at))));
+    inheritLook(childId);
     const to = getInstance(childId, child.layers ? (layer === 'alzheimers' ? 'alzheimers' : 'h') : 'h');
     if (to.built.arrive) to.built.arrive();   // a place that opens or changes on arrival (e.g. the cut in "Inside a neuron") starts from the parent's picture
     tr = {
@@ -1105,7 +1118,7 @@ export function createEngine(container, opts = {}) {
     // choose one of the place's looks (place.looks), e.g. a stained rather than a realistic picture
     setLook(id) {
       const p = place(); if (!p.looks || !p.looks.some(l => l.id === id)) return;
-      lookById.set(p.id, id);
+      lookById.set(p.id, id); lookChosen.add(p.id);
       variants().forEach(([v]) => { const b = getInstance(p.id, v).built; if (b.setLook) b.setLook(id); });
       invalidate(3); emit(true);
     },

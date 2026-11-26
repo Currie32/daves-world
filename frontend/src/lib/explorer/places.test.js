@@ -584,6 +584,26 @@ describe('inside a neuron is the same cell as the whole neuron, cut open', () =>
       expect(Math.abs(v.set(...l.at).project(cam).y), l.text + ' is inside the picture').toBeLessThan(0.9);
     }
   });
+  it('the inner face is pink (the outside\'s hue, a little lighter), not white', () => {
+    const b = build(), lin = part(b, 'membrane').objects[1].material.userData.pal.real, hsl = c => new THREE.Color(c).getHSL({});
+    lin.forEach((c, i) => {
+      const a = hsl(c), o = hsl(PAL.soma.real[i]);
+      expect(Math.abs(a.h - o.h) * 360).toBeLessThan(6);
+      expect(a.l).toBeGreaterThan(o.l); expect(a.l).toBeLessThan(0.8); expect(a.s).toBeGreaterThan(0.3);
+    });
+  });
+  it('has the whole neuron\'s two looks; in the stained look the membrane surfaces take the stain palette and the organelles keep their colours', () => {
+    expect(p.looks.map(l => l.id)).toEqual(['realistic', 'stained']);
+    expect(p.looks[1].note).toMatch(/organelles/);
+    const b = build(), skin = [...part(b, 'membrane').objects, ...part(b, 'apical').objects, ...part(b, 'basal').objects, ...part(b, 'axon').objects, ...part(b, 'spines').objects].filter(o => o.material.userData.pal);
+    expect(skin.length).toBeGreaterThan(8);
+    const org = part(b, 'mito').objects[0].material.color.getHex();
+    b.setLook('stained'); expect(b.getLook()).toBe('stained');
+    for (const o of skin) { const u = o.material.userData; expect(u.uThick.value.getHex()).toBe(new THREE.Color(u.pal.stain[1]).getHex()); }
+    expect(part(b, 'mito').objects[0].material.color.getHex()).toBe(org);
+    b.setLook('realistic');
+    for (const o of skin) { const u = o.material.userData; expect(u.uThick.value.getHex()).toBe(new THREE.Color(u.pal.real[1]).getHex()); }
+  });
   it('the marked spine is one of the cell\'s own spines, a mushroom spine behind the cut plane that faces sideways', async () => {
     const { MARKED, SPINE_AT } = await import('./places/neuronCell.js');
     expect(cell.spines.kind[MARKED.index]).toBe(0);
