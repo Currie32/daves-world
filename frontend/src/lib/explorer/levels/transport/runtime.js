@@ -80,6 +80,11 @@ export function build(ctx, pkg) {
     ptauS: plainMat(C.tau, 0.55), phos: plainMat(C.phos, 0.4), phf: blobMat(C.phf, 0.5), nf: plainMat(C.nf, 0.5),
   };
 
+  // ----- the axon's wall: the inside of the far half, the parent's cut (everything in front of its plane z = 0) applied -----
+  const cut = new THREE.Plane(new THREE.Vector3(0, 0, -1), E.wall.clip);
+  const wallMat = new THREE.MeshStandardMaterial({ color: E.wall.color, roughness: 0.85, metalness: 0, side: THREE.BackSide, clippingPlanes: [cut] });
+  reg('axon:wall', new THREE.Mesh(pkg.geometry('axon:wall'), wallMat));
+
   // ----- the microtubule: 13 protofilaments of alpha and beta tubulin, from the package's lattice -----
   for (const [key, mat] of [['a', mats.mtA], ['b', mats.mtB]]) {
     const arr = pkg.array(`tub:${key}`), n = arr.length / 5;

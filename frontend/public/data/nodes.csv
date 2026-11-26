@@ -168,6 +168,8 @@ part:hippocampus/mossy,part,Mossy fibres,,,
 xref:UBERON:2002210,xref,mossy fiber,,,http://purl.obolibrary.org/obo/UBERON_2002210
 part:hippocampus/schaffer,part,Schaffer collaterals,,,
 part:hippocampus/ca1sub,part,CA1 to subiculum,,,
+part:transport/membrane,part,Axon membrane,,,
+xref:GO:0005886,xref,plasma membrane,,,http://purl.obolibrary.org/obo/GO_0005886
 part:transport/microtubule,part,Microtubule,,,
 xref:GO:0035371,xref,microtubule plus-end,,,http://purl.obolibrary.org/obo/GO_0035371
 xref:GO:0036449,xref,microtubule minus-end,,,http://purl.obolibrary.org/obo/GO_0036449
@@ -232,7 +234,6 @@ part:dendrite/axon,part,Passing axons,,,
 part:dendrite/bouton,part,Axonal boutons,,,
 xref:GO:0043195,xref,terminal bouton,,,http://purl.obolibrary.org/obo/GO_0043195
 part:neuronCell/membrane,part,Plasma membrane,,,
-xref:GO:0005886,xref,plasma membrane,,,http://purl.obolibrary.org/obo/GO_0005886
 part:neuronCell/apical,part,Apical dendrite,,,
 part:neuronCell/basal,part,Basal dendrites,,,
 part:neuronCell/axon,part,Axon hillock and initial segment,,,

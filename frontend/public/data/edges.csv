@@ -111,6 +111,8 @@ part:hippocampus/mossy,place:hippocampus,located-in
 part:hippocampus/mossy,xref:UBERON:2002210,xref
 part:hippocampus/schaffer,place:hippocampus,located-in
 part:hippocampus/ca1sub,place:hippocampus,located-in
+part:transport/membrane,place:transport,located-in
+part:transport/membrane,xref:GO:0005886,xref
 part:transport/microtubule,place:transport,located-in
 part:transport/microtubule,xref:GO:0005874,xref
 part:transport/microtubule,xref:GO:0035371,xref

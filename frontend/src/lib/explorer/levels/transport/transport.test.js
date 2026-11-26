@@ -173,6 +173,19 @@ describe('transport place is the same scene as its parent, in more detail', () =
   });
 });
 
+describe('transport place shows the parent\'s cut axon wall behind the microtubule', () => {
+  it('the far wall of the axon is drawn with the parent\'s cut plane (z = 0) applied, in the axon\'s violet, about 0.3 um behind the microtubule', () => {
+    const b = build(null), wall = partOf(b, 'membrane').objects[0];
+    expect(wall.material.clippingPlanes.length).toBe(1);
+    const plane = wall.material.clippingPlanes[0];
+    expect(plane.normal.z).toBe(-1);
+    expect(plane.constant).toBeCloseTo(-TRANSPORT_ANCHOR.at[2] * 100, 6);   // the parent's z = 0 in this scene's units
+    expect(X.wall.radius).toBeGreaterThan(400); expect(X.wall.radius).toBeLessThan(650);   // nm: the axon is about 1 um across here
+    expect(Math.hypot(X.wall.centre[0], X.wall.centre[2])).toBeLessThan(X.wall.radius);   // the microtubule lies inside the tube
+    expect(wall.material.side).toBe(THREE.BackSide);
+  });
+});
+
 describe('transport place is at true size', () => {
   const b = build(null);
   it('13 protofilaments, monomers about 4 nm, dimers 8 nm, beta at the plus end, a seam, neighbours shifted by 12/13 nm', () => {

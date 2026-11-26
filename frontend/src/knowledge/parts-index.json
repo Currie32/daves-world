@@ -543,6 +543,18 @@
   },
   {
    "place": "transport",
+   "id": "membrane",
+   "name": "Axon membrane",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005886",
+     "plasma membrane"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
    "id": "microtubule",
    "name": "Microtubule",
    "body": "microtubule",

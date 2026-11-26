@@ -620,12 +620,12 @@
    }
   },
   "transport": {
-   "dir": "transport.99b2385f16",
-   "hash": "99b2385f16",
-   "inputHash": "b011ef9e499599c4",
+   "dir": "transport.f6a6a6d5d1",
+   "hash": "f6a6a6d5d1",
+   "inputHash": "e67c95c915ad854e",
    "bytes": {
-    "manifest": 20562,
-    "data": 475392
+    "manifest": 21720,
+    "data": 476725
    },
    "place": {
     "id": "transport",
@@ -638,6 +638,10 @@
     "legend": {
      "title": "Colours",
      "items": [
+      [
+       "#8c75d9",
+       "axon membrane (inside of the far wall)"
+      ],
       [
        "#73b591",
        "α-tubulin (lighter green)"

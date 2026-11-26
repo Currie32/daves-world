@@ -29,6 +29,8 @@ import { createRng } from '../../rng.js';
 import { attachKnowledge } from '../../../../knowledge/steps.js';
 import { VIEWS, anchorFor } from '../../places/layout.js';
 import { COL as PARENT, LAYOUT } from '../../places/neuronCell.js';
+import { ca1, DS } from '../../kit/pyramidal.js';
+import { PAL } from '../../kit/neuronMesh.js';
 import { kinesinAt, kinesinSiteAt, dyneinAt, siteY, SLOW } from '../../models/kinesin.js';
 import { sourceRefs } from '../refs.js';
 import { TRANSPORT_ANCHOR } from './anchor.js';
@@ -186,6 +188,33 @@ function tauMolecules(rng, patchY, kinLaneClear) {
   return list;
 }
 
+
+// The axon's wall behind the microtubule, as "Inside a neuron" shows it after its cut (everything in front of z = 0 is gone): the inside
+// face of the far half of the membrane. A straight open tube along the parent's own axon centre line at the anchor, with the parent's
+// radius there, 900 nm of it; the cut edge (a 5 nm line) lies beyond the default view. Frame coordinates in the buffer, units.
+function axonWall() {
+  const { at, frame } = TRANSPORT_ANCHOR, ax = ca1().axon;
+  let best = null;
+  for (let i = 0; i < ax.n - 1; i++) {
+    const a = [0, 1, 2].map(k => ax.P[i * 3 + k]), b = [0, 1, 2].map(k => ax.P[i * 3 + 3 + k]), d = [0, 1, 2].map(k => b[k] - a[k]), L2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    const t = Math.min(1, Math.max(0, ((at[0] - a[0]) * d[0] + (at[1] - a[1]) * d[1] + (at[2] - a[2]) * d[2]) / L2));
+    const c = [0, 1, 2].map(k => a[k] + d[k] * t), dist = Math.hypot(c[0] - at[0], c[1] - at[1], c[2] - at[2]);
+    if (!best || dist < best.dist) best = { dist, c, dir: d, r: ax.R[i] + (ax.R[i + 1] - ax.R[i]) * t };
+  }
+  const toF = v => frame.map(f => v[0] * f[0] + v[1] * f[1] + v[2] * f[2]);
+  const centre = toF([best.c[0] - at[0], best.c[1] - at[1], best.c[2] - at[2]]).map(x => x * 1000);   // nm
+  const dirF = toF(best.dir), dl = Math.hypot(...dirF), axis = new THREE.Vector3(...dirF.map(x => x / dl));
+  if (axis.y < 0) axis.negate();
+  const R = best.r * 1000;   // nm
+  const g = new THREE.CylinderGeometry(R, R, 900, 72, 1, true);
+  g.deleteAttribute('uv');
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis));
+  g.translate(centre[0], centre[1], centre[2]);
+  g.scale(U, U, U);
+  void DS;
+  return { geo: g, radius: R, centre };
+}
+
 // ---------- the timeline ----------
 function build() {
   const rng = createRng('transport');
@@ -193,6 +222,10 @@ function build() {
   const W = (x, y, z) => [0, 1, 2].map(i => frame[0][i] * x + frame[1][i] * y + frame[2][i] * z);   // frame (units) -> scene
   const meshes = [], arrays = [];
   const mesh = (name, geo) => { meshes.push(meshOf(name, geo)); geo.dispose(); };
+
+  // ----- the axon's wall -----
+  const wall = axonWall();
+  mesh('axon:wall', wall.geo);
 
   // ----- the microtubule -----
   const ga = tubulin(3), gb = tubulin(4);
@@ -268,6 +301,7 @@ function build() {
 
   // ----- parts: which objects each is (a part that names another part's objects comes first: a click picks the later, more specific one) -----
   const parts = [
+    { id: 'membrane', objects: ['axon:wall'] },
     { id: 'microtubule', objects: ['tub:a', 'tub:b'] },
     { id: 'alpha', objects: ['tub:a'] },
     { id: 'beta', objects: ['tub:b'] },
@@ -292,6 +326,7 @@ function build() {
     phf: { at: phfAt, length: 100, crossover: 70 },
     nf: { rods: nf.count, radius: 5 },
     adOnly: ['ptau', 'phf'],
+    wall: { radius: wall.radius, centre: wall.centre, color: new THREE.Color(PAL.axon.real[0]).lerp(new THREE.Color(PAL.axon.real[1]), 0.1).getHex(), clip: -TRANSPORT_ANCHOR.at[2] * 100 },   // clip: where the parent's cut (z = 0) is in this scene, in units
     patchY,
     flip: TRANSPORT_ANCHOR.dir[1] < 0,   // true: the plus end points down the screen
     anchor: { mt: TRANSPORT_ANCHOR.mt, seg: TRANSPORT_ANCHOR.seg, cargo: TRANSPORT_ANCHOR.cargo, vesicleRadius: R_VES, vesicleRadiusD: R_VES_D, gap: R_GAP },
@@ -402,7 +437,7 @@ function placeDescriptor(g) {
     id: 'transport', name: 'Transport on a microtubule', body: 'microtubule', parent: 'neuronCell', layers: true,
     text: 'A stretch of one microtubule from the axon in "Inside a neuron", about 0.36 µm tall in the view. Everything is at true size: the microtubule is 25 nm wide and each tubulin about 4 nm. Motor proteins carry two cargo vesicles along it, one each way, and tau lies along its ridges. Time is slowed about 100 times so that the steps can be seen. Step through the four stages, or click a part.',
     what: 'a short piece of one microtubule (green), seen from the side, with the plus end pointing ' + (down ? 'down' : 'up') + ' (away from the cell body). Kinesin (purple) walks towards the plus end carrying a pink vesicle; dynein (orange) carries a second vesicle the other way; thin threads of tau (blue) lie along the microtubule. Time is slowed about 100 times; sizes are true.',
-    legend: { title: 'Colours', items: [[hex(COLORS.alpha), 'α-tubulin (lighter green)'], [hex(COLORS.beta), 'β-tubulin (darker green)'], [hex(COLORS.motor), 'kinesin-1'], [hex(COLORS.cargo), 'cargo vesicles'], [hex(COLORS.dynein), 'dynein'], [hex(COLORS.dynactin), 'dynactin'], [hex(COLORS.atp), 'ATP (darker once used: ADP)'], [hex(COLORS.tau), 'tau'], [hex(COLORS.phos), 'phosphate groups on tau (Alzheimer\'s layer)'], [hex(COLORS.phf), 'tau filament (Alzheimer\'s layer)'], [hex(COLORS.nf), 'neurofilaments']] },
+    legend: { title: 'Colours', items: [[hex(g.extra.wall.color), 'axon membrane (inside of the far wall)'], [hex(COLORS.alpha), 'α-tubulin (lighter green)'], [hex(COLORS.beta), 'β-tubulin (darker green)'], [hex(COLORS.motor), 'kinesin-1'], [hex(COLORS.cargo), 'cargo vesicles'], [hex(COLORS.dynein), 'dynein'], [hex(COLORS.dynactin), 'dynactin'], [hex(COLORS.atp), 'ATP (darker once used: ADP)'], [hex(COLORS.tau), 'tau'], [hex(COLORS.phos), 'phosphate groups on tau (Alzheimer\'s layer)'], [hex(COLORS.phf), 'tau filament (Alzheimer\'s layer)'], [hex(COLORS.nf), 'neurofilaments']] },
     regions: [
       { at: W(3.4, down ? 4.6 : -4.6, 0), text: `plus end ${arrowPlus}\n(away from the cell body)`, steps: ['track'] },
       { at: W(3.4, down ? -4.6 : 4.6, 0), text: `${arrowMinus} minus end\n(towards the cell body)`, steps: ['track'] },

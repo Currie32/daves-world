@@ -2472,6 +2472,18 @@
    "body": null
   },
   {
+   "id": "part:transport/membrane",
+   "kind": "part",
+   "label": "Axon membrane",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005886",
+   "kind": "xref",
+   "label": "plasma membrane",
+   "url": "http://purl.obolibrary.org/obo/GO_0005886"
+  },
+  {
    "id": "part:transport/microtubule",
    "kind": "part",
    "label": "Microtubule",
@@ -2854,12 +2866,6 @@
    "kind": "part",
    "label": "Plasma membrane",
    "body": null
-  },
-  {
-   "id": "xref:GO:0005886",
-   "kind": "xref",
-   "label": "plasma membrane",
-   "url": "http://purl.obolibrary.org/obo/GO_0005886"
   },
   {
    "id": "part:neuronCell/apical",
@@ -5685,6 +5691,16 @@
    "source": "part:hippocampus/ca1sub",
    "target": "place:hippocampus",
    "kind": "located-in"
+  },
+  {
+   "source": "part:transport/membrane",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/membrane",
+   "target": "xref:GO:0005886",
+   "kind": "xref"
   },
   {
    "source": "part:transport/microtubule",
