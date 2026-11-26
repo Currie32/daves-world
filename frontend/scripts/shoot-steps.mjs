@@ -11,10 +11,18 @@ import { join, resolve } from 'node:path';
 const [mode, a1, a2, a3, a4] = process.argv.slice(2);
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// every browser this script starts is killed when the script ends, however it ends (a crash used to leave software-rendering
+// browsers running for hours)
+const browsers = new Set();
+const killAll = () => { for (const c of browsers) { try { c.kill('SIGKILL'); } catch { /* gone */ } } };
+process.on('exit', killAll);
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { killAll(); process.exit(130); });
+process.on('uncaughtException', e => { console.error(e); killAll(); process.exit(1); });
+process.on('unhandledRejection', e => { console.error(e); killAll(); process.exit(1); });
 
 async function openChrome(W, H) {
   const port = 9900 + Math.floor(Math.random() * 90);
-  const chrome = spawn(CHROME, ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', `--window-size=${W},${H}`, `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'bxshot-'))}`, 'about:blank']);
+  const chrome = spawn(CHROME, ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', `--window-size=${W},${H}`, `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'bxshot-'))}`, 'about:blank']); browsers.add(chrome);
   let page;
   for (let k = 0; k < 40 && !page; k++) { await sleep(250); try { page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch { /* not up yet */ } }
   const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise(r => ws.addEventListener('open', r));
