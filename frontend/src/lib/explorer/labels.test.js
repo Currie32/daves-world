@@ -11,10 +11,7 @@ import { buildRig, planViews, showView, viewSizes, labelProblem } from './labelR
 await loadLevelsForNode();
 
 // Labels that cannot be pinned yet: 'place/step/index': why. They are listed as todo, so the suite stays green and the list stays visible.
-const UNPINNED = {
-  'actionPotential/rise/1': 'Na⁺ flowing in: the search finds only copies hidden behind the bilayer at t=10.16 (1076x477)',
-  'actionPotential/fall/2': 'K⁺ flowing out: the search finds only copies hidden behind the bilayer at t=15.00 (1076x477)',
-};
+const UNPINNED = {};
 
 describe('labels: every target is in view and visible (no browser)', () => {
   for (const place of registry.all()) {
