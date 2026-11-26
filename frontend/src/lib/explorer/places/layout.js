@@ -14,6 +14,8 @@ export const VIEWS = {
   neurons: view([0, -0.5, 25], [0, -0.5, 0], 30e-6),
   neuron: view([40, 200, 1310], [10, 185, 0], 1e-6),
   neuronCell: view([5.5, 2.5, 47], [0.5, 0.4, 0], 1e-6),
+  // Transport on a microtubule: 1 unit = 10 nm. The camera looks from the same side as the parent's default camera (same direction), so the cross-fade lines up.
+  transport: view([6.03, 2.53, 56.69], [0, 0, 0], 1e-8),
   dendrite: view([0, 0.6, 15.5], [0, 0.6, 0], 1e-6),
   synapse: view([2.6, 0.6, 12.4], [0, -0.45, -0.2], 150e-9),
   actionPotential: view([0, 2.55, 6.4], [0, 2.07, -0.3], 100e-9),

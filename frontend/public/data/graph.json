@@ -1992,6 +1992,24 @@
    "url": "http://purl.obolibrary.org/obo/UBERON_0002421"
   },
   {
+   "id": "place:transport",
+   "kind": "place",
+   "label": "Transport on a microtubule",
+   "body": "microtubule"
+  },
+  {
+   "id": "xref:GO:0098930",
+   "kind": "xref",
+   "label": "axonal transport",
+   "url": "http://purl.obolibrary.org/obo/GO_0098930"
+  },
+  {
+   "id": "xref:GO:0005874",
+   "kind": "xref",
+   "label": "microtubule",
+   "url": "http://purl.obolibrary.org/obo/GO_0005874"
+  },
+  {
    "id": "place:neurons",
    "kind": "place",
    "label": "CA1 neurons",
@@ -2454,6 +2472,186 @@
    "body": null
   },
   {
+   "id": "part:transport/microtubule",
+   "kind": "part",
+   "label": "Microtubule",
+   "body": "microtubule"
+  },
+  {
+   "id": "xref:GO:0035371",
+   "kind": "xref",
+   "label": "microtubule plus-end",
+   "url": "http://purl.obolibrary.org/obo/GO_0035371"
+  },
+  {
+   "id": "xref:GO:0036449",
+   "kind": "xref",
+   "label": "microtubule minus-end",
+   "url": "http://purl.obolibrary.org/obo/GO_0036449"
+  },
+  {
+   "id": "part:transport/alpha",
+   "kind": "part",
+   "label": "α-tubulin",
+   "body": "microtubule"
+  },
+  {
+   "id": "xref:PR:000016807",
+   "kind": "xref",
+   "label": "tubulin alpha-1A chain",
+   "url": "http://purl.obolibrary.org/obo/PR_000016807"
+  },
+  {
+   "id": "xref:GO:0045298",
+   "kind": "xref",
+   "label": "tubulin complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0045298"
+  },
+  {
+   "id": "part:transport/beta",
+   "kind": "part",
+   "label": "β-tubulin",
+   "body": "microtubule"
+  },
+  {
+   "id": "xref:PR:000029780",
+   "kind": "xref",
+   "label": "tubulin beta chain",
+   "url": "http://purl.obolibrary.org/obo/PR_000029780"
+  },
+  {
+   "id": "part:transport/kinesin",
+   "kind": "part",
+   "label": "Kinesin-1",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005871",
+   "kind": "xref",
+   "label": "kinesin complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0005871"
+  },
+  {
+   "id": "xref:PR:000009317",
+   "kind": "xref",
+   "label": "kinesin-1 heavy chain",
+   "url": "http://purl.obolibrary.org/obo/PR_000009317"
+  },
+  {
+   "id": "xref:GO:0008089",
+   "kind": "xref",
+   "label": "anterograde axonal transport",
+   "url": "http://purl.obolibrary.org/obo/GO_0008089"
+  },
+  {
+   "id": "part:transport/atp",
+   "kind": "part",
+   "label": "ATP",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:15422",
+   "kind": "xref",
+   "label": "ATP",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_15422"
+  },
+  {
+   "id": "part:transport/vesicle",
+   "kind": "part",
+   "label": "Cargo vesicle (carried by kinesin)",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0030133",
+   "kind": "xref",
+   "label": "transport vesicle",
+   "url": "http://purl.obolibrary.org/obo/GO_0030133"
+  },
+  {
+   "id": "part:transport/dynein",
+   "kind": "part",
+   "label": "Cytoplasmic dynein",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005868",
+   "kind": "xref",
+   "label": "cytoplasmic dynein complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0005868"
+  },
+  {
+   "id": "xref:PR:000006770",
+   "kind": "xref",
+   "label": "cytoplasmic dynein 1 heavy chain 1",
+   "url": "http://purl.obolibrary.org/obo/PR_000006770"
+  },
+  {
+   "id": "xref:GO:0008090",
+   "kind": "xref",
+   "label": "retrograde axonal transport",
+   "url": "http://purl.obolibrary.org/obo/GO_0008090"
+  },
+  {
+   "id": "part:transport/dynactin",
+   "kind": "part",
+   "label": "Dynactin",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005869",
+   "kind": "xref",
+   "label": "dynactin complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0005869"
+  },
+  {
+   "id": "part:transport/vesicle-dynein",
+   "kind": "part",
+   "label": "Cargo vesicle (carried by dynein)",
+   "body": null
+  },
+  {
+   "id": "part:transport/tau",
+   "kind": "part",
+   "label": "Tau",
+   "body": "m_tau"
+  },
+  {
+   "id": "xref:PR:000010173",
+   "kind": "xref",
+   "label": "microtubule-associated protein tau",
+   "url": "http://purl.obolibrary.org/obo/PR_000010173"
+  },
+  {
+   "id": "part:transport/ptau",
+   "kind": "part",
+   "label": "Phosphorylated tau (Alzheimer's)",
+   "body": "m_tau"
+  },
+  {
+   "id": "part:transport/phf",
+   "kind": "part",
+   "label": "Paired helical filament (Alzheimer's)",
+   "body": "m_tau"
+  },
+  {
+   "id": "xref:GO:0097418",
+   "kind": "xref",
+   "label": "neurofibrillary tangle",
+   "url": "http://purl.obolibrary.org/obo/GO_0097418"
+  },
+  {
+   "id": "part:transport/nf",
+   "kind": "part",
+   "label": "Neurofilament",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005883",
+   "kind": "xref",
+   "label": "neurofilament",
+   "url": "http://purl.obolibrary.org/obo/GO_0005883"
+  },
+  {
    "id": "part:neurons/neuron",
    "kind": "part",
    "label": "CA1 pyramidal neuron",
@@ -2802,12 +3000,6 @@
    "url": "http://purl.obolibrary.org/obo/GO_0031982"
   },
   {
-   "id": "xref:GO:0030133",
-   "kind": "xref",
-   "label": "transport vesicle",
-   "url": "http://purl.obolibrary.org/obo/GO_0030133"
-  },
-  {
    "id": "part:neuronCell/mito",
    "kind": "part",
    "label": "Mitochondria",
@@ -2850,34 +3042,16 @@
    "body": null
   },
   {
-   "id": "xref:GO:0005874",
-   "kind": "xref",
-   "label": "microtubule",
-   "url": "http://purl.obolibrary.org/obo/GO_0005874"
-  },
-  {
    "id": "part:neuronCell/nf",
    "kind": "part",
    "label": "Neurofilaments",
    "body": null
   },
   {
-   "id": "xref:GO:0005883",
-   "kind": "xref",
-   "label": "neurofilament",
-   "url": "http://purl.obolibrary.org/obo/GO_0005883"
-  },
-  {
    "id": "part:neuronCell/cargo",
    "kind": "part",
    "label": "Cargo vesicle on a motor",
    "body": null
-  },
-  {
-   "id": "xref:GO:0005871",
-   "kind": "xref",
-   "label": "kinesin complex",
-   "url": "http://purl.obolibrary.org/obo/GO_0005871"
   },
   {
    "id": "part:synapse/bouton",
@@ -4925,6 +5099,30 @@
    "kind": "step",
    "label": "The vesicle is recycled",
    "status": "draft"
+  },
+  {
+   "id": "step:transport/track",
+   "kind": "step",
+   "label": "The track: a microtubule",
+   "status": "draft"
+  },
+  {
+   "id": "step:transport/kinesin",
+   "kind": "step",
+   "label": "Kinesin walks to the plus end",
+   "status": "draft"
+  },
+  {
+   "id": "step:transport/dynein",
+   "kind": "step",
+   "label": "Dynein carries cargo back",
+   "status": "draft"
+  },
+  {
+   "id": "step:transport/tau",
+   "kind": "step",
+   "label": "Tau holds the track",
+   "status": "draft"
   }
  ],
  "edges": [
@@ -4961,6 +5159,26 @@
   {
    "source": "place:hippocampus",
    "target": "body-page:hippocampus",
+   "kind": "described-by"
+  },
+  {
+   "source": "place:transport",
+   "target": "place:neuronCell",
+   "kind": "part-of"
+  },
+  {
+   "source": "place:transport",
+   "target": "xref:GO:0098930",
+   "kind": "xref"
+  },
+  {
+   "source": "place:transport",
+   "target": "xref:GO:0005874",
+   "kind": "xref"
+  },
+  {
+   "source": "place:transport",
+   "target": "body-page:microtubule",
    "kind": "described-by"
   },
   {
@@ -5467,6 +5685,206 @@
    "source": "part:hippocampus/ca1sub",
    "target": "place:hippocampus",
    "kind": "located-in"
+  },
+  {
+   "source": "part:transport/microtubule",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/microtubule",
+   "target": "xref:GO:0005874",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/microtubule",
+   "target": "xref:GO:0035371",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/microtubule",
+   "target": "xref:GO:0036449",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/microtubule",
+   "target": "body-page:microtubule",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:transport/alpha",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/alpha",
+   "target": "xref:PR:000016807",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/alpha",
+   "target": "xref:GO:0045298",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/alpha",
+   "target": "body-page:microtubule",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:transport/beta",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/beta",
+   "target": "xref:PR:000029780",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/beta",
+   "target": "xref:GO:0045298",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/beta",
+   "target": "body-page:microtubule",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:transport/kinesin",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/kinesin",
+   "target": "xref:GO:0005871",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/kinesin",
+   "target": "xref:PR:000009317",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/kinesin",
+   "target": "xref:GO:0008089",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/atp",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/atp",
+   "target": "xref:CHEBI:15422",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/vesicle",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/vesicle",
+   "target": "xref:GO:0030133",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/dynein",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/dynein",
+   "target": "xref:GO:0005868",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/dynein",
+   "target": "xref:PR:000006770",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/dynein",
+   "target": "xref:GO:0008090",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/dynactin",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/dynactin",
+   "target": "xref:GO:0005869",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/vesicle-dynein",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/vesicle-dynein",
+   "target": "xref:GO:0030133",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/tau",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/tau",
+   "target": "xref:PR:000010173",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/tau",
+   "target": "body-page:m_tau",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:transport/ptau",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/ptau",
+   "target": "xref:PR:000010173",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/ptau",
+   "target": "body-page:m_tau",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:transport/phf",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/phf",
+   "target": "xref:GO:0097418",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/phf",
+   "target": "body-page:m_tau",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:transport/nf",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/nf",
+   "target": "xref:GO:0005883",
+   "kind": "xref"
   },
   {
    "source": "part:neurons/neuron",
@@ -8067,6 +8485,126 @@
    "source": "step:synapse/recycle",
    "target": "place:synapse",
    "kind": "located-in"
+  },
+  {
+   "source": "step:transport/track",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:transport/track",
+   "target": "step:transport/kinesin",
+   "kind": "next"
+  },
+  {
+   "source": "step:transport/track",
+   "target": "source:desai-mitchison-1997",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/track",
+   "target": "source:nogales-1998",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/track",
+   "target": "source:baas-1988",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "step:transport/dynein",
+   "kind": "next"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "source:svoboda-1993",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "source:schnitzer-block-1997",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "source:yildiz-2004",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "source:hirokawa-1989",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "source:howard-1989",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/dynein",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:transport/dynein",
+   "target": "step:transport/tau",
+   "kind": "next"
+  },
+  {
+   "source": "step:transport/dynein",
+   "target": "source:reck-peterson-2006",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/dynein",
+   "target": "source:carter-2011",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/dynein",
+   "target": "source:urnavicius-2015",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "source:kellogg-2018",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "source:dixit-2008",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "source:lindwall-cole-1984",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "source:grundke-iqbal-1986",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "source:fitzpatrick-2017",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "source:stokin-2005",
+   "kind": "cites"
   }
  ]
 }

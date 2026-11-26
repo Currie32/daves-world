@@ -4,7 +4,7 @@
   "hippocampus": {
    "dir": "hippocampus.55d9c4c3a2",
    "hash": "55d9c4c3a2",
-   "inputHash": "a63c96eddc6c5cc7",
+   "inputHash": "2c3b72b35e3c6e5f",
    "bytes": {
     "manifest": 43257,
     "data": 3775625
@@ -616,6 +616,444 @@
       2.257280754805619,
       0
      ]
+    }
+   }
+  },
+  "transport": {
+   "dir": "transport.99b2385f16",
+   "hash": "99b2385f16",
+   "inputHash": "2f541d9c9842c85d",
+   "bytes": {
+    "manifest": 20562,
+    "data": 475392
+   },
+   "place": {
+    "id": "transport",
+    "name": "Transport on a microtubule",
+    "body": "microtubule",
+    "parent": "neuronCell",
+    "layers": true,
+    "text": "A stretch of one microtubule from the axon in \"Inside a neuron\", about 0.36 µm tall in the view. Everything is at true size: the microtubule is 25 nm wide and each tubulin about 4 nm. Motor proteins carry two cargo vesicles along it, one each way, and tau lies along its ridges. Time is slowed about 100 times so that the steps can be seen. Step through the four stages, or click a part.",
+    "what": "a short piece of one microtubule (green), seen from the side, with the plus end pointing down (away from the cell body). Kinesin (purple) walks towards the plus end carrying a pink vesicle; dynein (orange) carries a second vesicle the other way; thin threads of tau (blue) lie along the microtubule. Time is slowed about 100 times; sizes are true.",
+    "legend": {
+     "title": "Colours",
+     "items": [
+      [
+       "#73b591",
+       "α-tubulin (lighter green)"
+      ],
+      [
+       "#6ba987",
+       "β-tubulin (darker green)"
+      ],
+      [
+       "#8f7bb0",
+       "kinesin-1"
+      ],
+      [
+       "#d98fb5",
+       "cargo vesicles"
+      ],
+      [
+       "#d89a52",
+       "dynein"
+      ],
+      [
+       "#e0c27a",
+       "dynactin"
+      ],
+      [
+       "#f2c14e",
+       "ATP (darker once used: ADP)"
+      ],
+      [
+       "#6f93c9",
+       "tau"
+      ],
+      [
+       "#c94b4b",
+       "phosphate groups on tau (Alzheimer's layer)"
+      ],
+      [
+       "#4a6aa8",
+       "tau filament (Alzheimer's layer)"
+      ],
+      [
+       "#bba9d1",
+       "neurofilaments"
+      ]
+     ]
+    },
+    "regions": [
+     {
+      "at": [
+       -3.3082086017976504,
+       -4.616947148547351,
+       -0.6779047680260896
+      ],
+      "text": "plus end ↓\n(away from the cell body)",
+      "steps": [
+       "track"
+      ]
+     },
+     {
+      "at": [
+       -3.336203236736467,
+       4.582569202254915,
+       -0.767989238032576
+      ],
+      "text": "↑ minus end\n(towards the cell body)",
+      "steps": [
+       "track"
+      ]
+     }
+    ],
+    "span": 3.598562360121528e-7,
+    "camera": {
+     "pos": [
+      6.03,
+      2.53,
+      56.69
+     ],
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "minDist": 1.1,
+     "maxDist": 85
+    },
+    "limits": {
+     "minAzimuth": -2.6,
+     "maxAzimuth": 2.6,
+     "minPolar": 0.45,
+     "maxPolar": 2.7
+    },
+    "anchor": {
+     "at": [
+      2.034115,
+      -25.009194,
+      -0.061126
+     ],
+     "radius": 0.17992811800607642
+    },
+    "fitWidth": 34,
+    "timeline": {
+     "duration": 30,
+     "title": "Transport on a microtubule",
+     "steps": [
+      {
+       "id": "track",
+       "t0": 0,
+       "t1": 6,
+       "title": "The track: a microtubule",
+       "text": "A microtubule is the track the motors walk on: a tube of 13 strands (protofilaments), each a chain of α-tubulin and β-tubulin (two shades of green), 25 nm wide. All the β ends point the same way, so the track has a direction, with a plus end and a minus end. In an axon every plus end points away from the cell body. All sizes are true; the motion in the next steps is slowed about 100 times.",
+       "ad": "The track is drawn the same. In Alzheimer's, tau that has lost its grip is thought to make microtubules less stable, but how far that happens inside neurons is uncertain.",
+       "highlight": [
+        "microtubule",
+        "alpha",
+        "beta"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -0.3908477552078893,
+          -0.002022232134849162,
+          -0.08505258859168623
+         ],
+         "r": 2.173913043478261
+        }
+       ],
+       "labels": [
+        {
+         "part": "microtubule",
+         "text": "microtubule: a tube 25 nm wide",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "alpha",
+         "text": "α-tubulin (4 nm)",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "beta",
+         "text": "β-tubulin: faces the plus end",
+         "side": 1,
+         "up": 1
+        }
+       ],
+       "prev": null,
+       "next": "transport/kinesin",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "desai-mitchison-1997",
+        "nogales-1998",
+        "baas-1988"
+       ],
+       "sources": [
+        {
+         "id": "desai-mitchison-1997",
+         "cite": "Desai & Mitchison 1997",
+         "note": "MICROTUBULE POLYMERIZATION DYNAMICS"
+        },
+        {
+         "id": "nogales-1998",
+         "cite": "Nogales et al. 1998",
+         "note": "Structure of the αβ tubulin dimer by electron crystallography"
+        },
+        {
+         "id": "baas-1988",
+         "cite": "Baas et al. 1988",
+         "note": "Polarity orientation of microtubules in hippocampal neurons: uniformity in the axon and nonuniformity in the dendrite."
+        }
+       ]
+      },
+      {
+       "id": "kinesin",
+       "t0": 6,
+       "t1": 15,
+       "title": "Kinesin walks to the plus end",
+       "text": "Kinesin-1 walks hand over hand: the two heads take turns, the rear head letting go and swinging 16 nm forward, so the motor moves 8 nm per step. Each step uses one ATP (yellow), which binds the front head just before the step. Its tail holds the pink cargo vesicle. In life it makes up to about 100 steps a second; time here is slowed about 100 times (the swing is stretched a little more so you can see it).",
+       "ad": "Axonal transport fails early in Alzheimer's. Here kinesin pauses for long stretches and the dynein cargo barely moves; what stalls them is uncertain.",
+       "highlight": [
+        "kinesin",
+        "atp",
+        "vesicle"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -3.9151719213033926,
+          2.1796620234085724,
+          -0.8720678243966742
+         ],
+         "r": 2.1521739130434785
+        }
+       ],
+       "labels": [
+        {
+         "part": "kinesin",
+         "text": "kinesin-1: two heads, an 80 nm rod, a fan-like tail",
+         "side": -1,
+         "up": -1
+        },
+        {
+         "part": "atp",
+         "text": "one ATP\nper 8 nm step",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "vesicle",
+         "text": "cargo vesicle (77 nm)",
+         "side": -1,
+         "up": 1
+        }
+       ],
+       "prev": "transport/track",
+       "next": "transport/dynein",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "svoboda-1993",
+        "schnitzer-block-1997",
+        "yildiz-2004",
+        "hirokawa-1989",
+        "howard-1989"
+       ],
+       "sources": [
+        {
+         "id": "svoboda-1993",
+         "cite": "Svoboda et al. 1993",
+         "note": "Direct observation of kinesin stepping by optical trapping interferometry"
+        },
+        {
+         "id": "schnitzer-block-1997",
+         "cite": "Schnitzer & Block 1997",
+         "note": "Kinesin hydrolyses one ATP per 8-nm step"
+        },
+        {
+         "id": "yildiz-2004",
+         "cite": "Yildiz et al. 2004",
+         "note": "Kinesin Walks Hand-Over-Hand"
+        },
+        {
+         "id": "hirokawa-1989",
+         "cite": "Hirokawa et al. 1989",
+         "note": "Submolecular domains of bovine brain kinesin identified by electron microscopy and monoclonal antibody decoration"
+        },
+        {
+         "id": "howard-1989",
+         "cite": "Howard et al. 1989",
+         "note": "Movement of microtubules by single kinesin molecules"
+        }
+       ]
+      },
+      {
+       "id": "dynein",
+       "t0": 15,
+       "t1": 23,
+       "title": "Dynein carries cargo back",
+       "text": "Dynein carries cargo the other way, towards the minus end: in an axon, back to the cell body. Each of its two heads is a ring of six modules about 13 nm wide on a thin stalk. Dynactin (gold), a short filament about 37 nm long, links the heads to the second vesicle. Its steps are mostly 8 nm but uneven, with some sideways and backward steps (slowed about 100 times).",
+       "ad": "In this layer the dynein cargo is carried back far less (uncertain).",
+       "highlight": [
+        "dynein",
+        "dynactin",
+        "vesicle-dynein"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          6.0732605850321555,
+          -4.937470926580947,
+          1.3669712803028058
+         ],
+         "r": 2.586956521739131
+        }
+       ],
+       "labels": [
+        {
+         "part": "dynein",
+         "text": "dynein: two ring-shaped heads (13 nm)",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "dynactin",
+         "text": "dynactin: a filament 37 nm long",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "vesicle-dynein",
+         "text": "second cargo vesicle",
+         "side": -1,
+         "up": 1
+        }
+       ],
+       "prev": "transport/kinesin",
+       "next": "transport/tau",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "reck-peterson-2006",
+        "carter-2011",
+        "urnavicius-2015"
+       ],
+       "sources": [
+        {
+         "id": "reck-peterson-2006",
+         "cite": "Reck-Peterson et al. 2006",
+         "note": "Single-Molecule Analysis of Dynein Processivity and Stepping Behavior"
+        },
+        {
+         "id": "carter-2011",
+         "cite": "Carter et al. 2011",
+         "note": "Crystal Structure of the Dynein Motor Domain"
+        },
+        {
+         "id": "urnavicius-2015",
+         "cite": "Urnavicius et al. 2015",
+         "note": "The structure of the dynactin complex and its interaction with dynein"
+        }
+       ]
+      },
+      {
+       "id": "tau",
+       "t0": 23,
+       "t1": 30,
+       "title": "Tau holds the track",
+       "text": "Tau lies along the outer ridge of the protofilaments, across the joins between tubulins; its free part waves in the cytoplasm. Where tau is crowded, kinesin lets go of the track: watch the walker wait at the patch and release. Dynein tends to turn round instead. Time is slowed about 100 times.",
+       "ad": "In Alzheimer's tau carries too many phosphate groups (red dots), lets go of the microtubule and twists into paired helical filaments that build tangles. Whether losing tau makes microtubules fall apart in neurons is uncertain.",
+       "highlight": [
+        "tau",
+        "kinesin",
+        "ptau",
+        "phf"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -1.928678457182266,
+          -8.409669567928491,
+          -0.3430119051264217
+         ],
+         "r": 2.2826086956521743
+        }
+       ],
+       "labels": [
+        {
+         "part": "tau",
+         "text": "tau, lying along the protofilaments",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "kinesin",
+         "text": "kinesin lets go at the tau patch",
+         "side": -1,
+         "up": -1
+        },
+        {
+         "part": "microtubule",
+         "text": "microtubule",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": "transport/dynein",
+       "next": null,
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "kellogg-2018",
+        "dixit-2008",
+        "lindwall-cole-1984",
+        "grundke-iqbal-1986",
+        "fitzpatrick-2017",
+        "stokin-2005"
+       ],
+       "sources": [
+        {
+         "id": "kellogg-2018",
+         "cite": "Kellogg et al. 2018",
+         "note": "Near-atomic model of microtubule-tau interactions"
+        },
+        {
+         "id": "dixit-2008",
+         "cite": "Dixit et al. 2008",
+         "note": "Differential Regulation of Dynein and Kinesin Motor Proteins by Tau"
+        },
+        {
+         "id": "lindwall-cole-1984",
+         "cite": "Lindwall & Cole 1984",
+         "note": "Phosphorylation affects the ability of tau protein to promote microtubule assembly."
+        },
+        {
+         "id": "grundke-iqbal-1986",
+         "cite": "Grundke-Iqbal et al. 1986",
+         "note": "Abnormal phosphorylation of the microtubule-associated protein tau (tau) in Alzheimer cytoskeletal pathology."
+        },
+        {
+         "id": "fitzpatrick-2017",
+         "cite": "Fitzpatrick et al. 2017",
+         "note": "Cryo-EM structures of tau filaments from Alzheimer’s disease"
+        },
+        {
+         "id": "stokin-2005",
+         "cite": "Stokin et al. 2005",
+         "note": "Axonopathy and Transport Deficits Early in the Pathogenesis of Alzheimer's Disease"
+        }
+       ]
+      }
+     ]
+    },
+    "link": {
+     "id": "neuronCell",
+     "label": "See the whole cell ›"
     }
    }
   }

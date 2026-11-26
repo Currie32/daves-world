@@ -414,6 +414,7 @@ export const neuronCellTimeline = {
       sources: [ATTWELL, PALADE52, COGLIATI] },
     { id: 'cytoskeleton', t0: 24, t1: 30, title: 'The cytoskeleton runs into the branches and carries cargo',
       text: 'Microtubules (green) and neurofilaments (lilac) run from the cell body into the dendrites and the axon. Motor proteins walk along the microtubules carrying vesicles at about 1 µm/s (each moves back and forth along its track here). This is how new receptors and channels reach the far branches, including a spine far out on a dendrite.',
+      goTo: 'transport', goToLabel: 'See a motor carry cargo ›',
       highlight: ['mt', 'nf', 'cargo'], focusOn: [spot(CARGO_HOT, 7)],
       labels: [
         { part: 'mt', text: 'microtubule (25 nm wide)', side: 1, up: 1 },
@@ -431,7 +432,7 @@ const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex()
 const hex = c => '#' + new THREE.Color(c).getHexString();
 // the inner face of the membrane: a paler tone of the same pink (of the same palette entry, thin and thick)
 const lighter = pal => ({ real: pal.real.map(c => mix(c, 0xffffff, 0.45)), stain: pal.stain });
-const COL = {
+export const COL = {
   rim: mix(PAL.soma.real[1], 0x000000, 0.5),
   nucOuter: 0x8d94bd, nucLining: 0xd9d3ea, chromatin: 0x56628f, euchromatin: 0x9aa3cc, nucleolus: 0x7b4f7a, envRim: 0x4d4a78,
   rer: 0x73a7b8, ribo: 0x33485a, ser: 0xc6d392, golgi: 0xd6b052, ves: 0xcdb1d9, coated: 0xb8a0d0,
