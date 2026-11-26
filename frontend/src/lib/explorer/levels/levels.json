@@ -2,12 +2,12 @@
  "format": 1,
  "levels": {
   "hippocampus": {
-   "dir": "hippocampus.55d9c4c3a2",
-   "hash": "55d9c4c3a2",
-   "inputHash": "59f69f35cf9d35d3",
+   "dir": "hippocampus.77f65721b0",
+   "hash": "77f65721b0",
+   "inputHash": "d4de1c7c16db4936",
    "bytes": {
-    "manifest": 43257,
-    "data": 3775625
+    "manifest": 43265,
+    "data": 2119293
    },
    "place": {
     "id": "hippocampus",
@@ -622,7 +622,7 @@
   "transport": {
    "dir": "transport.99b2385f16",
    "hash": "99b2385f16",
-   "inputHash": "9c24ab33eb5b5900",
+   "inputHash": "b011ef9e499599c4",
    "bytes": {
     "manifest": 20562,
     "data": 475392

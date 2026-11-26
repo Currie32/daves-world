@@ -1,13 +1,13 @@
 // Frames of the zoom from one explorer place into its child, captured continuously through the transition and for a few seconds after
 // arrival (to check that the child shows the same object as its parent). Needs Node 22+ and Google Chrome; software rendering only.
-//   node scripts/shoot-zoom.mjs <baseUrl> <fromPlace> <step> <toPlace> <outDir> [WxH] [afterMs] [everyMs]
+//   node scripts/shoot-zoom.mjs <baseUrl> <fromPlace> <step> <toPlace> <outDir> [WxH] [afterMs] [everyMs] [look]
 // The page runs on virtual time (a frame every `everyMs`, default 150, of page time however slow the software renderer is).
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const [base, from, step, to, outDir, size = '1440x900', afterMs = '5000', everyMs = '150'] = process.argv.slice(2);
+const [base, from, step, to, outDir, size = '1440x900', afterMs = '5000', everyMs = '150', look = ''] = process.argv.slice(2);
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const [W, H] = size.split('x').map(Number);
@@ -27,6 +27,7 @@ await send('Page.navigate', { url: `${base}/science/explore#${from}` });
 for (let k = 0; k < 200 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${from}' && !window.__explorer.isTransitioning()`)); k++) await sleep(250);
 await sleep(2500);
 await ev(`window.__explorer.goToStep(${step}); window.__explorer.pause(); 1`);
+if (look) await ev(`window.__explorer.setLook('${look}'); 1`);
 await sleep(1500);
 for (let k = 0; k < 100; k++) { const why = (await ev('window.__explorer.info().why')) || ''; if (!/flight|transition/.test(why)) break; await sleep(200); }
 await sleep(800);

@@ -14,7 +14,7 @@ const levelUrl = (dir, file) => `${BASE}explorer/levels/${dir}/${file}`;
 const loading = new Map();   // id -> promise of the load in progress
 const packages = new Map();  // id -> decoded package (kept while the level is built or about to be)
 const timings = {};          // id -> { fetch, decode, build } in ms (dev checks)
-let source = null;           // Node: { manifest(id) -> text, data(id) -> Uint8Array, inflate, decoder } instead of fetch + worker
+let source = null;           // Node: { manifest(id) -> text, data(id) -> Uint8Array, inflate, decoder, webp } instead of fetch + worker
 
 export const setLevelSource = s => { source = s; };
 export const isReady = id => { const p = registry.get(id); return !!p && typeof p.build === 'function'; };
@@ -56,7 +56,8 @@ function decode(id, entry, manifest) {
   return (async () => {
     const bytes = source ? await source.data(id) : new Uint8Array(await (await fetchOk(levelUrl(entry.dir, manifest.data.file))).arrayBuffer());
     const decoder = source && source.decoder ? source.decoder : (await import('three/examples/jsm/libs/meshopt_decoder.module.js')).MeshoptDecoder;   // only when there is no Worker
-    return decodeData(manifest, bytes, { decoder, ...(source ? { inflate: source.inflate } : {}) });
+    const webp = source && source.webp ? source.webp : (...a) => import('./webpDecode.js').then(m => m.decodeWebp(...a));
+    return decodeData(manifest, bytes, { decoder, webp, ...(source ? { inflate: source.inflate } : {}) });
   })();
 }
 

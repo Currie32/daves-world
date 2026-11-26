@@ -99,7 +99,7 @@ A level package is a level (a place) whose geometry is made ahead of time. The c
 - `bake.js`: Node only. The encoder, the graph join, the input hash, `levels.json`. Run with `npm run bake:levels`.
 - `<id>/bake.js`: Node only. Runs the generators. Returns the place descriptor, the meshes, textures and arrays, and which objects each part is.
 - `<id>/runtime.js`: browser. `build(ctx, pkg, place)` makes the three.js objects and keeps the animation (`update`, `setLook`). It must not import a generator.
-- `loader.js`, `decodeWorker.js`: fetch, decode, import the runtime, give the place its `build()`.
+- `loader.js`, `decodeWorker.js`, `webpDecode.js`: fetch, decode (WebP through its WASM decoder, started only when a package has a WebP buffer), import the runtime, give the place its `build()`.
 - `index.js`: registers every packaged level from `levels.json`. `node.js`: the same for tests (`await loadLevelsForNode()`).
 - `levels.json`: generated, committed. The index and the place descriptors.
 - `public/explorer/levels/<id>.<hash>/{manifest.json,data.bin}`: generated, not committed.
@@ -110,6 +110,7 @@ A level package is a level (a place) whose geometry is made ahead of time. The c
 - `attr-color`: colours. Colour filter, 12 bits. A colour above 1 is divided by `scale` and multiplied back. Error below 1/2000.
 - `index`: triangle lists, meshopt index codec. Same triangles in the same order with the same winding; the codec may start a triangle at another corner.
 - `image`: RGBA8 with the PNG "Sub" filter per row. Exact.
+- `webp`: RGBA8 as a lossy WebP (`@jsquash/webp`, Apache-2.0; libwebp is BSD), quality 90, alpha exact, the colour under alpha 0 kept. Used for the hippocampus cut faces: colour within about 2/255 on average, and about 1.6 MB smaller than `image`. Alpha must stay exact (the stained face is drawn transparent over the natural one) and the colour under alpha 0 must stay (linear filtering at the section edge reads it), so it is decoded with the package's own WASM decoder (`webpDecode.js`), never through a canvas, which premultiplies. Small textures such as the cell sprites stay `image`.
 - `raw`: the bytes as they are.
 
 Decoding returns each buffer in its original layout and type, each with its own `ArrayBuffer`. Decoding uses the meshopt decoder that ships with three (MIT); encoding uses `meshoptimizer` 1.1.1 (MIT, a dev dependency).

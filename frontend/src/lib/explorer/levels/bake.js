@@ -7,6 +7,9 @@ import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { simd } from 'wasm-feature-detect';
+import encodeWebpImage, { init as initWebpEncoder } from '@jsquash/webp/encode.js';
 import { MeshoptEncoder } from 'meshoptimizer/encoder';
 import { FORMAT, typeName } from './format.js';
 import { sourceRefs } from './refs.js';
@@ -42,8 +45,21 @@ function encColor(a, itemSize) {
   return { bytes: MeshoptEncoder.encodeVertexBuffer(MeshoptEncoder.encodeFilterColor(bytesOf(p), n, 8, BITS.color), n, 8), scale };
 }
 
+// lossy WebP for a texture (@jsquash/webp, Apache-2.0; libwebp is BSD). Alpha is exact, and the colour under alpha 0 is kept
+// (`exact`), because linear filtering at the section edge reads it. Same input, same bytes.
+let webpReady = null;
+async function encodeWebp(t) {
+  if (!webpReady) {
+    const dir = createRequire(import.meta.url).resolve('@jsquash/webp/package.json').replace(/package\.json$/, '');
+    webpReady = (async () => initWebpEncoder(await WebAssembly.compile(readFileSync(`${dir}codec/enc/${(await simd()) ? 'webp_enc_simd' : 'webp_enc'}.wasm`))))();
+  }
+  await webpReady;
+  const px = new Uint8ClampedArray(t.data.buffer, t.data.byteOffset, t.data.byteLength);
+  return new Uint8Array(await encodeWebpImage({ data: px, width: t.width, height: t.height }, { quality: t.quality ?? 90, method: 6, alpha_quality: 100, use_sharp_yuv: 1, exact: 1 }));
+}
+
 // meshes: [{ name, position, normal?, color?, uv?, index?, userData? }]  (typed arrays)
-// textures: [{ name, width, height, data }] (RGBA8)   arrays: [{ name, data, itemSize }] (Float32)
+// textures: [{ name, width, height, data, codec?: 'image' | 'webp', quality? }] (RGBA8; 'image' is lossless)   arrays: [{ name, data, itemSize }] (Float32)
 // parts: the joined parts (see joinParts)   extra: small level-specific JSON for the runtime
 export async function encodePackage({ id, meshes = [], textures = [], arrays = [], parts = [], extra = {} }) {
   await MeshoptEncoder.ready;
@@ -78,11 +94,15 @@ export async function encodePackage({ id, meshes = [], textures = [], arrays = [
     if (m.userData) out.userData = m.userData;
     return out;
   });
-  const textureList = textures.map(t => {
+  const textureList = [];
+  for (const t of textures) {
     if (t.data.length !== t.width * t.height * 4) throw new Error(`texture ${t.name}: ${t.data.length} bytes is not ${t.width}x${t.height} RGBA`);
-    const buffer = add(`tex:${t.name}`, 'image', 'uint8', t.width * t.height, 4, filterImage(t.data, t.width, t.height), { width: t.width, height: t.height });
-    return { name: t.name, buffer, width: t.width, height: t.height };
-  });
+    const webp = t.codec === 'webp', n = t.width * t.height;
+    const buffer = webp
+      ? add(`tex:${t.name}`, 'webp', 'uint8', n, 4, await encodeWebp(t), { width: t.width, height: t.height, quality: t.quality ?? 90 })
+      : add(`tex:${t.name}`, 'image', 'uint8', n, 4, filterImage(t.data, t.width, t.height), { width: t.width, height: t.height });
+    textureList.push({ name: t.name, buffer, width: t.width, height: t.height });
+  }
   const arrayMap = {};
   for (const a of arrays) arrayMap[a.name] = attr(`arr:${a.name}`, a.data, a.itemSize, 'exp');
 
@@ -153,7 +173,7 @@ const versionOf = pkg => JSON.parse(readText(join(FRONTEND, 'node_modules', pkg,
 export function inputHash(id, read = readText) {
   const h = createHash('sha256');
   for (const f of inputFiles(id, read)) h.update(relative(FRONTEND, f)).update('\0').update(read(f)).update('\0');
-  h.update(`three@${versionOf('three')}\0meshoptimizer@${versionOf('meshoptimizer')}\0format@${FORMAT}`);
+  h.update(`three@${versionOf('three')}\0meshoptimizer@${versionOf('meshoptimizer')}\0@jsquash/webp@${versionOf('@jsquash/webp')}\0format@${FORMAT}`);
   return h.digest('hex').slice(0, 16);
 }
 

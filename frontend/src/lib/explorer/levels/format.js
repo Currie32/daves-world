@@ -10,6 +10,7 @@
 //   attr-color  Float32 colours (itemSize 3 or 4), colour filter, `bits` bits, stored as uint16 x 4; `scale` undoes a divide
 //   index       triangle list, meshopt index codec (lossless; `type` is the original index type)
 //   image       RGBA8 pixels, PNG "Sub" filter per row (lossless)
+//   webp        RGBA8 pixels as a lossy WebP: colour within about 2/255, alpha exact, the colour under alpha 0 kept (opts.webp decodes)
 //   raw         the bytes as they are
 // Decoding returns every buffer in its original layout and type, each one owning its own ArrayBuffer (so a worker can
 // transfer them without copying).
@@ -61,7 +62,8 @@ export function unfilterImage(src, width, height) {
   return out;
 }
 
-// opts: { decoder (MeshoptDecoder, required), inflate (bytes -> bytes; default DecompressionStream), skipHash }
+// opts: { decoder (MeshoptDecoder, required), inflate (bytes -> bytes; default DecompressionStream),
+//         webp (bytes -> Promise<RGBA Uint8Array>; needed only for a package with webp buffers), skipHash }
 // -> { [bufferName]: TypedArray }
 export async function decodeData(manifest, compressed, opts = {}) {
   const decoder = opts.decoder;
@@ -78,7 +80,15 @@ export async function decodeData(manifest, compressed, opts = {}) {
   if (last && raw.length < last.offset + last.length) throw new Error('data.bin is cut short');
   await decoder.ready;
   const out = {};
-  for (const b of manifest.buffers) out[b.name] = decodeBuffer(b, raw.subarray(b.offset, b.offset + b.length), decoder);
+  for (const b of manifest.buffers) {
+    const src = raw.subarray(b.offset, b.offset + b.length);
+    if (b.codec === 'webp') {
+      if (!opts.webp) throw new Error(`buffer ${b.name} is a WebP picture and decodeData has no opts.webp`);
+      const px = await opts.webp(src);
+      if (px.length !== b.width * b.height * 4) throw new Error(`buffer ${b.name}: the WebP decodes to ${px.length} bytes, expected ${b.width}x${b.height} RGBA`);
+      out[b.name] = new Uint8Array(px);   // owns its own ArrayBuffer
+    } else out[b.name] = decodeBuffer(b, src, decoder);
+  }
   return out;
 }
 

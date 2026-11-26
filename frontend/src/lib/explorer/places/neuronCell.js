@@ -28,7 +28,7 @@ import { sheetGeometry, poreGeometry, mitoGeometries, rodGeometry, lumpGeometry 
 import { ca1, DS, SOMA, frames } from '../kit/pyramidal.js';
 import {
   makeShared, cellMaterial, somaSd, somaGeometry, stripStemCaps, dendriteGeometries, axonGeometries, nucleusGeometry, nucleusPoint, nucleusScale,
-  buildSpines, attachTubePick, spansOf, layerBands, cellView, PAL,
+  buildSpines, attachTubePick, spansOf, layerBands, cellView, setLookOn, PAL, LOOKS,
 } from '../kit/neuronMesh.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { SOMA_ANCHOR } from './neuron.js';
@@ -309,7 +309,7 @@ const REF = { rer: [-2.55, 6.1], ribo: [-3.65, 5.3, -0.9], ves: [0.6, 8.0], mito
 // lumen, where filaments would hide them (rounded to 0.1 µm)
 const r1 = p => p.map(x => Math.round(x * 10) / 10);
 const edgeOf = (b, s, side = 1) => { const f = frameAt(b, s); return r1([f.p[0] + side * f.n[0] * f.r * 0.9, f.p[1] + side * f.n[1] * f.r * 0.9, 0]); };
-const LABEL_AT = { apical: edgeOf(trunk, 22, -1), basal: edgeOf(prims[0], 14, 1), axon: edgeOf(axon, 11, 1) };
+const LABEL_AT = { apical: edgeOf(trunk, 14, -1), basal: edgeOf(prims[0], 14, 1), axon: edgeOf(axon, 11, 1) };
 
 // ---------- text ----------
 const ALBERTS = (chapter) => ({ cite: 'Alberts et al., Molecular Biology of the Cell, 6th ed., Garland Science, 2014', note: chapter });
@@ -431,7 +431,7 @@ const mat = (c, o = {}) => phys(c, { r: 0.6, clip: true, ...o });
 const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
 const hex = c => '#' + new THREE.Color(c).getHexString();
 // the inner face of the membrane: a paler tone of the same pink (of the same palette entry, thin and thick)
-const lighter = pal => ({ real: pal.real.map(c => mix(c, 0xffffff, 0.45)), stain: pal.stain });
+const lighter = pal => ({ real: pal.real.map(c => mix(c, 0xffffff, 0.18)), stain: pal.stain });
 export const COL = {
   rim: mix(PAL.soma.real[1], 0x000000, 0.5),
   nucOuter: 0x8d94bd, nucLining: 0xd9d3ea, chromatin: 0x56628f, euchromatin: 0x9aa3cc, nucleolus: 0x7b4f7a, envRim: 0x4d4a78,
@@ -466,7 +466,8 @@ function build() {
 
   // ---- the plasma membrane: the whole neuron's own meshes, in the whole neuron's own materials ----
   const shared = makeShared();
-  const cellMat = (pal, o) => { const m = cellMaterial(shared, pal, o); m.clippingPlanes = [cutPlane]; return m; };
+  const cellMats = [];   // the membrane materials (they follow the look)
+  const cellMat = (pal, o) => { const m = cellMaterial(shared, pal, o); m.clippingPlanes = [cutPlane]; cellMats.push(m); return m; };
   const somaGeo = stripStemCaps(somaGeometry(cell), cell);   // the cell body's vertices, without the domes that would close the branches off
   const somaOuter = new THREE.Mesh(somaGeo, cellMat(PAL.soma, { alpha: 0.82 }));
   somaOuter.renderOrder = 2;
@@ -492,10 +493,12 @@ function build() {
   const sp = buildSpines(cell, spineMat);
   root.add(sp.group);
   // the faint nucleus the whole neuron shows through its membrane, until the cut opens and the envelope takes its place
-  const nucFaint = new THREE.Mesh(nucleusGeometry(), cellMaterial(shared, PAL.nucleus, { rough: 0.55 }));
+  const nucMat = cellMaterial(shared, PAL.nucleus, { rough: 0.55 }); cellMats.push(nucMat);
+  const nucFaint = new THREE.Mesh(nucleusGeometry(), nucMat);
   root.add(nucFaint);
   // the layers of the hippocampus behind the cell (the same backdrop as in the whole neuron)
-  root.add(layerBands());
+  const bands = layerBands();
+  root.add(bands);
 
   // the cut line: a dark line wherever a surface meets the cut plane. Its width follows the zoom (about 1.7 pixels, never thinner
   // than the real 5 nm bilayer), because the true bilayer is far less than a pixel at most zooms.
@@ -750,11 +753,29 @@ function build() {
   // `arrive()` while the transition starts: the plane goes out in front of the cell, nothing is cut and nothing inside is drawn, so
   // the cross-fade shows the whole neuron's own cell; once the place is entered the plane sweeps across and the inside shows.
   const place = getPlace('neuronCell');
+  let look = 'realistic';
   let cutC = 0, moving = false, born = -1, wall = 0, lastClock = -1;
   function setCut(c) {
     cutC = c; cutPlane.constant = c;
     const on = c < ORGANELLES_BELOW;
-    within.visible = on; nucFaint.visible = !on;
+    within.visible = on; nucFaint.visible = !on && look === 'realistic';
+  }
+  // looks: as in the whole neuron, the membrane surfaces (outer meshes, inner face, spines) take the stain palette; the organelles keep their colours
+  function setLook(id) {
+    if (!LOOKS[id]) return;
+    look = id;
+    const L = LOOKS[id];
+    for (const m of cellMats) setLookOn(m, id);
+    shared.uMot.value = L.mot; shared.uRim.value = L.rim; shared.uRimColor.value.set(L.rimColor); shared.uFogC.value.set(L.fog);
+    sp.pmat.color.set(L.points);
+    bands.visible = id === 'realistic';
+    rim.mesh.material.color.set(id === 'stained' ? L.rimColor : COL.rim);
+    nucFaint.visible = !within.visible && id === 'realistic';
+    const scene = root.parent;
+    if (scene) {
+      if (!scene.userData.bg0) scene.userData.bg0 = { bg: scene.background };
+      scene.background = L.bg === null ? scene.userData.bg0.bg : new THREE.Color(L.bg);
+    }
   }
   setCut(0);
   function arrive() {
@@ -764,9 +785,10 @@ function build() {
   }
   const fwd = new THREE.Vector3();
   return {
-    root, parts, setLayer() {}, cutPlane, arrive,
+    root, parts, setLayer() {}, cutPlane, arrive, setLook, getLook: () => look,
     get cut() { return cutC; },
     update(t, dt, state, camera) {
+      { const scene = root.parent; if (scene && look !== 'realistic' && !(scene.background && scene.background.isColor)) setLook(look); }
       if (moving) {
         // follows the real clock (not the frame time), so it takes the same time on a slow screen
         const clock = typeof performance !== 'undefined' ? performance.now() / 1000 : wall;
@@ -803,6 +825,10 @@ register({
     { at: [-8.6, 5.5, -0.5], text: 'outside the cell', steps: ['nucleus', 'proteins'] },
     { at: [7.8, -5.2, -0.5], text: 'cytoplasm', steps: ['nucleus', 'proteins', 'mito'] },
     { at: [0.3, -3.2, -0.5], text: 'nucleus', steps: ['proteins'] },
+  ],
+  looks: [
+    { id: 'realistic', label: 'Realistic' },
+    { id: 'stained', label: 'Stained (Golgi)', note: 'The same look as in "A whole neuron". A real Golgi stain (silver chromate) fills a whole cell black; here it colours only the cell membrane, and the organelles are shown as in the realistic look.', sources: [{ cite: 'Pasternak & Woolsey, Journal of Comparative Neurology 1975;160:307-312', note: 'On the "selectivity" of the Golgi-Cox method' }] },
   ],
   span: VIEWS.neuronCell.span,
   camera: { ...VIEWS.neuronCell.camera, minDist: 1.6, maxDist: 135 },

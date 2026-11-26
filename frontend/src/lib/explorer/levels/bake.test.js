@@ -6,6 +6,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { bakeLevel, joinParts, inputHash, inputFiles, indexEntry, levelIds } from './bake.js';
 import { decodeData } from './format.js';
 import { generate } from './hippocampus/bake.js';
+import { decodeWebp } from './node.js';
 import LEVELS from './levels.json';
 import GRAPH from '../../../knowledge/parts/hippocampus.json';
 
@@ -14,7 +15,7 @@ let first, second, decoded, gen;
 beforeAll(async () => {
   first = await bakeLevel('hippocampus');
   second = await bakeLevel('hippocampus');
-  decoded = await decodeData(first.manifest, first.data, { inflate, decoder: MeshoptDecoder });
+  decoded = await decodeData(first.manifest, first.data, { inflate, decoder: MeshoptDecoder, webp: decodeWebp });
   gen = generate();
 }, 120000);
 
@@ -111,11 +112,19 @@ describe('decoded geometry matches what the generators make', () => {
     }
     for (const a of gen.arrays) close(`array ${a.name}`, a.data, decoded[first.manifest.arrays[a.name]], v => Math.abs(v) * rel);
   });
-  it('textures are exact', () => {
+  it('the cell sprites are exact; the two cut faces are WebP with exact alpha and a mean colour error under 3/255', () => {
+    const faces = gen.textures.filter(t => t.codec === 'webp');
+    expect(faces.map(t => t.name)).toEqual(['face:natural', 'face:nissl']);
     for (const t of gen.textures) {
       const rec = first.manifest.textures.find(x => x.name === t.name);
       expect([rec.width, rec.height]).toEqual([t.width, t.height]);
-      expect(Buffer.from(decoded[rec.buffer]).equals(Buffer.from(t.data)), t.name).toBe(true);
+      const out = decoded[rec.buffer];
+      expect(first.manifest.buffers.find(x => x.name === rec.buffer).codec, t.name).toBe(t.codec === 'webp' ? 'webp' : 'image');
+      if (t.codec !== 'webp') { expect(Buffer.from(out).equals(Buffer.from(t.data)), t.name).toBe(true); continue; }
+      let sum = 0, bad = 0;
+      for (let i = 0; i < t.width * t.height; i++) { if (out[i * 4 + 3] !== t.data[i * 4 + 3]) bad++; for (let c = 0; c < 3; c++) sum += Math.abs(out[i * 4 + c] - t.data[i * 4 + c]); }
+      expect(bad, `${t.name}: pixels whose alpha differs`).toBe(0);
+      expect(sum / (t.width * t.height * 3), t.name).toBeLessThan(3);
     }
   });
 });
