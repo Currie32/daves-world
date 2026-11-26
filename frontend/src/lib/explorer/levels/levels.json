@@ -2,12 +2,12 @@
  "format": 1,
  "levels": {
   "hippocampus": {
-   "dir": "hippocampus.55d9c4c3a2",
-   "hash": "55d9c4c3a2",
-   "inputHash": "baea557d7cc6e501",
+   "dir": "hippocampus.77f65721b0",
+   "hash": "77f65721b0",
+   "inputHash": "b746c609ea4d53c3",
    "bytes": {
-    "manifest": 43257,
-    "data": 3775625
+    "manifest": 43265,
+    "data": 2119293
    },
    "place": {
     "id": "hippocampus",
