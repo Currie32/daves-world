@@ -729,7 +729,7 @@ export function createEngine(container, opts = {}) {
       put(l, box);
     }
   }
-  let laidKey = null, laidCam = null, laidOk = null, laidSize = '';
+  let laidKey = null, laidCam = null, laidOk = null, laidSize = '', laidUi = '';
   function layoutOverlays(show, showLabels = show) {
     const hasTl = !!(timeline && place().timeline);
     const key = showLabels && hasTl ? `${current.id}:${timeline.state().stepIndex}:${layer}` : showLabels && place().labels ? `${current.id}:place:${layer}` : null;
@@ -794,18 +794,22 @@ export function createEngine(container, opts = {}) {
     // resizes, a target leaves the view or is hidden, or a target moves under a box; each box keeps its slot if still free.
     const camSig = [camera.position.x, camera.position.y, camera.position.z, controls.target.x, controls.target.y, controls.target.z];
     const sizeSig = `${vw}x${size.h}`;
+    // the page's own controls (breadcrumb, layer bar, scale bar) can appear or change size after the labels were laid out, e.g. on a
+    // direct link to a place, before React has drawn the breadcrumb: lay out again whenever they move, or a box sits under one
+    const uiList = taken.filter(t => t.kind === 'ui'), uiSig = uiList.map(t => [t.x, t.y, t.w, t.h].map(Math.round).join(',')).join(';');
+    const underUi = stepLabels.some(l => l.ok && l.box && uiList.some(u => hit(l.box, u, 0)));
     const camMoved = !laidCam || camSig.some((v, i) => Math.abs(v - laidCam[i]) > 1e-4 * Math.max(1, camera.position.distanceTo(controls.target)));
     const okSig = stepLabels.map(l => l.ok ? 1 : 0).join('');
     const rings = stepLabels.filter(l => l.ok && !l.L.note).map(l => ({ x: l.sx - 14, y: l.sy - 14, w: 28, h: 28, l }));
     const covered = stepLabels.some(l => l.ok && l.box && (l.box.w !== l.el.offsetWidth || rings.some(r => r.l !== l && r.x + r.w > l.box.x - 2 && r.x < l.box.x + l.box.w + 2 && r.y + r.h > l.box.y - 2 && r.y < l.box.y + l.box.h + 2)));
-    const need = settled && (laidKey !== key || camMoved || okSig !== laidOk || sizeSig !== laidSize || covered);
+    const need = settled && (laidKey !== key || camMoved || okSig !== laidOk || sizeSig !== laidSize || uiSig !== laidUi || underUi || covered);
     if (need) {
       const base = taken.filter(t => t.kind === 'ui' || t.kind === 'target');
       const items = stepLabels.filter(l => l.ok);
       if (laidKey !== key) items.forEach(l => { l.prev = null; });
       layoutColumns(items, base, vw, size.h);
       for (const l of stepLabels) if (!l.ok) l.box = null;
-      laidKey = key; laidCam = camSig; laidOk = okSig; laidSize = sizeSig;
+      laidKey = key; laidCam = camSig; laidOk = okSig; laidSize = sizeSig; laidUi = uiSig;
       // a label (or note) whose box did not fit anywhere stays hidden
       for (const l of items) if (l.box) { l.el.style.transform = `translate(${Math.round(l.box.x)}px, ${Math.round(l.box.y)}px)`; }
     }
