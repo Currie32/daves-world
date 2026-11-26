@@ -67,6 +67,20 @@ if (mode === 'shoot') {
       shots.push(name);
     }
   }
+  // close-ups (CLOSE="x,y,z,dist;..." in the place's units): the camera looks straight at each point from `dist` away, in every look;
+  // a texture that is magnified here shows compression artefacts that the default views hide
+  for (const [k, spec] of (process.env.CLOSE || '').split(';').filter(Boolean).entries()) {
+    const [x, y, z, d] = spec.split(',').map(Number);
+    const s = await ev('window.__explorer.getState()');
+    for (const look of s.looks ? s.looks.map(l => l.id) : [null]) {
+      if (look) await ev(`window.__explorer.setLook('${look}'); 1`);
+      await ev(`window.__explorer.setCamera([${x}, ${y}, ${z + d}], [${x}, ${y}, ${z}]); 1`);
+      await sleep(600); await settle(ev, 1000);
+      const name = `${placeId}-${W}x${H}-close${k + 1}${look ? '-' + look : ''}`;
+      writeFileSync(join(out, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+      shots.push(name);
+    }
+  }
   console.log(`${shots.length} screenshots in ${out}`);
   chrome.kill(); process.exit(0);
 }
