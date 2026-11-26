@@ -243,6 +243,26 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:carter-2011",
+   "kind": "source",
+   "label": "Carter AP et al. (2011) Crystal Structure of the Dynein Motor Domain",
+   "type": "article",
+   "authors": [
+    "Carter AP",
+    "Cho C",
+    "Jin L",
+    "Vale RD"
+   ],
+   "title": "Crystal Structure of the Dynein Motor Domain",
+   "container": "Science",
+   "year": 2011,
+   "volume": "331",
+   "pages": "1159-1165",
+   "doi": "10.1126/science.1202393",
+   "url": "https://doi.org/10.1126/science.1202393",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:catterall-2012",
    "kind": "source",
    "label": "Catterall WA (2012) Voltage-gated sodium channels at 60: structure, function and pathophysiology",
@@ -385,6 +405,24 @@
    "verified": null
   },
   {
+   "id": "source:desai-mitchison-1997",
+   "kind": "source",
+   "label": "Desai A et al. (1997) MICROTUBULE POLYMERIZATION DYNAMICS",
+   "type": "article",
+   "authors": [
+    "Desai A",
+    "Mitchison TJ"
+   ],
+   "title": "MICROTUBULE POLYMERIZATION DYNAMICS",
+   "container": "Annual Review of Cell and Developmental Biology",
+   "year": 1997,
+   "volume": "13",
+   "pages": "83-117",
+   "doi": "10.1146/annurev.cellbio.13.1.83",
+   "url": "https://doi.org/10.1146/annurev.cellbio.13.1.83",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:ding-van-hoesen-2015",
    "kind": "source",
    "label": "Ding SL et al. (2015) Organization and detailed parcellation of human hippocampal head and body regions based on a combined analysis of cyto- and chemoarchitecture",
@@ -401,6 +439,26 @@
    "doi": "10.1002/cne.23786",
    "url": "https://doi.org/10.1002/cne.23786",
    "verified": "2026-11-13"
+  },
+  {
+   "id": "source:dixit-2008",
+   "kind": "source",
+   "label": "Dixit R et al. (2008) Differential Regulation of Dynein and Kinesin Motor Proteins by Tau",
+   "type": "article",
+   "authors": [
+    "Dixit R",
+    "Ross JL",
+    "Goldman YE",
+    "Holzbaur ELF"
+   ],
+   "title": "Differential Regulation of Dynein and Kinesin Motor Proteins by Tau",
+   "container": "Science",
+   "year": 2008,
+   "volume": "319",
+   "pages": "1086-1089",
+   "doi": "10.1126/science.1152993",
+   "url": "https://doi.org/10.1126/science.1152993",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:doyle-1998",
@@ -501,6 +559,32 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:fitzpatrick-2017",
+   "kind": "source",
+   "label": "Fitzpatrick AWP et al. (2017) Cryo-EM structures of tau filaments from Alzheimer’s disease",
+   "type": "article",
+   "authors": [
+    "Fitzpatrick AWP",
+    "Falcon B",
+    "He S",
+    "Murzin AG",
+    "Murshudov G",
+    "Garringer HJ",
+    "Crowther RA",
+    "Ghetti B",
+    "Goedert M",
+    "Scheres SHW"
+   ],
+   "title": "Cryo-EM structures of tau filaments from Alzheimer’s disease",
+   "container": "Nature",
+   "year": 2017,
+   "volume": "547",
+   "pages": "185-190",
+   "doi": "10.1038/nature23002",
+   "url": "https://doi.org/10.1038/nature23002",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:goldstein-2001",
    "kind": "source",
    "label": "Goldstein SAN et al. (2001) Potassium leak channels and the KCNK family of two-p-domain subunits",
@@ -539,6 +623,28 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:grundke-iqbal-1986",
+   "kind": "source",
+   "label": "Grundke-Iqbal I et al. (1986) Abnormal phosphorylation of the microtubule-associated protein tau (tau) in Alzheimer cytoskeletal pathology.",
+   "type": "article",
+   "authors": [
+    "Grundke-Iqbal I",
+    "Iqbal K",
+    "Tung YC",
+    "Quinlan M",
+    "Wisniewski HM",
+    "Binder LI"
+   ],
+   "title": "Abnormal phosphorylation of the microtubule-associated protein tau (tau) in Alzheimer cytoskeletal pathology.",
+   "container": "Proceedings of the National Academy of Sciences",
+   "year": 1986,
+   "volume": "83",
+   "pages": "4913-4917",
+   "doi": "10.1073/pnas.83.13.4913",
+   "url": "https://doi.org/10.1073/pnas.83.13.4913",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:hanus-2008",
    "kind": "source",
    "label": "Hanus C et al. (2008) Secretory Outposts for the Local Processing of Membrane Cargo in Neuronal Dendrites",
@@ -555,6 +661,28 @@
    "doi": "10.1111/j.1600-0854.2008.00775.x",
    "url": "https://doi.org/10.1111/j.1600-0854.2008.00775.x",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:hirokawa-1989",
+   "kind": "source",
+   "label": "Hirokawa N et al. (1989) Submolecular domains of bovine brain kinesin identified by electron microscopy and monoclonal antibody decoration",
+   "type": "article",
+   "authors": [
+    "Hirokawa N",
+    "Pfister K",
+    "Yorifuji H",
+    "Wagner MC",
+    "Brady ST",
+    "Bloom GS"
+   ],
+   "title": "Submolecular domains of bovine brain kinesin identified by electron microscopy and monoclonal antibody decoration",
+   "container": "Cell",
+   "year": 1989,
+   "volume": "56",
+   "pages": "867-878",
+   "doi": "10.1016/0092-8674(89)90691-0",
+   "url": "https://doi.org/10.1016/0092-8674(89)90691-0",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:hirokawa-2010",
@@ -610,6 +738,25 @@
    "doi": "10.1113/jphysiol.1952.sp004764",
    "url": "https://doi.org/10.1113/jphysiol.1952.sp004764",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:howard-1989",
+   "kind": "source",
+   "label": "Howard J et al. (1989) Movement of microtubules by single kinesin molecules",
+   "type": "article",
+   "authors": [
+    "Howard J",
+    "Hudspeth AJ",
+    "Vale RD"
+   ],
+   "title": "Movement of microtubules by single kinesin molecules",
+   "container": "Nature",
+   "year": 1989,
+   "volume": "342",
+   "pages": "154-158",
+   "doi": "10.1038/342154a0",
+   "url": "https://doi.org/10.1038/342154a0",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:hyman-1984",
@@ -726,6 +873,28 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:kellogg-2018",
+   "kind": "source",
+   "label": "Kellogg EH et al. (2018) Near-atomic model of microtubule-tau interactions",
+   "type": "article",
+   "authors": [
+    "Kellogg EH",
+    "Hejab NMA",
+    "Poepsel S",
+    "Downing KH",
+    "DiMaio F",
+    "Nogales E"
+   ],
+   "title": "Near-atomic model of microtubule-tau interactions",
+   "container": "Science",
+   "year": 2018,
+   "volume": "360",
+   "pages": "1242-1246",
+   "doi": "10.1126/science.aat1780",
+   "url": "https://doi.org/10.1126/science.aat1780",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:kole-2012",
    "kind": "source",
    "label": "Kole MH et al. (2012) Signal Processing in the Axon Initial Segment",
@@ -760,6 +929,24 @@
    "doi": "10.1021/bi00783a003",
    "url": "https://doi.org/10.1021/bi00783a003",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:lindwall-cole-1984",
+   "kind": "source",
+   "label": "Lindwall G et al. (1984) Phosphorylation affects the ability of tau protein to promote microtubule assembly.",
+   "type": "article",
+   "authors": [
+    "Lindwall G",
+    "Cole RD"
+   ],
+   "title": "Phosphorylation affects the ability of tau protein to promote microtubule assembly.",
+   "container": "Journal of Biological Chemistry",
+   "year": 1984,
+   "volume": "259",
+   "pages": "5301-5305",
+   "doi": "10.1016/s0021-9258(17)42989-9",
+   "url": "https://doi.org/10.1016/s0021-9258(17)42989-9",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:lisman-2002",
@@ -861,6 +1048,25 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:nogales-1998",
+   "kind": "source",
+   "label": "Nogales E et al. (1998) Structure of the αβ tubulin dimer by electron crystallography",
+   "type": "article",
+   "authors": [
+    "Nogales E",
+    "Wolf SG",
+    "Downing KH"
+   ],
+   "title": "Structure of the αβ tubulin dimer by electron crystallography",
+   "container": "Nature",
+   "year": 1998,
+   "volume": "391",
+   "pages": "199-203",
+   "doi": "10.1038/34465",
+   "url": "https://doi.org/10.1038/34465",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:nowak-1984",
    "kind": "source",
    "label": "Nowak L et al. (1984) Magnesium gates glutamate-activated channels in mouse central neurones",
@@ -950,6 +1156,46 @@
    "doi": "10.1002/cne.901600304",
    "url": "https://doi.org/10.1002/cne.901600304",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:reck-peterson-2006",
+   "kind": "source",
+   "label": "Reck-Peterson SL et al. (2006) Single-Molecule Analysis of Dynein Processivity and Stepping Behavior",
+   "type": "article",
+   "authors": [
+    "Reck-Peterson SL",
+    "Yildiz A",
+    "Carter AP",
+    "Gennerich A",
+    "Zhang N",
+    "Vale RD"
+   ],
+   "title": "Single-Molecule Analysis of Dynein Processivity and Stepping Behavior",
+   "container": "Cell",
+   "year": 2006,
+   "volume": "126",
+   "pages": "335-348",
+   "doi": "10.1016/j.cell.2006.05.046",
+   "url": "https://doi.org/10.1016/j.cell.2006.05.046",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "source:schnitzer-block-1997",
+   "kind": "source",
+   "label": "Schnitzer MJ et al. (1997) Kinesin hydrolyses one ATP per 8-nm step",
+   "type": "article",
+   "authors": [
+    "Schnitzer MJ",
+    "Block SM"
+   ],
+   "title": "Kinesin hydrolyses one ATP per 8-nm step",
+   "container": "Nature",
+   "year": 1997,
+   "volume": "388",
+   "pages": "386-390",
+   "doi": "10.1038/41111",
+   "url": "https://doi.org/10.1038/41111",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:scoville-milner-1957",
@@ -1081,6 +1327,33 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:stokin-2005",
+   "kind": "source",
+   "label": "Stokin GB et al. (2005) Axonopathy and Transport Deficits Early in the Pathogenesis of Alzheimer's Disease",
+   "type": "article",
+   "authors": [
+    "Stokin GB",
+    "Lillo C",
+    "Falzone TL",
+    "Brusch RG",
+    "Rockenstein E",
+    "Mount SL",
+    "Raman R",
+    "Davies P",
+    "Masliah E",
+    "Williams DS",
+    "Goldstein LSB"
+   ],
+   "title": "Axonopathy and Transport Deficits Early in the Pathogenesis of Alzheimer's Disease",
+   "container": "Science",
+   "year": 2005,
+   "volume": "307",
+   "pages": "1282-1288",
+   "doi": "10.1126/science.1105681",
+   "url": "https://doi.org/10.1126/science.1105681",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:stuart-spruston-2015",
    "kind": "source",
    "label": "Stuart GJ et al. (2015) Dendritic integration: 60 years of progress",
@@ -1138,6 +1411,26 @@
    "verified": "2026-11-11"
   },
   {
+   "id": "source:svoboda-1993",
+   "kind": "source",
+   "label": "Svoboda K et al. (1993) Direct observation of kinesin stepping by optical trapping interferometry",
+   "type": "article",
+   "authors": [
+    "Svoboda K",
+    "Schmidt CF",
+    "Schnapp BJ",
+    "Block SM"
+   ],
+   "title": "Direct observation of kinesin stepping by optical trapping interferometry",
+   "container": "Nature",
+   "year": 1993,
+   "volume": "365",
+   "pages": "721-727",
+   "doi": "10.1038/365721a0",
+   "url": "https://doi.org/10.1038/365721a0",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:traynelis-2010",
    "kind": "source",
    "label": "Traynelis SF et al. (2010) Glutamate Receptor Ion Channels: Structure, Regulation, and Function",
@@ -1183,6 +1476,31 @@
    "doi": "10.1126/science.aaf8411",
    "url": "https://doi.org/10.1126/science.aaf8411",
    "verified": "2026-11-11"
+  },
+  {
+   "id": "source:urnavicius-2015",
+   "kind": "source",
+   "label": "Urnavicius L et al. (2015) The structure of the dynactin complex and its interaction with dynein",
+   "type": "article",
+   "authors": [
+    "Urnavicius L",
+    "Zhang K",
+    "Diamant AG",
+    "Motz C",
+    "Schlager MA",
+    "Yu M",
+    "Patel NA",
+    "Robinson CV",
+    "Carter AP"
+   ],
+   "title": "The structure of the dynactin complex and its interaction with dynein",
+   "container": "Science",
+   "year": 2015,
+   "volume": "347",
+   "pages": "1441-1446",
+   "doi": "10.1126/science.aaa4080",
+   "url": "https://doi.org/10.1126/science.aaa4080",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:vale-1985",
@@ -1331,6 +1649,26 @@
    "doi": "10.1016/s0079-6123(07)63003-9",
    "url": "https://doi.org/10.1016/s0079-6123(07)63003-9",
    "verified": "2026-11-13"
+  },
+  {
+   "id": "source:yildiz-2004",
+   "kind": "source",
+   "label": "Yildiz A et al. (2004) Kinesin Walks Hand-Over-Hand",
+   "type": "article",
+   "authors": [
+    "Yildiz A",
+    "Tomishige M",
+    "Vale RD",
+    "Selvin PR"
+   ],
+   "title": "Kinesin Walks Hand-Over-Hand",
+   "container": "Science",
+   "year": 2004,
+   "volume": "303",
+   "pages": "676-678",
+   "doi": "10.1126/science.1093753",
+   "url": "https://doi.org/10.1126/science.1093753",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:yuan-2017",
