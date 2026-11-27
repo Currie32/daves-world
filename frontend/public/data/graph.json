@@ -466,6 +466,23 @@
    "verified": null
   },
   {
+   "id": "source:ellis-2001",
+   "kind": "source",
+   "label": "Ellis RJ (2001) Macromolecular crowding: obvious but underappreciated",
+   "type": "article",
+   "authors": [
+    "Ellis RJ"
+   ],
+   "title": "Macromolecular crowding: obvious but underappreciated",
+   "container": "Trends in Biochemical Sciences",
+   "year": 2001,
+   "volume": "26",
+   "pages": "597-604",
+   "doi": "10.1016/s0968-0004(01)01938-7",
+   "url": "https://doi.org/10.1016/s0968-0004(01)01938-7",
+   "verified": "2026-11-26"
+  },
+  {
    "id": "source:farquhar-1998",
    "kind": "source",
    "label": "Farquhar MG et al. (1998) The Golgi apparatus: 100 years of progress and controversy",
@@ -499,6 +516,41 @@
    "doi": "10.1016/j.conb.2018.02.020",
    "url": "https://doi.org/10.1016/j.conb.2018.02.020",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:friedman-voeltz-2011",
+   "kind": "source",
+   "label": "Friedman JR et al. (2011) The ER in 3D: a multifunctional dynamic membrane network",
+   "type": "article",
+   "authors": [
+    "Friedman JR",
+    "Voeltz GK"
+   ],
+   "title": "The ER in 3D: a multifunctional dynamic membrane network",
+   "container": "Trends in Cell Biology",
+   "year": 2011,
+   "volume": "21",
+   "pages": "709-717",
+   "doi": "10.1016/j.tcb.2011.07.004",
+   "url": "https://doi.org/10.1016/j.tcb.2011.07.004",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "source:fulton-1982",
+   "kind": "source",
+   "label": "Fulton AB (1982) How crowded is the cytoplasm?",
+   "type": "article",
+   "authors": [
+    "Fulton AB"
+   ],
+   "title": "How crowded is the cytoplasm?",
+   "container": "Cell",
+   "year": 1982,
+   "volume": "30",
+   "pages": "345-347",
+   "doi": "10.1016/0092-8674(82)90231-8",
+   "url": "https://doi.org/10.1016/0092-8674(82)90231-8",
+   "verified": "2026-11-26"
   },
   {
    "id": "source:goldstein-2001",
@@ -835,6 +887,23 @@
    "doi": "10.1126/science.1213274",
    "url": "https://doi.org/10.1126/science.1213274",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:milo-2013",
+   "kind": "source",
+   "label": "Milo R (2013) What is the total number of protein molecules per cell volume? A call to rethink some published values",
+   "type": "article",
+   "authors": [
+    "Milo R"
+   ],
+   "title": "What is the total number of protein molecules per cell volume? A call to rethink some published values",
+   "container": "BioEssays",
+   "year": 2013,
+   "volume": "35",
+   "pages": "1050-1055",
+   "doi": "10.1002/bies.201300066",
+   "url": "https://doi.org/10.1002/bies.201300066",
+   "verified": "2026-11-26"
   },
   {
    "id": "source:morth-2007",
@@ -2540,6 +2609,18 @@
    "kind": "xref",
    "label": "kinesin complex",
    "url": "http://purl.obolibrary.org/obo/GO_0005871"
+  },
+  {
+   "id": "part:neuronCell/polysomes",
+   "kind": "part",
+   "label": "Free ribosomes and polysomes (cytoplasm)",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0022626",
+   "kind": "xref",
+   "label": "cytosolic ribosome",
+   "url": "http://purl.obolibrary.org/obo/GO_0022626"
   },
   {
    "id": "part:synapse/bouton",
@@ -5603,6 +5684,16 @@
   {
    "source": "part:neuronCell/cargo",
    "target": "xref:GO:0005871",
+   "kind": "xref"
+  },
+  {
+   "source": "part:neuronCell/polysomes",
+   "target": "place:neuronCell",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:neuronCell/polysomes",
+   "target": "xref:GO:0022626",
    "kind": "xref"
   },
   {

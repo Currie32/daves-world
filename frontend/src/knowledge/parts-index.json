@@ -1054,6 +1054,18 @@
    ]
   },
   {
+   "place": "neuronCell",
+   "id": "polysomes",
+   "name": "Free ribosomes and polysomes (cytoplasm)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0022626",
+     "cytosolic ribosome"
+    ]
+   ]
+  },
+  {
    "place": "synapse",
    "id": "bouton",
    "name": "Presynaptic bouton",

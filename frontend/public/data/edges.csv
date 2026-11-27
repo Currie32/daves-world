@@ -202,6 +202,8 @@ part:neuronCell/nf,xref:GO:0005883,xref
 part:neuronCell/cargo,place:neuronCell,located-in
 part:neuronCell/cargo,xref:GO:0030133,xref
 part:neuronCell/cargo,xref:GO:0005871,xref
+part:neuronCell/polysomes,place:neuronCell,located-in
+part:neuronCell/polysomes,xref:GO:0022626,xref
 part:synapse/bouton,place:synapse,located-in
 part:synapse/bouton,xref:GO:0043195,xref
 part:synapse/bouton,body-page:synapse,described-by

@@ -99,6 +99,7 @@ const BASE = {
   'neuronCell/nucleolus': [['GO:0005730', 'nucleolus']],
   'neuronCell/rer': [['GO:0005791', 'rough endoplasmic reticulum']],
   'neuronCell/ribosomes': [['GO:0005840', 'ribosome']],
+  'neuronCell/polysomes': [['GO:0022626', 'cytosolic ribosome']],
   'neuronCell/ser': [['GO:0005790', 'smooth endoplasmic reticulum']],
   'neuronCell/golgi': [['GO:0005794', 'Golgi apparatus']],
   'neuronCell/vesicles': [['GO:0031982', 'vesicle'], ['GO:0030133', 'transport vesicle']],

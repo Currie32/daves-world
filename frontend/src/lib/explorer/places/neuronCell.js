@@ -13,8 +13,10 @@
 //  - Inside, at true size: the nucleus (about 10 µm) with its double envelope, nuclear pores, chromatin and a nucleolus; rough ER as
 //    stacked sheets with ribosomes; smooth ER tubules; a Golgi stack with vesicles; mitochondria with cristae; lysosomes;
 //    microtubules (25 nm) and neurofilaments (10 nm) running into the branches; and cargo vesicles that motors carry along them.
-//  - Not drawn / simplified: the number and exact positions of organelles are a representative sample from a seeded generator, ribosomes
-//    are fewer than in life, organelles are only placed within about 50 µm of the cell body, only a few dozen of the hundreds of
+//  - The cytoplasm between them is crowded: free ribosomes, many strung along one mRNA (polysomes, appended after everything else from their
+//    own random stream: kit/cytoplasm.js), and a faint grain that stands for the small proteins (too small to see; not molecules).
+//  - Not drawn / simplified: the number and exact positions of organelles are a representative sample from a seeded generator, the free
+//    ribosomes are a sample (fewer than in life), organelles are only placed within about 50 µm of the cell body, only a few dozen of the hundreds of
 //    microtubules are drawn, and cargo moves back and forth (real cargo goes one way for seconds at a time).
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -23,13 +25,15 @@ import { phys, CUT_PLANES } from '../kit/materials.js';
 import { createRng } from '../rng.js';
 import { makeNoise3 } from '../kit/noise.js';
 import { InstSet } from '../kit/instances.js';
-import { cutSegments, mottle } from '../kit/sdf.js';
+import { cutSegments, mottle, tubeSd } from '../kit/sdf.js';
+import { growPolysomes, grainPoints, segmentGrid, RIBO_R } from '../kit/cytoplasm.js';
 import { sheetGeometry, poreGeometry, mitoGeometries, rodGeometry, lumpGeometry } from '../kit/organelles.js';
 import { ca1, DS, SOMA, frames } from '../kit/pyramidal.js';
 import {
   makeShared, cellMaterial, somaSd, somaGeometry, stripStemCaps, dendriteGeometries, axonGeometries, nucleusGeometry, nucleusPoint, nucleusScale,
   buildSpines, attachTubePick, spansOf, layerBands, cellView, setLookOn, PAL, LOOKS,
 } from '../kit/neuronMesh.js';
+import PINS from '../pins/neuronCell.json';
 import { VIEWS, anchorFor } from './layout.js';
 import { SOMA_ANCHOR } from './neuron.js';
 
@@ -250,6 +254,52 @@ function makeLayout() {
 }
 export const LAYOUT = makeLayout();
 
+// ---------- the crowd (an appendix to the layout above: its own random streams, computed after it, so nothing above moves) ----------
+// Free ribosomes and polysomes in the cell body and the first stretches of the branches, behind the cut plane. Each is kept clear of
+// every mitochondrion (capsule), lysosome, vesicle, the Golgi, the nucleus (and its envelope), every rough ER stack, the filaments
+// (0.05 µm of space, 0.17 µm round the microtubules that carry cargo, so a vesicle on its motor never touches one), the smooth ER and the cell wall.
+export const CROWD_N = 7000;   // free ribosomes drawn (a sample, fewer than in life; each costs 20 triangles)
+export function makeCrowd(L) {
+  const rng = createRng('neuronCell-crowd');
+  const cargoMt = new Set(L.cargo.map(c => c.mt)), gMt = segmentGrid(), gOther = segmentGrid();
+  L.mts.forEach((m, i) => (cargoMt.has(i) ? gMt : gOther).addPolyline(m.pts, 0.0125));
+  for (const f of L.nfs) gOther.addPolyline(f.pts, 0.005);
+  for (const t of L.ser) gOther.addPolyline(t, 0.028);
+  const stacks = [...L.stacks, ...(L.er2 || [])], gC = [GOLGI.c[0] + GOLGI.axis[0] * 0.17, GOLGI.c[1] + GOLGI.axis[1] * 0.17, GOLGI.c[2] + GOLGI.axis[2] * 0.17];
+  const balls = [...L.lyso.map(l => [l.p, l.r * 1.12 + 0.05]), ...L.vesicles.map(v => [v.p, v.r + 0.03]), ...L.golgiVes.map(v => [v.p, v.r + 0.03])];
+  let cur = null;   // the branch the chain being grown belongs to: { b, i0, i1 } (null in the cell body)
+  const inStack = (st, q, m) => {
+    const d = [q[0] - st.c[0], q[1] - st.c[1], q[2] - st.c[2]], h = d[0] * st.n[0] + d[1] * st.n[1] + d[2] * st.n[2], pr = Math.hypot(d[0] - st.n[0] * h, d[1] - st.n[1] * h, d[2] - st.n[2] * h);
+    return Math.abs(h) < (st.nSh - 1) * st.gap / 2 + 0.1 + Math.abs(st.bend || 0) + m && pr < st.R * 1.14 + m;
+  };
+  const caps = L.mitos.map(o => ({ a: [o.p[0] - o.dir[0] * o.L / 2, o.p[1] - o.dir[1] * o.L / 2, o.p[2] - o.dir[2] * o.L / 2], b: [o.p[0] + o.dir[0] * o.L / 2, o.p[1] + o.dir[1] * o.L / 2, o.p[2] + o.dir[2] * o.L / 2], c: o.p, reach: o.L / 2 + o.w / 2 + 0.2, w: o.w / 2 + 0.06 }));
+  const free = (p, r) => {
+    if (!(p[2] < -0.03) || !inNear(p)) return false;
+    const [x, y, z] = p, m = r + 0.06;
+    if (Math.hypot(x - gC[0], y - gC[1], z - gC[2]) < 2.0 + r) return false;
+    for (const [c, rr] of balls) if (Math.abs(c[0] - x) < rr + r && Math.abs(c[1] - y) < rr + r && Math.hypot(c[0] - x, c[1] - y, c[2] - z) < rr + r) return false;
+    for (const o of caps) if (Math.abs(o.c[0] - x) < o.reach && Math.abs(o.c[1] - y) < o.reach && segDist(p, o.a, o.b) < o.w + r) return false;
+    for (const st of stacks) if (inStack(st, p, r + 0.08)) return false;
+    if (nucDist(x, y, z) < r + 0.08) return false;
+    if (gMt.gap(x, y, z, r) <= 0.17 || gOther.gap(x, y, z, r) <= 0.05) return false;
+    return cellSd(x, y, z) < -m || !!(cur && tubeSd(x, y, z, cur.b.P, cur.b.R, cur.i0, cur.i1) < -m);
+  };
+  // where chains start: three quarters in the cell body (most of them near the cut plane, where they are in plain view), the rest in
+  // the first stretches of the branches
+  const wBr = BR.map(x => (x.key === 'apical' ? 4 : x.key === 'basal' ? 2 : 1)), wSum = wBr.reduce((a, b) => a + b, 0);
+  const seed = () => {
+    if (rng.chance(0.74)) { cur = null; return [rng.range(-10, 10), rng.range(-11, 11), -(0.04 + 6 * Math.pow(rng.next(), 1.8))]; }
+    let k = rng.next() * wSum, i = 0; while (k > wBr[i] && i < BR.length - 1) { k -= wBr[i]; i++; }
+    const b = BR[i].b, s = rng.range(0, Math.min(b.len, 26)), f = frameAt(b, s), a = rng.range(-0.85, 0.85), c = rng.range(0.04, 0.8), k0 = Math.floor(s / DS);
+    cur = { b, i0: Math.max(0, k0 - 4), i1: Math.min(b.n - 1, k0 + 5) };
+    return [f.p[0] + f.n[0] * a * f.r + f.w[0] * c * f.r, f.p[1] + f.n[1] * a * f.r + f.w[1] * c * f.r, f.p[2] + f.n[2] * a * f.r + f.w[2] * c * f.r];
+  };
+  const crowd = growPolysomes({ rng, seed, free, total: CROWD_N });
+  cur = null;
+  return { ...crowd, free };
+}
+LAYOUT.crowd = makeCrowd(LAYOUT);
+
 // The marked spine: one of the cell's own spines (the instanced ones the whole-neuron place draws), a mushroom spine on a basal dendrite, in
 // the far half and facing sideways, so it shows whole beside its dendrite. It stands for the spine whose membrane the Cell membrane place shows.
 export const MARKED = (() => {
@@ -330,6 +380,9 @@ const VALE = { cite: 'Vale, Reese & Sheetz, Cell 1985;42:39-50', note: 'Identifi
 const YUAN = { cite: 'Yuan et al., Cold Spring Harbor Perspectives in Biology 2017;9:a018309', note: 'Neurofilaments and neurofilament proteins in health and disease' };
 const FERGUSON = { cite: 'Ferguson, Current Opinion in Neurobiology 2018;51:45-51', note: 'Axonal transport and maturation of lysosomes' };
 const BERRIDGE = { cite: 'Berridge, Cell Calcium 2002;32:235-249', note: 'The endoplasmic reticulum: a multifunctional signaling organelle' };
+const FULTON = { cite: 'Fulton, Cell 1982;30:345-347', note: 'How crowded is the cytoplasm?' };
+const ELLIS = { cite: 'Ellis, Trends in Biochemical Sciences 2001;26:597-604', note: 'Macromolecular crowding: obvious but underappreciated' };
+const MILO = { cite: 'Milo, BioEssays 2013;35:1050-1055', note: 'What is the total number of protein molecules per cell volume? A call to rethink some published values' };
 const BOURNE = { cite: 'Bourne & Harris, Annual Review of Neuroscience 2008;31:47-67', note: 'Balancing structure and function at hippocampal dendritic spines' };
 
 const TXT = {
@@ -344,7 +397,8 @@ const TXT = {
   chromatin: ['Chromatin is DNA wound round proteins. The darker regions (heterochromatin) are tightly packed and mostly switched off; the paler regions (euchromatin) are open and being read. The arrangement drawn is representative, not a map of a real nucleus.'],
   nucleolus: ['The nucleolus is a dense body inside the nucleus, here about 2 µm across, where the RNA and proteins of ribosomes are made and put together. Neurons typically have one large, easily seen nucleolus.'],
   rer: ['Rough endoplasmic reticulum (rough ER) is a stack of flat, membrane-bound cisternae, about 80 nm thick with their membranes, whose outer face is studded with ribosomes. It makes proteins that go into membranes or out of the cell. In neurons its stacks stain dark blue and are called Nissl substance.'],
-  ribosomes: ['Ribosomes are the machines that build proteins, about 25 to 30 nm across, drawn at true size but fewer than in life so that each one can be seen. Those on the rough ER thread the new protein into the ER as they make it; ribosomes floating free make proteins that stay in the cytoplasm.'],
+  ribosomes: ['Ribosomes are the machines that build proteins, about 25 to 30 nm across, drawn here at true size. Those on the rough ER thread the new protein into the ER as they make it; ribosomes floating free make proteins that stay in the cytoplasm. The ones drawn are a representative sample.'],
+  polysomes: ['Free ribosomes float in the cytoplasm, many strung along one messenger RNA like beads on a thread (a polysome: 4 to 12 ribosomes about 35 nm apart), and make the proteins that stay in the cell. Far more are packed in a real cell body: those drawn are a sample, fewer than in life, and the faint grain behind them stands for the crowd of small proteins (3 to 8 nm, far too small to see), not individual molecules at their true positions.'],
   ser: ['Smooth ER is a network of branching tubes, about 50 to 100 nm across, with no ribosomes. It is continuous with the rough ER, makes lipids and stores calcium, and in neurons it runs far out into the dendrites and axon.'],
   golgi: ['The Golgi apparatus is a stack of flat, curved, membrane-bound cisternae beside the ER. Proteins arrive at the face towards the nucleus, are trimmed and tagged with sugars as they pass through, and leave the far face in vesicles sorted by destination. Neurons also have small Golgi "outposts" out in the dendrites.'],
   vesicles: ['Vesicles are small membrane-bound compartments, here 50 to 90 nm across, that carry proteins and lipids from one compartment to the next. Those budding from the ER and the Golgi carry the receptors and channels that will end up in the cell membrane.'],
@@ -363,6 +417,7 @@ const SRC = {
   rer: [PALAY, ALBERTS('chapter 12, The endoplasmic reticulum')], ribosomes: [ALBERTS('chapter 6, From RNA to protein')],
   ser: [BERRIDGE, ALBERTS('chapter 12, The endoplasmic reticulum')], golgi: [FARQ, HANUS], vesicles: [ALBERTS('chapter 13, Intracellular membrane traffic'), HANUS],
   mito: [ATTWELL, ALBERTS('chapter 14, Energy conversion: mitochondria'), PALADE52], cristae: [PALADE52, COGLIATI], lyso: [FERGUSON, ALBERTS('chapter 13')],
+  polysomes: [ALBERTS('chapter 6, From RNA to protein'), FULTON, ELLIS, MILO],
   mt: [KAPITEIN, BAAS], nf: [YUAN], cargo: [HIROKAWA, VALE],
 };
 
@@ -395,8 +450,8 @@ export const neuronCellTimeline = {
       ],
       sources: [ALBERTS('chapter 4 and chapter 12'), BECK] },
     { id: 'proteins', t0: 12, t1: 18, title: 'Rough ER and Golgi make and pack proteins',
-      text: 'Ribosomes on the stacked cisternae of rough ER build proteins and thread them into the ER. Vesicles carry them on to the Golgi apparatus, where they are trimmed, tagged and sorted. Receptors and channels meant for the cell membrane leave the Golgi in vesicles bound for the surface, many for the dendrites. The stacked rough ER is the Nissl substance of the light microscope.',
-      highlight: ['rer', 'ribosomes', 'golgi', 'vesicles'], focusOn: [spot([-1.2, 6.4, -1], 12)],
+      text: 'Ribosomes on the stacked cisternae of rough ER build proteins and thread them into the ER. Vesicles carry them on to the Golgi apparatus, where they are trimmed, tagged and sorted. Receptors and channels meant for the cell membrane leave the Golgi in vesicles bound for the surface, many for the dendrites. The stacked rough ER is the Nissl substance of the light microscope. Between the organelles the cytoplasm is crowded: free ribosomes, many strung together on one messenger RNA, and a faint grain that stands for the small proteins.',
+      highlight: ['rer', 'ribosomes', 'polysomes', 'golgi', 'vesicles'], focusOn: [spot([-1.2, 6.4, -1], 12)],
       labels: [
         { part: 'rer', text: 'rough ER: stacked cisternae', side: 1, up: -1 },
         { part: 'ribosomes', text: 'ribosomes (the dots)', side: 1, up: 1 },
@@ -439,8 +494,10 @@ const COL = {
   mt: 0x6faf8c, nf: 0xbba9d1, cargo: 0xd98fb5, motor: 0x8f7bb0,
 };
 const LINING = lighter(PAL.soma);
+const GRAIN = 0x7f6a76;   // the cytosol grain (a faint mix of small proteins)
 
 // the cut: a plane that keeps z <= CUT0 (nothing is cut) and then sweeps to z = 0 as the reader arrives
+const GRAIN_N = 42000;   // points of cytosol grain
 const CUT0 = 30, CUT_DELAY = 0.25, CUT_TIME = 2.2, ORGANELLES_BELOW = 5.5;
 const clamp01 = x => Math.min(1, Math.max(0, x));
 
@@ -744,6 +801,48 @@ function build() {
   placeCargo(0);
   mk('cargo', 'Cargo vesicle on a motor', [cargoSet.mesh, motorSet.mesh], { anchorMinScale: 0 });
 
+  // ---- the crowd: free ribosomes and polysomes (a part), and the cytosol grain (not a part) ----
+  // Appended after every part above, so the pins of the label rig (part, mesh, instance) keep pointing at what they did. A ribosome that
+  // would sit within 0.15 µm of a pinned label target is left out, so nothing new hides what a label points at.
+  {
+    const pinAt = [], m4p = new THREE.Matrix4();
+    for (const pin of Object.values(PINS.pins)) {
+      const part = parts.find(q => q.id === pin.part); if (!part) continue;
+      const meshes = []; for (const o of part.objects) o.traverse(m => { if (m.isMesh) meshes.push(m); });
+      const m = meshes[pin.mesh]; if (!m) continue;
+      const v = new THREE.Vector3(...pin.at);
+      if (pin.instance != null && m.isInstancedMesh) { m.getMatrixAt(pin.instance, m4p); v.applyMatrix4(m4p); }
+      m.updateMatrix(); v.applyMatrix4(m.matrix); pinAt.push(v);
+    }
+    const C = LAYOUT.crowd, keep = [];
+    for (let i = 0; i < C.p.length; i += 3) if (!pinAt.some(v => Math.hypot(v.x - C.p[i], v.y - C.p[i + 1], v.z - C.p[i + 2]) < 0.15)) keep.push(i);
+    const pset = new InstSet(new THREE.IcosahedronGeometry(RIBO_R, 0), mat(COL.ribo, { r: 0.6 }), keep.length, BIG);
+    keep.forEach((i, k) => pset.set(k, C.p[i], C.p[i + 1], C.p[i + 2], 1));
+    pset.flush(); within.add(pset.mesh);
+    mk('polysomes', 'Free ribosomes and polysomes (cytoplasm)', [pset.mesh], { anchorMinScale: 0.5 });
+    // the grain: faint points that fade with distance, in the cell body behind the cut, clear of the nucleus and the mitochondria
+    const caps = LAYOUT.mitos.map(o => ({ a: [o.p[0] - o.dir[0] * o.L / 2, o.p[1] - o.dir[1] * o.L / 2, o.p[2] - o.dir[2] * o.L / 2], b: [o.p[0] + o.dir[0] * o.L / 2, o.p[1] + o.dir[1] * o.L / 2, o.p[2] + o.dir[2] * o.L / 2], c: o.p, reach: o.L / 2 + o.w / 2 + 0.1, w: o.w / 2 + 0.03 }));
+    const gp = grainPoints({
+      rng: createRng('neuronCell-grain'), n: GRAIN_N, box: [-10, 10, -11, 11, -6, -0.02],
+      free: p => {
+        if (cellSd(p[0], p[1], p[2]) > -0.1 || nucDist(p[0], p[1], p[2]) < 0.04) return false;
+        for (const o of caps) if (Math.abs(o.c[0] - p[0]) < o.reach && Math.abs(o.c[1] - p[1]) < o.reach && segDist(p, o.a, o.b) < o.w) return false;
+        return true;
+      },
+    });
+    const grainGeo = new THREE.BufferGeometry(); grainGeo.setAttribute('position', new THREE.BufferAttribute(gp, 3));
+    const grainMat = new THREE.PointsMaterial({ color: GRAIN, size: 1.7, sizeAttenuation: false, transparent: true, opacity: 0.34, depthWrite: false, clippingPlanes: [cutPlane] });
+    grainMat.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDepth;').replace('#include <project_vertex>', '#include <project_vertex>\nvDepth = -mvPosition.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDepth;').replace('#include <color_fragment>', '#include <color_fragment>\nif (length(gl_PointCoord - 0.5) > 0.5) discard;\ndiffuseColor.a *= 1.0 - 0.8 * clamp((vDepth - 8.0) / 60.0, 0.0, 1.0);');
+    };
+    grainMat.customProgramCacheKey = () => 'neuron-cell-grain-1';
+    const grain = new THREE.Points(grainGeo, grainMat);
+    grain.raycast = () => {};   // not a part: nothing to pick, and it never hides a label's target
+    grain.frustumCulled = false; grain.renderOrder = 1;
+    within.add(grain);
+  }
+
   // every organelle that the cut-away hides uses this place's own plane (the shared one would cut at z = 0 from the start)
   root.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) if (m.clippingPlanes === CUT_PLANES) m.clippingPlanes = [cutPlane]; });
 
@@ -814,9 +913,9 @@ function build() {
 
 register({
   id: 'neuronCell', name: 'Inside a neuron', parent: 'neuron',
-  text: 'The cell body of the neuron from "A whole neuron", about 30 µm across the view, cut open at the front so you can look in. It is the same cell, with its dendrites, axon and spines. Everything inside is at true size: the nucleus (about 10 µm), mitochondria (0.5 × 1.5 µm), ribosomes (28 nm) and microtubules (25 nm). Step through the five stages, or click a part.',
+  text: 'The cell body of the neuron from "A whole neuron", about 30 µm across the view, cut open at the front so you can look in. It is the same cell, with its dendrites, axon and spines. Everything inside is at true size: the nucleus (about 10 µm), mitochondria (0.5 × 1.5 µm), ribosomes (28 nm) and microtubules (25 nm); the small proteins that crowd the cytoplasm are too small to see and show only as a faint grain. Step through the five stages, or click a part.',
   what: 'the cell body of one neuron, cut in half. The outside is the same pink as in "A whole neuron"; the paler pink lining is the cell membrane seen from inside, with the dendrites leaving at the top and bottom and the axon starting at the bottom. The nucleus (violet), enclosed by the nuclear envelope, is in the middle.',
-  legend: { title: 'Colours', items: [[hex(mix(PAL.soma.real[1], PAL.soma.real[0], 0.2)), 'cell membrane (outside, as in "A whole neuron")'], [hex(mix(LINING.real[1], LINING.real[0], 0.2)), 'cell membrane (inner face)'], [hex(COL.rim), 'membrane cut edge'], ['#d9d3ea', 'nucleus'], ['#6e6395', 'chromatin'], ['#54447c', 'nucleolus'], ['#73a7b8', 'rough ER'], ['#33485a', 'ribosomes'], ['#c6d392', 'smooth ER'], ['#d6b052', 'Golgi'], ['#d48a5a', 'mitochondria'], ['#8b8444', 'lysosomes'], ['#6faf8c', 'microtubules'], ['#bba9d1', 'neurofilaments'], ['#d98fb5', 'cargo vesicles']] },
+  legend: { title: 'Colours', items: [[hex(mix(PAL.soma.real[1], PAL.soma.real[0], 0.2)), 'cell membrane (outside, as in "A whole neuron")'], [hex(mix(LINING.real[1], LINING.real[0], 0.2)), 'cell membrane (inner face)'], [hex(COL.rim), 'membrane cut edge'], ['#d9d3ea', 'nucleus'], ['#6e6395', 'chromatin'], ['#54447c', 'nucleolus'], ['#73a7b8', 'rough ER'], ['#33485a', 'ribosomes'], ['#c6d392', 'smooth ER'], ['#d6b052', 'Golgi'], ['#d48a5a', 'mitochondria'], ['#8b8444', 'lysosomes'], ['#6faf8c', 'microtubules'], ['#bba9d1', 'neurofilaments'], ['#d98fb5', 'cargo vesicles'], ['#7f6a76', 'faint grain: the crowd of small proteins (not molecules)']] },
   regions: [
     { at: [-12.5, 4, -0.5], text: 'outside the cell', steps: ['wrap'] },
     { at: [-3.5, -6.8, -0.5], text: 'cytoplasm', steps: ['wrap'] },
