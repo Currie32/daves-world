@@ -352,6 +352,7 @@ describe('the neurofilaments the child shows are the parent\'s', () => {
     }
     expect(samples).toBeGreaterThan(50);
     expect(covered).toBeGreaterThan(20);
+    expect(covered + excused + missing.length).toBe(samples);
     expect(missing).toEqual([]);
     // and none of them goes through the kinesin vesicle, which the parent draws at the same place
     expect(A.pierced).toBe(0);

@@ -46,6 +46,9 @@ await shot('00-parent-close');
 await ev(`window.__explorer.goTo('${to}'); 1`);
 for (let k = 0; k < 30; k++) { await sleep(300); await shot(String(k + 1).padStart(2, '0') + '-zoom'); const st = JSON.parse(await ev('JSON.stringify({ p: window.__explorer.getState().placeId, t: window.__explorer.isTransitioning() })')); if (st.p === to && !st.t && k > 3) break; }
 await sleep(2500); await shot('90-arrived');
+// the child at the parent's scale (its widest view, time 0): the same vesicle, microtubule and filaments as the first picture
+await ev(`window.__explorer.pause(); window.__explorer.setTime(0); window.__explorer.setCamera([${(6.03 * 1.45).toFixed(2)}, ${(2.53 * 1.45).toFixed(2)}, ${(56.69 * 1.45).toFixed(2)}], [0, 0, 0]); 1`);
+await sleep(3500); await shot('91-child-wide');
 console.log('done', out);
 chrome.kill();
 process.exit(0);

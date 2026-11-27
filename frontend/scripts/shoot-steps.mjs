@@ -55,14 +55,17 @@ if (mode === 'shoot') {
   const st = await ev('window.__explorer.getState()');
   const steps = st.timeline ? st.timeline.steps.length : 0;
   const shots = [];
-  for (let i = 0; i < Math.max(1, steps); i++) {
+  // LAYERS=healthy,alzheimers shoots every step in each layer of a place that has layers
+  const LAYERS = (process.env.LAYERS || '').split(',').filter(Boolean); if (!LAYERS.length) LAYERS.push(null);
+  for (const layer of LAYERS) for (let i = 0; i < Math.max(1, steps); i++) {
+    if (layer && i === 0) { await ev(`window.__explorer.setLayer('${layer}'); 1`); await sleep(800); await settle(ev, 1000); }
     if (steps) await ev(`window.__explorer.goToStep(${i}); window.__explorer.pause(); 1`);
     await sleep(600); await settle(ev);
     const s = await ev('window.__explorer.getState()');
     const looks = s.looks && s.looksHere ? s.looks.map(l => l.id) : [null];
     for (const look of looks) {
       if (look) { await ev(`window.__explorer.setLook('${look}'); 1`); await sleep(400); await settle(ev, 1000); }
-      const name = `${placeId}-${W}x${H}-step${i + 1}${look ? '-' + look : ''}`;
+      const name = `${placeId}-${W}x${H}${layer ? '-' + layer : ''}-step${i + 1}${look ? '-' + look : ''}`;
       writeFileSync(join(out, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
       shots.push(name);
     }
