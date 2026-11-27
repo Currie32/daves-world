@@ -10,8 +10,8 @@
     "dynein/0": {"part":"dynein","mesh":0,"at":[-0.008772782,0.4443646,0.0580773],"instance":0},
     "dynein/1": {"part":"dynactin","mesh":0,"at":[0.2180099,0.2008438,0.09504318]},
     "dynein/2": {"part":"vesicle-dynein","mesh":0,"at":[-0.1377911,-0.04051416,0.987529]},
-    "tau/1": {"part":"kinesin","mesh":0,"at":[2.775558e-17,0,0],"instance":1},
     "tau/0": {"part":"tau","mesh":0,"at":[0,-1.776357e-15,0],"instance":0},
+    "tau/1": {"part":"kinesin","mesh":0,"at":[2.775558e-17,0,0],"instance":1},
     "tau/2": {"part":"microtubule","mesh":0,"at":[-1.725779e-16,0,0],"instance":872}
   }
 }

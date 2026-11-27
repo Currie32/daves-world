@@ -427,7 +427,6 @@ function placeDescriptor(g) {
           // Alzheimer's layer: what differs is drawn here (pins are healthy-only, these labels search at run time)
           { part: 'phf', text: 'paired helical filament:\ntwo twisted strands of tau', side: -1, up: -1, layer: 'alzheimers' },
           { part: 'ptau', text: 'tau with too many phosphate groups\n(0.6 nm each: too small to see here),\nlet go of the microtubule', side: 1, up: 1, layer: 'alzheimers' },
-          { part: 'tau', text: 'tau still on the track\n(only a few molecules)', side: 1, up: -1, layer: 'alzheimers' },
         ] },
     ]).map(s => ({ ...s, sources: sourceRefs(s.sourceIds) })),
   };

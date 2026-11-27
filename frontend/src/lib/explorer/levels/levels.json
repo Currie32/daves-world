@@ -622,7 +622,7 @@
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",
-   "inputHash": "3b83628dc5d7df69",
+   "inputHash": "77eca9f79d3fb74a",
    "bytes": {
     "manifest": 21723,
     "data": 476984
@@ -1038,13 +1038,6 @@
          "text": "tau with too many phosphate groups\n(0.6 nm each: too small to see here),\nlet go of the microtubule",
          "side": 1,
          "up": 1,
-         "layer": "alzheimers"
-        },
-        {
-         "part": "tau",
-         "text": "tau still on the track\n(only a few molecules)",
-         "side": 1,
-         "up": -1,
          "layer": "alzheimers"
         }
        ],
