@@ -32,6 +32,7 @@ import {
 } from '../kit/neuronMesh.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { SOMA_ANCHOR } from './neuron.js';
+import { transportAnchor, vesicleStartY } from '../levels/transport/anchorMath.js';
 
 const cell = ca1();
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -250,6 +251,20 @@ function makeLayout() {
 }
 export const LAYOUT = makeLayout();
 
+// The cargo the zoom into "Transport on a microtubule" continues: one more vesicle, appended after all the others (their indexes and the
+// random draws are unchanged), on the microtubule the child is anchored on, where the child's kinesin carries its vesicle when its
+// timeline starts. Same radius, colour and distance off the microtubule as the child's. It hangs along the child's x axis and moves very
+// slowly (under 60 nm during the "cytoskeleton" step, t = 24 to 30 s, where the link to the child is), so it is where the child shows it.
+export const TRANSPORT_T = 27;
+export const TRANSPORT_CARGO = (() => {
+  const A = transportAnchor(LAYOUT), pts = LAYOUT.mts[A.mt].pts;
+  let s = 0; for (let i = 1; i <= A.seg; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]);
+  const seg = Math.hypot(pts[A.seg + 1][0] - pts[A.seg][0], pts[A.seg + 1][1] - pts[A.seg][1], pts[A.seg + 1][2] - pts[A.seg][2]);
+  const c = { mt: A.mt, s0: s + seg / 2 + vesicleStartY(A.radius * 1000) / 1000, amp: 0.5, cycles: 1, ph: 0, psi: A.cargoPsi, side: A.cargoSide, r: A.radius, extra: true, up: A.frame[0], T0: TRANSPORT_T };
+  LAYOUT.cargo.push(c);
+  return { index: LAYOUT.cargo.length - 1, anchor: A };
+})();
+
 // The marked spine: one of the cell's own spines (the instanced ones the whole-neuron place draws), a mushroom spine on a basal dendrite, in
 // the far half and facing sideways, so it shows whole beside its dendrite. It stands for the spine whose membrane the Cell membrane place shows.
 export const MARKED = (() => {
@@ -286,12 +301,15 @@ const CARGO_PATH = LAYOUT.cargo.map(c => {
 const _tg = V3(0, 0, 0), _nn = V3(0, 0, 0), _up = V3(0, 0, 0);
 function cargoPose(i, t) {
   const c = LAYOUT.cargo[i], m = CARGO_PATH[i];
-  const s = Math.max(0.5, Math.min(m.len - 0.5, c.s0 + c.amp * Math.sin(2 * Math.PI * c.cycles * t / DURATION + c.ph)));
+  // the transport cargo (c.extra) rests at s0 at t = T0 and eases away: (1 - cos) / 2 has no speed there
+  const s = c.extra ? c.s0 + c.amp * (1 - Math.cos(2 * Math.PI * (t - c.T0) / DURATION)) / 2
+    : Math.max(0.5, Math.min(m.len - 0.5, c.s0 + c.amp * Math.sin(2 * Math.PI * c.cycles * t / DURATION + c.ph)));
   let lo = 0, hi = m.cum.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (m.cum[mid] <= s) lo = mid; else hi = mid; }
   const u = (s - m.cum[lo]) / Math.max(1e-9, m.cum[hi] - m.cum[lo]), a = m.pts[lo], b = m.pts[hi];
   _tg.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
   _nn.crossVectors(_tg, Z).normalize().multiplyScalar(c.side * Math.cos(c.psi));
   _up.copy(_nn).addScaledVector(Z, -Math.sin(c.psi)).normalize();
+  if (c.up) _up.set(c.up[0], c.up[1], c.up[2]);   // the transport cargo hangs along the child's x axis, exactly
   return { at: [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], up: [_up.x, _up.y, _up.z] };
 }
 // the middle of the busiest few micrometres of the apical dendrite, halfway through step 5 (t = 27 s)

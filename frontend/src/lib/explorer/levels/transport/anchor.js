@@ -1,3 +1,4 @@
+// (the maths is in anchorMath.js so that the parent can use it too)
 // Where "Transport on a microtubule" hangs inside "Inside a neuron", and the frame its scene is built in. Pure maths on the
 // parent's own layout (places/neuronCell.js: LAYOUT, no randomness here), so the child can never drift from the parent.
 //
@@ -11,38 +12,7 @@
 // The frame (x, y, z) of the child: y along the microtubule towards its plus end, x the way the parent hangs the vesicle off it,
 // z = x cross y (towards the viewer). Scene units are 10 nm.
 import { LAYOUT } from '../../places/neuronCell.js';
+import { transportAnchor as anchorOf } from './anchorMath.js';
 
-const SP = 0.5;   // um between the points of a filament in the parent (neuronCell.js: SP)
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const unit = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-
-export function transportAnchor(layout = LAYOUT) {
-  const axonCargo = layout.cargo.map((c, i) => [c, i]).filter(([c]) => layout.mts[c.mt].branch === 'axon');
-  if (!axonCargo.length) throw new Error('transport: no cargo rides an axon microtubule in the parent layout');
-  const [cargo, cargoIndex] = axonCargo[0];
-  // where that cargo is in the middle of its trip (um along its microtubule)
-  const own = layout.mts[cargo.mt].pts, f = cargo.s0 / SP, i0 = Math.min(own.length - 2, Math.floor(f));
-  const yRef = own[i0][1] + (own[i0 + 1][1] - own[i0][1]) * (f - i0);
-  // the axon microtubule with the lowest z at that height
-  let best = null;
-  layout.mts.forEach((m, mi) => {
-    if (m.branch !== 'axon') return;
-    for (let j = 0; j < m.pts.length - 1; j++) {
-      const a = m.pts[j], b = m.pts[j + 1], mid = [0, 1, 2].map(k => (a[k] + b[k]) / 2);
-      const d = Math.abs(mid[1] - yRef);
-      if (d > SP * 0.75) continue;
-      if (!best || mid[2] < best.at[2] - 1e-9 || (Math.abs(mid[2] - best.at[2]) < 1e-9 && d < best.d)) best = { mt: mi, seg: j, at: mid, d, a, b };
-    }
-  });
-  if (!best) throw new Error('transport: no axon microtubule near the axon cargo');
-  const dir = unit(sub(best.b, best.a));   // pts run away from the cell body in the axon: the plus end is the way they point
-  // the side the parent hangs the vesicle on: cargoPose in neuronCell.js (normal = tangent x Z, tilted back by psi)
-  const Z = [0, 0, 1], nn = cross(dir, Z).map(x => x * cargo.side * Math.cos(cargo.psi));
-  const up = unit([nn[0] - Z[0] * Math.sin(cargo.psi), nn[1] - Z[1] * Math.sin(cargo.psi), nn[2] - Z[2] * Math.sin(cargo.psi)]);
-  const ex = unit(sub(up, dir.map(x => x * dot(up, dir))));   // up, made exactly perpendicular to the microtubule
-  const ez = cross(ex, dir);
-  return { mt: best.mt, seg: best.seg, at: best.at.map(x => Math.round(x * 1e6) / 1e6), dir, frame: [ex, dir, ez], radius: cargo.r, cargo: cargoIndex, cargoSide: cargo.side, cargoPsi: cargo.psi };
-}
+export const transportAnchor = (layout = LAYOUT) => anchorOf(layout);
 export const TRANSPORT_ANCHOR = transportAnchor();

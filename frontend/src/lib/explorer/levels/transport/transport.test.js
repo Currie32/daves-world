@@ -8,7 +8,7 @@ import * as registry from '../../registry.js';
 import { loadLevelsForNode, levelManifests } from '../node.js';
 import { createRng } from '../../rng.js';
 import * as kit from '../../kit/index.js';
-import { COL, LAYOUT } from '../../places/neuronCell.js';
+import { COL, LAYOUT, TRANSPORT_CARGO, TRANSPORT_T } from '../../places/neuronCell.js';
 import { VIEWS } from '../../places/layout.js';
 import { matrixHidden } from '../../labels.js';
 import { TRANSPORT_ANCHOR, transportAnchor } from './anchor.js';
@@ -273,5 +273,43 @@ describe('the motors in the scene move as the model says', () => {
     const src = readFileSync(new URL('./runtime.js', import.meta.url), 'utf8');
     const imports = [...src.matchAll(/from '([^']+)'/g)].map(m => m[1]);
     expect(imports.sort()).toEqual(['../../kit/materials.js', '../../models/kinesin.js', 'three'].sort());
+  });
+});
+
+describe('the parent draws the vesicle the zoom continues', () => {
+  const parent = registry.get('neuronCell').build({ THREE, rng: createRng('neuronCell'), kit, layer: null });
+  const cargo = parent.parts.find(p => p.id === 'cargo').objects[0], motor = parent.parts.find(p => p.id === 'cargo').objects[1];
+  const child = build(null);
+  const mat = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+  const parentVesicle = t => { parent.update(t, 0, null, null); cargo.getMatrixAt(TRANSPORT_CARGO.index, mat); mat.decompose(v, q, sc); return { p: v.clone(), r: sc.x }; };
+  it('it is the last cargo (the others keep their indexes), on the microtubule the child is anchored on, in the child\'s radius and colour', () => {
+    expect(TRANSPORT_CARGO.index).toBe(LAYOUT.cargo.length - 1);
+    expect(LAYOUT.cargo.filter(c => c.extra).length).toBe(1);
+    const c = LAYOUT.cargo[TRANSPORT_CARGO.index];
+    expect(c.mt).toBe(TRANSPORT_ANCHOR.mt);
+    expect(c.r).toBe(TRANSPORT_ANCHOR.radius);
+    expect(cargo.material.color.getHex()).toBe(hexOf(COL.cargo));
+    expect(cargo.material.color.getHex()).toBe(child.parts.find(p => p.id === 'vesicle').objects[0].material.color.getHex());
+    expect(parentVesicle(TRANSPORT_T).r).toBeCloseTo(X.anchor.vesicleRadius / 1000, 7);
+  });
+  it('at the time of the link its centre is the child\'s vesicle at the start of the timeline, within 1 nm, in the same frame', () => {
+    const pv = parentVesicle(TRANSPORT_T);
+    child.update(0, 0, null, null);
+    const ves = child.parts.find(p => p.id === 'vesicle').objects[0];
+    // child scene (units of 10 nm, the frame F) -> the parent's micrometres
+    const w = ves.position.clone().applyMatrix4(child.root.children[0].matrix).multiplyScalar(0.01).add(new THREE.Vector3(...TRANSPORT_ANCHOR.at));
+    expect(w.distanceTo(pv.p) * 1000).toBeLessThan(1);   // nm
+  });
+  it('it stays within 60 nm of that point through the whole "cytoskeleton" step (where the link is) and is drawn behind the cut plane', () => {
+    const p0 = parentVesicle(TRANSPORT_T).p.clone();
+    let worst = 0;
+    for (let t = 24; t <= 30; t += 0.25) { const pv = parentVesicle(t); worst = Math.max(worst, pv.p.distanceTo(p0) * 1000); expect(pv.p.z + pv.r).toBeLessThan(0); }
+    expect(worst).toBeLessThan(60);
+  });
+  it('its motor sits on the microtubule surface under it', () => {
+    const pv = parentVesicle(TRANSPORT_T).p;
+    motor.getMatrixAt(TRANSPORT_CARGO.index, mat); mat.decompose(v, q, sc);
+    expect(sc.y).toBeCloseTo(1, 6);
+    expect(Math.abs(v.distanceTo(pv) * 1000 - (60 + X.anchor.vesicleRadius))).toBeLessThan(1);
   });
 });

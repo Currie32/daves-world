@@ -34,6 +34,7 @@ import { PAL } from '../../kit/neuronMesh.js';
 import { kinesinAt, kinesinSiteAt, dyneinAt, siteY, SLOW } from '../../models/kinesin.js';
 import { sourceRefs } from '../refs.js';
 import { TRANSPORT_ANCHOR } from './anchor.js';
+import { vesicleLean } from './anchorMath.js';
 
 const U = 0.1;                       // scene units per nm
 const DURATION = 30;
@@ -246,9 +247,8 @@ function build() {
   // tail, which holds the vesicle. The vesicle hangs the parent's 60 nm off the surface, so a stalk that makes the molecule 80 nm long
   // (Hirokawa 1989) must lean back by `lean` nm: the vesicle trails behind the heads.
   const JR = MT_R + 11, TAIL = 8, LEN = 80, HEADS = 11;
-  const vertical = D_VES - JR;
   const stalk = LEN - HEADS - TAIL;
-  const lean = Math.sqrt(Math.pow(stalk + TAIL + R_VES, 2) - vertical * vertical);   // |junction to vesicle centre| = stalk + tail + vesicle radius
+  const lean = vesicleLean(R_VES);   // |junction to vesicle centre| = stalk + tail + vesicle radius (anchorMath.js: the parent draws the vesicle there too)
   const kin = { pf: PF_K, headRadial: MT_R + 2.0, junctionRadial: JR, lean, stalk, tail: TAIL, length: LEN, headsHeight: HEADS, vesicleRadius: R_VES, vesicleCentre: D_VES };
 
   // ----- vesicles -----
