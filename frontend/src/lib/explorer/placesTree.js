@@ -1,23 +1,5 @@
-// The list of every place you can visit, as a tree (pure: no React, no three.js).
+// The places you can visit, as a tree and as a node-link graph layout (pure: no React, no three.js).
 // Used by the "All places" widget: nesting follows `parent`, siblings keep their registration order.
-
-import { formatLength } from './transition.js';
-
-// "15 cm", "300 µm", "1.2 µm", "25 nm": the same units as the scale bar
-export function formatSpan(metres) {
-  if (!(metres > 0) || !Number.isFinite(metres)) return '';
-  return formatLength(Math.round(metres * 1e12) / 1e12).replace(/(\.\d)\d+/, '$1');
-}
-
-// One plain sentence from a place's text, at most `max` characters
-export function blurbOf(text, max = 110) {
-  const t = String(text || '').replace(/\s+/g, ' ').trim();
-  if (!t) return '';
-  const m = t.match(/^.*?[.!?](?=\s|$)/);
-  let s = m ? m[0] : t;
-  if (s.length > max) s = s.slice(0, max - 1).replace(/[\s,;:(]+\S*$/, '') + '…';
-  return s;
-}
 
 export function buildPlacesTree(places) {
   const list = (places || []).filter(p => p && p.id);
@@ -34,12 +16,7 @@ export function buildPlacesTree(places) {
   const seen = new Set();
   const node = p => {
     seen.add(p.id);
-    const span = p.span > 0 ? p.span : 0;
-    return {
-      id: p.id, name: p.name || p.id, span, sizeLabel: formatSpan(span), blurb: blurbOf(p.text),
-      hasTimeline: !!p.timeline, hasLayers: !!p.layers,
-      children: (kids.get(p.id) || []).filter(c => !seen.has(c.id)).map(node),
-    };
+    return { id: p.id, name: p.name || p.id, children: (kids.get(p.id) || []).filter(c => !seen.has(c.id)).map(node) };
   };
   const out = roots.map(node);
   // places only reachable through a cycle: show each once, at the top, so nothing is lost
@@ -47,12 +24,29 @@ export function buildPlacesTree(places) {
   return out;
 }
 
-// ids from the top of the tree down to `id` (empty when it is not in the tree)
-export function pathIds(tree, id) {
-  for (const n of tree) {
-    if (n.id === id) return [n.id];
-    const sub = pathIds(n.children, id);
-    if (sub.length) return [n.id, ...sub];
-  }
-  return [];
+// Tidy top-down tree layout: leaves take consecutive slots, a parent is centred over its children, depth sets the row.
+// Nodes are boxes (x, y = top-left corner; w, h); several roots sit side by side.
+export const NODE_H = 28;
+const PAD = 12, GAP_X = 14, GAP_Y = 20;
+const boxWidth = name => Math.max(64, Math.round(String(name).length * 7 + 22));
+
+export function layoutPlacesGraph(tree) {
+  const flat = [];
+  const walk = (n, depth) => { flat.push(n); n.children.forEach(c => walk(c, depth + 1)); };
+  tree.forEach(n => walk(n, 0));
+  const slot = Math.max(64, ...flat.map(n => boxWidth(n.name))) + GAP_X;   // one slot width for every node, so rows never collide
+  const nodes = [], edges = [];
+  let next = 0, maxDepth = 0;
+  const place = (n, depth) => {
+    maxDepth = Math.max(maxDepth, depth);
+    const kids = n.children.map(c => place(c, depth + 1));
+    const cx = kids.length ? (kids[0].cx + kids[kids.length - 1].cx) / 2 : (next++ + 0.5) * slot;
+    const w = boxWidth(n.name);
+    nodes.push({ id: n.id, name: n.name, x: PAD + cx - w / 2, y: PAD + depth * (NODE_H + GAP_Y), w, h: NODE_H });
+    for (const k of kids) edges.push({ from: n.id, to: k.id });
+    return { id: n.id, cx };
+  };
+  tree.forEach(n => place(n, 0));
+  nodes.sort((a, b) => a.y - b.y || a.x - b.x);   // parents come before their children
+  return { nodes, edges, width: PAD * 2 + next * slot, height: PAD * 2 + (maxDepth + 1) * NODE_H + maxDepth * GAP_Y };
 }
