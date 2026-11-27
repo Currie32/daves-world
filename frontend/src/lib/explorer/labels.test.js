@@ -26,6 +26,7 @@ describe('labels: every target is in view and visible (no browser)', () => {
         first.labels.forEach((L, idx) => {
           const id = `${place.id}/${first.key}/${idx}`;
           if (UNPINNED[id]) return;
+          if (L.layer === 'alzheimers') return;   // searched at run time in the Alzheimer's layer; the browser checker covers it
           const name = `${place.id}/${first.key} label ${idx} "${(L.text || L.part || '').replace(/\n/g, ' ')}"`;
           const pin = L.at ? null : pinFor(place.id, `${first.key}/${idx}`, rig.parts.get(L.part));
           for (const pl of plans) {

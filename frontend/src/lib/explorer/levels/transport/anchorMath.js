@@ -10,7 +10,7 @@
 //    microtubule (furthest behind the plane) is drawn whole.
 //  - the point: the middle of one straight piece (0.5 um) of that microtubule, so the child's straight tube is exactly the parent's.
 // The frame (x, y, z) of the child: y along the microtubule towards its plus end, x the way the parent hangs the vesicle off it,
-// z = x cross y (towards the viewer). Scene units are 10 nm.
+// z = x cross y (along the viewing axis, towards the viewer or away from it). Scene units are 10 nm.
 import { kinesinAt } from '../../models/kinesin.js';
 
 const SP = 0.5;   // um between the points of a filament in the parent (neuronCell.js: SP)
@@ -40,12 +40,39 @@ export function transportAnchor(layout) {
   });
   if (!best) throw new Error('transport: no axon microtubule near the axon cargo');
   const dir = unit(sub(best.b, best.a));   // pts run away from the cell body in the axon: the plus end is the way they point
-  // the side the parent hangs the vesicle on: cargoPose in neuronCell.js (normal = tangent x Z, tilted back by psi)
-  const Z = [0, 0, 1], nn = cross(dir, Z).map(x => x * cargo.side * Math.cos(cargo.psi));
-  const up = unit([nn[0] - Z[0] * Math.sin(cargo.psi), nn[1] - Z[1] * Math.sin(cargo.psi), nn[2] - Z[2] * Math.sin(cargo.psi)]);
-  const ex = unit(sub(up, dir.map(x => x * dot(up, dir))));   // up, made exactly perpendicular to the microtubule
-  const ez = cross(ex, dir);
-  return { mt: best.mt, seg: best.seg, at: best.at.map(x => Math.round(x * 1e6) / 1e6), dir, frame: [ex, dir, ez], radius: cargo.r, cargo: cargoIndex, cargoSide: cargo.side, cargoPsi: cargo.psi };
+  // the side the parent hangs the vesicle on: cargoPose in neuronCell.js (normal = tangent x Z, tilted back by psi). The parent's axon
+  // neurofilaments run beside the microtubule, so on one side a vesicle would be skewered by them (the neurofilaments are not ours to
+  // move): the cargo's own side is kept if nothing pierces the vesicle there, else the other side is used.
+  const Z = [0, 0, 1];
+  const frameFor = side => {
+    const nn = cross(dir, Z).map(x => x * side * Math.cos(cargo.psi));
+    const up = unit([nn[0] - Z[0] * Math.sin(cargo.psi), nn[1] - Z[1] * Math.sin(cargo.psi), nn[2] - Z[2] * Math.sin(cargo.psi)]);
+    const ex = unit(sub(up, dir.map(x => x * dot(up, dir))));   // up, made exactly perpendicular to the microtubule
+    return [ex, dir, cross(ex, dir)];
+  };
+  const radiusNm = cargo.r * 1000, yStart = vesicleStartY(radiusNm);
+  const pierced = frame => {   // samples (every ~10 nm) of the parent's axon neurofilaments, in front of the cut excluded, inside the vesicle
+    let n = 0;
+    const toF = p => { const d = sub(p, best.at); return frame.map(f => dot(d, f) * 1000); };
+    for (const f of layout.nfs) {
+      if (f.branch !== 'axon') continue;
+      for (let i = 0; i < f.pts.length - 1; i++) {
+        const a = f.pts[i], b = f.pts[i + 1];
+        if (a[2] > 0 && b[2] > 0) continue;
+        if (Math.hypot(...sub(a, best.at)) > 1.5 && Math.hypot(...sub(b, best.at)) > 1.5) continue;
+        for (let k = 0; k <= 50; k++) {
+          const p = [0, 1, 2].map(j => a[j] + (b[j] - a[j]) * k / 50);
+          if (p[2] > 0) continue;
+          const q = toF(p);
+          if (Math.abs(q[1] - yStart) < 150 && Math.hypot(q[0] - (MT_R + R_GAP + radiusNm), q[2]) < radiusNm + 10) n++;
+        }
+      }
+    }
+    return n;
+  };
+  let side = cargo.side, frame = frameFor(side);
+  if (pierced(frame) > 0) { const other = frameFor(-side); if (pierced(other) < pierced(frame)) { side = -side; frame = other; } }
+  return { mt: best.mt, seg: best.seg, at: best.at.map(x => Math.round(x * 1e6) / 1e6), dir, frame, radius: cargo.r, cargo: cargoIndex, cargoSide: side, cargoPsi: cargo.psi, pierced: pierced(frame) };
 }
 
 // The shape of the kinesin molecule in the child, and where its vesicle sits along the microtubule when the timeline starts (t = 0).
@@ -60,3 +87,14 @@ export function vesicleLean(radiusNm) {
 }
 // nm along the microtubule (from the anchor, positive towards the plus end) of the vesicle's centre at the start of the timeline
 export const vesicleStartY = radiusNm => kinesinAt(0, KIN_START).centre - vesicleLean(radiusNm);
+
+// Where the child draws neurofilaments: not through its vesicles or the lanes its motors use (p in nm, frame coordinates; the
+// dynein vesicle is the child's own, on the side opposite the kinesin vesicle).
+export function clearOfMotors(p, rVes, rVesD, pfD) {
+  const [x, , z] = p, dKin = MT_R + R_GAP + rVes, dDyn = MT_R + R_GAP + rVesD, phi = 2 * Math.PI * pfD / 13, cx = Math.cos(phi), cz = Math.sin(phi);
+  if (Math.hypot(x - dKin, z) < rVes + 10 || Math.hypot(x - cx * dDyn, z - cz * dDyn) < rVesD + 10) return false;
+  // the kinesin and dynein stalks and rings occupy the lanes at z about 0 from the surface out to the vesicles
+  if (Math.abs(z) < 14 && x > MT_R && x < dKin - rVes) return false;
+  if (Math.hypot(x - cx * 20.9, z - cz * 20.9) < 22) return false;   // dynein's heads and rings
+  return true;
+}

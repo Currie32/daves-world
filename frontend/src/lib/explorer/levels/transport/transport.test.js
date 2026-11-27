@@ -12,6 +12,7 @@ import { COL, LAYOUT, TRANSPORT_CARGO, TRANSPORT_T } from '../../places/neuronCe
 import { VIEWS } from '../../places/layout.js';
 import { matrixHidden } from '../../labels.js';
 import { TRANSPORT_ANCHOR, transportAnchor } from './anchor.js';
+import { clearOfMotors } from './anchorMath.js';
 import { kinesinAt, dyneinAt, SLOW } from '../../models/kinesin.js';
 import { childScale, viewHeight } from '../../transition.js';
 import { stateAt } from '../../timeline.js';
@@ -55,10 +56,16 @@ describe('transport place: registration and structure', () => {
       for (const p of b.parts) { expect(seen.has(p.id), p.id).toBe(false); seen.add(p.id); expect(p.name).toBeTruthy(); expect(p.text.split(/(?<=[.!?])\s+/).length, p.id).toBeLessThanOrEqual(3); expect(p.objects.length, p.id).toBeGreaterThan(0); expect(p.sources.length, p.id).toBeGreaterThan(0); }
       for (const s of place.timeline.steps) {
         s.highlight.forEach(i => { if (!['ptau', 'phf'].includes(i)) expect(seen.has(i), i).toBe(true); });
-        (s.labels || []).forEach(l => expect(seen.has(l.part), l.part).toBe(true));
+        // a label for the other layer is not drawn in this one (the engine skips it); every label drawn here names a part that is here
+        (s.labels || []).filter(l => !l.layer || l.layer === (b === h ? 'healthy' : 'alzheimers')).forEach(l => expect(seen.has(l.part), l.part).toBe(true));
       }
     }
     expect(ids(h).has('tau')).toBe(true);
+    // the labels differ by layer: the tangle filament and the let-go tau are labelled in the Alzheimer's layer only, and a healthy label never names them
+    const L = id => place.timeline.steps.find(x => x.id === id).labels;
+    expect(L('tau').filter(l => l.layer === 'alzheimers').map(l => l.part).sort()).toEqual(['phf', 'ptau', 'tau']);
+    expect(L('tau').filter(l => ['phf', 'ptau'].includes(l.part)).every(l => l.layer === 'alzheimers')).toBe(true);
+    expect(L('tau').find(l => l.part === 'phf').text).toMatch(/paired helical filament: *\n?two twisted strands of tau/);
     // the Alzheimer layer keeps only a few tau molecules bound
     const bound = b => partOf(b, 'tau').objects[0].count;
     expect(bound(a)).toBeLessThan(bound(h) / 3);
@@ -107,7 +114,7 @@ describe('transport place is the same scene as its parent, in more detail', () =
     // it hangs on the side the parent's formula gives: the frame's x is the parent's `up` (the direction of the cargo from its microtubule)
     expect(local.x).toBeGreaterThan(Math.abs(local.z) * 20);
     const up = TRANSPORT_ANCHOR.frame[0], cargo = LAYOUT.cargo[TRANSPORT_ANCHOR.cargo];
-    const Zp = [0, 0, 1], t = TRANSPORT_ANCHOR.dir, nrm = [t[1] * Zp[2] - t[2] * Zp[1], t[2] * Zp[0] - t[0] * Zp[2], t[0] * Zp[1] - t[1] * Zp[0]].map(x => x * cargo.side * Math.cos(cargo.psi));
+    const Zp = [0, 0, 1], t = TRANSPORT_ANCHOR.dir, nrm = [t[1] * Zp[2] - t[2] * Zp[1], t[2] * Zp[0] - t[0] * Zp[2], t[0] * Zp[1] - t[1] * Zp[0]].map(x => x * TRANSPORT_ANCHOR.cargoSide * Math.cos(cargo.psi));
     const parentUp = [nrm[0], nrm[1], nrm[2] - Math.sin(cargo.psi)], pl = Math.hypot(...parentUp);
     expect(dot(up, parentUp.map(x => x / pl))).toBeGreaterThan(0.9999);
   });
@@ -169,8 +176,8 @@ describe('transport place is the same scene as its parent, in more detail', () =
     expect(dot(x, y)).toBeCloseTo(0, 5); expect(dot(y, z)).toBeCloseTo(0, 5); expect(dot(x, z)).toBeCloseTo(0, 5);
     const cr = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
     expect(dot(cr, z)).toBeGreaterThan(0.99999);
-    // z points to the viewer, as in the parent
-    expect(z[2]).toBeGreaterThan(0.9);
+    // z runs along the viewing axis (to the viewer or away from it: the vesicle side is chosen so that no parent neurofilament pierces the vesicle)
+    expect(Math.abs(z[2])).toBeGreaterThan(0.9);
   });
 });
 
@@ -311,5 +318,42 @@ describe('the parent draws the vesicle the zoom continues', () => {
     motor.getMatrixAt(TRANSPORT_CARGO.index, mat); mat.decompose(v, q, sc);
     expect(sc.y).toBeCloseTo(1, 6);
     expect(Math.abs(v.distanceTo(pv) * 1000 - (60 + X.anchor.vesicleRadius))).toBeLessThan(1);
+  });
+});
+
+describe('the neurofilaments the child shows are the parent\'s', () => {
+  it('every parent neurofilament in the box is in the child, except where a child-drawn vesicle or motor lane is (within 40 nm along the filament); none pierces the kinesin vesicle', () => {
+    const A = TRANSPORT_ANCHOR, child = build(null);
+    const nf = child.parts.find(p => p.id === 'nf').objects[0];
+    const mat = new THREE.Matrix4(), p0 = new THREE.Vector3(), q0 = new THREE.Quaternion(), s0 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    const rods = [];   // frame nm
+    for (let i = 0; i < nf.count; i++) { nf.getMatrixAt(i, mat); mat.decompose(p0, q0, s0); const d = up.clone().applyQuaternion(q0), a = p0.clone().multiplyScalar(10), b = a.clone().addScaledVector(d, s0.y * 10); rods.push([a, b]); }
+    const dist = (pt, [a, b]) => { const ab = b.clone().sub(a), t = Math.min(1, Math.max(0, pt.clone().sub(a).dot(ab) / ab.lengthSq())); return pt.distanceTo(a.clone().addScaledVector(ab, t)); };
+    const toF = pt => { const d = sub(pt, A.at); return A.frame.map(f => dot(d, f) * 1000); };
+    const RV = X.anchor.vesicleRadius, RD = X.anchor.vesicleRadiusD;
+    let samples = 0, covered = 0, excused = 0, missing = [];
+    for (const f of LAYOUT.nfs) {
+      if (f.branch !== 'axon') continue;
+      for (let i = 0; i < f.pts.length - 1; i++) {
+        const a = f.pts[i], b = f.pts[i + 1];
+        if (Math.hypot(...sub(a, A.at)) > 1.5 && Math.hypot(...sub(b, A.at)) > 1.5) continue;
+        const pts = []; for (let k = 0; k <= 50; k++) { const w = [0, 1, 2].map(j => a[j] + (b[j] - a[j]) * k / 50); pts.push({ w, q: toF(w) }); }
+        pts.forEach((s, k) => {
+          const [x, y, z] = s.q;
+          if (s.w[2] > 0 || Math.abs(y) > 290 || Math.abs(x) > 300 || Math.abs(z) > 240) return;
+          samples++;
+          const v = new THREE.Vector3(x / 10, y / 10, z / 10).multiplyScalar(10);
+          if (rods.some(r => dist(v, r) < 1.5)) { covered++; return; }
+          // not drawn: some point of this filament within 40 nm must be in a child-only zone (a segment is kept or dropped whole)
+          const near = pts.filter((u, j) => Math.abs(j - k) <= 25 && Math.hypot(u.q[0] - x, u.q[1] - y, u.q[2] - z) < 45);
+          if (near.some(u => !clearOfMotors(u.q, RV, RD, X.dyn.pf))) excused++; else missing.push([x, y, z].map(Math.round));
+        });
+      }
+    }
+    expect(samples).toBeGreaterThan(50);
+    expect(covered).toBeGreaterThan(20);
+    expect(missing).toEqual([]);
+    // and none of them goes through the kinesin vesicle, which the parent draws at the same place
+    expect(A.pierced).toBe(0);
   });
 });

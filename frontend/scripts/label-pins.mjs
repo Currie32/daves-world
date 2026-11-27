@@ -33,6 +33,7 @@ function pinPlace(id) {
     const todo = [];
     views[0].labels.forEach((L, idx) => {
       const name = `${id}/${key}/${idx} "${(L.text || L.part || '').replace(/\n/g, ' ')}"`;
+      if (L.layer === 'alzheimers') { lines.push(`${name}: Alzheimer's layer only, searched at run time (pins are healthy-only)`); return; }
       if (L.at) { lines.push(`${name}: fixed point, no pin needed`); return; }
       if (!L.part) { lines.push(`${name}: FAILED (no part and no fixed point)`); return; }
       const part = rig.parts.get(L.part);

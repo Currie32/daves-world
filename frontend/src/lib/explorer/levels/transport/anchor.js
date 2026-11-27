@@ -10,7 +10,7 @@
 //    microtubule (furthest behind the plane) is drawn whole.
 //  - the point: the middle of one straight piece (0.5 um) of that microtubule, so the child's straight tube is exactly the parent's.
 // The frame (x, y, z) of the child: y along the microtubule towards its plus end, x the way the parent hangs the vesicle off it,
-// z = x cross y (towards the viewer). Scene units are 10 nm.
+// z = x cross y (along the viewing axis, towards the viewer or away from it). Scene units are 10 nm.
 import { LAYOUT } from '../../places/neuronCell.js';
 import { transportAnchor as anchorOf } from './anchorMath.js';
 

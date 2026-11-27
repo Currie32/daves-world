@@ -1,17 +1,17 @@
 {
   "place": "transport",
   "pins": {
-    "track/0": {"part":"microtubule","mesh":0,"at":[-4.967001e-18,2.220446e-16,0],"instance":336},
-    "track/1": {"part":"alpha","mesh":0,"at":[-4.967001e-18,2.220446e-16,0],"instance":336},
-    "track/2": {"part":"beta","mesh":0,"at":[-4.967001e-18,2.220446e-16,-3.469447e-18],"instance":338},
+    "track/0": {"part":"microtubule","mesh":0,"at":[-2.757939e-18,2.220446e-16,1.387779e-17],"instance":787},
+    "track/1": {"part":"alpha","mesh":0,"at":[-2.757939e-18,2.220446e-16,1.387779e-17],"instance":787},
+    "track/2": {"part":"beta","mesh":0,"at":[5.275321e-17,0,-5.551115e-17],"instance":788},
     "kinesin/0": {"part":"kinesin","mesh":0,"at":[5.551115e-17,2.220446e-16,0],"instance":0},
     "kinesin/1": {"part":"atp","mesh":0,"at":[0,0,0],"instance":0},
     "kinesin/2": {"part":"vesicle","mesh":0,"at":[-0.5591286,0.08300325,0.8230655]},
     "dynein/0": {"part":"dynein","mesh":0,"at":[-0.008772782,0.4443646,0.0580773],"instance":0},
     "dynein/1": {"part":"dynactin","mesh":0,"at":[0.2180099,0.2008438,0.09504318]},
     "dynein/2": {"part":"vesicle-dynein","mesh":0,"at":[-0.1377911,-0.04051416,0.987529]},
-    "tau/0": {"part":"tau","mesh":0,"at":[2.220446e-16,-1.776357e-15,5.551115e-17],"instance":1},
     "tau/1": {"part":"kinesin","mesh":0,"at":[2.775558e-17,0,0],"instance":1},
-    "tau/2": {"part":"microtubule","mesh":0,"at":[-3.933621e-18,-2.220446e-16,-1.776357e-15],"instance":272}
+    "tau/0": {"part":"tau","mesh":0,"at":[0,-1.776357e-15,0],"instance":0},
+    "tau/2": {"part":"microtubule","mesh":0,"at":[-1.725779e-16,0,0],"instance":872}
   }
 }

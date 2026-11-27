@@ -3,7 +3,7 @@
 // code; levels/transport/runtime.js builds the three.js objects from the decoded package and animates them.
 //
 // 1 unit = 10 nm. The scene is built in a frame (x, y, z) that anchor.js takes from the parent ("Inside a neuron"): y along the
-// microtubule towards its plus end, x the way the parent hangs the cargo vesicle off it, z towards the viewer. The runtime puts
+// microtubule towards its plus end, x the way the parent hangs the cargo vesicle off it, z along the viewing axis. The runtime puts
 // that frame into the scene with one matrix; here everything is in frame coordinates (nanometres while generating, units in the buffers).
 //
 // What is the same as in the parent ("Inside a neuron", places/neuronCell.js): the microtubule (25 nm wide, the parent's green),
@@ -34,7 +34,7 @@ import { PAL } from '../../kit/neuronMesh.js';
 import { kinesinAt, kinesinSiteAt, dyneinAt, siteY, SLOW } from '../../models/kinesin.js';
 import { sourceRefs } from '../refs.js';
 import { TRANSPORT_ANCHOR } from './anchor.js';
-import { vesicleLean } from './anchorMath.js';
+import { vesicleLean, clearOfMotors } from './anchorMath.js';
 
 const U = 0.1;                       // scene units per nm
 const DURATION = 30;
@@ -46,7 +46,7 @@ const R_VES = TRANSPORT_ANCHOR.radius * 1000;   // nm: the parent's axon cargo
 const R_VES_D = 40;                  // nm: the dynein cargo (the parent's cargo radii run 32 to 48 nm)
 const D_VES = MT_R + R_GAP + R_VES;  // nm from the axis to the centre of the kinesin vesicle
 const D_VES_D = MT_R + R_GAP + R_VES_D;
-const PF_K = 0, PF_D = 6;            // the protofilament the kinesin walks on (facing its vesicle, +x) and dynein's (the opposite face)
+const PF_K = 0, PF_D = 7;            // the protofilament the kinesin walks on (facing its vesicle, +x) and dynein's (the opposite face, turned one protofilament so that no parent neurofilament runs through its vesicle)
 const phiOf = k => (2 * Math.PI * k) / NPF;
 const pfShift = k => RISE * k;
 
@@ -342,15 +342,7 @@ function parentFilaments() {
   const toFrame = p => { const d = [p[0] - at[0], p[1] - at[1], p[2] - at[2]]; return frame.map(f => (d[0] * f[0] + d[1] * f[1] + d[2] * f[2]) * 1000); };   // nm
   const box = { x: 320, y: HALF, z: 260 };
   const segs = [];
-  const clear = (p) => {   // nm: away from both vesicles and their motors
-    const [x, , z] = p;
-    const dv = Math.hypot(x - D_VES, z), dd = Math.hypot(x + D_VES_D * 0.97, z - D_VES_D * 0.24);
-    if (dv < R_VES + 10 || dd < R_VES_D + 10) return false;
-    // the kinesin and dynein stalks and rings occupy the lanes at z about 0 from the surface out to the vesicles
-    if (Math.abs(z) < 14 && x > MT_R && x < D_VES - R_VES) return false;
-    if (Math.hypot(x + 20, z - 6) < 22) return false;
-    return true;
-  };
+  const clear = p => clearOfMotors(p, R_VES, R_VES_D, PF_D);   // nm: away from both vesicles and their motors
   LAYOUT.nfs.forEach(f => {
     if (f.branch !== 'axon') return;
     for (let i = 0; i < f.pts.length - 1; i++) {
@@ -408,27 +400,34 @@ function placeDescriptor(g) {
         ad: 'Axonal transport fails early in Alzheimer\'s. Here kinesin pauses for long stretches and the dynein cargo barely moves; what stalls them is uncertain.',
         highlight: ['kinesin', 'atp', 'vesicle'], focusOn: [spot(W(4.0, yK * U - 3.4, 0), 21.5)],
         labels: [
-          { part: 'kinesin', text: 'kinesin-1: two heads, an 80 nm rod, a fan-like tail', side: -1, up: -1 },
-          { part: 'atp', text: 'one ATP\nper 8 nm step', side: 1, up: 1 },
+          { part: 'kinesin', text: 'kinesin-1: two heads, an 80 nm rod, a fan-like tail', side: -1, up: -1, layer: 'healthy' },
+          { part: 'atp', text: 'one ATP\nper 8 nm step', side: 1, up: 1, layer: 'healthy' },
           { part: 'vesicle', text: 'cargo vesicle (77 nm)', side: -1, up: 1 },
+          // Alzheimer's layer: the motor pauses for long stretches, so no ATP is bound at most moments (a label on it would have nothing to ring)
+          { part: 'kinesin', text: 'kinesin-1: pauses for long\nstretches here (cause uncertain)', side: -1, up: -1, layer: 'alzheimers' },
         ] },
       { id: 'dynein', t0: 15, t1: 23, title: 'Dynein carries cargo back',
         text: 'Dynein carries cargo the other way, towards the minus end: in an axon, back to the cell body. Each of its two heads is a ring of six modules about 13 nm wide on a thin stalk. Dynactin (gold), a short filament about 37 nm long, links the heads to the second vesicle. Its steps are mostly 8 nm but uneven, with some sideways and backward steps (slowed about 100 times).',
         ad: 'In this layer the dynein cargo is carried back far less (uncertain).',
         highlight: ['dynein', 'dynactin', 'vesicle-dynein'], focusOn: [spot(W(-6.2, yD * U, 0), 23.8)],
         labels: [
-          { part: 'dynein', text: 'dynein: two ring-shaped heads (13 nm)', side: 1, up: -1 },
+          { part: 'dynein', text: 'dynein: two ring-shaped heads (13 nm)', side: 1, up: -1, layer: 'healthy' },
           { part: 'dynactin', text: 'dynactin: a filament 37 nm long', side: 1, up: 1 },
           { part: 'vesicle-dynein', text: 'second cargo vesicle', side: -1, up: 1 },
+          { part: 'dynein', text: 'dynein: two ring-shaped heads (13 nm),\nbarely moving here (uncertain)', side: 1, up: -1, layer: 'alzheimers' },
         ] },
       { id: 'tau', t0: 23, t1: 30, title: 'Tau holds the track',
         text: 'Tau lies along the outer ridge of the protofilaments, across the joins between tubulins; its free part waves in the cytoplasm. Where tau is crowded, kinesin lets go of the track: watch the walker wait at the patch and release. Dynein tends to turn round instead. Time is slowed about 100 times.',
-        ad: 'In Alzheimer\'s tau carries too many phosphate groups (red dots), lets go of the microtubule and twists into paired helical filaments that build tangles. Whether losing tau makes microtubules fall apart in neurons is uncertain.',
+        ad: 'In Alzheimer\'s tau carries too many phosphate groups (red; 0.6 nm, too small to see at this zoom), lets go of the microtubule and twists into paired helical filaments that build tangles. Whether losing tau makes microtubules fall apart in neurons is uncertain.',
         highlight: ['tau', 'kinesin', 'ptau', 'phf'], focusOn: [spot(W(2, patchY * U, 0), 21)],
         labels: [
-          { part: 'tau', text: 'tau, lying along the protofilaments', side: 1, up: 1 },
-          { part: 'kinesin', text: 'kinesin lets go at the tau patch', side: -1, up: -1 },
+          { part: 'tau', text: 'tau, lying along the protofilaments', side: 1, up: 1, layer: 'healthy' },
+          { part: 'kinesin', text: 'kinesin lets go at the tau patch', side: -1, up: -1, layer: 'healthy' },
           { part: 'microtubule', text: 'microtubule', side: 1, up: -1 },
+          // Alzheimer's layer: what differs is drawn here (pins are healthy-only, these labels search at run time)
+          { part: 'phf', text: 'paired helical filament:\ntwo twisted strands of tau', side: -1, up: -1, layer: 'alzheimers' },
+          { part: 'ptau', text: 'tau with too many phosphate groups\n(0.6 nm each: too small to see here),\nlet go of the microtubule', side: 1, up: 1, layer: 'alzheimers' },
+          { part: 'tau', text: 'tau still on the track\n(only a few molecules)', side: 1, up: -1, layer: 'alzheimers' },
         ] },
     ]).map(s => ({ ...s, sources: sourceRefs(s.sourceIds) })),
   };

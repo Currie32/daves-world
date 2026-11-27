@@ -753,6 +753,7 @@ export function createEngine(container, opts = {}) {
         const list = hasTl ? place().timeline.steps[timeline.state().stepIndex].labels : place().labels, inst = mainInstance();
         const pinKey = hasTl ? place().timeline.steps[timeline.state().stepIndex].id : 'place';
         (list || []).forEach((L, idx) => {
+          if (L.layer && L.layer !== (variants()[0][0] === 'h' ? 'healthy' : 'alzheimers')) return;   // a label for one layer only
           const part = L.part ? inst.parts.get(L.part) : null; if (L.part && !part) return;
           // a pin (pins/<place>.json, made by npm run labels:pins) is an exact target on the healthy scene; without one the label searches
           const pa = part && !L.at && variants()[0][0] === 'h' && pinFor(current.id, `${pinKey}/${idx}`, part), pinned = pa ? LB.pinAnchor(part, pa) : null;

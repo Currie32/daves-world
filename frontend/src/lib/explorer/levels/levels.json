@@ -620,12 +620,12 @@
    }
   },
   "transport": {
-   "dir": "transport.f6a6a6d5d1",
-   "hash": "f6a6a6d5d1",
-   "inputHash": "dbb820b54a494d9b",
+   "dir": "transport.40f130c70e",
+   "hash": "40f130c70e",
+   "inputHash": "3b83628dc5d7df69",
    "bytes": {
-    "manifest": 21720,
-    "data": 476725
+    "manifest": 21723,
+    "data": 476984
    },
    "place": {
     "id": "transport",
@@ -691,8 +691,8 @@
     "regions": [
      {
       "at": [
-       -3.3082086017976504,
-       -4.616947148547351,
+       3.3362463218439555,
+       -4.596727706256937,
        -0.6779047680260896
       ],
       "text": "plus end ↓\n(away from the cell body)",
@@ -702,8 +702,8 @@
      },
      {
       "at": [
-       -3.336203236736467,
-       4.582569202254915,
+       3.308251686905139,
+       4.602788644545329,
        -0.767989238032576
       ],
       "text": "↑ minus end\n(towards the cell body)",
@@ -761,8 +761,8 @@
        "focusOn": [
         {
          "at": [
-          -0.3908477552078893,
-          -0.002022232134849162,
+          0.3908528240440644,
+          0.0003565257816701771,
           -0.08505258859168623
          ],
          "r": 2.173913043478261
@@ -830,8 +830,8 @@
        "focusOn": [
         {
          "at": [
-          -3.918823395425847,
-          3.379598938730607,
+          3.8981823970936897,
+          3.4033865178958007,
           -0.8838179726583898
          ],
          "r": 2.336956521739131
@@ -842,19 +842,28 @@
          "part": "kinesin",
          "text": "kinesin-1: two heads, an 80 nm rod, a fan-like tail",
          "side": -1,
-         "up": -1
+         "up": -1,
+         "layer": "healthy"
         },
         {
          "part": "atp",
          "text": "one ATP\nper 8 nm step",
          "side": 1,
-         "up": 1
+         "up": 1,
+         "layer": "healthy"
         },
         {
          "part": "vesicle",
          "text": "cargo vesicle (77 nm)",
          "side": -1,
          "up": 1
+        },
+        {
+         "part": "kinesin",
+         "text": "kinesin-1: pauses for long\nstretches here (cause uncertain)",
+         "side": -1,
+         "up": -1,
+         "layer": "alzheimers"
         }
        ],
        "prev": "transport/track",
@@ -911,9 +920,9 @@
        "focusOn": [
         {
          "at": [
-          6.0732605850321555,
-          -4.937470926580947,
-          1.3669712803028058
+          -6.042817510748322,
+          -5.0666445139271525,
+          1.3678751378613994
          ],
          "r": 2.586956521739131
         }
@@ -923,7 +932,8 @@
          "part": "dynein",
          "text": "dynein: two ring-shaped heads (13 nm)",
          "side": 1,
-         "up": -1
+         "up": -1,
+         "layer": "healthy"
         },
         {
          "part": "dynactin",
@@ -936,6 +946,13 @@
          "text": "second cargo vesicle",
          "side": -1,
          "up": 1
+        },
+        {
+         "part": "dynein",
+         "text": "dynein: two ring-shaped heads (13 nm),\nbarely moving here (uncertain)",
+         "side": 1,
+         "up": -1,
+         "layer": "alzheimers"
         }
        ],
        "prev": "transport/kinesin",
@@ -971,7 +988,7 @@
        "t1": 30,
        "title": "Tau holds the track",
        "text": "Tau lies along the outer ridge of the protofilaments, across the joins between tubulins; its free part waves in the cytoplasm. Where tau is crowded, kinesin lets go of the track: watch the walker wait at the patch and release. Dynein tends to turn round instead. Time is slowed about 100 times.",
-       "ad": "In Alzheimer's tau carries too many phosphate groups (red dots), lets go of the microtubule and twists into paired helical filaments that build tangles. Whether losing tau makes microtubules fall apart in neurons is uncertain.",
+       "ad": "In Alzheimer's tau carries too many phosphate groups (red; 0.6 nm, too small to see at this zoom), lets go of the microtubule and twists into paired helical filaments that build tangles. Whether losing tau makes microtubules fall apart in neurons is uncertain.",
        "highlight": [
         "tau",
         "kinesin",
@@ -981,8 +998,8 @@
        "focusOn": [
         {
          "at": [
-          -1.928678457182266,
-          -8.409669567928491,
+          1.9798244390775024,
+          -8.397775778345894,
           -0.3430119051264217
          ],
          "r": 2.2826086956521743
@@ -993,19 +1010,42 @@
          "part": "tau",
          "text": "tau, lying along the protofilaments",
          "side": 1,
-         "up": 1
+         "up": 1,
+         "layer": "healthy"
         },
         {
          "part": "kinesin",
          "text": "kinesin lets go at the tau patch",
          "side": -1,
-         "up": -1
+         "up": -1,
+         "layer": "healthy"
         },
         {
          "part": "microtubule",
          "text": "microtubule",
          "side": 1,
          "up": -1
+        },
+        {
+         "part": "phf",
+         "text": "paired helical filament:\ntwo twisted strands of tau",
+         "side": -1,
+         "up": -1,
+         "layer": "alzheimers"
+        },
+        {
+         "part": "ptau",
+         "text": "tau with too many phosphate groups\n(0.6 nm each: too small to see here),\nlet go of the microtubule",
+         "side": 1,
+         "up": 1,
+         "layer": "alzheimers"
+        },
+        {
+         "part": "tau",
+         "text": "tau still on the track\n(only a few molecules)",
+         "side": 1,
+         "up": -1,
+         "layer": "alzheimers"
         }
        ],
        "prev": "transport/dynein",
