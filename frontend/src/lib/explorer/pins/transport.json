@@ -6,7 +6,7 @@
     "track/2": {"part":"beta","mesh":0,"at":[-4.967001e-18,2.220446e-16,-3.469447e-18],"instance":338},
     "kinesin/0": {"part":"kinesin","mesh":0,"at":[5.551115e-17,2.220446e-16,0],"instance":0},
     "kinesin/1": {"part":"atp","mesh":0,"at":[0,0,0],"instance":0},
-    "kinesin/2": {"part":"vesicle","mesh":0,"at":[-0.5711837,0.1420586,0.8054379]},
+    "kinesin/2": {"part":"vesicle","mesh":0,"at":[-0.5591286,0.08300325,0.8230655]},
     "dynein/0": {"part":"dynein","mesh":0,"at":[-0.008772782,0.4443646,0.0580773],"instance":0},
     "dynein/1": {"part":"dynactin","mesh":0,"at":[0.2180099,0.2008438,0.09504318]},
     "dynein/2": {"part":"vesicle-dynein","mesh":0,"at":[-0.1377911,-0.04051416,0.987529]},

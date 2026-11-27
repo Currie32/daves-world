@@ -406,7 +406,7 @@ function placeDescriptor(g) {
       { id: 'kinesin', t0: 6, t1: 15, title: 'Kinesin walks to the plus end',
         text: 'Kinesin-1 walks hand over hand: the two heads take turns, the rear head letting go and swinging 16 nm forward, so the motor moves 8 nm per step. Each step uses one ATP (yellow), which binds the front head just before the step. Its tail holds the pink cargo vesicle. In life it makes up to about 100 steps a second; time here is slowed about 100 times (the swing is stretched a little more so you can see it).',
         ad: 'Axonal transport fails early in Alzheimer\'s. Here kinesin pauses for long stretches and the dynein cargo barely moves; what stalls them is uncertain.',
-        highlight: ['kinesin', 'atp', 'vesicle'], focusOn: [spot(W(4.0, yK * U - 2.2, 0), 19.8)],
+        highlight: ['kinesin', 'atp', 'vesicle'], focusOn: [spot(W(4.0, yK * U - 3.4, 0), 21.5)],
         labels: [
           { part: 'kinesin', text: 'kinesin-1: two heads, an 80 nm rod, a fan-like tail', side: -1, up: -1 },
           { part: 'atp', text: 'one ATP\nper 8 nm step', side: 1, up: 1 },
