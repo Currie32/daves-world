@@ -10,6 +10,7 @@ import { createRng } from '../../rng.js';
 import * as kit from '../../kit/index.js';
 import { COL, LAYOUT } from '../../places/neuronCell.js';
 import { VIEWS } from '../../places/layout.js';
+import { matrixHidden } from '../../labels.js';
 import { TRANSPORT_ANCHOR, transportAnchor } from './anchor.js';
 import { kinesinAt, dyneinAt, SLOW } from '../../models/kinesin.js';
 import { childScale, viewHeight } from '../../transition.js';
@@ -250,7 +251,7 @@ describe('transport place is at true size', () => {
   it('the ATP molecule is about 1.5 nm; a step is 8 nm for the molecule\'s centre and 16 nm for one head, in the scene itself', () => {
     const atp = partOf(b, 'atp').objects[0]; const mat = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
     let seen = false;
-    for (let t = 0; t < 30 && !seen; t += 0.05) { b.update(t, 0, null, null); for (let i = 0; i < atp.count; i++) { atp.getMatrixAt(i, mat); mat.decompose(p, q, s); if (s.x > 1e-6) { seen = true; expect(2 * s.x / 0.1).toBeGreaterThan(1.2); expect(2 * s.x / 0.1).toBeLessThan(1.6); } } }
+    for (let t = 0; t < 30 && !seen; t += 0.05) { b.update(t, 0, null, null); for (let i = 0; i < atp.count; i++) { atp.getMatrixAt(i, mat); mat.decompose(p, q, s); if (!matrixHidden(mat)) { seen = true; expect(2 * s.x / 0.1).toBeGreaterThan(1.2); expect(2 * s.x / 0.1).toBeLessThan(1.6); } } }
     expect(seen).toBe(true);
   });
 });

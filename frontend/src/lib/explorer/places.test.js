@@ -385,7 +385,7 @@ describe('inside a neuron place', () => {
   const widths = (o, axis) => {   // per-instance size along an axis (µm), from the geometry box and the instance scale
     o.geometry.computeBoundingBox();
     const bb = o.geometry.boundingBox, m = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), out = [];
-    for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.decompose(v, q, s); if (s.x > 1e-7) out.push((bb.max[axis] - bb.min[axis]) * s[axis]); }
+    for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.decompose(v, q, s); if (Math.hypot(m.elements[0], m.elements[1], m.elements[2]) > 1e-7) out.push((bb.max[axis] - bb.min[axis]) * s[axis]); }
     return out;
   };
   it('hangs off the whole neuron, on its cell body, beside the dendrite, spans about 30 µm, and the cell membrane place links to it', () => {

@@ -31,8 +31,8 @@ function instanced(geo, mat, count, bounds = 40) {
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   m.frustumCulled = false;
   m.boundingSphere = new THREE.Sphere(new THREE.Vector3(), bounds);
-  // hidden: a scale of 1e-9, not 0 (three's decompose() reports a flat matrix as scale 1, so the label code could not tell it was hidden)
-  const hidden = new THREE.Matrix4().makeScale(1e-9, 1e-9, 1e-9);
+  // hidden: a scale of 0 (the label code reads it from the matrix column length, see labels.js matrixHidden)
+  const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
   for (let i = 0; i < m.count; i++) m.setMatrixAt(i, hidden);
   m.userData.hidden = hidden;
   return m;
