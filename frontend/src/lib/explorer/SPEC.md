@@ -144,6 +144,7 @@ Decoding returns each buffer in its original layout and type, each with its own 
 The page has:
 - a full-viewport canvas;
 - top left: a breadcrumb (Brain › Hippocampus › CA1 neurons › Dendrite › Synapse), where each crumb flies there;
+- under the breadcrumb: an "All places" button that opens a panel listing every place in the tree (size, timeline / Healthy-Alzheimer's badges, one-line blurb, current place highlighted), each row flying there (`components/explorer/PlacesMap.jsx`, `lib/explorer/placesTree.js`);
 - top right: a scale bar showing a real unit (cm, mm, µm, nm) that updates continuously as you zoom.
 
 Interaction:
