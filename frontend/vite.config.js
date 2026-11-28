@@ -79,7 +79,8 @@ export default defineConfig({
           {
             urlPattern: ({ url }) => url.pathname === '/recipes.json',
             handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'recipes-data' },
+            // v2: the old 'recipes-data' cache held index.html saved from a broken deploy.
+            options: { cacheName: 'recipes-data-v2', cacheableResponse: { statuses: [200] }, plugins: [{ cacheWillUpdate: async ({ response }) => (/json/.test(response.headers.get('content-type') || '') ? response : null) }] },
           },
         ],
       },
