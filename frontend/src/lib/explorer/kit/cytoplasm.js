@@ -82,7 +82,8 @@ export function grainPoints({ rng, n, box, free, tries = n * 6 }) {
 // A hash grid of line segments (filaments, tubes), to ask "is p closer than d to any of them". Segments are given as polylines (arrays of
 // [x, y, z]); a segment is put into every cell it passes, so a query only looks at its own 3 x 3 x 3 cells when d <= cell.
 export function segmentGrid(cell = 0.6) {
-  const map = new Map(), S = [], key = (i, j, k) => i * 73856093 ^ j * 19349663 ^ k * 83492791;
+  const map = new Map(), S = [], mark = [], key = (i, j, k) => i * 73856093 ^ j * 19349663 ^ k * 83492791;
+  let qid = 0;
   const cellOf = v => Math.floor(v / cell);
   return {
     addPolyline(pts, r = 0) {
@@ -97,11 +98,11 @@ export function segmentGrid(cell = 0.6) {
     },
     // the smallest gap between the ball (p, r) and the surface of any segment (each with its own radius), looking only at nearby cells; Infinity if none near
     gap(x, y, z, r = 0) {
-      const i = cellOf(x), j = cellOf(y), k = cellOf(z), seen = new Set(); let best = Infinity;
+      const i = cellOf(x), j = cellOf(y), k = cellOf(z); let best = Infinity; qid++;
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) {
         const l = map.get(key(i + a, j + b, k + c)); if (!l) continue;
         for (const id of l) {
-          if (seen.has(id)) continue; seen.add(id);
+          if (mark[id] === qid) continue; mark[id] = qid;
           const A = S[id * 3], B = S[id * 3 + 1], bx = B[0] - A[0], by = B[1] - A[1], bz = B[2] - A[2], L2 = bx * bx + by * by + bz * bz || 1e-12;
           let t = ((x - A[0]) * bx + (y - A[1]) * by + (z - A[2]) * bz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
           const d = Math.hypot(x - A[0] - bx * t, y - A[1] - by * t, z - A[2] - bz * t) - S[id * 3 + 2] - r;
