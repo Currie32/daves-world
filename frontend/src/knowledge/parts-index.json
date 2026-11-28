@@ -25,6 +25,13 @@
    ]
   },
   {
+   "id": "mitochondrion",
+   "name": "Inside a mitochondrion",
+   "parent": "neuronCell",
+   "body": "mitochondrion",
+   "xrefs": []
+  },
+  {
    "id": "transport",
    "name": "Transport on a microtubule",
    "parent": "neuronCell",
@@ -540,6 +547,178 @@
    "name": "CA1 to subiculum",
    "body": null,
    "xrefs": []
+  },
+  {
+   "place": "mitochondrion",
+   "id": "outer",
+   "name": "Outer membrane",
+   "body": "mitochondrion",
+   "xrefs": [
+    [
+     "GO:0005741",
+     "mitochondrial outer membrane"
+    ]
+   ]
+  },
+  {
+   "place": "mitochondrion",
+   "id": "porin",
+   "name": "Porin channels (VDAC)",
+   "body": null,
+   "xrefs": [
+    [
+     "PR:000017280",
+     "non-selective voltage-gated ion channel VDAC1"
+    ]
+   ]
+  },
+  {
+   "place": "mitochondrion",
+   "id": "ims",
+   "name": "Intermembrane space",
+   "body": "mitochondrion",
+   "xrefs": [
+    [
+     "GO:0005758",
+     "mitochondrial intermembrane space"
+    ]
+   ]
+  },
+  {
+   "place": "mitochondrion",
+   "id": "inner",
+   "name": "Inner boundary membrane",
+   "body": "mitochondrion",
+   "xrefs": [
+    [
+     "GO:0097002",
+     "mitochondrial inner boundary membrane"
+    ],
+    [
+     "GO:0005743",
+     "mitochondrial inner membrane"
+    ]
+   ]
+  },
+  {
+   "place": "mitochondrion",
+   "id": "cristae",
+   "name": "Cristae",
+   "body": "mitochondrion",
+   "xrefs": [
+    [
+     "GO:0030061",
+     "mitochondrial crista"
+    ],
+    [
+     "GO:0042407",
+     "cristae formation"
+    ]
+   ]
+  },
+  {
+   "place": "mitochondrion",
+   "id": "junction",
+   "name": "Crista junction",
+   "body": "mitochondrion",
+   "xrefs": [
+    [
+     "GO:0044284",
+     "mitochondrial crista junction"
+    ]
+   ]
+  },
+  {
+   "place": "mitochondrion",
+   "id": "lumen",
+   "name": "Crista lumen",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005758",
+     "mitochondrial intermembrane space"
+    ],
+    [
+     "CHEBI:15378",
+     "hydron"
+    ]
+   ]
+  },
+  {
+   "place": "mitochondrion",
+   "id": "synthase",
+   "name": "ATP synthase",
+   "body": "mitochondrion",
+   "xrefs": [
+    [
+     "GO:0045259",
+     "proton-transporting ATP synthase complex"
+    ]
+   ]
+  },
+  {
+   "place": "mitochondrion",
+   "id": "rotor",
+   "name": "ATP synthase rotor",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0045259",
+     "proton-transporting ATP synthase complex"
+    ]
+   ]
+  },
+  {
+   "place": "mitochondrion",
+   "id": "atp",
+   "name": "ATP",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:15422",
+     "ATP"
+    ]
+   ]
+  },
+  {
+   "place": "mitochondrion",
+   "id": "supercomplex",
+   "name": "Respiratory supercomplex",
+   "body": "mitochondrion",
+   "xrefs": [
+    [
+     "GO:0098803",
+     "respiratory chain complex"
+    ]
+   ]
+  },
+  {
+   "place": "mitochondrion",
+   "id": "nucleoid",
+   "name": "Nucleoid (mitochondrial DNA)",
+   "body": "mitochondrion",
+   "xrefs": [
+    [
+     "GO:0042645",
+     "mitochondrial nucleoid"
+    ],
+    [
+     "GO:0000262",
+     "mitochondrial chromosome"
+    ]
+   ]
+  },
+  {
+   "place": "mitochondrion",
+   "id": "mitoribosome",
+   "name": "Mitoribosome",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005761",
+     "mitochondrial ribosome"
+    ]
+   ]
   },
   {
    "place": "transport",

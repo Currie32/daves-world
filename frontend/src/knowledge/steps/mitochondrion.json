@@ -1,0 +1,65 @@
+{
+  "place": "mitochondrion",
+  "note": "The four steps of the Inside a mitochondrion place, reached from the mitochondria step of Inside a neuron by a link (that place has no step file yet, so the chain starts here). Steps stay 'draft' until a person has checked each claim against its sources.",
+  "steps": [
+    {
+      "id": "mitochondrion/membranes",
+      "title": "Two membranes, and folds that reach in",
+      "prev": null,
+      "next": "mitochondrion/chain",
+      "models": [],
+      "sources": [
+        "perkins-1997",
+        "frey-mannella-2000",
+        "mannella-2006",
+        "palade-1952",
+        "pfanner-2014",
+        "hirai-2001",
+        "baloyannis-2006"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "mitochondrion/chain",
+      "title": "The respiratory chain pumps protons into the cristae",
+      "prev": "mitochondrion/membranes",
+      "next": "mitochondrion/synthase",
+      "models": [],
+      "sources": [
+        "davies-2011",
+        "gu-2016",
+        "cogliati-2013",
+        "strauss-2008"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "mitochondrion/synthase",
+      "title": "ATP synthase turns and makes ATP",
+      "prev": "mitochondrion/chain",
+      "next": "mitochondrion/matrix",
+      "models": [],
+      "sources": [
+        "noji-1997",
+        "davies-2012",
+        "davies-2011",
+        "strauss-2008",
+        "walker-2013"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "mitochondrion/matrix",
+      "title": "The matrix: its own DNA and ribosomes",
+      "prev": "mitochondrion/synthase",
+      "next": null,
+      "models": [],
+      "sources": [
+        "kukat-2011",
+        "amunts-2015",
+        "wang-2009"
+      ],
+      "status": "draft"
+    }
+  ]
+}

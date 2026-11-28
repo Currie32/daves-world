@@ -1,0 +1,16 @@
+{
+  "place": "mitochondrion",
+  "pins": {
+    "membranes/0": {"part":"outer","mesh":0,"at":[25.82608,25.7173,-6.225279]},
+    "membranes/1": {"part":"inner","mesh":0,"at":[-0.9295157,-0.375867,-17.23808]},
+    "membranes/2": {"part":"cristae","mesh":0,"at":[-3.536816,-2.286727,-5.84909]},
+    "chain/0": {"part":"supercomplex","mesh":0,"at":[0.1579285,0.1743927,0.01899719],"instance":3},
+    "chain/1": {"part":"lumen","mesh":0,"at":[-13.89648,-39.34961,-10.91846]},
+    "chain/2": {"part":"cristae","mesh":0,"at":[-14.49512,-41.89258,-7.952637]},
+    "synthase/0": {"part":"synthase","mesh":0,"at":[0.08331299,0.6477814,0.001800537],"instance":9},
+    "synthase/1": {"part":"rotor","mesh":0,"at":[0.007629395,0.5464172,0.003189087],"instance":9},
+    "synthase/2": {"part":"synthase","mesh":0,"at":[0.08331299,0.6477814,0.001800537],"instance":11},
+    "matrix/0": {"part":"nucleoid","mesh":0,"at":[-0.1463013,0.1544189,0.2460938],"instance":0},
+    "matrix/1": {"part":"mitoribosome","mesh":0,"at":[-1.350944,-0.006246199,0.09834488],"instance":1}
+  }
+}

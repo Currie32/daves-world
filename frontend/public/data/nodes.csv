@@ -103,6 +103,7 @@ place:brain,place,Brain,,,
 xref:UBERON:0000955,xref,brain,,,http://purl.obolibrary.org/obo/UBERON_0000955
 place:hippocampus,place,Hippocampus,,,
 xref:UBERON:0002421,xref,hippocampal formation,,,http://purl.obolibrary.org/obo/UBERON_0002421
+place:mitochondrion,place,Inside a mitochondrion,,,
 place:transport,place,Transport on a microtubule,,,
 xref:GO:0098930,xref,axonal transport,,,http://purl.obolibrary.org/obo/GO_0098930
 xref:GO:0005874,xref,microtubule,,,http://purl.obolibrary.org/obo/GO_0005874
@@ -183,6 +184,34 @@ part:hippocampus/mossy,part,Mossy fibres,,,
 xref:UBERON:2002210,xref,mossy fiber,,,http://purl.obolibrary.org/obo/UBERON_2002210
 part:hippocampus/schaffer,part,Schaffer collaterals,,,
 part:hippocampus/ca1sub,part,CA1 to subiculum,,,
+part:mitochondrion/outer,part,Outer membrane,,,
+xref:GO:0005741,xref,mitochondrial outer membrane,,,http://purl.obolibrary.org/obo/GO_0005741
+part:mitochondrion/porin,part,Porin channels (VDAC),,,
+xref:PR:000017280,xref,non-selective voltage-gated ion channel VDAC1,,,http://purl.obolibrary.org/obo/PR_000017280
+part:mitochondrion/ims,part,Intermembrane space,,,
+xref:GO:0005758,xref,mitochondrial intermembrane space,,,http://purl.obolibrary.org/obo/GO_0005758
+part:mitochondrion/inner,part,Inner boundary membrane,,,
+xref:GO:0097002,xref,mitochondrial inner boundary membrane,,,http://purl.obolibrary.org/obo/GO_0097002
+xref:GO:0005743,xref,mitochondrial inner membrane,,,http://purl.obolibrary.org/obo/GO_0005743
+part:mitochondrion/cristae,part,Cristae,,,
+xref:GO:0030061,xref,mitochondrial crista,,,http://purl.obolibrary.org/obo/GO_0030061
+xref:GO:0042407,xref,cristae formation,,,http://purl.obolibrary.org/obo/GO_0042407
+part:mitochondrion/junction,part,Crista junction,,,
+xref:GO:0044284,xref,mitochondrial crista junction,,,http://purl.obolibrary.org/obo/GO_0044284
+part:mitochondrion/lumen,part,Crista lumen,,,
+xref:CHEBI:15378,xref,hydron,,,http://purl.obolibrary.org/obo/CHEBI_15378
+part:mitochondrion/synthase,part,ATP synthase,,,
+xref:GO:0045259,xref,proton-transporting ATP synthase complex,,,http://purl.obolibrary.org/obo/GO_0045259
+part:mitochondrion/rotor,part,ATP synthase rotor,,,
+part:mitochondrion/atp,part,ATP,,,
+xref:CHEBI:15422,xref,ATP,,,http://purl.obolibrary.org/obo/CHEBI_15422
+part:mitochondrion/supercomplex,part,Respiratory supercomplex,,,
+xref:GO:0098803,xref,respiratory chain complex,,,http://purl.obolibrary.org/obo/GO_0098803
+part:mitochondrion/nucleoid,part,Nucleoid (mitochondrial DNA),,,
+xref:GO:0042645,xref,mitochondrial nucleoid,,,http://purl.obolibrary.org/obo/GO_0042645
+xref:GO:0000262,xref,mitochondrial chromosome,,,http://purl.obolibrary.org/obo/GO_0000262
+part:mitochondrion/mitoribosome,part,Mitoribosome,,,
+xref:GO:0005761,xref,mitochondrial ribosome,,,http://purl.obolibrary.org/obo/GO_0005761
 part:transport/membrane,part,Axon membrane,,,
 xref:GO:0005886,xref,plasma membrane,,,http://purl.obolibrary.org/obo/GO_0005886
 part:transport/microtubule,part,Microtubule,,,
@@ -198,7 +227,6 @@ xref:GO:0005871,xref,kinesin complex,,,http://purl.obolibrary.org/obo/GO_0005871
 xref:PR:000009317,xref,kinesin-1 heavy chain,,,http://purl.obolibrary.org/obo/PR_000009317
 xref:GO:0008089,xref,anterograde axonal transport,,,http://purl.obolibrary.org/obo/GO_0008089
 part:transport/atp,part,ATP,,,
-xref:CHEBI:15422,xref,ATP,,,http://purl.obolibrary.org/obo/CHEBI_15422
 part:transport/vesicle,part,Cargo vesicle (carried by kinesin),,,
 xref:GO:0030133,xref,transport vesicle,,,http://purl.obolibrary.org/obo/GO_0030133
 part:transport/dynein,part,Cytoplasmic dynein,,,
@@ -275,7 +303,6 @@ xref:GO:0031982,xref,vesicle,,,http://purl.obolibrary.org/obo/GO_0031982
 part:neuronCell/mito,part,Mitochondria,,,
 xref:GO:0005739,xref,mitochondrion,,,http://purl.obolibrary.org/obo/GO_0005739
 part:neuronCell/cristae,part,Cristae,,,
-xref:GO:0030061,xref,mitochondrial crista,,,http://purl.obolibrary.org/obo/GO_0030061
 part:neuronCell/lyso,part,Lysosomes,,,
 xref:GO:0005764,xref,lysosome,,,http://purl.obolibrary.org/obo/GO_0005764
 part:neuronCell/mt,part,Microtubules,,,
@@ -574,6 +601,10 @@ step:hippocampus/layers,step,Cut across: layers folded into two C shapes,draft,,
 step:hippocampus/fields,step,"CA1, CA3 and the dentate gyrus",draft,,
 step:hippocampus/circuit,step,A loop with one direction,draft,,
 step:hippocampus/memory,step,"Why it matters: memory, and Alzheimer's",draft,,
+step:mitochondrion/membranes,step,"Two membranes, and folds that reach in",draft,,
+step:mitochondrion/chain,step,The respiratory chain pumps protons into the cristae,draft,,
+step:mitochondrion/synthase,step,ATP synthase turns and makes ATP,draft,,
+step:mitochondrion/matrix,step,The matrix: its own DNA and ribosomes,draft,,
 step:neuron/whole,step,"One neuron, about half a millimetre tall",sourced,,
 step:neuron/dendrites,step,"Dendrites receive: about 30,000 inputs",sourced,,
 step:neuron/soma,step,The cell body combines the inputs,sourced,,

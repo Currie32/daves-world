@@ -2335,6 +2335,12 @@
    "url": "http://purl.obolibrary.org/obo/UBERON_0002421"
   },
   {
+   "id": "place:mitochondrion",
+   "kind": "place",
+   "label": "Inside a mitochondrion",
+   "body": "mitochondrion"
+  },
+  {
    "id": "place:transport",
    "kind": "place",
    "label": "Transport on a microtubule",
@@ -2815,6 +2821,174 @@
    "body": null
   },
   {
+   "id": "part:mitochondrion/outer",
+   "kind": "part",
+   "label": "Outer membrane",
+   "body": "mitochondrion"
+  },
+  {
+   "id": "xref:GO:0005741",
+   "kind": "xref",
+   "label": "mitochondrial outer membrane",
+   "url": "http://purl.obolibrary.org/obo/GO_0005741"
+  },
+  {
+   "id": "part:mitochondrion/porin",
+   "kind": "part",
+   "label": "Porin channels (VDAC)",
+   "body": null
+  },
+  {
+   "id": "xref:PR:000017280",
+   "kind": "xref",
+   "label": "non-selective voltage-gated ion channel VDAC1",
+   "url": "http://purl.obolibrary.org/obo/PR_000017280"
+  },
+  {
+   "id": "part:mitochondrion/ims",
+   "kind": "part",
+   "label": "Intermembrane space",
+   "body": "mitochondrion"
+  },
+  {
+   "id": "xref:GO:0005758",
+   "kind": "xref",
+   "label": "mitochondrial intermembrane space",
+   "url": "http://purl.obolibrary.org/obo/GO_0005758"
+  },
+  {
+   "id": "part:mitochondrion/inner",
+   "kind": "part",
+   "label": "Inner boundary membrane",
+   "body": "mitochondrion"
+  },
+  {
+   "id": "xref:GO:0097002",
+   "kind": "xref",
+   "label": "mitochondrial inner boundary membrane",
+   "url": "http://purl.obolibrary.org/obo/GO_0097002"
+  },
+  {
+   "id": "xref:GO:0005743",
+   "kind": "xref",
+   "label": "mitochondrial inner membrane",
+   "url": "http://purl.obolibrary.org/obo/GO_0005743"
+  },
+  {
+   "id": "part:mitochondrion/cristae",
+   "kind": "part",
+   "label": "Cristae",
+   "body": "mitochondrion"
+  },
+  {
+   "id": "xref:GO:0030061",
+   "kind": "xref",
+   "label": "mitochondrial crista",
+   "url": "http://purl.obolibrary.org/obo/GO_0030061"
+  },
+  {
+   "id": "xref:GO:0042407",
+   "kind": "xref",
+   "label": "cristae formation",
+   "url": "http://purl.obolibrary.org/obo/GO_0042407"
+  },
+  {
+   "id": "part:mitochondrion/junction",
+   "kind": "part",
+   "label": "Crista junction",
+   "body": "mitochondrion"
+  },
+  {
+   "id": "xref:GO:0044284",
+   "kind": "xref",
+   "label": "mitochondrial crista junction",
+   "url": "http://purl.obolibrary.org/obo/GO_0044284"
+  },
+  {
+   "id": "part:mitochondrion/lumen",
+   "kind": "part",
+   "label": "Crista lumen",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:15378",
+   "kind": "xref",
+   "label": "hydron",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_15378"
+  },
+  {
+   "id": "part:mitochondrion/synthase",
+   "kind": "part",
+   "label": "ATP synthase",
+   "body": "mitochondrion"
+  },
+  {
+   "id": "xref:GO:0045259",
+   "kind": "xref",
+   "label": "proton-transporting ATP synthase complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0045259"
+  },
+  {
+   "id": "part:mitochondrion/rotor",
+   "kind": "part",
+   "label": "ATP synthase rotor",
+   "body": null
+  },
+  {
+   "id": "part:mitochondrion/atp",
+   "kind": "part",
+   "label": "ATP",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:15422",
+   "kind": "xref",
+   "label": "ATP",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_15422"
+  },
+  {
+   "id": "part:mitochondrion/supercomplex",
+   "kind": "part",
+   "label": "Respiratory supercomplex",
+   "body": "mitochondrion"
+  },
+  {
+   "id": "xref:GO:0098803",
+   "kind": "xref",
+   "label": "respiratory chain complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0098803"
+  },
+  {
+   "id": "part:mitochondrion/nucleoid",
+   "kind": "part",
+   "label": "Nucleoid (mitochondrial DNA)",
+   "body": "mitochondrion"
+  },
+  {
+   "id": "xref:GO:0042645",
+   "kind": "xref",
+   "label": "mitochondrial nucleoid",
+   "url": "http://purl.obolibrary.org/obo/GO_0042645"
+  },
+  {
+   "id": "xref:GO:0000262",
+   "kind": "xref",
+   "label": "mitochondrial chromosome",
+   "url": "http://purl.obolibrary.org/obo/GO_0000262"
+  },
+  {
+   "id": "part:mitochondrion/mitoribosome",
+   "kind": "part",
+   "label": "Mitoribosome",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005761",
+   "kind": "xref",
+   "label": "mitochondrial ribosome",
+   "url": "http://purl.obolibrary.org/obo/GO_0005761"
+  },
+  {
    "id": "part:transport/membrane",
    "kind": "part",
    "label": "Axon membrane",
@@ -2903,12 +3077,6 @@
    "kind": "part",
    "label": "ATP",
    "body": null
-  },
-  {
-   "id": "xref:CHEBI:15422",
-   "kind": "xref",
-   "label": "ATP",
-   "url": "http://purl.obolibrary.org/obo/CHEBI_15422"
   },
   {
    "id": "part:transport/vesicle",
@@ -3365,12 +3533,6 @@
    "kind": "part",
    "label": "Cristae",
    "body": null
-  },
-  {
-   "id": "xref:GO:0030061",
-   "kind": "xref",
-   "label": "mitochondrial crista",
-   "url": "http://purl.obolibrary.org/obo/GO_0030061"
   },
   {
    "id": "part:neuronCell/lyso",
@@ -5348,6 +5510,30 @@
    "status": "draft"
   },
   {
+   "id": "step:mitochondrion/membranes",
+   "kind": "step",
+   "label": "Two membranes, and folds that reach in",
+   "status": "draft"
+  },
+  {
+   "id": "step:mitochondrion/chain",
+   "kind": "step",
+   "label": "The respiratory chain pumps protons into the cristae",
+   "status": "draft"
+  },
+  {
+   "id": "step:mitochondrion/synthase",
+   "kind": "step",
+   "label": "ATP synthase turns and makes ATP",
+   "status": "draft"
+  },
+  {
+   "id": "step:mitochondrion/matrix",
+   "kind": "step",
+   "label": "The matrix: its own DNA and ribosomes",
+   "status": "draft"
+  },
+  {
    "id": "step:neuron/whole",
    "kind": "step",
    "label": "One neuron, about half a millimetre tall",
@@ -5508,6 +5694,16 @@
   {
    "source": "place:hippocampus",
    "target": "body-page:hippocampus",
+   "kind": "described-by"
+  },
+  {
+   "source": "place:mitochondrion",
+   "target": "place:neuronCell",
+   "kind": "part-of"
+  },
+  {
+   "source": "place:mitochondrion",
+   "target": "body-page:mitochondrion",
    "kind": "described-by"
   },
   {
@@ -6034,6 +6230,196 @@
    "source": "part:hippocampus/ca1sub",
    "target": "place:hippocampus",
    "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/outer",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/outer",
+   "target": "xref:GO:0005741",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/outer",
+   "target": "body-page:mitochondrion",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:mitochondrion/porin",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/porin",
+   "target": "xref:PR:000017280",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/ims",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/ims",
+   "target": "xref:GO:0005758",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/ims",
+   "target": "body-page:mitochondrion",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:mitochondrion/inner",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/inner",
+   "target": "xref:GO:0097002",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/inner",
+   "target": "xref:GO:0005743",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/inner",
+   "target": "body-page:mitochondrion",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:mitochondrion/cristae",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/cristae",
+   "target": "xref:GO:0030061",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/cristae",
+   "target": "xref:GO:0042407",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/cristae",
+   "target": "body-page:mitochondrion",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:mitochondrion/junction",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/junction",
+   "target": "xref:GO:0044284",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/junction",
+   "target": "body-page:mitochondrion",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:mitochondrion/lumen",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/lumen",
+   "target": "xref:GO:0005758",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/lumen",
+   "target": "xref:CHEBI:15378",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/synthase",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/synthase",
+   "target": "xref:GO:0045259",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/synthase",
+   "target": "body-page:mitochondrion",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:mitochondrion/rotor",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/rotor",
+   "target": "xref:GO:0045259",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/atp",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/atp",
+   "target": "xref:CHEBI:15422",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/supercomplex",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/supercomplex",
+   "target": "xref:GO:0098803",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/supercomplex",
+   "target": "body-page:mitochondrion",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:mitochondrion/nucleoid",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/nucleoid",
+   "target": "xref:GO:0042645",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/nucleoid",
+   "target": "xref:GO:0000262",
+   "kind": "xref"
+  },
+  {
+   "source": "part:mitochondrion/nucleoid",
+   "target": "body-page:mitochondrion",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:mitochondrion/mitoribosome",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:mitochondrion/mitoribosome",
+   "target": "xref:GO:0005761",
+   "kind": "xref"
   },
   {
    "source": "part:transport/membrane",
@@ -8588,6 +8974,136 @@
   {
    "source": "step:hippocampus/memory",
    "target": "source:west-1994",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/membranes",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:mitochondrion/membranes",
+   "target": "step:mitochondrion/chain",
+   "kind": "next"
+  },
+  {
+   "source": "step:mitochondrion/membranes",
+   "target": "source:perkins-1997",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/membranes",
+   "target": "source:frey-mannella-2000",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/membranes",
+   "target": "source:mannella-2006",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/membranes",
+   "target": "source:palade-1952",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/membranes",
+   "target": "source:pfanner-2014",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/membranes",
+   "target": "source:hirai-2001",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/membranes",
+   "target": "source:baloyannis-2006",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/chain",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:mitochondrion/chain",
+   "target": "step:mitochondrion/synthase",
+   "kind": "next"
+  },
+  {
+   "source": "step:mitochondrion/chain",
+   "target": "source:davies-2011",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/chain",
+   "target": "source:gu-2016",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/chain",
+   "target": "source:cogliati-2013",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/chain",
+   "target": "source:strauss-2008",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/synthase",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:mitochondrion/synthase",
+   "target": "step:mitochondrion/matrix",
+   "kind": "next"
+  },
+  {
+   "source": "step:mitochondrion/synthase",
+   "target": "source:noji-1997",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/synthase",
+   "target": "source:davies-2012",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/synthase",
+   "target": "source:davies-2011",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/synthase",
+   "target": "source:strauss-2008",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/synthase",
+   "target": "source:walker-2013",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/matrix",
+   "target": "place:mitochondrion",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:mitochondrion/matrix",
+   "target": "source:kukat-2011",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/matrix",
+   "target": "source:amunts-2015",
+   "kind": "cites"
+  },
+  {
+   "source": "step:mitochondrion/matrix",
+   "target": "source:wang-2009",
    "kind": "cites"
   },
   {

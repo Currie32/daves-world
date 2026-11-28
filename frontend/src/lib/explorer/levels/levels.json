@@ -4,7 +4,7 @@
   "hippocampus": {
    "dir": "hippocampus.77f65721b0",
    "hash": "77f65721b0",
-   "inputHash": "d946efd00cf2ad33",
+   "inputHash": "89a45416d6fece27",
    "bytes": {
     "manifest": 43265,
     "data": 2119293
@@ -619,10 +619,522 @@
     }
    }
   },
+  "mitochondrion": {
+   "dir": "mitochondrion.e80a473c23",
+   "hash": "e80a473c23",
+   "inputHash": "9d4f35c219526c63",
+   "bytes": {
+    "manifest": 27554,
+    "data": 368316
+   },
+   "place": {
+    "id": "mitochondrion",
+    "name": "Inside a mitochondrion",
+    "body": "mitochondrion",
+    "parent": "neuronCell",
+    "layers": true,
+    "text": "One mitochondrion from \"Inside a neuron\", about 1.5 µm long, cut by the same plane and at true size: the membranes are 7 nm thick, the ATP synthase heads 10 nm wide. It is the same mitochondrion, with the same cristae, now in detail: the crista junctions, rows of ATP synthase on the cristae edges, the respiratory chain complexes on their faces, and the DNA and ribosomes in the matrix. Protons are too small to show, so a pink tint stands for them.",
+    "what": "one mitochondrion cut open along its length: an orange outer membrane, a paler peach matrix inside, and brown cristae (folded sheets of the inner membrane) that stand across it. Small blue molecules (ATP synthase) line the edges of the cristae, teal clusters (respiratory chain) sit on their faces, and violet coils and dark slate dots (DNA and ribosomes) float in the matrix.",
+    "legend": {
+     "title": "Colours",
+     "items": [
+      [
+       "#d48a5a",
+       "outer membrane (the parent's orange)"
+      ],
+      [
+       "#bc6a44",
+       "cristae and crista junctions (the parent's brown)"
+      ],
+      [
+       "#eec6a2",
+       "matrix (the parent's peach)"
+      ],
+      [
+       "#5a3322",
+       "membrane cut edge"
+      ],
+      [
+       "#5b86c7",
+       "ATP synthase"
+      ],
+      [
+       "#2f5a8f",
+       "its rotor"
+      ],
+      [
+       "#f2c14e",
+       "ATP"
+      ],
+      [
+       "#4fa39a",
+       "respiratory supercomplex"
+      ],
+      [
+       "#e8467c",
+       "pink tint: more protons (H⁺)"
+      ],
+      [
+       "#9a63b8",
+       "nucleoid (mitochondrial DNA)"
+      ],
+      [
+       "#33485a",
+       "mitoribosome"
+      ],
+      [
+       "#8a4f2a",
+       "porin channels (outer membrane)"
+      ]
+     ]
+    },
+    "regions": [
+     {
+      "at": [
+       -8.142870083709308,
+       -54.364931882266454,
+       -3.0382738726173564
+      ],
+      "text": "matrix",
+      "steps": [
+       "matrix"
+      ]
+     }
+    ],
+    "span": 0.0000014504673704649268,
+    "camera": {
+     "pos": [
+      24.3,
+      10.2,
+      228.5
+     ],
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "minDist": 6,
+     "maxDist": 520
+    },
+    "limits": {
+     "minAzimuth": -2.6,
+     "maxAzimuth": 2.6,
+     "minPolar": 0.3,
+     "maxPolar": 2.7
+    },
+    "anchor": {
+     "at": [
+      -4.795966140925884,
+      -5.603174035949633,
+      0.04913010457530617
+     ],
+     "radius": 0.7252336852324635
+    },
+    "fitWidth": 150,
+    "timeline": {
+     "duration": 30,
+     "title": "Inside a mitochondrion",
+     "steps": [
+      {
+       "id": "membranes",
+       "t0": 0,
+       "t1": 8,
+       "title": "Two membranes, and folds that reach in",
+       "text": "The mitochondrion is wrapped in two membranes, each about 7 nm thick, that lie only about 8 nm apart over most of its surface (the thin gap is the intermembrane space). The inner one folds in to make the cristae, flat sheets about 0.1 µm apart. Each crista is joined to the rest of the inner membrane only by a few narrow necks, the crista junctions, about 28 nm across. The sheets are the same ones as in \"Inside a neuron\", cut by the same plane.",
+       "ad": "In Alzheimer's brain the cristae of neuronal mitochondria are altered (Baloyannis 2006) and the number of mitochondria is lower (Hirai 2001). This layer draws fewer cristae, leaning every way, some only stubs; how often a single mitochondrion looks like this is uncertain. It keeps the same size, although Baloyannis also reports smaller mitochondria.",
+       "highlight": [
+        "outer",
+        "inner",
+        "cristae",
+        "junction"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0,
+          0,
+          0
+         ],
+         "r": 25.000000000000004
+        }
+       ],
+       "viewDir": [
+        0.105645,
+        0.044345,
+        0.993415
+       ],
+       "labels": [
+        {
+         "part": "outer",
+         "text": "outer membrane (7 nm)",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "inner",
+         "text": "inner membrane",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "cristae",
+         "text": "cristae: folds of the inner membrane",
+         "side": -1,
+         "up": -1
+        },
+        {
+         "part": "junction",
+         "at": [
+          -18.276453274977467,
+          -1.9002266545646407,
+          -6.400393001862698
+         ],
+         "text": "crista junction: a narrow neck (about 28 nm)",
+         "side": 1,
+         "up": -1,
+         "layer": "healthy"
+        },
+        {
+         "part": "cristae",
+         "text": "fewer cristae, leaning every way\n(uncertain how often)",
+         "side": 1,
+         "up": -1,
+         "layer": "alzheimers"
+        }
+       ],
+       "prev": null,
+       "next": "mitochondrion/chain",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "perkins-1997",
+        "frey-mannella-2000",
+        "mannella-2006",
+        "palade-1952",
+        "pfanner-2014",
+        "hirai-2001",
+        "baloyannis-2006"
+       ],
+       "sources": [
+        {
+         "id": "perkins-1997",
+         "cite": "Perkins et al. 1997",
+         "note": "Electron Tomography of Neuronal Mitochondria: Three-Dimensional Structure and Organization of Cristae and Membrane Contacts"
+        },
+        {
+         "id": "frey-mannella-2000",
+         "cite": "Frey & Mannella 2000",
+         "note": "The internal structure of mitochondria"
+        },
+        {
+         "id": "mannella-2006",
+         "cite": "Mannella 2006",
+         "note": "Structure and dynamics of the mitochondrial inner membrane cristae"
+        },
+        {
+         "id": "palade-1952",
+         "cite": "Palade 1952",
+         "note": "The fine structure of mitochondria"
+        },
+        {
+         "id": "pfanner-2014",
+         "cite": "Pfanner et al. 2014",
+         "note": "Uniform nomenclature for the mitochondrial contact site and cristae organizing system"
+        },
+        {
+         "id": "hirai-2001",
+         "cite": "Hirai et al. 2001",
+         "note": "Mitochondrial Abnormalities in Alzheimer's Disease"
+        },
+        {
+         "id": "baloyannis-2006",
+         "cite": "Baloyannis 2006",
+         "note": "Mitochondrial alterations in Alzheimer's disease"
+        }
+       ]
+      },
+      {
+       "id": "chain",
+       "t0": 8,
+       "t1": 16,
+       "title": "The respiratory chain pumps protons into the cristae",
+       "text": "Teal clusters on the flat faces of the cristae are respiratory supercomplexes: complex I with a dimer of complex III and complex IV, roughly 30 nm long, the machines that take electrons from food and use their energy to pump protons (H⁺) across the inner membrane. Protons are about a thousand times too small to see, so the pink tint of the crista lumen stands for them: the more protons, the pinker. Drawn without a source for the exact density: real membranes are far more crowded.",
+       "ad": "Fewer supercomplexes are drawn and the tint is weaker, because a weaker gradient is expected where the cristae are disrupted; how much this changes in neurons is uncertain.",
+       "highlight": [
+        "supercomplex",
+        "lumen"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -14.703479766845703,
+          -41.86248779296875,
+          -8.107619285583496
+         ],
+         "r": 6.9565217391304355
+        }
+       ],
+       "focusOnAd": [
+        {
+         "at": [
+          -16.006120469681395,
+          -43.43873370932671,
+          -9.771343393260876
+         ],
+         "r": 6.9565217391304355
+        }
+       ],
+       "viewDir": [
+        0.037619,
+        -0.382508,
+        0.923186
+       ],
+       "labels": [
+        {
+         "part": "supercomplex",
+         "text": "respiratory supercomplex (about 30 nm):\ncomplexes I, III and IV",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "lumen",
+         "text": "inside the crista: more protons (H⁺) here,\nshown as a pink tint",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "cristae",
+         "text": "crista membrane",
+         "side": 1,
+         "up": 1
+        }
+       ],
+       "prev": "mitochondrion/membranes",
+       "next": "mitochondrion/synthase",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "davies-2011",
+        "gu-2016",
+        "cogliati-2013",
+        "strauss-2008"
+       ],
+       "sources": [
+        {
+         "id": "davies-2011",
+         "cite": "Davies et al. 2011",
+         "note": "Macromolecular organization of ATP synthase and complex I in whole mitochondria"
+        },
+        {
+         "id": "gu-2016",
+         "cite": "Gu et al. 2016",
+         "note": "The architecture of the mammalian respirasome"
+        },
+        {
+         "id": "cogliati-2013",
+         "cite": "Cogliati et al. 2013",
+         "note": "Mitochondrial Cristae Shape Determines Respiratory Chain Supercomplexes Assembly and Respiratory Efficiency"
+        },
+        {
+         "id": "strauss-2008",
+         "cite": "Strauss et al. 2008",
+         "note": "Dimer ribbons of ATP synthase shape the inner mitochondrial membrane"
+        }
+       ]
+      },
+      {
+       "id": "synthase",
+       "t0": 16,
+       "t1": 24,
+       "title": "ATP synthase turns and makes ATP",
+       "text": "Along the tightly curved edge of each crista, ATP synthase molecules stand in rows, in pairs that make a V (86° between the two in yeast). Protons flow back through the membrane part, the ring of c subunits, and turn the rotor; each turn lets the F1 head, 10 nm wide, make three ATP (yellow), released into the matrix. The picture is slowed several hundred times: one turn takes six seconds. Heads and rotor shapes are a sketch.",
+       "ad": "Fewer rows of ATP synthase are drawn, in broken stretches (uncertain: the sources show changed cristae, not counted rows).",
+       "highlight": [
+        "synthase",
+        "atp",
+        "rotor"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -6.404616349590597,
+          -41.80945700880727,
+          -11.527456429249913
+         ],
+         "r": 2.608695652173913
+        }
+       ],
+       "focusOnAd": [
+        {
+         "at": [
+          -16.006120469681395,
+          -43.43873370932671,
+          -9.771343393260876
+         ],
+         "r": 3.0434782608695654
+        }
+       ],
+       "viewDir": [
+        -0.010201,
+        -0.620078,
+        0.784474
+       ],
+       "labels": [
+        {
+         "part": "synthase",
+         "text": "ATP synthase: pairs in a row along the crista edge",
+         "side": -1,
+         "up": -1
+        },
+        {
+         "part": "rotor",
+         "text": "rotor: turns as protons flow through",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "synthase",
+         "text": "F1 head: makes three ATP per turn,\nreleased as the yellow dots",
+         "side": 1,
+         "up": -1,
+         "layer": "healthy"
+        },
+        {
+         "part": "synthase",
+         "text": "fewer rows, in broken stretches\n(uncertain)",
+         "side": 1,
+         "up": -1,
+         "layer": "alzheimers"
+        }
+       ],
+       "prev": "mitochondrion/chain",
+       "next": "mitochondrion/matrix",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "noji-1997",
+        "davies-2012",
+        "davies-2011",
+        "strauss-2008",
+        "walker-2013"
+       ],
+       "sources": [
+        {
+         "id": "noji-1997",
+         "cite": "Noji et al. 1997",
+         "note": "Direct observation of the rotation of F1-ATPase"
+        },
+        {
+         "id": "davies-2012",
+         "cite": "Davies et al. 2012",
+         "note": "Structure of the yeast F 1 F o -ATP synthase dimer and its role in shaping the mitochondrial cristae"
+        },
+        {
+         "id": "davies-2011",
+         "cite": "Davies et al. 2011",
+         "note": "Macromolecular organization of ATP synthase and complex I in whole mitochondria"
+        },
+        {
+         "id": "strauss-2008",
+         "cite": "Strauss et al. 2008",
+         "note": "Dimer ribbons of ATP synthase shape the inner mitochondrial membrane"
+        },
+        {
+         "id": "walker-2013",
+         "cite": "Walker 2013",
+         "note": "The ATP synthase: the understood, the uncertain and the unknown"
+        }
+       ]
+      },
+      {
+       "id": "matrix",
+       "t0": 24,
+       "t1": 30,
+       "title": "The matrix: its own DNA and ribosomes",
+       "text": "The matrix, the space inside the inner membrane, holds the mitochondrion's own DNA, packed with proteins into nucleoids about 100 nm across (violet), usually with one copy of the DNA each. Mitoribosomes (dark slate, about 28 nm) read the genes and make 13 of the proteins of the respiratory chain; the other proteins come in from the cell. A few of each are drawn.",
+       "ad": "The matrix looks the same here. In Alzheimer's brain mitochondria are redistributed away from axons and fragmented (Wang 2009); what happens to their DNA is not drawn.",
+       "highlight": [
+        "nucleoid",
+        "mitoribosome"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          8.006294250488281,
+          38.03105163574219,
+          -7.141144752502441
+         ],
+         "r": 6.739130434782609
+        }
+       ],
+       "focusOnAd": [
+        {
+         "at": [
+          7.598061561584473,
+          28.88837242126465,
+          -7.298945426940918
+         ],
+         "r": 6.739130434782609
+        }
+       ],
+       "viewDir": [
+        -0.010201,
+        -0.620078,
+        0.784474
+       ],
+       "labels": [
+        {
+         "part": "nucleoid",
+         "text": "nucleoid: mitochondrial DNA with its proteins (about 100 nm)",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "mitoribosome",
+         "text": "mitoribosome (about 28 nm)",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": "mitochondrion/synthase",
+       "next": null,
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "kukat-2011",
+        "amunts-2015",
+        "wang-2009"
+       ],
+       "sources": [
+        {
+         "id": "kukat-2011",
+         "cite": "Kukat et al. 2011",
+         "note": "Super-resolution microscopy reveals that mammalian mitochondrial nucleoids have a uniform size and frequently contain a single copy of mtDNA"
+        },
+        {
+         "id": "amunts-2015",
+         "cite": "Amunts et al. 2015",
+         "note": "The structure of the human mitochondrial ribosome"
+        },
+        {
+         "id": "wang-2009",
+         "cite": "Wang et al. 2009",
+         "note": "Impaired Balance of Mitochondrial Fission and Fusion in Alzheimer's Disease"
+        }
+       ]
+      }
+     ]
+    },
+    "link": {
+     "id": "neuronCell",
+     "label": "See the whole cell ›"
+    }
+   }
+  },
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",
-   "inputHash": "a3b45cf8ebbc893b",
+   "inputHash": "ab9d36811d7c8e62",
    "bytes": {
     "manifest": 21723,
     "data": 476984

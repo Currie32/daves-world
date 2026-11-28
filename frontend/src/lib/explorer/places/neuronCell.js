@@ -444,6 +444,7 @@ export const neuronCellTimeline = {
       sources: [PALAY, FARQ, HANUS] },
     { id: 'mito', t0: 18, t1: 24, title: 'Mitochondria make ATP',
       text: 'Mitochondria are about 0.5 µm wide and 1 to 2 µm long. Their inner membrane is folded into cristae, which hold the machinery that turns food energy into ATP. A neuron spends most of its energy on the pumps that restore the charge across its membrane, so it needs many: about 50 are drawn in the cell body and branches. Where the cut opens one, its membranes and cristae show as dark lines.',
+      goTo: 'mitochondrion', goToLabel: 'See inside a mitochondrion ›',
       highlight: ['mito', 'cristae'], focusOn: [spot(MITO_HOT, 10)],
       labels: [
         { part: 'mito', at: MITO_LABEL, text: 'mitochondrion (0.5 x 1.5 µm)', side: 1, up: -1 },
