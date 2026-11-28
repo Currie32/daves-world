@@ -71,7 +71,11 @@ async function checkPlace(b, W, H, pid) {
   const settle = async () => { for (let k = 0; k < 400; k++) { await sleep(150); const why = (await ev('window.__explorer.info().why')) || ''; if (!/flight|transition|fades|want/.test(why) && !(await ev('window.__explorer.isTransitioning()'))) return; } };   // wait until the engine is idle: no camera flight, no fade, no pending frames
   const st = await ev('window.__explorer.getState()');
   const cases = st.timeline ? st.timeline.steps.flatMap((s, i) => [[i, s.t0 + (s.t1 - s.t0) * 0.5, s.title], [i, s.t0 + (s.t1 - s.t0) * 0.8, s.title]]) : [[null, null, 'default view']];
-  for (const [si, t, title] of cases) {
+  // a place with layers (Healthy / Alzheimer's) is checked in each layer: labels, parts and the scene differ between them
+  const layers = st.hasLayers ? ['healthy', 'alzheimers'] : [null];
+  let curLayer = st.hasLayers ? 'healthy' : null;
+  for (const layerName of layers) for (const [si, t, title] of cases) {
+    if (layerName && layerName !== curLayer) { await ev(`window.__explorer.setLayer('${layerName}')`); curLayer = layerName; await sleep(800); await settle(); }
     // the guide flies the camera to the step once it has started (it waits a moment after a place is entered)
     if (si !== null) { await ev(`window.__explorer.goToStep(${si})`); for (let k = 0; k < 400 && (await ev('window.__explorer.info().guideStep')) !== si; k++) await sleep(150); await settle(); await ev(`window.__explorer.setTime(${t})`); }
     await settle();
@@ -91,7 +95,7 @@ async function checkPlace(b, W, H, pid) {
       }
     }
     checked++;
-    const where = `${W}x${H} ${pid}${si !== null ? ` step ${si + 1} "${title}" t=${t.toFixed(2)}` : ''}`;
+    const where = `${W}x${H} ${pid}${layerName ? ` [${layerName}]` : ''}${si !== null ? ` step ${si + 1} "${title}" t=${t.toFixed(2)}` : ''}`;
     const local = [...drift];
     const view = await ev(`(() => { const c = document.querySelector('.bx-canvas canvas').getBoundingClientRect(); return { w: c.width, h: c.height }; })()`);
     for (const r of rep) {
@@ -113,7 +117,7 @@ async function checkPlace(b, W, H, pid) {
       if (x > b.box.x - 2 && x < b.box.x + b.box.w + 2 && y > b.box.y - 2 && y < b.box.y + b.box.h + 2) local.push(`target of "${r.text}" is covered by "${b.text || b.kind}"`);
     }
     if (local.length) {
-      const name = `${W}x${H}_${pid}_${si ?? 'default'}_${t ? t.toFixed(1) : ''}`.replace(/[^\w.-]/g, '_');
+      const name = `${W}x${H}_${pid}${layerName ? '_' + layerName : ''}_${si ?? 'default'}_${t ? t.toFixed(1) : ''}`.replace(/[^\w.-]/g, '_');
       await shot(name);
       problems.push(...local.map(m => `${where}: ${m}  [${name}.png]`));
     }

@@ -12,6 +12,7 @@ source:berridge-2002,source,Berridge MJ (2002) The endoplasmic reticulum: a mult
 source:bourne-harris-2008,source,Bourne JN et al. (2008) Balancing Structure and Function at Hippocampal Dendritic Spines,,10.1146/annurev.neuro.31.060407.125646,https://doi.org/10.1146/annurev.neuro.31.060407.125646
 source:braak-braak-1991,source,Braak H et al. (1991) Neuropathological stageing of Alzheimer-related changes,,10.1007/bf00308809,https://doi.org/10.1007/bf00308809
 source:bretscher-1972,source,BRETSCHER MS (1972) Asymmetrical lipid bilayer structure for biological membranes,,10.1038/newbio236011a0,https://doi.org/10.1038/newbio236011a0
+source:carter-2011,source,Carter AP et al. (2011) Crystal Structure of the Dynein Motor Domain,,10.1126/science.1202393,https://doi.org/10.1126/science.1202393
 source:catterall-2012,source,"Catterall WA (2012) Voltage-gated sodium channels at 60: structure, function and pathophysiology",,10.1113/jphysiol.2011.224204,https://doi.org/10.1113/jphysiol.2011.224204
 source:cenquizca-swanson-2007,source,Cenquizca LA et al. (2007) Spatial organization of direct hippocampal field CA1 axonal projections to the rest of the cerebral cortex,,10.1016/j.brainresrev.2007.05.002,https://doi.org/10.1016/j.brainresrev.2007.05.002
 source:chen-2000,source,Chen L et al. (2000) Stargazin regulates synaptic targeting of AMPA receptors by two distinct mechanisms,,10.1038/35050030,https://doi.org/10.1038/35050030
@@ -19,63 +20,81 @@ source:claiborne-1986,source,Claiborne BJ et al. (1986) A light and electron mic
 source:cogliati-2013,source,Cogliati S et al. (2013) Mitochondrial Cristae Shape Determines Respiratory Chain Supercomplexes Assembly and Respiratory Efficiency,,10.1016/j.cell.2013.08.032,https://doi.org/10.1016/j.cell.2013.08.032
 source:danbolt-2001,source,Danbolt NC (2001) Glutamate uptake,,10.1016/s0301-0082(00)00067-8,https://doi.org/10.1016/s0301-0082(00)00067-8
 source:dayan-abbott-2001,source,Dayan P et al. (2001) Theoretical Neuroscience,,,
+source:desai-mitchison-1997,source,Desai A et al. (1997) MICROTUBULE POLYMERIZATION DYNAMICS,,10.1146/annurev.cellbio.13.1.83,https://doi.org/10.1146/annurev.cellbio.13.1.83
 source:ding-van-hoesen-2015,source,Ding SL et al. (2015) Organization and detailed parcellation of human hippocampal head and body regions based on a combined analysis of cyto- and chemoarchitecture,,10.1002/cne.23786,https://doi.org/10.1002/cne.23786
+source:dixit-2008,source,Dixit R et al. (2008) Differential Regulation of Dynein and Kinesin Motor Proteins by Tau,,10.1126/science.1152993,https://doi.org/10.1126/science.1152993
 source:doyle-1998,source,Doyle DA et al. (1998) The structure of the potassium channel: molecular basis of K+ conduction and selectivity,,10.1126/science.280.5360.69,https://doi.org/10.1126/science.280.5360.69
 source:durr-2014,source,"Dürr K et al. (2014) Structure and dynamics of AMPA receptor GluA2 in resting, pre-open, and desensitized states",,10.1016/j.cell.2014.07.023,https://doi.org/10.1016/j.cell.2014.07.023
 source:duvernoy-2005,source,"Duvernoy HM (2005) The Human Hippocampus: Functional Anatomy, Vascularization and Serial Sections with MRI, 3rd edition",,,
 source:ellis-2001,source,Ellis RJ (2001) Macromolecular crowding: obvious but underappreciated,,10.1016/s0968-0004(01)01938-7,https://doi.org/10.1016/s0968-0004(01)01938-7
 source:farquhar-1998,source,Farquhar MG et al. (1998) The Golgi apparatus: 100 years of progress and controversy,,10.1016/s0962-8924(97)01187-2,https://doi.org/10.1016/s0962-8924(97)01187-2
 source:ferguson-2018,source,Ferguson SM (2018) Axonal transport and maturation of lysosomes,,10.1016/j.conb.2018.02.020,https://doi.org/10.1016/j.conb.2018.02.020
+source:fitzpatrick-2017,source,Fitzpatrick AWP et al. (2017) Cryo-EM structures of tau filaments from Alzheimer’s disease,,10.1038/nature23002,https://doi.org/10.1038/nature23002
 source:friedman-voeltz-2011,source,Friedman JR et al. (2011) The ER in 3D: a multifunctional dynamic membrane network,,10.1016/j.tcb.2011.07.004,https://doi.org/10.1016/j.tcb.2011.07.004
 source:fulton-1982,source,Fulton AB (1982) How crowded is the cytoplasm?,,10.1016/0092-8674(82)90231-8,https://doi.org/10.1016/0092-8674(82)90231-8
 source:goldstein-2001,source,Goldstein SAN et al. (2001) Potassium leak channels and the KCNK family of two-p-domain subunits,,10.1038/35058574,https://doi.org/10.1038/35058574
 source:gorter-grendel-1925,source,Gorter E et al. (1925) On bimolecular layers of lipoids on the chromocytes of the blood,,10.1084/jem.41.4.439,https://doi.org/10.1084/jem.41.4.439
+source:grundke-iqbal-1986,source,Grundke-Iqbal I et al. (1986) Abnormal phosphorylation of the microtubule-associated protein tau (tau) in Alzheimer cytoskeletal pathology.,,10.1073/pnas.83.13.4913,https://doi.org/10.1073/pnas.83.13.4913
 source:hanus-2008,source,Hanus C et al. (2008) Secretory Outposts for the Local Processing of Membrane Cargo in Neuronal Dendrites,,10.1111/j.1600-0854.2008.00775.x,https://doi.org/10.1111/j.1600-0854.2008.00775.x
+source:hirokawa-1989,source,Hirokawa N et al. (1989) Submolecular domains of bovine brain kinesin identified by electron microscopy and monoclonal antibody decoration,,10.1016/0092-8674(89)90691-0,https://doi.org/10.1016/0092-8674(89)90691-0
 source:hirokawa-2010,source,"Hirokawa N et al. (2010) Molecular Motors in Neurons: Transport Mechanisms and Roles in Brain Function, Development, and Disease",,10.1016/j.neuron.2010.09.039,https://doi.org/10.1016/j.neuron.2010.09.039
 source:hodgkin-huxley-1939,source,HODGKIN AL et al. (1939) Action potentials recorded from inside a nerve fibre,,10.1038/144710a0,https://doi.org/10.1038/144710a0
 source:hodgkin-huxley-1952,source,Hodgkin AL et al. (1952) A quantitative description of membrane current and its application to conduction and excitation in nerve,,10.1113/jphysiol.1952.sp004764,https://doi.org/10.1113/jphysiol.1952.sp004764
+source:howard-1989,source,Howard J et al. (1989) Movement of microtubules by single kinesin molecules,,10.1038/342154a0,https://doi.org/10.1038/342154a0
 source:hyman-1984,source,Hyman BT et al. (1984) Alzheimer's disease: cell-specific pathology isolates the hippocampal formation,,10.1126/science.6474172,https://doi.org/10.1126/science.6474172
 source:ishizuka-1990,source,Ishizuka N et al. (1990) Organization of intrahippocampal projections originating from CA3 pyramidal cells in the rat,,10.1002/cne.902950407,https://doi.org/10.1002/cne.902950407
 source:ishizuka-1995,source,Ishizuka N et al. (1995) A quantitative analysis of the dendritic organization of pyramidal cells in the rat hippocampus,,10.1002/cne.903620103,https://doi.org/10.1002/cne.903620103
 source:kadar-2009,source,Kádár A et al. (2009) Improved method for combination of immunocytochemistry and Nissl staining,,10.1016/j.jneumeth.2009.07.010,https://doi.org/10.1016/j.jneumeth.2009.07.010
 source:kandel-2021,source,"Kandel ER et al. (2021) Principles of Neural Science, 6th edition",,,
 source:kapitein-2015,source,Kapitein LC et al. (2015) Building the Neuronal Microtubule Cytoskeleton,,10.1016/j.neuron.2015.05.046,https://doi.org/10.1016/j.neuron.2015.05.046
+source:kellogg-2018,source,Kellogg EH et al. (2018) Near-atomic model of microtubule-tau interactions,,10.1126/science.aat1780,https://doi.org/10.1126/science.aat1780
 source:kole-2012,source,Kole MH et al. (2012) Signal Processing in the Axon Initial Segment,,10.1016/j.neuron.2012.01.007,https://doi.org/10.1016/j.neuron.2012.01.007
 source:kornberg-mcconnell-1971,source,Kornberg RD et al. (1971) Inside-outside transitions of phospholipids in vesicle membranes,,10.1021/bi00783a003,https://doi.org/10.1021/bi00783a003
+source:lindwall-cole-1984,source,Lindwall G et al. (1984) Phosphorylation affects the ability of tau protein to promote microtubule assembly.,,10.1016/s0021-9258(17)42989-9,https://doi.org/10.1016/s0021-9258(17)42989-9
 source:lisman-2002,source,Lisman J et al. (2002) The molecular basis of CaMKII function in synaptic and behavioural memory,,10.1038/nrn753,https://doi.org/10.1038/nrn753
 source:malenka-bear-2004,source,Malenka RC et al. (2004) LTP and LTD,,10.1016/j.neuron.2004.09.012,https://doi.org/10.1016/j.neuron.2004.09.012
 source:megias-2001,source,Megías M et al. (2001) Total number and distribution of inhibitory and excitatory synapses on hippocampal CA1 pyramidal cells,,10.1016/s0306-4522(00)00496-6,https://doi.org/10.1016/s0306-4522(00)00496-6
 source:miller-long-2012,source,Miller AN et al. (2012) Crystal structure of the human two-pore domain potassium channel K2P1,,10.1126/science.1213274,https://doi.org/10.1126/science.1213274
 source:milo-2013,source,Milo R (2013) What is the total number of protein molecules per cell volume? A call to rethink some published values,,10.1002/bies.201300066,https://doi.org/10.1002/bies.201300066
 source:morth-2007,source,Morth JP et al. (2007) Crystal structure of the sodium–potassium pump,,10.1038/nature06419,https://doi.org/10.1038/nature06419
+source:nogales-1998,source,Nogales E et al. (1998) Structure of the αβ tubulin dimer by electron crystallography,,10.1038/34465,https://doi.org/10.1038/34465
 source:nowak-1984,source,Nowak L et al. (1984) Magnesium gates glutamate-activated channels in mouse central neurones,,10.1038/307462a0,https://doi.org/10.1038/307462a0
 source:ohvo-rekila-2002,source,Ohvo-Rekilä H (2002) Cholesterol interactions with phospholipids in membranes,,10.1016/s0163-7827(01)00020-0,https://doi.org/10.1016/s0163-7827(01)00020-0
 source:palade-1952,source,Palade GE (1952) The fine structure of mitochondria,,10.1002/ar.1091140304,https://doi.org/10.1002/ar.1091140304
 source:palay-1955,source,Palay SL et al. (1955) THE FINE STRUCTURE OF NEURONS,,10.1083/jcb.1.1.69,https://doi.org/10.1083/jcb.1.1.69
 source:pasternak-woolsey-1975,source,"Pasternak JF et al. (1975) On the ""selectivity"" of the Golgi-Cox method",,10.1002/cne.901600304,https://doi.org/10.1002/cne.901600304
+source:reck-peterson-2006,source,Reck-Peterson SL et al. (2006) Single-Molecule Analysis of Dynein Processivity and Stepping Behavior,,10.1016/j.cell.2006.05.046,https://doi.org/10.1016/j.cell.2006.05.046
+source:schnitzer-block-1997,source,Schnitzer MJ et al. (1997) Kinesin hydrolyses one ATP per 8-nm step,,10.1038/41111,https://doi.org/10.1038/41111
 source:scoville-milner-1957,source,Scoville WB et al. (1957) Loss of recent memory after bilateral hippocampal lesions,,10.1136/jnnp.20.1.11,https://doi.org/10.1136/jnnp.20.1.11
 source:shankar-2008,source,Shankar GM et al. (2008) Amyloid-β protein dimers isolated directly from Alzheimer's brains impair synaptic plasticity and memory,,10.1038/nm1782,https://doi.org/10.1038/nm1782
 source:singer-nicolson-1972,source,Singer SJ et al. (1972) The fluid mosaic model of the structure of cell membranes,,10.1126/science.175.4023.720,https://doi.org/10.1126/science.175.4023.720
 source:snyder-2005,source,Snyder EM et al. (2005) Regulation of NMDA receptor trafficking by amyloid-β,,10.1038/nn1503,https://doi.org/10.1038/nn1503
 source:sobolevsky-2009,source,"Sobolevsky AI et al. (2009) X-ray structure, symmetry and mechanism of an AMPA-subtype glutamate receptor",,10.1038/nature08624,https://doi.org/10.1038/nature08624
 source:spruston-2008,source,Spruston N (2008) Pyramidal neurons: dendritic structure and synaptic integration,,10.1038/nrn2286,https://doi.org/10.1038/nrn2286
+source:stokin-2005,source,Stokin GB et al. (2005) Axonopathy and Transport Deficits Early in the Pathogenesis of Alzheimer's Disease,,10.1126/science.1105681,https://doi.org/10.1126/science.1105681
 source:stuart-spruston-2015,source,Stuart GJ et al. (2015) Dendritic integration: 60 years of progress,,10.1038/nn.4157,https://doi.org/10.1038/nn.4157
 source:sudhof-2004,source,Südhof TC (2004) The synaptic vesicle cycle,,10.1146/annurev.neuro.26.041002.131412,https://doi.org/10.1146/annurev.neuro.26.041002.131412
 source:sun-2002,source,Sun Y et al. (2002) Mechanism of glutamate receptor desensitization,,10.1038/417245a,https://doi.org/10.1038/417245a
+source:svoboda-1993,source,Svoboda K et al. (1993) Direct observation of kinesin stepping by optical trapping interferometry,,10.1038/365721a0,https://doi.org/10.1038/365721a0
 source:traynelis-2010,source,"Traynelis SF et al. (2010) Glutamate Receptor Ion Channels: Structure, Regulation, and Function",,10.1124/pr.109.002451,https://doi.org/10.1124/pr.109.002451
 source:twomey-2016,source,Twomey EC et al. (2016) Elucidation of AMPA receptor–stargazin complexes by cryo–electron microscopy,,10.1126/science.aaf8411,https://doi.org/10.1126/science.aaf8411
+source:urnavicius-2015,source,Urnavicius L et al. (2015) The structure of the dynactin complex and its interaction with dynein,,10.1126/science.aaa4080,https://doi.org/10.1126/science.aaa4080
 source:vale-1985,source,"Vale RD et al. (1985) Identification of a novel force-generating protein, kinesin, involved in microtubule-based motility",,10.1016/s0092-8674(85)80099-4,https://doi.org/10.1016/s0092-8674(85)80099-4
 source:van-meer-2008,source,van Meer G et al. (2008) Membrane lipids: where they are and how they behave,,10.1038/nrm2330,https://doi.org/10.1038/nrm2330
 source:varki-2015,source,Varki A et al. (2015) Symbol Nomenclature for Graphical Representations of Glycans,,10.1093/glycob/cwv091,https://doi.org/10.1093/glycob/cwv091
 source:varki-2022,source,"Varki A et al. (2022) Essentials of Glycobiology, 4th edition",,,
 source:west-1994,source,West MJ et al. (1994) Differences in the pattern of hippocampal neuronal loss in normal ageing and Alzheimer's disease,,10.1016/s0140-6736(94)92338-8,https://doi.org/10.1016/s0140-6736(94)92338-8
 source:witter-2007,source,Witter MP (2007) The perforant path: projections from the entorhinal cortex to the dentate gyrus,,10.1016/s0079-6123(07)63003-9,https://doi.org/10.1016/s0079-6123(07)63003-9
+source:yildiz-2004,source,Yildiz A et al. (2004) Kinesin Walks Hand-Over-Hand,,10.1126/science.1093753,https://doi.org/10.1126/science.1093753
 source:yuan-2017,source,Yuan A et al. (2017) Neurofilaments and Neurofilament Proteins in Health and Disease,,10.1101/cshperspect.a018309,https://doi.org/10.1101/cshperspect.a018309
 model:hodgkin-huxley,model,Hodgkin-Huxley model of the action potential,sourced,,
 place:brain,place,Brain,,,
 xref:UBERON:0000955,xref,brain,,,http://purl.obolibrary.org/obo/UBERON_0000955
 place:hippocampus,place,Hippocampus,,,
 xref:UBERON:0002421,xref,hippocampal formation,,,http://purl.obolibrary.org/obo/UBERON_0002421
+place:transport,place,Transport on a microtubule,,,
+xref:GO:0098930,xref,axonal transport,,,http://purl.obolibrary.org/obo/GO_0098930
+xref:GO:0005874,xref,microtubule,,,http://purl.obolibrary.org/obo/GO_0005874
 place:neurons,place,CA1 neurons,,,
 xref:UBERON:0003881,xref,CA1 field of hippocampus,,,http://purl.obolibrary.org/obo/UBERON_0003881
 place:neuron,place,A whole neuron,,,
@@ -153,6 +172,38 @@ part:hippocampus/mossy,part,Mossy fibres,,,
 xref:UBERON:2002210,xref,mossy fiber,,,http://purl.obolibrary.org/obo/UBERON_2002210
 part:hippocampus/schaffer,part,Schaffer collaterals,,,
 part:hippocampus/ca1sub,part,CA1 to subiculum,,,
+part:transport/membrane,part,Axon membrane,,,
+xref:GO:0005886,xref,plasma membrane,,,http://purl.obolibrary.org/obo/GO_0005886
+part:transport/microtubule,part,Microtubule,,,
+xref:GO:0035371,xref,microtubule plus-end,,,http://purl.obolibrary.org/obo/GO_0035371
+xref:GO:0036449,xref,microtubule minus-end,,,http://purl.obolibrary.org/obo/GO_0036449
+part:transport/alpha,part,α-tubulin,,,
+xref:PR:000016807,xref,tubulin alpha-1A chain,,,http://purl.obolibrary.org/obo/PR_000016807
+xref:GO:0045298,xref,tubulin complex,,,http://purl.obolibrary.org/obo/GO_0045298
+part:transport/beta,part,β-tubulin,,,
+xref:PR:000029780,xref,tubulin beta chain,,,http://purl.obolibrary.org/obo/PR_000029780
+part:transport/kinesin,part,Kinesin-1,,,
+xref:GO:0005871,xref,kinesin complex,,,http://purl.obolibrary.org/obo/GO_0005871
+xref:PR:000009317,xref,kinesin-1 heavy chain,,,http://purl.obolibrary.org/obo/PR_000009317
+xref:GO:0008089,xref,anterograde axonal transport,,,http://purl.obolibrary.org/obo/GO_0008089
+part:transport/atp,part,ATP,,,
+xref:CHEBI:15422,xref,ATP,,,http://purl.obolibrary.org/obo/CHEBI_15422
+part:transport/vesicle,part,Cargo vesicle (carried by kinesin),,,
+xref:GO:0030133,xref,transport vesicle,,,http://purl.obolibrary.org/obo/GO_0030133
+part:transport/dynein,part,Cytoplasmic dynein,,,
+xref:GO:0005868,xref,cytoplasmic dynein complex,,,http://purl.obolibrary.org/obo/GO_0005868
+xref:PR:000006770,xref,cytoplasmic dynein 1 heavy chain 1,,,http://purl.obolibrary.org/obo/PR_000006770
+xref:GO:0008090,xref,retrograde axonal transport,,,http://purl.obolibrary.org/obo/GO_0008090
+part:transport/dynactin,part,Dynactin,,,
+xref:GO:0005869,xref,dynactin complex,,,http://purl.obolibrary.org/obo/GO_0005869
+part:transport/vesicle-dynein,part,Cargo vesicle (carried by dynein),,,
+part:transport/tau,part,Tau,,,
+xref:PR:000010173,xref,microtubule-associated protein tau,,,http://purl.obolibrary.org/obo/PR_000010173
+part:transport/ptau,part,Phosphorylated tau (Alzheimer's),,,
+part:transport/phf,part,Paired helical filament (Alzheimer's),,,
+xref:GO:0097418,xref,neurofibrillary tangle,,,http://purl.obolibrary.org/obo/GO_0097418
+part:transport/nf,part,Neurofilament,,,
+xref:GO:0005883,xref,neurofilament,,,http://purl.obolibrary.org/obo/GO_0005883
 part:neurons/neuron,part,CA1 pyramidal neuron,,,
 part:neurons/apical,part,Apical dendrite,,,
 part:neurons/oblique,part,Oblique branches,,,
@@ -187,7 +238,6 @@ part:dendrite/axon,part,Passing axons,,,
 part:dendrite/bouton,part,Axonal boutons,,,
 xref:GO:0043195,xref,terminal bouton,,,http://purl.obolibrary.org/obo/GO_0043195
 part:neuronCell/membrane,part,Plasma membrane,,,
-xref:GO:0005886,xref,plasma membrane,,,http://purl.obolibrary.org/obo/GO_0005886
 part:neuronCell/apical,part,Apical dendrite,,,
 part:neuronCell/basal,part,Basal dendrites,,,
 part:neuronCell/axon,part,Axon hillock and initial segment,,,
@@ -211,7 +261,6 @@ part:neuronCell/golgi,part,Golgi apparatus,,,
 xref:GO:0005794,xref,Golgi apparatus,,,http://purl.obolibrary.org/obo/GO_0005794
 part:neuronCell/vesicles,part,Vesicles,,,
 xref:GO:0031982,xref,vesicle,,,http://purl.obolibrary.org/obo/GO_0031982
-xref:GO:0030133,xref,transport vesicle,,,http://purl.obolibrary.org/obo/GO_0030133
 part:neuronCell/mito,part,Mitochondria,,,
 xref:GO:0005739,xref,mitochondrion,,,http://purl.obolibrary.org/obo/GO_0005739
 part:neuronCell/cristae,part,Cristae,,,
@@ -219,11 +268,8 @@ xref:GO:0030061,xref,mitochondrial crista,,,http://purl.obolibrary.org/obo/GO_00
 part:neuronCell/lyso,part,Lysosomes,,,
 xref:GO:0005764,xref,lysosome,,,http://purl.obolibrary.org/obo/GO_0005764
 part:neuronCell/mt,part,Microtubules,,,
-xref:GO:0005874,xref,microtubule,,,http://purl.obolibrary.org/obo/GO_0005874
 part:neuronCell/nf,part,Neurofilaments,,,
-xref:GO:0005883,xref,neurofilament,,,http://purl.obolibrary.org/obo/GO_0005883
 part:neuronCell/cargo,part,Cargo vesicle on a motor,,,
-xref:GO:0005871,xref,kinesin complex,,,http://purl.obolibrary.org/obo/GO_0005871
 part:neuronCell/polysomes,part,Free ribosomes and polysomes (cytoplasm),,,
 xref:GO:0022626,xref,cytosolic ribosome,,,http://purl.obolibrary.org/obo/GO_0022626
 part:synapse/bouton,part,Presynaptic bouton,,,
@@ -536,3 +582,7 @@ step:synapse/camkii,step,CaMKII switches on,draft,,
 step:synapse/insert,step,New AMPA receptors are added,draft,,
 step:synapse/uptake,step,The astrocyte clears glutamate,draft,,
 step:synapse/recycle,step,The vesicle is recycled,draft,,
+step:transport/track,step,The track: a microtubule,draft,,
+step:transport/kinesin,step,Kinesin walks to the plus end,draft,,
+step:transport/dynein,step,Dynein carries cargo back,draft,,
+step:transport/tau,step,Tau holds the track,draft,,

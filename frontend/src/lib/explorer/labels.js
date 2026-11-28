@@ -45,6 +45,29 @@ export function keptMaterials(parts, step, focus = true, selectedId = null) {
   for (const [pid, part] of parts) for (const mat of partMats(part)) matFocus.set(mat, (matFocus.get(mat) || false) || !fading || keep.has(pid) || !!part.noFade);
   return matFocus;
 }
+// How faded a material is: goal 1 (kept) or FADE_OPACITY, eased by the engine; fade state lives in material.userData
+// (_op0/_tr0/_dw0 = the material's own opacity/transparent/depthWrite, _f = current factor). One place for the rule, used by
+// applyTints (per frame) and snapFade (a place about to be drawn for the first time).
+export const FADE_OPACITY = 0.16;
+export const fadeGoal = kept => (kept ? 1 : FADE_OPACITY);
+// write fade factor f onto a material; returns true when it needed a shader recompile (transparent flipped)
+export function setFade(mat, f, init = true) {
+  const u = mat.userData;
+  if (u._op0 === undefined) { u._op0 = mat.opacity; u._tr0 = mat.transparent; u._dw0 = mat.depthWrite; u._f = 1; }
+  if (init) u._f = f;
+  const faded = u._f < 0.999;
+  const tr = u._tr0 || faded;
+  let changed = false;
+  if (mat.transparent !== tr) { mat.transparent = tr; mat.needsUpdate = true; changed = true; }
+  mat.opacity = u._op0 * u._f;
+  mat.depthWrite = faded ? false : u._dw0;
+  return changed;
+}
+// put every material straight at the fade goal of this step (no easing), so a place that arrives in a cross-fade is drawn
+// with the picture its first step will show instead of easing down from fully opaque
+export function snapFade(parts, step, focus = true, selectedId = null) {
+  for (const [mat, kept] of keptMaterials(parts, step, focus, selectedId)) setFade(mat, fadeGoal(kept));
+}
 // the materials the engine fades to almost nothing while it shows this step
 export function fadeFor(place, step, built, focus = true) {
   const parts = new Map(built.parts.map(p => [p.id, p]));
@@ -57,9 +80,13 @@ export const liveFaded = m => (m.userData && m.userData._f !== undefined && m.us
 export const fadedIn = set => m => set.has(m) || (m.opacity ?? 1) < 0.25;
 
 // ---------- where a part is: visible instances only (hidden ones sit at the origin with scale 0) ----------
+// three's Matrix4.decompose() reports a zero-scale matrix as scale (1,1,1), so "hidden" is read from the length of the x column
+export const matrixHidden = m => Math.hypot(m.elements[0], m.elements[1], m.elements[2]) < 1e-7;
+export function instHidden(o, i) { o.getMatrixAt(i, _m4); return matrixHidden(_m4); }
 export function instWorld(o, i, out) {
-  o.getMatrixAt(i, _m4); _m4.decompose(out, _q, _sv);
-  if (_sv.x < 1e-7) return false;
+  o.getMatrixAt(i, _m4);
+  if (matrixHidden(_m4)) return false;
+  _m4.decompose(out, _q, _sv);
   out.applyMatrix4(o.matrixWorld); return true;
 }
 export function partBox(part, box) {
@@ -79,8 +106,9 @@ export function partBox(part, box) {
 export function anchorPos(a, out) {
   const c = a.o.geometry.boundingSphere.center;
   if (a.i >= 0) {
-    a.o.getMatrixAt(a.i, _m4); _m4.decompose(_pv, _q, _sv);
-    if (_sv.x < 1e-7) return false;
+    a.o.getMatrixAt(a.i, _m4);
+    if (matrixHidden(_m4)) return false;
+    _m4.decompose(_pv, _q, _sv);
     out.copy(c).applyMatrix4(_m4).applyMatrix4(a.o.matrixWorld); return true;
   }
   if (!a.o.visible) return false;
@@ -105,7 +133,8 @@ export function effMax(p, aspect, side) {
 export const fitAspectOf = ctx => (ctx.side ? ctx.aspect / 2 : ctx.aspect);
 // where to look for a step: frame its focusOn (or highlighted) parts, keeping the current viewing direction
 export function stepPose(ctx, step) {
-  const ids = step.focusOn || step.highlight || [];
+  // a step may frame another spot in the Alzheimer's layer (`focusOnAd`): its picture differs
+  const ids = (ctx.layer === 'alzheimers' && step.focusOnAd) || step.focusOn || step.highlight || [];
   _box.makeEmpty();
   const _pb = new THREE.Box3();
   for (const id of ids) {
@@ -235,7 +264,7 @@ export function pickAnchor(ctx, part, L, exclude) {
 export function anchorWorld(a, out) {
   if (!visibleChain(a.o)) return false;
   if (a.pin) {
-    if (a.i >= 0) { a.o.getMatrixAt(a.i, _m4); _m4.decompose(_pv, _q, _sv); if (_sv.x < 1e-7) return false; out.set(a.pin[0], a.pin[1], a.pin[2]).applyMatrix4(_m4).applyMatrix4(a.o.matrixWorld); return true; }
+    if (a.i >= 0) { a.o.getMatrixAt(a.i, _m4); if (matrixHidden(_m4)) return false; out.set(a.pin[0], a.pin[1], a.pin[2]).applyMatrix4(_m4).applyMatrix4(a.o.matrixWorld); return true; }
     out.set(a.pin[0], a.pin[1], a.pin[2]).applyMatrix4(a.o.matrixWorld); return true;
   }
   if (a.i < 0) { if (a.local) { out.copy(a.local); return true; } return anchorPos(a, out); }

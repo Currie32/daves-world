@@ -159,7 +159,7 @@ export function inputFiles(id, read = readText) {
   const here = join(FRONTEND, 'src/lib/explorer/levels');
   const files = new Set();
   const walk = f => {
-    if (files.has(f) || !exists(f)) return;
+    if (files.has(f) || !exists(f) || f === INDEX_PATH) return;   // levels.json is this bake's own output: never an input (a generator that imports places which read it would never be up to date)
     files.add(f);
     if (f.endsWith('.js')) for (const i of localImports(f, read(f))) walk(i);
   };

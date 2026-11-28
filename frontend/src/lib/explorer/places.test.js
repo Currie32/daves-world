@@ -16,10 +16,10 @@ import { tubeSd } from './kit/sdf.js';
 await loadLevelsForNode();   // the hippocampus is a level package: it builds from its baked files
 
 const chain = ['brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse', 'actionPotential'];
-const ids = [...chain, 'membrane', 'ampa', 'neuronCell'];
+const ids = [...chain, 'membrane', 'ampa', 'neuronCell', 'transport'];
 
 describe('place registry', () => {
-  it('has the ten places, a single root and no problems', () => {
+  it('has the eleven places, a single root and no problems', () => {
     expect(registry.all().map(p => p.id).sort()).toEqual([...ids].sort());
     expect(registry.validate()).toEqual([]);
     expect(registry.root().id).toBe('brain');
@@ -31,6 +31,8 @@ describe('place registry', () => {
     expect(registry.children('neurons').map(p => p.id)).toEqual(['neuron']);
     expect(registry.children('neuron').map(p => p.id).sort()).toEqual(['dendrite', 'neuronCell']);
     expect(registry.path('neuronCell')).toEqual([...chain.slice(0, 4), 'neuronCell']);
+    expect(registry.children('neuronCell').map(p => p.id)).toEqual(['transport']);
+    expect(registry.path('transport')).toEqual([...chain.slice(0, 4), 'neuronCell', 'transport']);
     expect(registry.children('synapse').map(p => p.id).sort()).toEqual(['actionPotential', 'ampa', 'membrane']);
   });
   it('spans shrink with depth and anchors sit inside a sensible radius', () => {
@@ -383,7 +385,7 @@ describe('inside a neuron place', () => {
   const widths = (o, axis) => {   // per-instance size along an axis (µm), from the geometry box and the instance scale
     o.geometry.computeBoundingBox();
     const bb = o.geometry.boundingBox, m = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), out = [];
-    for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.decompose(v, q, s); if (s.x > 1e-7) out.push((bb.max[axis] - bb.min[axis]) * s[axis]); }
+    for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.decompose(v, q, s); if (Math.hypot(m.elements[0], m.elements[1], m.elements[2]) > 1e-7) out.push((bb.max[axis] - bb.min[axis]) * s[axis]); }
     return out;
   };
   it('hangs off the whole neuron, on its cell body, beside the dendrite, spans about 30 µm, and the cell membrane place links to it', () => {

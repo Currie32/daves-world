@@ -38,6 +38,7 @@ import {
 import PINS from '../pins/neuronCell.json';
 import { VIEWS, anchorFor } from './layout.js';
 import { SOMA_ANCHOR } from './neuron.js';
+import { transportAnchor, vesicleStartY } from '../levels/transport/anchorMath.js';
 
 const cell = ca1();
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -328,6 +329,20 @@ export function makeCrowd(L) {
   cur = null;
   return { ...crowd, free };
 }
+// The cargo the zoom into "Transport on a microtubule" continues: one more vesicle, appended after all the others (their indexes and the
+// random draws are unchanged), on the microtubule the child is anchored on, where the child's kinesin carries its vesicle when its
+// timeline starts. Same radius, colour and distance off the microtubule as the child's. It hangs along the child's x axis and moves very
+// slowly (under 60 nm during the "cytoskeleton" step, t = 24 to 30 s, where the link to the child is), so it is where the child shows it.
+export const TRANSPORT_T = 27;
+export const TRANSPORT_CARGO = (() => {
+  const A = transportAnchor(LAYOUT), pts = LAYOUT.mts[A.mt].pts;
+  let s = 0; for (let i = 1; i <= A.seg; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]);
+  const seg = Math.hypot(pts[A.seg + 1][0] - pts[A.seg][0], pts[A.seg + 1][1] - pts[A.seg][1], pts[A.seg + 1][2] - pts[A.seg][2]);
+  const c = { mt: A.mt, s0: s + seg / 2 + vesicleStartY(A.radius * 1000) / 1000, amp: 0.5, cycles: 1, ph: 0, psi: A.cargoPsi, side: A.cargoSide, r: A.radius, extra: true, up: A.frame[0], T0: TRANSPORT_T };
+  LAYOUT.cargo.push(c);
+  return { index: LAYOUT.cargo.length - 1, anchor: A };
+})();
+// After the transport cargo above, so the sheets and the crowd see it and its microtubule as obstacles.
 LAYOUT.er2 = makeNissl(LAYOUT);   // before the crowd, which keeps clear of these sheets and bridges
 LAYOUT.crowd = makeCrowd(LAYOUT);
 
@@ -367,12 +382,15 @@ const CARGO_PATH = LAYOUT.cargo.map(c => {
 const _tg = V3(0, 0, 0), _nn = V3(0, 0, 0), _up = V3(0, 0, 0);
 function cargoPose(i, t) {
   const c = LAYOUT.cargo[i], m = CARGO_PATH[i];
-  const s = Math.max(0.5, Math.min(m.len - 0.5, c.s0 + c.amp * Math.sin(2 * Math.PI * c.cycles * t / DURATION + c.ph)));
+  // the transport cargo (c.extra) rests at s0 at t = T0 and eases away: (1 - cos) / 2 has no speed there
+  const s = c.extra ? c.s0 + c.amp * (1 - Math.cos(2 * Math.PI * (t - c.T0) / DURATION)) / 2
+    : Math.max(0.5, Math.min(m.len - 0.5, c.s0 + c.amp * Math.sin(2 * Math.PI * c.cycles * t / DURATION + c.ph)));
   let lo = 0, hi = m.cum.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (m.cum[mid] <= s) lo = mid; else hi = mid; }
   const u = (s - m.cum[lo]) / Math.max(1e-9, m.cum[hi] - m.cum[lo]), a = m.pts[lo], b = m.pts[hi];
   _tg.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
   _nn.crossVectors(_tg, Z).normalize().multiplyScalar(c.side * Math.cos(c.psi));
   _up.copy(_nn).addScaledVector(Z, -Math.sin(c.psi)).normalize();
+  if (c.up) _up.set(c.up[0], c.up[1], c.up[2]);   // the transport cargo hangs along the child's x axis, exactly
   return { at: [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], up: [_up.x, _up.y, _up.z] };
 }
 // the middle of the busiest few micrometres of the apical dendrite, halfway through step 5 (t = 27 s)
@@ -501,6 +519,7 @@ export const neuronCellTimeline = {
       sources: [ATTWELL, PALADE52, COGLIATI] },
     { id: 'cytoskeleton', t0: 24, t1: 30, title: 'The cytoskeleton runs into the branches and carries cargo',
       text: 'Microtubules (green) and neurofilaments (lilac) run from the cell body into the dendrites and the axon. Motor proteins walk along the microtubules carrying vesicles at about 1 µm/s (each moves back and forth along its track here). This is how new receptors and channels reach the far branches, including a spine far out on a dendrite.',
+      goTo: 'transport', goToLabel: 'See a motor carry cargo ›',
       highlight: ['mt', 'nf', 'cargo'], focusOn: [spot(CARGO_HOT, 7)],
       labels: [
         { part: 'mt', text: 'microtubule (25 nm wide)', side: 1, up: 1 },
@@ -518,7 +537,7 @@ const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex()
 const hex = c => '#' + new THREE.Color(c).getHexString();
 // the inner face of the membrane: a paler tone of the same pink (of the same palette entry, thin and thick)
 const lighter = pal => ({ real: pal.real.map(c => mix(c, 0xffffff, 0.18)), stain: pal.stain });
-const COL = {
+export const COL = {
   rim: mix(PAL.soma.real[1], 0x000000, 0.5),
   nucOuter: 0x8d94bd, nucLining: 0xd9d3ea, chromatin: 0x56628f, euchromatin: 0x9aa3cc, nucleolus: 0x7b4f7a, envRim: 0x4d4a78,
   rer: 0x73a7b8, ribo: 0x33485a, ser: 0xc6d392, golgi: 0xd6b052, ves: 0xcdb1d9, coated: 0xb8a0d0,

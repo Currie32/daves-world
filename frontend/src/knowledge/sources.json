@@ -1312,5 +1312,327 @@
     "url": "https://doi.org/10.1016/j.tcb.2011.07.004",
     "verified": "2026-11-26",
     "note": null
+  },
+  "nogales-1998": {
+    "id": "nogales-1998",
+    "type": "article",
+    "authors": [
+      "Nogales E",
+      "Wolf SG",
+      "Downing KH"
+    ],
+    "title": "Structure of the αβ tubulin dimer by electron crystallography",
+    "container": "Nature",
+    "year": 1998,
+    "volume": "391",
+    "pages": "199-203",
+    "doi": "10.1038/34465",
+    "url": "https://doi.org/10.1038/34465",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "desai-mitchison-1997": {
+    "id": "desai-mitchison-1997",
+    "type": "article",
+    "authors": [
+      "Desai A",
+      "Mitchison TJ"
+    ],
+    "title": "MICROTUBULE POLYMERIZATION DYNAMICS",
+    "container": "Annual Review of Cell and Developmental Biology",
+    "year": 1997,
+    "volume": "13",
+    "pages": "83-117",
+    "doi": "10.1146/annurev.cellbio.13.1.83",
+    "url": "https://doi.org/10.1146/annurev.cellbio.13.1.83",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "svoboda-1993": {
+    "id": "svoboda-1993",
+    "type": "article",
+    "authors": [
+      "Svoboda K",
+      "Schmidt CF",
+      "Schnapp BJ",
+      "Block SM"
+    ],
+    "title": "Direct observation of kinesin stepping by optical trapping interferometry",
+    "container": "Nature",
+    "year": 1993,
+    "volume": "365",
+    "pages": "721-727",
+    "doi": "10.1038/365721a0",
+    "url": "https://doi.org/10.1038/365721a0",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "schnitzer-block-1997": {
+    "id": "schnitzer-block-1997",
+    "type": "article",
+    "authors": [
+      "Schnitzer MJ",
+      "Block SM"
+    ],
+    "title": "Kinesin hydrolyses one ATP per 8-nm step",
+    "container": "Nature",
+    "year": 1997,
+    "volume": "388",
+    "pages": "386-390",
+    "doi": "10.1038/41111",
+    "url": "https://doi.org/10.1038/41111",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "yildiz-2004": {
+    "id": "yildiz-2004",
+    "type": "article",
+    "authors": [
+      "Yildiz A",
+      "Tomishige M",
+      "Vale RD",
+      "Selvin PR"
+    ],
+    "title": "Kinesin Walks Hand-Over-Hand",
+    "container": "Science",
+    "year": 2004,
+    "volume": "303",
+    "pages": "676-678",
+    "doi": "10.1126/science.1093753",
+    "url": "https://doi.org/10.1126/science.1093753",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "hirokawa-1989": {
+    "id": "hirokawa-1989",
+    "type": "article",
+    "authors": [
+      "Hirokawa N",
+      "Pfister K",
+      "Yorifuji H",
+      "Wagner MC",
+      "Brady ST",
+      "Bloom GS"
+    ],
+    "title": "Submolecular domains of bovine brain kinesin identified by electron microscopy and monoclonal antibody decoration",
+    "container": "Cell",
+    "year": 1989,
+    "volume": "56",
+    "pages": "867-878",
+    "doi": "10.1016/0092-8674(89)90691-0",
+    "url": "https://doi.org/10.1016/0092-8674(89)90691-0",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "howard-1989": {
+    "id": "howard-1989",
+    "type": "article",
+    "authors": [
+      "Howard J",
+      "Hudspeth AJ",
+      "Vale RD"
+    ],
+    "title": "Movement of microtubules by single kinesin molecules",
+    "container": "Nature",
+    "year": 1989,
+    "volume": "342",
+    "pages": "154-158",
+    "doi": "10.1038/342154a0",
+    "url": "https://doi.org/10.1038/342154a0",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "reck-peterson-2006": {
+    "id": "reck-peterson-2006",
+    "type": "article",
+    "authors": [
+      "Reck-Peterson SL",
+      "Yildiz A",
+      "Carter AP",
+      "Gennerich A",
+      "Zhang N",
+      "Vale RD"
+    ],
+    "title": "Single-Molecule Analysis of Dynein Processivity and Stepping Behavior",
+    "container": "Cell",
+    "year": 2006,
+    "volume": "126",
+    "pages": "335-348",
+    "doi": "10.1016/j.cell.2006.05.046",
+    "url": "https://doi.org/10.1016/j.cell.2006.05.046",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "carter-2011": {
+    "id": "carter-2011",
+    "type": "article",
+    "authors": [
+      "Carter AP",
+      "Cho C",
+      "Jin L",
+      "Vale RD"
+    ],
+    "title": "Crystal Structure of the Dynein Motor Domain",
+    "container": "Science",
+    "year": 2011,
+    "volume": "331",
+    "pages": "1159-1165",
+    "doi": "10.1126/science.1202393",
+    "url": "https://doi.org/10.1126/science.1202393",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "urnavicius-2015": {
+    "id": "urnavicius-2015",
+    "type": "article",
+    "authors": [
+      "Urnavicius L",
+      "Zhang K",
+      "Diamant AG",
+      "Motz C",
+      "Schlager MA",
+      "Yu M",
+      "Patel NA",
+      "Robinson CV",
+      "Carter AP"
+    ],
+    "title": "The structure of the dynactin complex and its interaction with dynein",
+    "container": "Science",
+    "year": 2015,
+    "volume": "347",
+    "pages": "1441-1446",
+    "doi": "10.1126/science.aaa4080",
+    "url": "https://doi.org/10.1126/science.aaa4080",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "kellogg-2018": {
+    "id": "kellogg-2018",
+    "type": "article",
+    "authors": [
+      "Kellogg EH",
+      "Hejab NMA",
+      "Poepsel S",
+      "Downing KH",
+      "DiMaio F",
+      "Nogales E"
+    ],
+    "title": "Near-atomic model of microtubule-tau interactions",
+    "container": "Science",
+    "year": 2018,
+    "volume": "360",
+    "pages": "1242-1246",
+    "doi": "10.1126/science.aat1780",
+    "url": "https://doi.org/10.1126/science.aat1780",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "dixit-2008": {
+    "id": "dixit-2008",
+    "type": "article",
+    "authors": [
+      "Dixit R",
+      "Ross JL",
+      "Goldman YE",
+      "Holzbaur ELF"
+    ],
+    "title": "Differential Regulation of Dynein and Kinesin Motor Proteins by Tau",
+    "container": "Science",
+    "year": 2008,
+    "volume": "319",
+    "pages": "1086-1089",
+    "doi": "10.1126/science.1152993",
+    "url": "https://doi.org/10.1126/science.1152993",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "lindwall-cole-1984": {
+    "id": "lindwall-cole-1984",
+    "type": "article",
+    "authors": [
+      "Lindwall G",
+      "Cole RD"
+    ],
+    "title": "Phosphorylation affects the ability of tau protein to promote microtubule assembly.",
+    "container": "Journal of Biological Chemistry",
+    "year": 1984,
+    "volume": "259",
+    "pages": "5301-5305",
+    "doi": "10.1016/s0021-9258(17)42989-9",
+    "url": "https://doi.org/10.1016/s0021-9258(17)42989-9",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "grundke-iqbal-1986": {
+    "id": "grundke-iqbal-1986",
+    "type": "article",
+    "authors": [
+      "Grundke-Iqbal I",
+      "Iqbal K",
+      "Tung YC",
+      "Quinlan M",
+      "Wisniewski HM",
+      "Binder LI"
+    ],
+    "title": "Abnormal phosphorylation of the microtubule-associated protein tau (tau) in Alzheimer cytoskeletal pathology.",
+    "container": "Proceedings of the National Academy of Sciences",
+    "year": 1986,
+    "volume": "83",
+    "pages": "4913-4917",
+    "doi": "10.1073/pnas.83.13.4913",
+    "url": "https://doi.org/10.1073/pnas.83.13.4913",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "fitzpatrick-2017": {
+    "id": "fitzpatrick-2017",
+    "type": "article",
+    "authors": [
+      "Fitzpatrick AWP",
+      "Falcon B",
+      "He S",
+      "Murzin AG",
+      "Murshudov G",
+      "Garringer HJ",
+      "Crowther RA",
+      "Ghetti B",
+      "Goedert M",
+      "Scheres SHW"
+    ],
+    "title": "Cryo-EM structures of tau filaments from Alzheimer’s disease",
+    "container": "Nature",
+    "year": 2017,
+    "volume": "547",
+    "pages": "185-190",
+    "doi": "10.1038/nature23002",
+    "url": "https://doi.org/10.1038/nature23002",
+    "verified": "2026-11-25",
+    "note": null
+  },
+  "stokin-2005": {
+    "id": "stokin-2005",
+    "type": "article",
+    "authors": [
+      "Stokin GB",
+      "Lillo C",
+      "Falzone TL",
+      "Brusch RG",
+      "Rockenstein E",
+      "Mount SL",
+      "Raman R",
+      "Davies P",
+      "Masliah E",
+      "Williams DS",
+      "Goldstein LSB"
+    ],
+    "title": "Axonopathy and Transport Deficits Early in the Pathogenesis of Alzheimer's Disease",
+    "container": "Science",
+    "year": 2005,
+    "volume": "307",
+    "pages": "1282-1288",
+    "doi": "10.1126/science.1105681",
+    "url": "https://doi.org/10.1126/science.1105681",
+    "verified": "2026-11-25",
+    "note": null
   }
 }

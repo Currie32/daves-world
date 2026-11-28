@@ -1,0 +1,63 @@
+{
+  "place": "transport",
+  "note": "The four steps of the Transport on a microtubule place, reached from the cytoskeleton step of Inside a neuron by a link (that place has no step file yet, so the chain starts here). Steps stay 'draft' until a person has checked each claim against its sources.",
+  "steps": [
+    {
+      "id": "transport/track",
+      "title": "The track: a microtubule",
+      "prev": null,
+      "next": "transport/kinesin",
+      "models": [],
+      "sources": [
+        "desai-mitchison-1997",
+        "nogales-1998",
+        "baas-1988"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "transport/kinesin",
+      "title": "Kinesin walks to the plus end",
+      "prev": "transport/track",
+      "next": "transport/dynein",
+      "models": [],
+      "sources": [
+        "svoboda-1993",
+        "schnitzer-block-1997",
+        "yildiz-2004",
+        "hirokawa-1989",
+        "howard-1989"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "transport/dynein",
+      "title": "Dynein carries cargo back",
+      "prev": "transport/kinesin",
+      "next": "transport/tau",
+      "models": [],
+      "sources": [
+        "reck-peterson-2006",
+        "carter-2011",
+        "urnavicius-2015"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "transport/tau",
+      "title": "Tau holds the track",
+      "prev": "transport/dynein",
+      "next": null,
+      "models": [],
+      "sources": [
+        "kellogg-2018",
+        "dixit-2008",
+        "lindwall-cole-1984",
+        "grundke-iqbal-1986",
+        "fitzpatrick-2017",
+        "stokin-2005"
+      ],
+      "status": "draft"
+    }
+  ]
+}

@@ -85,6 +85,9 @@ const BASE = {
   'actionPotential/axon': [['GO:0030424', 'axon']],
   'actionPotential/bilayer': [['GO:0005886', 'plasma membrane']],
 
+  // transport on a microtubule (looked up in the EBI OLS by exact label, 2026-11-25); the parts' ids are in src/knowledge/parts/transport.json
+  transport: [['GO:0098930', 'axonal transport'], ['GO:0005874', 'microtubule']],
+
   // inside a neuron (every id looked up in the EBI OLS by exact label, 2026-11-11; "Nissl body" and "perinuclear space" have no exact match, so none is given)
   neuronCell: [['CL:0000598', 'pyramidal neuron'], ['GO:0043025', 'neuronal cell body']],
   'neuronCell/membrane': [['GO:0005886', 'plasma membrane']],

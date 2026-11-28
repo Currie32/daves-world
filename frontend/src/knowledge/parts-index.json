@@ -25,6 +25,22 @@
    ]
   },
   {
+   "id": "transport",
+   "name": "Transport on a microtubule",
+   "parent": "neuronCell",
+   "body": "microtubule",
+   "xrefs": [
+    [
+     "GO:0098930",
+     "axonal transport"
+    ],
+    [
+     "GO:0005874",
+     "microtubule"
+    ]
+   ]
+  },
+  {
    "id": "neurons",
    "name": "CA1 neurons",
    "parent": "hippocampus",
@@ -524,6 +540,206 @@
    "name": "CA1 to subiculum",
    "body": null,
    "xrefs": []
+  },
+  {
+   "place": "transport",
+   "id": "membrane",
+   "name": "Axon membrane",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005886",
+     "plasma membrane"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
+   "id": "microtubule",
+   "name": "Microtubule",
+   "body": "microtubule",
+   "xrefs": [
+    [
+     "GO:0005874",
+     "microtubule"
+    ],
+    [
+     "GO:0035371",
+     "microtubule plus-end"
+    ],
+    [
+     "GO:0036449",
+     "microtubule minus-end"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
+   "id": "alpha",
+   "name": "α-tubulin",
+   "body": "microtubule",
+   "xrefs": [
+    [
+     "PR:000016807",
+     "tubulin alpha-1A chain"
+    ],
+    [
+     "GO:0045298",
+     "tubulin complex"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
+   "id": "beta",
+   "name": "β-tubulin",
+   "body": "microtubule",
+   "xrefs": [
+    [
+     "PR:000029780",
+     "tubulin beta chain"
+    ],
+    [
+     "GO:0045298",
+     "tubulin complex"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
+   "id": "kinesin",
+   "name": "Kinesin-1",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005871",
+     "kinesin complex"
+    ],
+    [
+     "PR:000009317",
+     "kinesin-1 heavy chain"
+    ],
+    [
+     "GO:0008089",
+     "anterograde axonal transport"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
+   "id": "atp",
+   "name": "ATP",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:15422",
+     "ATP"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
+   "id": "vesicle",
+   "name": "Cargo vesicle (carried by kinesin)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0030133",
+     "transport vesicle"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
+   "id": "dynein",
+   "name": "Cytoplasmic dynein",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005868",
+     "cytoplasmic dynein complex"
+    ],
+    [
+     "PR:000006770",
+     "cytoplasmic dynein 1 heavy chain 1"
+    ],
+    [
+     "GO:0008090",
+     "retrograde axonal transport"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
+   "id": "dynactin",
+   "name": "Dynactin",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005869",
+     "dynactin complex"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
+   "id": "vesicle-dynein",
+   "name": "Cargo vesicle (carried by dynein)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0030133",
+     "transport vesicle"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
+   "id": "tau",
+   "name": "Tau",
+   "body": "m_tau",
+   "xrefs": [
+    [
+     "PR:000010173",
+     "microtubule-associated protein tau"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
+   "id": "ptau",
+   "name": "Phosphorylated tau (Alzheimer's)",
+   "body": "m_tau",
+   "xrefs": [
+    [
+     "PR:000010173",
+     "microtubule-associated protein tau"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
+   "id": "phf",
+   "name": "Paired helical filament (Alzheimer's)",
+   "body": "m_tau",
+   "xrefs": [
+    [
+     "GO:0097418",
+     "neurofibrillary tangle"
+    ]
+   ]
+  },
+  {
+   "place": "transport",
+   "id": "nf",
+   "name": "Neurofilament",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005883",
+     "neurofilament"
+    ]
+   ]
   },
   {
    "place": "neurons",

@@ -583,7 +583,7 @@ function build(ctx) {
       const at = times.map(tm => {
         update(tm, 0, null);
         const out = [];
-        for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, m4); m4.decompose(sp4, q4, sc); if (sc.x > 0.5) out.push(sp4.clone()); }
+        for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, m4); m4.decompose(sp4, q4, sc); if (Math.hypot(m4.elements[0], m4.elements[1], m4.elements[2]) > 0.5) out.push(sp4.clone()); }
         return out;
       });
       let best = null, bs = -1;

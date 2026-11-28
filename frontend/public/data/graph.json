@@ -243,6 +243,26 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:carter-2011",
+   "kind": "source",
+   "label": "Carter AP et al. (2011) Crystal Structure of the Dynein Motor Domain",
+   "type": "article",
+   "authors": [
+    "Carter AP",
+    "Cho C",
+    "Jin L",
+    "Vale RD"
+   ],
+   "title": "Crystal Structure of the Dynein Motor Domain",
+   "container": "Science",
+   "year": 2011,
+   "volume": "331",
+   "pages": "1159-1165",
+   "doi": "10.1126/science.1202393",
+   "url": "https://doi.org/10.1126/science.1202393",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:catterall-2012",
    "kind": "source",
    "label": "Catterall WA (2012) Voltage-gated sodium channels at 60: structure, function and pathophysiology",
@@ -385,6 +405,24 @@
    "verified": null
   },
   {
+   "id": "source:desai-mitchison-1997",
+   "kind": "source",
+   "label": "Desai A et al. (1997) MICROTUBULE POLYMERIZATION DYNAMICS",
+   "type": "article",
+   "authors": [
+    "Desai A",
+    "Mitchison TJ"
+   ],
+   "title": "MICROTUBULE POLYMERIZATION DYNAMICS",
+   "container": "Annual Review of Cell and Developmental Biology",
+   "year": 1997,
+   "volume": "13",
+   "pages": "83-117",
+   "doi": "10.1146/annurev.cellbio.13.1.83",
+   "url": "https://doi.org/10.1146/annurev.cellbio.13.1.83",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:ding-van-hoesen-2015",
    "kind": "source",
    "label": "Ding SL et al. (2015) Organization and detailed parcellation of human hippocampal head and body regions based on a combined analysis of cyto- and chemoarchitecture",
@@ -401,6 +439,26 @@
    "doi": "10.1002/cne.23786",
    "url": "https://doi.org/10.1002/cne.23786",
    "verified": "2026-11-13"
+  },
+  {
+   "id": "source:dixit-2008",
+   "kind": "source",
+   "label": "Dixit R et al. (2008) Differential Regulation of Dynein and Kinesin Motor Proteins by Tau",
+   "type": "article",
+   "authors": [
+    "Dixit R",
+    "Ross JL",
+    "Goldman YE",
+    "Holzbaur ELF"
+   ],
+   "title": "Differential Regulation of Dynein and Kinesin Motor Proteins by Tau",
+   "container": "Science",
+   "year": 2008,
+   "volume": "319",
+   "pages": "1086-1089",
+   "doi": "10.1126/science.1152993",
+   "url": "https://doi.org/10.1126/science.1152993",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:doyle-1998",
@@ -518,6 +576,32 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:fitzpatrick-2017",
+   "kind": "source",
+   "label": "Fitzpatrick AWP et al. (2017) Cryo-EM structures of tau filaments from Alzheimer’s disease",
+   "type": "article",
+   "authors": [
+    "Fitzpatrick AWP",
+    "Falcon B",
+    "He S",
+    "Murzin AG",
+    "Murshudov G",
+    "Garringer HJ",
+    "Crowther RA",
+    "Ghetti B",
+    "Goedert M",
+    "Scheres SHW"
+   ],
+   "title": "Cryo-EM structures of tau filaments from Alzheimer’s disease",
+   "container": "Nature",
+   "year": 2017,
+   "volume": "547",
+   "pages": "185-190",
+   "doi": "10.1038/nature23002",
+   "url": "https://doi.org/10.1038/nature23002",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:friedman-voeltz-2011",
    "kind": "source",
    "label": "Friedman JR et al. (2011) The ER in 3D: a multifunctional dynamic membrane network",
@@ -591,6 +675,28 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:grundke-iqbal-1986",
+   "kind": "source",
+   "label": "Grundke-Iqbal I et al. (1986) Abnormal phosphorylation of the microtubule-associated protein tau (tau) in Alzheimer cytoskeletal pathology.",
+   "type": "article",
+   "authors": [
+    "Grundke-Iqbal I",
+    "Iqbal K",
+    "Tung YC",
+    "Quinlan M",
+    "Wisniewski HM",
+    "Binder LI"
+   ],
+   "title": "Abnormal phosphorylation of the microtubule-associated protein tau (tau) in Alzheimer cytoskeletal pathology.",
+   "container": "Proceedings of the National Academy of Sciences",
+   "year": 1986,
+   "volume": "83",
+   "pages": "4913-4917",
+   "doi": "10.1073/pnas.83.13.4913",
+   "url": "https://doi.org/10.1073/pnas.83.13.4913",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:hanus-2008",
    "kind": "source",
    "label": "Hanus C et al. (2008) Secretory Outposts for the Local Processing of Membrane Cargo in Neuronal Dendrites",
@@ -607,6 +713,28 @@
    "doi": "10.1111/j.1600-0854.2008.00775.x",
    "url": "https://doi.org/10.1111/j.1600-0854.2008.00775.x",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:hirokawa-1989",
+   "kind": "source",
+   "label": "Hirokawa N et al. (1989) Submolecular domains of bovine brain kinesin identified by electron microscopy and monoclonal antibody decoration",
+   "type": "article",
+   "authors": [
+    "Hirokawa N",
+    "Pfister K",
+    "Yorifuji H",
+    "Wagner MC",
+    "Brady ST",
+    "Bloom GS"
+   ],
+   "title": "Submolecular domains of bovine brain kinesin identified by electron microscopy and monoclonal antibody decoration",
+   "container": "Cell",
+   "year": 1989,
+   "volume": "56",
+   "pages": "867-878",
+   "doi": "10.1016/0092-8674(89)90691-0",
+   "url": "https://doi.org/10.1016/0092-8674(89)90691-0",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:hirokawa-2010",
@@ -662,6 +790,25 @@
    "doi": "10.1113/jphysiol.1952.sp004764",
    "url": "https://doi.org/10.1113/jphysiol.1952.sp004764",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:howard-1989",
+   "kind": "source",
+   "label": "Howard J et al. (1989) Movement of microtubules by single kinesin molecules",
+   "type": "article",
+   "authors": [
+    "Howard J",
+    "Hudspeth AJ",
+    "Vale RD"
+   ],
+   "title": "Movement of microtubules by single kinesin molecules",
+   "container": "Nature",
+   "year": 1989,
+   "volume": "342",
+   "pages": "154-158",
+   "doi": "10.1038/342154a0",
+   "url": "https://doi.org/10.1038/342154a0",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:hyman-1984",
@@ -778,6 +925,28 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:kellogg-2018",
+   "kind": "source",
+   "label": "Kellogg EH et al. (2018) Near-atomic model of microtubule-tau interactions",
+   "type": "article",
+   "authors": [
+    "Kellogg EH",
+    "Hejab NMA",
+    "Poepsel S",
+    "Downing KH",
+    "DiMaio F",
+    "Nogales E"
+   ],
+   "title": "Near-atomic model of microtubule-tau interactions",
+   "container": "Science",
+   "year": 2018,
+   "volume": "360",
+   "pages": "1242-1246",
+   "doi": "10.1126/science.aat1780",
+   "url": "https://doi.org/10.1126/science.aat1780",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:kole-2012",
    "kind": "source",
    "label": "Kole MH et al. (2012) Signal Processing in the Axon Initial Segment",
@@ -812,6 +981,24 @@
    "doi": "10.1021/bi00783a003",
    "url": "https://doi.org/10.1021/bi00783a003",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:lindwall-cole-1984",
+   "kind": "source",
+   "label": "Lindwall G et al. (1984) Phosphorylation affects the ability of tau protein to promote microtubule assembly.",
+   "type": "article",
+   "authors": [
+    "Lindwall G",
+    "Cole RD"
+   ],
+   "title": "Phosphorylation affects the ability of tau protein to promote microtubule assembly.",
+   "container": "Journal of Biological Chemistry",
+   "year": 1984,
+   "volume": "259",
+   "pages": "5301-5305",
+   "doi": "10.1016/s0021-9258(17)42989-9",
+   "url": "https://doi.org/10.1016/s0021-9258(17)42989-9",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:lisman-2002",
@@ -930,6 +1117,25 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:nogales-1998",
+   "kind": "source",
+   "label": "Nogales E et al. (1998) Structure of the αβ tubulin dimer by electron crystallography",
+   "type": "article",
+   "authors": [
+    "Nogales E",
+    "Wolf SG",
+    "Downing KH"
+   ],
+   "title": "Structure of the αβ tubulin dimer by electron crystallography",
+   "container": "Nature",
+   "year": 1998,
+   "volume": "391",
+   "pages": "199-203",
+   "doi": "10.1038/34465",
+   "url": "https://doi.org/10.1038/34465",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:nowak-1984",
    "kind": "source",
    "label": "Nowak L et al. (1984) Magnesium gates glutamate-activated channels in mouse central neurones",
@@ -1019,6 +1225,46 @@
    "doi": "10.1002/cne.901600304",
    "url": "https://doi.org/10.1002/cne.901600304",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:reck-peterson-2006",
+   "kind": "source",
+   "label": "Reck-Peterson SL et al. (2006) Single-Molecule Analysis of Dynein Processivity and Stepping Behavior",
+   "type": "article",
+   "authors": [
+    "Reck-Peterson SL",
+    "Yildiz A",
+    "Carter AP",
+    "Gennerich A",
+    "Zhang N",
+    "Vale RD"
+   ],
+   "title": "Single-Molecule Analysis of Dynein Processivity and Stepping Behavior",
+   "container": "Cell",
+   "year": 2006,
+   "volume": "126",
+   "pages": "335-348",
+   "doi": "10.1016/j.cell.2006.05.046",
+   "url": "https://doi.org/10.1016/j.cell.2006.05.046",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "source:schnitzer-block-1997",
+   "kind": "source",
+   "label": "Schnitzer MJ et al. (1997) Kinesin hydrolyses one ATP per 8-nm step",
+   "type": "article",
+   "authors": [
+    "Schnitzer MJ",
+    "Block SM"
+   ],
+   "title": "Kinesin hydrolyses one ATP per 8-nm step",
+   "container": "Nature",
+   "year": 1997,
+   "volume": "388",
+   "pages": "386-390",
+   "doi": "10.1038/41111",
+   "url": "https://doi.org/10.1038/41111",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:scoville-milner-1957",
@@ -1150,6 +1396,33 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:stokin-2005",
+   "kind": "source",
+   "label": "Stokin GB et al. (2005) Axonopathy and Transport Deficits Early in the Pathogenesis of Alzheimer's Disease",
+   "type": "article",
+   "authors": [
+    "Stokin GB",
+    "Lillo C",
+    "Falzone TL",
+    "Brusch RG",
+    "Rockenstein E",
+    "Mount SL",
+    "Raman R",
+    "Davies P",
+    "Masliah E",
+    "Williams DS",
+    "Goldstein LSB"
+   ],
+   "title": "Axonopathy and Transport Deficits Early in the Pathogenesis of Alzheimer's Disease",
+   "container": "Science",
+   "year": 2005,
+   "volume": "307",
+   "pages": "1282-1288",
+   "doi": "10.1126/science.1105681",
+   "url": "https://doi.org/10.1126/science.1105681",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:stuart-spruston-2015",
    "kind": "source",
    "label": "Stuart GJ et al. (2015) Dendritic integration: 60 years of progress",
@@ -1207,6 +1480,26 @@
    "verified": "2026-11-11"
   },
   {
+   "id": "source:svoboda-1993",
+   "kind": "source",
+   "label": "Svoboda K et al. (1993) Direct observation of kinesin stepping by optical trapping interferometry",
+   "type": "article",
+   "authors": [
+    "Svoboda K",
+    "Schmidt CF",
+    "Schnapp BJ",
+    "Block SM"
+   ],
+   "title": "Direct observation of kinesin stepping by optical trapping interferometry",
+   "container": "Nature",
+   "year": 1993,
+   "volume": "365",
+   "pages": "721-727",
+   "doi": "10.1038/365721a0",
+   "url": "https://doi.org/10.1038/365721a0",
+   "verified": "2026-11-25"
+  },
+  {
    "id": "source:traynelis-2010",
    "kind": "source",
    "label": "Traynelis SF et al. (2010) Glutamate Receptor Ion Channels: Structure, Regulation, and Function",
@@ -1252,6 +1545,31 @@
    "doi": "10.1126/science.aaf8411",
    "url": "https://doi.org/10.1126/science.aaf8411",
    "verified": "2026-11-11"
+  },
+  {
+   "id": "source:urnavicius-2015",
+   "kind": "source",
+   "label": "Urnavicius L et al. (2015) The structure of the dynactin complex and its interaction with dynein",
+   "type": "article",
+   "authors": [
+    "Urnavicius L",
+    "Zhang K",
+    "Diamant AG",
+    "Motz C",
+    "Schlager MA",
+    "Yu M",
+    "Patel NA",
+    "Robinson CV",
+    "Carter AP"
+   ],
+   "title": "The structure of the dynactin complex and its interaction with dynein",
+   "container": "Science",
+   "year": 2015,
+   "volume": "347",
+   "pages": "1441-1446",
+   "doi": "10.1126/science.aaa4080",
+   "url": "https://doi.org/10.1126/science.aaa4080",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:vale-1985",
@@ -1400,6 +1718,26 @@
    "doi": "10.1016/s0079-6123(07)63003-9",
    "url": "https://doi.org/10.1016/s0079-6123(07)63003-9",
    "verified": "2026-11-13"
+  },
+  {
+   "id": "source:yildiz-2004",
+   "kind": "source",
+   "label": "Yildiz A et al. (2004) Kinesin Walks Hand-Over-Hand",
+   "type": "article",
+   "authors": [
+    "Yildiz A",
+    "Tomishige M",
+    "Vale RD",
+    "Selvin PR"
+   ],
+   "title": "Kinesin Walks Hand-Over-Hand",
+   "container": "Science",
+   "year": 2004,
+   "volume": "303",
+   "pages": "676-678",
+   "doi": "10.1126/science.1093753",
+   "url": "https://doi.org/10.1126/science.1093753",
+   "verified": "2026-11-25"
   },
   {
    "id": "source:yuan-2017",
@@ -1721,6 +2059,24 @@
    "kind": "xref",
    "label": "hippocampal formation",
    "url": "http://purl.obolibrary.org/obo/UBERON_0002421"
+  },
+  {
+   "id": "place:transport",
+   "kind": "place",
+   "label": "Transport on a microtubule",
+   "body": "microtubule"
+  },
+  {
+   "id": "xref:GO:0098930",
+   "kind": "xref",
+   "label": "axonal transport",
+   "url": "http://purl.obolibrary.org/obo/GO_0098930"
+  },
+  {
+   "id": "xref:GO:0005874",
+   "kind": "xref",
+   "label": "microtubule",
+   "url": "http://purl.obolibrary.org/obo/GO_0005874"
   },
   {
    "id": "place:neurons",
@@ -2185,6 +2541,198 @@
    "body": null
   },
   {
+   "id": "part:transport/membrane",
+   "kind": "part",
+   "label": "Axon membrane",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005886",
+   "kind": "xref",
+   "label": "plasma membrane",
+   "url": "http://purl.obolibrary.org/obo/GO_0005886"
+  },
+  {
+   "id": "part:transport/microtubule",
+   "kind": "part",
+   "label": "Microtubule",
+   "body": "microtubule"
+  },
+  {
+   "id": "xref:GO:0035371",
+   "kind": "xref",
+   "label": "microtubule plus-end",
+   "url": "http://purl.obolibrary.org/obo/GO_0035371"
+  },
+  {
+   "id": "xref:GO:0036449",
+   "kind": "xref",
+   "label": "microtubule minus-end",
+   "url": "http://purl.obolibrary.org/obo/GO_0036449"
+  },
+  {
+   "id": "part:transport/alpha",
+   "kind": "part",
+   "label": "α-tubulin",
+   "body": "microtubule"
+  },
+  {
+   "id": "xref:PR:000016807",
+   "kind": "xref",
+   "label": "tubulin alpha-1A chain",
+   "url": "http://purl.obolibrary.org/obo/PR_000016807"
+  },
+  {
+   "id": "xref:GO:0045298",
+   "kind": "xref",
+   "label": "tubulin complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0045298"
+  },
+  {
+   "id": "part:transport/beta",
+   "kind": "part",
+   "label": "β-tubulin",
+   "body": "microtubule"
+  },
+  {
+   "id": "xref:PR:000029780",
+   "kind": "xref",
+   "label": "tubulin beta chain",
+   "url": "http://purl.obolibrary.org/obo/PR_000029780"
+  },
+  {
+   "id": "part:transport/kinesin",
+   "kind": "part",
+   "label": "Kinesin-1",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005871",
+   "kind": "xref",
+   "label": "kinesin complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0005871"
+  },
+  {
+   "id": "xref:PR:000009317",
+   "kind": "xref",
+   "label": "kinesin-1 heavy chain",
+   "url": "http://purl.obolibrary.org/obo/PR_000009317"
+  },
+  {
+   "id": "xref:GO:0008089",
+   "kind": "xref",
+   "label": "anterograde axonal transport",
+   "url": "http://purl.obolibrary.org/obo/GO_0008089"
+  },
+  {
+   "id": "part:transport/atp",
+   "kind": "part",
+   "label": "ATP",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:15422",
+   "kind": "xref",
+   "label": "ATP",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_15422"
+  },
+  {
+   "id": "part:transport/vesicle",
+   "kind": "part",
+   "label": "Cargo vesicle (carried by kinesin)",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0030133",
+   "kind": "xref",
+   "label": "transport vesicle",
+   "url": "http://purl.obolibrary.org/obo/GO_0030133"
+  },
+  {
+   "id": "part:transport/dynein",
+   "kind": "part",
+   "label": "Cytoplasmic dynein",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005868",
+   "kind": "xref",
+   "label": "cytoplasmic dynein complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0005868"
+  },
+  {
+   "id": "xref:PR:000006770",
+   "kind": "xref",
+   "label": "cytoplasmic dynein 1 heavy chain 1",
+   "url": "http://purl.obolibrary.org/obo/PR_000006770"
+  },
+  {
+   "id": "xref:GO:0008090",
+   "kind": "xref",
+   "label": "retrograde axonal transport",
+   "url": "http://purl.obolibrary.org/obo/GO_0008090"
+  },
+  {
+   "id": "part:transport/dynactin",
+   "kind": "part",
+   "label": "Dynactin",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005869",
+   "kind": "xref",
+   "label": "dynactin complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0005869"
+  },
+  {
+   "id": "part:transport/vesicle-dynein",
+   "kind": "part",
+   "label": "Cargo vesicle (carried by dynein)",
+   "body": null
+  },
+  {
+   "id": "part:transport/tau",
+   "kind": "part",
+   "label": "Tau",
+   "body": "m_tau"
+  },
+  {
+   "id": "xref:PR:000010173",
+   "kind": "xref",
+   "label": "microtubule-associated protein tau",
+   "url": "http://purl.obolibrary.org/obo/PR_000010173"
+  },
+  {
+   "id": "part:transport/ptau",
+   "kind": "part",
+   "label": "Phosphorylated tau (Alzheimer's)",
+   "body": "m_tau"
+  },
+  {
+   "id": "part:transport/phf",
+   "kind": "part",
+   "label": "Paired helical filament (Alzheimer's)",
+   "body": "m_tau"
+  },
+  {
+   "id": "xref:GO:0097418",
+   "kind": "xref",
+   "label": "neurofibrillary tangle",
+   "url": "http://purl.obolibrary.org/obo/GO_0097418"
+  },
+  {
+   "id": "part:transport/nf",
+   "kind": "part",
+   "label": "Neurofilament",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005883",
+   "kind": "xref",
+   "label": "neurofilament",
+   "url": "http://purl.obolibrary.org/obo/GO_0005883"
+  },
+  {
    "id": "part:neurons/neuron",
    "kind": "part",
    "label": "CA1 pyramidal neuron",
@@ -2389,12 +2937,6 @@
    "body": null
   },
   {
-   "id": "xref:GO:0005886",
-   "kind": "xref",
-   "label": "plasma membrane",
-   "url": "http://purl.obolibrary.org/obo/GO_0005886"
-  },
-  {
    "id": "part:neuronCell/apical",
    "kind": "part",
    "label": "Apical dendrite",
@@ -2533,12 +3075,6 @@
    "url": "http://purl.obolibrary.org/obo/GO_0031982"
   },
   {
-   "id": "xref:GO:0030133",
-   "kind": "xref",
-   "label": "transport vesicle",
-   "url": "http://purl.obolibrary.org/obo/GO_0030133"
-  },
-  {
    "id": "part:neuronCell/mito",
    "kind": "part",
    "label": "Mitochondria",
@@ -2581,34 +3117,16 @@
    "body": null
   },
   {
-   "id": "xref:GO:0005874",
-   "kind": "xref",
-   "label": "microtubule",
-   "url": "http://purl.obolibrary.org/obo/GO_0005874"
-  },
-  {
    "id": "part:neuronCell/nf",
    "kind": "part",
    "label": "Neurofilaments",
    "body": null
   },
   {
-   "id": "xref:GO:0005883",
-   "kind": "xref",
-   "label": "neurofilament",
-   "url": "http://purl.obolibrary.org/obo/GO_0005883"
-  },
-  {
    "id": "part:neuronCell/cargo",
    "kind": "part",
    "label": "Cargo vesicle on a motor",
    "body": null
-  },
-  {
-   "id": "xref:GO:0005871",
-   "kind": "xref",
-   "label": "kinesin complex",
-   "url": "http://purl.obolibrary.org/obo/GO_0005871"
   },
   {
    "id": "part:neuronCell/polysomes",
@@ -4668,6 +5186,30 @@
    "kind": "step",
    "label": "The vesicle is recycled",
    "status": "draft"
+  },
+  {
+   "id": "step:transport/track",
+   "kind": "step",
+   "label": "The track: a microtubule",
+   "status": "draft"
+  },
+  {
+   "id": "step:transport/kinesin",
+   "kind": "step",
+   "label": "Kinesin walks to the plus end",
+   "status": "draft"
+  },
+  {
+   "id": "step:transport/dynein",
+   "kind": "step",
+   "label": "Dynein carries cargo back",
+   "status": "draft"
+  },
+  {
+   "id": "step:transport/tau",
+   "kind": "step",
+   "label": "Tau holds the track",
+   "status": "draft"
   }
  ],
  "edges": [
@@ -4704,6 +5246,26 @@
   {
    "source": "place:hippocampus",
    "target": "body-page:hippocampus",
+   "kind": "described-by"
+  },
+  {
+   "source": "place:transport",
+   "target": "place:neuronCell",
+   "kind": "part-of"
+  },
+  {
+   "source": "place:transport",
+   "target": "xref:GO:0098930",
+   "kind": "xref"
+  },
+  {
+   "source": "place:transport",
+   "target": "xref:GO:0005874",
+   "kind": "xref"
+  },
+  {
+   "source": "place:transport",
+   "target": "body-page:microtubule",
    "kind": "described-by"
   },
   {
@@ -5210,6 +5772,216 @@
    "source": "part:hippocampus/ca1sub",
    "target": "place:hippocampus",
    "kind": "located-in"
+  },
+  {
+   "source": "part:transport/membrane",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/membrane",
+   "target": "xref:GO:0005886",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/microtubule",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/microtubule",
+   "target": "xref:GO:0005874",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/microtubule",
+   "target": "xref:GO:0035371",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/microtubule",
+   "target": "xref:GO:0036449",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/microtubule",
+   "target": "body-page:microtubule",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:transport/alpha",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/alpha",
+   "target": "xref:PR:000016807",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/alpha",
+   "target": "xref:GO:0045298",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/alpha",
+   "target": "body-page:microtubule",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:transport/beta",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/beta",
+   "target": "xref:PR:000029780",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/beta",
+   "target": "xref:GO:0045298",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/beta",
+   "target": "body-page:microtubule",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:transport/kinesin",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/kinesin",
+   "target": "xref:GO:0005871",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/kinesin",
+   "target": "xref:PR:000009317",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/kinesin",
+   "target": "xref:GO:0008089",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/atp",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/atp",
+   "target": "xref:CHEBI:15422",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/vesicle",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/vesicle",
+   "target": "xref:GO:0030133",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/dynein",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/dynein",
+   "target": "xref:GO:0005868",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/dynein",
+   "target": "xref:PR:000006770",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/dynein",
+   "target": "xref:GO:0008090",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/dynactin",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/dynactin",
+   "target": "xref:GO:0005869",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/vesicle-dynein",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/vesicle-dynein",
+   "target": "xref:GO:0030133",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/tau",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/tau",
+   "target": "xref:PR:000010173",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/tau",
+   "target": "body-page:m_tau",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:transport/ptau",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/ptau",
+   "target": "xref:PR:000010173",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/ptau",
+   "target": "body-page:m_tau",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:transport/phf",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/phf",
+   "target": "xref:GO:0097418",
+   "kind": "xref"
+  },
+  {
+   "source": "part:transport/phf",
+   "target": "body-page:m_tau",
+   "kind": "described-by"
+  },
+  {
+   "source": "part:transport/nf",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:transport/nf",
+   "target": "xref:GO:0005883",
+   "kind": "xref"
   },
   {
    "source": "part:neurons/neuron",
@@ -7820,6 +8592,126 @@
    "source": "step:synapse/recycle",
    "target": "place:synapse",
    "kind": "located-in"
+  },
+  {
+   "source": "step:transport/track",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:transport/track",
+   "target": "step:transport/kinesin",
+   "kind": "next"
+  },
+  {
+   "source": "step:transport/track",
+   "target": "source:desai-mitchison-1997",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/track",
+   "target": "source:nogales-1998",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/track",
+   "target": "source:baas-1988",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "step:transport/dynein",
+   "kind": "next"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "source:svoboda-1993",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "source:schnitzer-block-1997",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "source:yildiz-2004",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "source:hirokawa-1989",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/kinesin",
+   "target": "source:howard-1989",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/dynein",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:transport/dynein",
+   "target": "step:transport/tau",
+   "kind": "next"
+  },
+  {
+   "source": "step:transport/dynein",
+   "target": "source:reck-peterson-2006",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/dynein",
+   "target": "source:carter-2011",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/dynein",
+   "target": "source:urnavicius-2015",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "place:transport",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "source:kellogg-2018",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "source:dixit-2008",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "source:lindwall-cole-1984",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "source:grundke-iqbal-1986",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "source:fitzpatrick-2017",
+   "kind": "cites"
+  },
+  {
+   "source": "step:transport/tau",
+   "target": "source:stokin-2005",
+   "kind": "cites"
   }
  ]
 }
