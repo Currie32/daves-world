@@ -45,6 +45,29 @@ export function keptMaterials(parts, step, focus = true, selectedId = null) {
   for (const [pid, part] of parts) for (const mat of partMats(part)) matFocus.set(mat, (matFocus.get(mat) || false) || !fading || keep.has(pid) || !!part.noFade);
   return matFocus;
 }
+// How faded a material is: goal 1 (kept) or FADE_OPACITY, eased by the engine; fade state lives in material.userData
+// (_op0/_tr0/_dw0 = the material's own opacity/transparent/depthWrite, _f = current factor). One place for the rule, used by
+// applyTints (per frame) and snapFade (a place about to be drawn for the first time).
+export const FADE_OPACITY = 0.16;
+export const fadeGoal = kept => (kept ? 1 : FADE_OPACITY);
+// write fade factor f onto a material; returns true when it needed a shader recompile (transparent flipped)
+export function setFade(mat, f, init = true) {
+  const u = mat.userData;
+  if (u._op0 === undefined) { u._op0 = mat.opacity; u._tr0 = mat.transparent; u._dw0 = mat.depthWrite; u._f = 1; }
+  if (init) u._f = f;
+  const faded = u._f < 0.999;
+  const tr = u._tr0 || faded;
+  let changed = false;
+  if (mat.transparent !== tr) { mat.transparent = tr; mat.needsUpdate = true; changed = true; }
+  mat.opacity = u._op0 * u._f;
+  mat.depthWrite = faded ? false : u._dw0;
+  return changed;
+}
+// put every material straight at the fade goal of this step (no easing), so a place that arrives in a cross-fade is drawn
+// with the picture its first step will show instead of easing down from fully opaque
+export function snapFade(parts, step, focus = true, selectedId = null) {
+  for (const [mat, kept] of keptMaterials(parts, step, focus, selectedId)) setFade(mat, fadeGoal(kept));
+}
 // the materials the engine fades to almost nothing while it shows this step
 export function fadeFor(place, step, built, focus = true) {
   const parts = new Map(built.parts.map(p => [p.id, p]));

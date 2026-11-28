@@ -245,8 +245,7 @@ export function createEngine(container, opts = {}) {
 
   const place = () => registry.get(current.id);
   const isSide = () => layer === 'side' && !!place().layers;
-  const variants = () => {
-    const p = place();
+  const variants = (p = place()) => {
     if (!p.layers) return [['h', 0, 1]];
     if (layer === 'side') return [['h', 0, 0.5], ['alzheimers', 0.5, 0.5]];
     return [[layer === 'alzheimers' ? 'alzheimers' : 'h', 0, 1]];
@@ -383,6 +382,7 @@ export function createEngine(container, opts = {}) {
     savedDir.set(current.id, arr(camera.position.clone().sub(V3(anchor.at))));
     inheritLook(childId);
     const to = getInstance(childId, child.layers ? (layer === 'alzheimers' ? 'alzheimers' : 'h') : 'h');
+    snapArrival(childId);
     if (to.built.arrive) to.built.arrive();   // a place that opens or changes on arrival (e.g. the cut in "Inside a neuron") starts from the parent's picture
     tr = {
       kind: 'in', from, to, anchor, s, speed, start: performance.now() / 1000,
@@ -393,6 +393,12 @@ export function createEngine(container, opts = {}) {
     warmUp(to);
     controls.enabled = false; selectedId = null; hoverId = null; tip.style.opacity = 0;
     emit(true);
+  }
+  // the fade state a place shows on arrival (its timeline starts at 0, nothing selected), set before it is first drawn or compiled
+  function snapArrival(id) {
+    const p = registry.get(id);
+    const step = p.timeline ? stateAt(p.timeline, 0).step : null;
+    variants(p).forEach(([v]) => LB.snapFade(getInstance(id, v).parts, step, focus, null));
   }
   // compile a place's shaders without blocking (in parallel where the GPU offers KHR_parallel_shader_compile), both for the
   // cross-fade (drawn into a render target) and for the screen, which need different shader variants; the transition waits
@@ -412,6 +418,7 @@ export function createEngine(container, opts = {}) {
     if (!whenReady(place().parent, () => startOut(speed))) return;
     const cur = place(), parent = registry.get(cur.parent);
     const from = mainInstance(), to = getInstance(parent.id, 'h');
+    snapArrival(parent.id);
     const anchor = cur.anchor;
     const cDef = { pos: V3(cur.camera.pos), target: V3(cur.camera.target) };
     const s = TR.childScale(anchor, TR.viewHeight(arr(cDef.pos), arr(cDef.target)));
@@ -545,15 +552,11 @@ export function createEngine(container, opts = {}) {
     const matFocus = LB.keptMaterials(inst.parts, step, focus, selectedId);
     for (const [mat, kept] of matFocus) {
       const u = mat.userData;
-      if (u._op0 === undefined) { u._op0 = mat.opacity; u._tr0 = mat.transparent; u._dw0 = mat.depthWrite; u._f = 1; }
-      const goal = kept ? 1 : 0.16;
+      if (u._op0 === undefined) LB.setFade(mat, 1);
+      const goal = LB.fadeGoal(kept);
       u._f += (goal - u._f) * 0.15;
       if (Math.abs(u._f - goal) < 0.005) u._f = goal; else fadesMoving = true;
-      const faded = u._f < 0.999;
-      const tr = u._tr0 || faded;
-      if (mat.transparent !== tr) { mat.transparent = tr; mat.needsUpdate = true; }
-      mat.opacity = u._op0 * u._f;
-      mat.depthWrite = faded ? false : u._dw0;
+      LB.setFade(mat, u._f, false);
     }
     for (const [pid, part] of inst.parts) {
       let k = 0, col = STEP;

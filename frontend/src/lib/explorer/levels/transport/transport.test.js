@@ -41,6 +41,9 @@ describe('transport place: registration and structure', () => {
     expect(st[0].t0).toBe(0); expect(st.at(-1).t1).toBe(place.timeline.duration);
     st.forEach((s, i) => { if (i) expect(s.t0).toBe(st[i - 1].t1); expect(s.sources.length).toBeGreaterThan(0); expect(s.ad.length).toBeGreaterThan(10); expect(stateAt(place.timeline, s.t0).step.id).toBe(s.id); });
   });
+  it('step 1 keeps the kinesin and its cargo vesicle solid, as the parent step it arrives from does', () => {
+    expect(place.timeline.steps[0].highlight).toEqual(expect.arrayContaining(['microtubule', 'kinesin', 'vesicle']));
+  });
   it('says that time is slowed about 100 times, in the place text and in every motion step', () => {
     expect(place.text).toMatch(/slowed about 100 times/);
     for (const s of place.timeline.steps.slice(1)) expect(s.text, s.id).toMatch(/slowed about 100 times/);

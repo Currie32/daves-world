@@ -391,7 +391,7 @@ function placeDescriptor(g) {
       { id: 'track', t0: 0, t1: 6, title: 'The track: a microtubule',
         text: 'A microtubule is the track the motors walk on: a tube of 13 strands (protofilaments), each a chain of α-tubulin and β-tubulin (two shades of green), 25 nm wide. All the β ends point the same way, so the track has a direction, with a plus end and a minus end. In an axon every plus end points away from the cell body. All sizes are true; the motion in the next steps is slowed about 100 times.',
         ad: 'The track is drawn the same. In Alzheimer\'s, tau that has lost its grip is thought to make microtubules less stable, but how far that happens inside neurons is uncertain.',
-        highlight: ['microtubule', 'alpha', 'beta'], focusOn: [spot(W(0.4, 0, 0), 20)],
+        highlight: ['microtubule', 'alpha', 'beta', 'kinesin', 'vesicle'], focusOn: [spot(W(0.4, 0, 0), 20)],
         labels: [
           { part: 'microtubule', text: 'microtubule: a tube 25 nm wide', side: -1, up: 1 },
           { part: 'alpha', text: 'α-tubulin (4 nm)', side: 1, up: -1 },
