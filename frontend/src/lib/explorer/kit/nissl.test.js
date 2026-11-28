@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import * as THREE from 'three';
-import { LAYOUT, makeNissl, cellSd, nucOuterPoint } from '../places/neuronCell.js';
+import { LAYOUT, makeNissl, cellSd, nucOuterPoint, TRANSPORT_CARGO } from '../places/neuronCell.js';
 import { bridgeGeometry, golgiPlateGeometry } from './organelles.js';
 import { golgiHoles, golgiRimTubules } from './golgi.js';
 import { createRng } from '../rng.js';
@@ -30,7 +30,9 @@ const distToMesh = q => { const v = new THREE.Vector3(...q), out = new THREE.Vec
 describe('more rough ER (Nissl) in "Inside a neuron"', () => {
   it('leaves the first layout exactly as it was (hashes taken from the commit before this work)', () => {
     const want = { stacks: 'd8ad9d8e26eb:9', mitos: '71154d6af297:53', lyso: '4df0bdf8d8f3:13', vesicles: '0c755bb71917:70', golgiVes: '9225f7c63959:38', ser: 'fc251ee8ff48:32', mts: '69043e2a8c0a:129', nfs: 'fec7ae5ec20c:75', cargo: '1c2a55c35b3c:56' };
-    for (const [k, v] of Object.entries(want)) expect(hash(LAYOUT[k]) + ':' + LAYOUT[k].length, k).toBe(v);
+    // the transport level appends one `extra` vesicle to the cargo (after the original 56): the original ones are what is pinned
+    for (const [k, v] of Object.entries(want)) { const a = LAYOUT[k].filter(x => !x.extra); expect(hash(a) + ':' + a.length, k).toBe(v); }
+    expect(LAYOUT.cargo.filter(x => x.extra).length).toBe(1);
   });
   const E = LAYOUT.er2;
   it('adds radial stacks with bridges and wrapping stacks, deterministically, and no more than the first nine again', () => {
@@ -98,5 +100,23 @@ describe('Golgi plates with holes and rim tubules', () => {
     const t = golgiRimTubules(createRng('t-tub'), { count: 16, bend: 0.38, wob: 0.1, phase: 1.1 });
     expect(t.length).toBe(16);
     for (const pts of t) { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]); expect(L).toBeGreaterThan(0.1); expect(L).toBeLessThan(0.45); expect(Math.hypot(pts[0][0], pts[0][2])).toBeGreaterThan(0.85); }
+  });
+});
+
+describe('nothing new crowds the anchor of "Transport on a microtubule"', () => {
+  const A = TRANSPORT_CARGO.anchor, pts = LAYOUT.mts[A.mt].pts, a = pts[A.seg], b = pts[A.seg + 1];
+  const segD = (p, a, b) => { const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], L2 = bx * bx + by * by + bz * bz || 1e-9; let t = ((p[0] - a[0]) * bx + (p[1] - a[1]) * by + (p[2] - a[2]) * bz) / L2; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - bx * t, p[1] - a[1] - by * t, p[2] - a[2] - bz * t); };
+  // the transport vesicle rests on its microtubule at s0 and hangs 60 nm off it: measure from the middle of the anchor piece, which it sits on
+  const cargo = LAYOUT.cargo[TRANSPORT_CARGO.index], mid = a.map((x, i) => (x + b[i]) / 2);
+  const d = p => Math.min(segD(p, a, b), Math.hypot(p[0] - mid[0], p[1] - mid[1], p[2] - mid[2]) - cargo.r);
+  it('sheets, bridges, wrapping stacks, and the crowd ribosomes stay 0.3 um from the anchor piece of microtubule and from its vesicle', () => {
+    let min = 1e9;
+    for (const s of LAYOUT.er2) for (let j = 0; j < s.nSh; j++) for (const u of [0.3, 0.6, 1]) for (let q = 0; q < 24; q++) min = Math.min(min, d(sheetAt(s, j, (q / 24) * Math.PI * 2, u)));
+    for (const s of LAYOUT.er2) for (const br of s.bridges || []) for (const u of [0, 0.25, 0.5, 0.75, 1]) min = Math.min(min, d([0, 1, 2].map(k => br.p0[k] + (br.p1[k] - br.p0[k]) * u)));
+    const P = LAYOUT.crowd.p; for (let i = 0; i < P.length; i += 3) min = Math.min(min, d([P[i], P[i + 1], P[i + 2]]));
+    expect(min).toBeGreaterThan(0.3);
+  });
+  it('the Golgi (plates and rim tubules, within 2.6 um of its centre) is far from it', () => {
+    expect(Math.hypot(mid[0] - 0.6, mid[1] - 7.3, mid[2] + 1.1)).toBeGreaterThan(2.6 + 0.3 + 0.5);
   });
 });

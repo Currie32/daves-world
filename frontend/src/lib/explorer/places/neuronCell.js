@@ -11,12 +11,13 @@
 //    spines. The bilayer is 5 nm thick, far less than a pixel, so the cut edge is drawn as a thin dark line (about 60 nm wide).
 //    Where the cut opens the cell, the inside face of the membrane shows in a paler tone of the same pink.
 //  - Inside, at true size: the nucleus (about 10 µm) with its double envelope, nuclear pores, chromatin and a nucleolus; rough ER as
-//    stacked sheets with ribosomes; smooth ER tubules; a Golgi stack with vesicles; mitochondria with cristae; lysosomes;
+//    stacked sheets with ribosomes, the nearest ones opening into the nuclear envelope through flared bridges (Nissl substance, kit/nissl.js); smooth ER tubules;
+//    a Golgi stack of holed plates with short rim tubules (kit/golgi.js), with vesicles; mitochondria with cristae; lysosomes;
 //    microtubules (25 nm) and neurofilaments (10 nm) running into the branches; and cargo vesicles that motors carry along them.
 //  - The cytoplasm between them is crowded: free ribosomes, many strung along one mRNA (polysomes, appended after everything else from their
 //    own random stream: kit/cytoplasm.js), and a faint grain that stands for the small proteins (too small to see; not molecules).
 //  - Not drawn / simplified: the number and exact positions of organelles are a representative sample from a seeded generator, the free
-//    ribosomes are a sample (fewer than in life), organelles are only placed within about 50 µm of the cell body, only a few dozen of the hundreds of
+//    ribosomes and those on the ER sheets are a sample of the real thousands (each drawn at true size, but far fewer), organelles are only placed within about 50 µm of the cell body, only a few dozen of the hundreds of
 //    microtubules are drawn, and cargo moves back and forth (real cargo goes one way for seconds at a time).
 import * as THREE from 'three';
 import { mergeVertices, mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -268,13 +269,18 @@ function makeLayout() {
 }
 export const LAYOUT = makeLayout();
 
-// ---------- the crowd (an appendix to the layout above: its own random streams, computed after it, so nothing above moves) ----------
-// Free ribosomes and polysomes in the cell body and the first stretches of the branches, behind the cut plane. Each is kept clear of
-// every mitochondrion (capsule), lysosome, vesicle, the Golgi, the nucleus (and its envelope), every rough ER stack, the filaments
-// (0.05 µm of space, 0.17 µm round the microtubules that carry cargo, so a vesicle on its motor never touches one), the smooth ER and the cell wall.
+// ---------- more rough ER and the crowd (appendices to the layout above: their own random streams, computed after it, so nothing above moves) ----------
+// Where the zoom into "Transport on a microtubule" lands: no new geometry may come within this of the anchor piece of microtubule (its vesicle hangs
+// 60 nm off it), so the child's picture is not crowded by what only the parent adds. Null when the layout has no transport cargo.
+function transportKeepOut(L) {
+  if (!L.cargo.some(c => c.extra)) return null;
+  const A = transportAnchor(L), pts = L.mts[A.mt].pts;
+  return { a: pts[A.seg], b: pts[A.seg + 1], d: 0.45 };
+}
 // More rough ER (kit/nissl.js): radial stacks joined to the outer nuclear membrane by flared bridges, and stacks that wrap the nucleus. Its own random
 // stream, computed after the first nine stacks (which stay exactly where they are), and clear of every mitochondrion, lysosome, vesicle, the Golgi, the nucleus,
-// the filaments (0.05 µm of space; more round the microtubules that carry cargo) and the cell wall.
+// the filaments (0.05 µm of space; more round the microtubules that carry cargo), the cell wall, and the piece of microtubule and the vesicle the zoom into
+// "Transport on a microtubule" continues (0.45 µm round that piece, see `transportKeepOut`).
 export function makeNissl(L) {
   const rng = createRng('neuronCell-er2');
   const cargoMt = new Set(L.cargo.map(c => c.mt)), gMt = segmentGrid(0.3), gOther = segmentGrid(0.3);
@@ -283,7 +289,9 @@ export function makeNissl(L) {
   for (const t of L.ser) gOther.addPolyline(t, 0.028);
   const caps = L.mitos.map(o => ({ a: [o.p[0] - o.dir[0] * o.L / 2, o.p[1] - o.dir[1] * o.L / 2, o.p[2] - o.dir[2] * o.L / 2], b: [o.p[0] + o.dir[0] * o.L / 2, o.p[1] + o.dir[1] * o.L / 2, o.p[2] + o.dir[2] * o.L / 2], w: o.w / 2, c: o.p, reach: o.L / 2 + o.w / 2 + 0.3 }));
   const balls = [...L.lyso.map(l => [l.p, l.r * 1.12]), ...L.vesicles.map(v => [v.p, v.r]), ...L.golgiVes.map(v => [v.p, v.r])];
+  const keep = transportKeepOut(L);
   const clear = (q, m) => {
+    if (keep && segDist(q, keep.a, keep.b) < keep.d + m) return false;
     if (nearGolgiVol(q, m)) return false;
     for (const [c, r] of balls) if (Math.abs(q[0] - c[0]) < r + m && Math.abs(q[1] - c[1]) < r + m && Math.hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2]) < r + m) return false;
     for (const o of caps) if (Math.abs(q[0] - o.c[0]) < o.reach && Math.abs(q[1] - o.c[1]) < o.reach && segDist(q, o.a, o.b) < o.w + m) return false;
@@ -291,7 +299,11 @@ export function makeNissl(L) {
   };
   return growNissl({ rng, nuc: { c: NUC.c, point: nucOuterPoint, dist: nucDist }, wall: q => cellSd(q[0], q[1], q[2]), clear, old: L.stacks, showBridge: p => ((p[0] - NUC.c[0]) / NUC.r[0]) ** 2 + ((p[1] - NUC.c[1]) / NUC.r[1]) ** 2 > 0.93 });
 }
-export const CROWD_N = 7000;   // free ribosomes drawn (a sample, fewer than in life; each costs 20 triangles)
+// The crowd: free ribosomes and polysomes in the cell body and the first stretches of the branches, behind the cut plane. Each is kept clear of
+// every mitochondrion (capsule), lysosome, vesicle, the Golgi, the nucleus (and its envelope), every rough ER stack, the filaments
+// (0.05 µm of space, 0.17 µm round the microtubules that carry cargo, so a vesicle on its motor never touches one), the smooth ER and the cell wall,
+// and the transport anchor (see `transportKeepOut`).
+export const CROWD_N = 5000;   // free ribosomes drawn (a sample, fewer than in life; each costs 20 triangles)
 export function makeCrowd(L) {
   const rng = createRng('neuronCell-crowd');
   const cargoMt = new Set(L.cargo.map(c => c.mt)), gMt = segmentGrid(0.3), gOther = segmentGrid(0.3);
@@ -303,8 +315,10 @@ export function makeCrowd(L) {
   let cur = null;   // the branch the chain being grown belongs to: { b, i0, i1 } (null in the cell body)
   const bridges = (L.er2 || []).flatMap(st => st.bridges || []);
   const caps = L.mitos.map(o => ({ a: [o.p[0] - o.dir[0] * o.L / 2, o.p[1] - o.dir[1] * o.L / 2, o.p[2] - o.dir[2] * o.L / 2], b: [o.p[0] + o.dir[0] * o.L / 2, o.p[1] + o.dir[1] * o.L / 2, o.p[2] + o.dir[2] * o.L / 2], c: o.p, reach: o.L / 2 + o.w / 2 + 0.2, w: o.w / 2 + 0.06 }));
+  const keep = transportKeepOut(L);
   const free = (p, r) => {
     if (!(p[2] < -0.03) || !inNear(p)) return false;
+    if (keep && segDist(p, keep.a, keep.b) < keep.d + r) return false;
     const [x, y, z] = p, m = r + 0.06;
     if (nearGolgiVol(p, r)) return false;
     for (const [c, rr] of balls) if (Math.abs(c[0] - x) < rr + r && Math.abs(c[1] - y) < rr + r && Math.hypot(c[0] - x, c[1] - y, c[2] - z) < rr + r) return false;
@@ -771,15 +785,17 @@ function build() {
         gs.flush(); within.add(gs.mesh); rerObjs.push(gs.mesh);
       }
       // ribosomes on both faces of every new sheet (40 per µm² of face, fewer than the first nine so the whole stays light), appended to the same instanced array
-      let added = 0;
+      // (when the density would give more than ER2_RIBO_MAX, every sheet gets the same share of its count, so no stack is left bare)
+      const want = st => Array.from({ length: st.nSh }, (_, j) => { const f = sheetFrame(st, j); return Math.round(Math.PI * (0.78 * f.R) * (0.78 * f.R) * f.asp * 2 * ER2_RIBO_DENSITY); });
+      const share = Math.min(1, ER2_RIBO_MAX / Math.max(1, LAYOUT.er2.reduce((a, st) => a + want(st).reduce((x, y) => x + y, 0), 0)));
       for (const st of LAYOUT.er2) for (let j = 0; j < st.nSh; j++) {
-        const f = sheetFrame(st, j), n = Math.round(Math.PI * (0.78 * f.R) * (0.78 * f.R) * f.asp * 2 * ER2_RIBO_DENSITY);
-        for (let q = 0; q < n && added < ER2_RIBO_MAX; q++) {
+        const f = sheetFrame(st, j), n = Math.round(want(st)[j] * share);
+        for (let q = 0; q < n; q++) {
           const rr = Math.sqrt(rng2.next()) * 0.78, a = rng2.range(0, 6.2832), face = q % 2 ? 1 : -1;
           if (st.kind === 'radial' && rr > 0.55 && Math.cos(a) > 0.85) continue;   // keep the neck clear
           const wp = sheetPoint(st, j, Math.cos(a) * rr * f.R, face * 0.054 + st.bend * rr * rr, Math.sin(a) * rr * f.R * f.asp);
           if (wp[2] > 0) continue;
-          ribo.push(wp); added++;
+          ribo.push(wp);
         }
       }
       // the bridges: the outer nuclear membrane opens into the sheet (end points on the membrane, flared where they meet it)
