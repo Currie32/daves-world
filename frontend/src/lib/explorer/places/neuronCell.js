@@ -839,7 +839,7 @@ function build() {
     GOLGI.radii.forEach((R, i) => {
       const a = GOLGI.axis, origin = [GOLGI.c[0] + a[0] * i * GOLGI.step, GOLGI.c[1] + a[1] * i * GOLGI.step, GOLGI.c[2] + a[2] * i * GOLGI.step];
       qa.setFromUnitVectors(UP, vp.set(a[0], a[1], a[2]).normalize()); qb.setFromAxisAngle(vp, i * 0.9); qa.premultiply(qb);
-      for (const t of golgiRimTubules(rngG, { count: 16, bend: GOLGI_BEND, wob: 0.1, phase: 1.1 })) {
+      for (const t of golgiRimTubules(rngG, { count: 11, bend: GOLGI_BEND, wob: 0.1, phase: 1.1 })) {
         const w = t.map(l => { const v = new THREE.Vector3(l[0] * R, l[1], l[2] * R * 0.88).applyQuaternion(qa); return [origin[0] + v.x, origin[1] + v.y, origin[2] + v.z]; });
         if (w.some(q => q[2] > 0.02)) continue;
         if (LAYOUT.golgiVes.some(v => w.some(q => Math.hypot(q[0] - v.p[0], q[1] - v.p[1], q[2] - v.p[2]) < v.r + 0.0175 + 0.02))) continue;   // never through a vesicle
