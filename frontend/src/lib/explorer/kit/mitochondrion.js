@@ -1,0 +1,246 @@
+// One mitochondrion, as plain data (pure maths: no three.js). Both "Inside a neuron" (low detail) and "Inside a mitochondrion"
+// (high detail) mesh the SAME model, made here from a seed name and the mitochondrion's width and length, so the child shows
+// exactly the parent's mitochondrion: the same outline, the same cristae in the same places, the same crista junctions.
+//
+// Frame of the model: y along the long axis (the mitochondrion runs from y = -L/2 to y = +L/2), x and z across; units are micrometres.
+//
+// What is drawn (sizes from the sources in knowledge/sources.json; a figure with no source is marked "drawn without a source"):
+//  - the outer membrane: a slightly irregular rounded rod, width w and length L (a gentle bend and a few swellings; the width and the
+//    length are exact, only the swellings and the bend of at most 4 % of w change the box);
+//  - the inner boundary membrane, just inside it: the outer face of the one membrane lies 10 to 18 nm (the intermembrane space) from
+//    the inner face of the other (Frey & Mannella 2000, Mannella 2006: drawn without a source for the exact figure), each membrane
+//    about 7 nm thick (a lipid bilayer: Alberts);
+//  - lamellar cristae: flat double-walled sheets of the inner membrane, thick 34 nm (two 7 nm membranes round a lumen about 20 nm
+//    wide), mostly roughly perpendicular to the long axis, some reaching across the width, some only partway in from one side, slightly
+//    tilted and bowed (Perkins 1997 for neuronal mitochondria; Palade 1952; Frey & Mannella 2000). The spacing, the tilts and the
+//    outlines are drawn without a source for the exact figures (a seeded sample);
+//  - crista junctions: each crista is joined to the inner boundary membrane by narrow necks, 20 to 40 nm across the opening, 30 to
+//    60 nm long (Perkins 1997, Frey & Mannella 2000; the neck length is drawn without a source for the exact figure);
+//  - a few tubular cristae (tubes about 35 nm across) in the rounded ends, each with a junction of its own.
+import { createRng } from '../rng.js';
+
+export const NM = 0.001;
+export const MEMB = 7 * NM;          // one membrane (a lipid bilayer), µm
+export const LUMEN = 20 * NM;        // the space inside a crista, µm
+export const SHEET = 2 * MEMB + LUMEN;   // a crista, outer face to outer face: 34 nm
+export const IMS = [10 * NM, 18 * NM];   // the gap between the two membranes (the intermembrane space)
+export const NECK_OPENING = [20 * NM, 40 * NM];   // the opening of a crista junction
+const PI = Math.PI;
+
+// ---------- the outline ----------
+const cap = u => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(u)), 3)), 1 / 3);   // a rounded rod: radius at relative height u (-1 to 1)
+
+// the shape of the swellings and the bend (functions of u), from the seed
+function makeShape(rng, w) {
+  const m = [
+    { a: rng.range(0.012, 0.03), k: rng.range(1.2, 2.2), ph: rng.range(0, PI * 2) },
+    { a: rng.range(0.006, 0.016), k: rng.range(2.6, 4.2), ph: rng.range(0, PI * 2) },
+  ];
+  const mod = u => 1 + m.reduce((s, q) => s + q.a * Math.sin(PI * q.k * u + q.ph), 0);
+  let top = 0;
+  for (let i = 0; i <= 200; i++) { const u = -1 + i / 100; top = Math.max(top, cap(u) * mod(u)); }
+  const bend = rng.range(-1, 1) * 0.035 * w;   // the axis bows sideways (x) by at most 3.5 % of the width
+  const lump = rng.range(0, PI * 2);           // the cross-section is slightly oval and slightly lopsided
+  return { top, bend, mod, lump, oval: rng.range(0.96, 1) };
+}
+// the radius of one of the two membranes (mid surface) at relative height u; Rmax is that membrane's largest radius
+const radius = (sh, Rmax, u) => Rmax * cap(u) * sh.mod(u) / sh.top;
+
+// A point on the outer membrane ('outer') or the inner boundary membrane ('inner') at relative height u (-1 to 1) and angle phi.
+export function surfacePoint(model, which, u, phi) {
+  const s = model[which], sh = model.shape;
+  const R = radius(sh, s.R, u), c = sh.bend * (1 - u * u);
+  return [c + R * Math.cos(phi), u * s.Lh, R * sh.oval * Math.sin(phi)];
+}
+export const radiusAt = (model, which, u) => radius(model.shape, model[which].R, u);
+export const axisX = (model, u) => model.shape.bend * (1 - u * u);
+const uOfY = (model, which, y) => Math.max(-1, Math.min(1, y / model[which].Lh));
+
+// is the point p = [x, y, z] inside the inner boundary membrane, with at least `margin` to spare (µm)?
+export function insideInner(model, p, margin = 0) {
+  const s = model.inner, u = p[1] / s.Lh;
+  if (Math.abs(u) >= 1) return false;
+  return Math.hypot(p[0] - axisX(model, u), p[2] / model.shape.oval) + margin <= radiusAt(model, 'inner', u);
+}
+
+// ---------- the cristae ----------
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const scl = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const nrm = a => scl(a, 1 / (Math.hypot(a[0], a[1], a[2]) || 1));
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+// the 3D point of a crista at sheet coordinates (a, b) and height h above its mid surface
+export function cristaPoint(cr, a, b, h = 0, out = [0, 0, 0]) {
+  const r2 = ((a - cr.ca) * (a - cr.ca) + b * b) / (cr.R0 * cr.R0), z = h + cr.bow * Math.max(0, 1 - r2);
+  out[0] = cr.c[0] + cr.ea[0] * a + cr.eb[0] * b + cr.n[0] * z;
+  out[1] = cr.c[1] + cr.ea[1] * a + cr.eb[1] * b + cr.n[1] * z;
+  out[2] = cr.c[2] + cr.ea[2] * a + cr.eb[2] * b + cr.n[2] * z;
+  return out;
+}
+// the sheet coordinates of a 3D point, and its height off the (unbowed) plane
+export function cristaLocal(cr, p) {
+  const d = sub(p, cr.c);
+  return [dot(d, cr.ea), dot(d, cr.eb), dot(d, cr.n)];
+}
+const NOUT = 40;   // points round a crista outline
+
+function pointInPoly(poly, a, b) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ai, bi] = poly[i], [aj, bj] = poly[j];
+    if ((bi > b) !== (bj > b) && a < (aj - ai) * (b - bi) / (bj - bi) + ai) inside = !inside;
+  }
+  return inside;
+}
+
+// is the point inside a crista sheet (or within `pad` µm of it)? Used to keep the child's matrix contents out of the cristae.
+export function inCrista(model, p, pad = 0) {
+  for (const cr of model.cristae) {
+    if (Math.abs(p[1] - cr.c[1]) > cr.reach + pad) continue;
+    const [a, b, h] = cristaLocal(cr, p);
+    const z = h - cr.bow * Math.max(0, 1 - ((a - cr.ca) * (a - cr.ca) + b * b) / (cr.R0 * cr.R0));
+    if (Math.abs(z) > SHEET / 2 + pad) continue;
+    if (pad > 0) { const k = 1 + pad / cr.R0; if (pointInPoly(cr.outline, cr.ca + (a - cr.ca) / k, b / k)) return true; } else if (pointInPoly(cr.outline, a, b)) return true;
+  }
+  for (const t of model.tubes) for (let i = 0; i < t.path.length - 1; i++) {
+    const d = segDist(p, t.path[i], t.path[i + 1]);
+    if (d < t.radius + pad) return true;
+  }
+  return false;
+}
+function segDist(p, a, b) {
+  const ab = sub(b, a), t = Math.max(0, Math.min(1, dot(sub(p, a), ab) / (dot(ab, ab) || 1e-12)));
+  const q = add(a, scl(ab, t)), d = sub(p, q);
+  return Math.hypot(d[0], d[1], d[2]);
+}
+
+// make one crista: a sheet at height y, its plane roughly perpendicular to the axis (tilted by `tilt` = [tx, tz], slopes), outline of
+// the given kind, kept at least `neck` µm inside the inner boundary membrane except where its junctions reach out to it
+function makeCrista(model, rng, index, y, tilt, psi, bow, kind) {
+  const u = uOfY(model, 'inner', y), rho = radiusAt(model, 'inner', u), neck = rng.range(0.030, 0.060);
+  const cx = axisX(model, u);
+  const ea0 = [Math.cos(psi), 0, Math.sin(psi)], eb0 = [-Math.sin(psi), 0, Math.cos(psi)];
+  const n = nrm(add([0, 1, 0], add(scl(ea0, tilt[0]), scl(eb0, tilt[1]))));
+  const ea = nrm(sub(ea0, scl(n, dot(ea0, n)))), eb = cross(n, ea);   // right-handed with n
+  const c = [cx, y, 0];
+  // the outline in sheet coordinates: an irregular ellipse
+  const wob = [rng.range(0, PI * 2), rng.range(0, PI * 2), rng.range(0, PI * 2)], wa = [rng.range(0.05, 0.1), rng.range(0.03, 0.06), rng.range(0.015, 0.03)];
+  const Rin = rho - neck;
+  let A, B, ca;
+  if (kind === 'across') { A = Rin * rng.range(0.9, 1); B = Rin * rng.range(0.75, 0.95); ca = rng.range(-0.12, 0.12) * Rin; }
+  else { A = Rin * rng.range(0.32, 0.6); B = Rin * rng.range(0.5, 0.9); ca = (rng.chance(0.5) ? 1 : -1) * (Rin - A); }
+  const raw = [];
+  for (let j = 0; j < NOUT; j++) {
+    const th = (j / NOUT) * PI * 2, r = 1 + wa[0] * Math.sin(3 * th + wob[0]) + wa[1] * Math.sin(5 * th + wob[1]) + wa[2] * Math.sin(8 * th + wob[2]);
+    raw.push([ca + A * r * Math.cos(th), B * r * Math.sin(th)]);
+  }
+  const cr = { index, y, c, ea, eb, n, ca, bow, kind, neck, outline: raw, R0: Math.max(A, B), reach: 0, junctions: [] };
+  // keep it inside: scale about the sheet centre until every outline point has its neck's worth of room, and no more (so the
+  // nearest point sits exactly one neck length from the membrane: that is where the junction is)
+  const slack = () => {
+    let worst = Infinity;
+    for (const [a, b] of cr.outline) {
+      const p = cristaPoint(cr, a, b), uu = uOfY(model, 'inner', p[1]), room = radiusAt(model, 'inner', uu) - neck;
+      const d = Math.hypot(p[0] - axisX(model, uu), p[2] / model.shape.oval);
+      worst = Math.min(worst, room / Math.max(d, 1e-9));
+    }
+    return worst;
+  };
+  for (let it = 0; it < 12; it++) {
+    const s = slack();
+    if (Math.abs(s - 1) < 0.004) break;
+    for (const q of cr.outline) { q[0] = cr.ca + (q[0] - cr.ca) * s; q[1] *= s; }
+  }
+  // the axis can pass near the outline's edge: shrink if it still pokes out
+  for (let it = 0; it < 20 && slack() < 0.999; it++) for (const q of cr.outline) { q[0] = cr.ca + (q[0] - cr.ca) * 0.97; q[1] *= 0.97; }
+  cr.R0 = Math.max(...cr.outline.map(([a, b]) => Math.hypot(a - cr.ca, b)));
+  let reach = 0;
+  for (const [a, b] of cr.outline) reach = Math.max(reach, Math.abs(cristaPoint(cr, a, b)[1] - y));
+  cr.reach = reach + MEMB + LUMEN / 2;
+  // junctions: the outline points closest to the membrane (biggest share of the room used), at least 0.9 rad round the outline apart
+  const ranked = cr.outline.map((q, j) => {
+    const p = cristaPoint(cr, q[0], q[1]), uu = uOfY(model, 'inner', p[1]), R = radiusAt(model, 'inner', uu), d = Math.hypot(p[0] - axisX(model, uu), p[2] / model.shape.oval);
+    return { j, p, uu, R, gap: R - d, phi: Math.atan2(p[2] / model.shape.oval, p[0] - axisX(model, uu)) };
+  }).sort((p, q) => p.gap - q.gap);
+  const want = kind === 'across' ? rng.int(2, 3) : rng.int(1, 2);
+  for (const r of ranked) {
+    if (cr.junctions.length >= want || r.gap > 0.09) break;
+    if (cr.junctions.some(k => { let dj = Math.abs(k.j - r.j); dj = Math.min(dj, NOUT - dj); return dj < NOUT * 0.9 / (PI * 2); })) continue;
+    const on = surfacePoint(model, 'inner', r.uu, r.phi);   // the point on the inner boundary membrane, straight out
+    const opening = rng.range(NECK_OPENING[0], NECK_OPENING[1]);
+    cr.junctions.push({ j: r.j, crista: index, rim: r.p, on, opening, length: Math.hypot(on[0] - r.p[0], on[1] - r.p[1], on[2] - r.p[2]) });
+  }
+  return cr;
+}
+
+// ---------- the model ----------
+// w: width (µm), L: length (µm). opts.cristae: a factor on the number of cristae (the Alzheimer's variant has fewer), default 1
+export function mitoModel(seedName, { w, L }, opts = {}) {
+  const rng = createRng(seedName);
+  const shape = makeShape(rng, w);
+  const ims = rng.range(IMS[0], IMS[1]), d = ims + MEMB;   // mid surface to mid surface of the two membranes
+  const model = {
+    seed: seedName, w, L, shape, ims,
+    outer: { R: w / 2, Lh: L / 2 },
+    inner: { R: w / 2 - d, Lh: L / 2 - d },
+    cristae: [], tubes: [], junctions: [],
+  };
+  // cristae: from one end zone to the other, pitch about 100 nm with a little jitter
+  const endZone = rng.range(0.11, 0.17), pitch = rng.range(0.088, 0.112);
+  const span = L - 2 * (d + endZone), n = Math.max(2, Math.floor(span / pitch));
+  const keep = opts.cristae ?? 1;
+  let tx = rng.range(-0.15, 0.15), tz = rng.range(-0.15, 0.15), psi = rng.range(0, PI), bow = rng.range(-0.012, 0.012);
+  for (let k = 0; k < n; k++) {
+    const y = -L / 2 + d + endZone + (k + 0.5 + rng.range(-0.15, 0.15)) * (span / n);
+    // neighbours lean alike (so they stay apart), the leaning wanders slowly
+    tx = Math.max(-0.3, Math.min(0.3, tx * 0.7 + rng.range(-0.1, 0.1))); tz = Math.max(-0.3, Math.min(0.3, tz * 0.7 + rng.range(-0.1, 0.1)));
+    psi += rng.range(-0.25, 0.25); bow = Math.max(-0.014, Math.min(0.014, bow * 0.8 + rng.range(-0.004, 0.004)));
+    const kind = rng.chance(0.6) ? 'across' : 'partial';
+    if (keep < 1 && rng.next() > keep) continue;   // a missing crista (the draw is made either way, so the others do not move)
+    model.cristae.push(makeCrista(model, rng, model.cristae.length, y, [tx, tz], psi, bow, kind));
+  }
+  // tubular cristae: one in each end zone at most, running in from the membrane and bending a little
+  for (const end of [-1, 1]) {
+    if (!rng.chance(0.6)) continue;
+    const y = end * (L / 2 - d - endZone * 0.45), u = uOfY(model, 'inner', y), phi = rng.range(0, PI * 2);
+    const start = surfacePoint(model, 'inner', u, phi), inwards = [-(start[0] - axisX(model, u)), 0, -start[2]];
+    const dirIn = nrm(inwards), side = nrm(cross([0, 1, 0], dirIn)), len = rng.range(0.1, 0.22), bendAmt = rng.range(-0.5, 0.5);
+    const path = [];
+    for (let s = 0; s <= 8; s++) { const t = s / 8; path.push(add(add(start, scl(dirIn, len * t)), add(scl(side, bendAmt * len * t * t), [0, rng.range(-0.004, 0.004), 0]))); }
+    const opening = rng.range(NECK_OPENING[0], NECK_OPENING[1]);
+    if (!path.every(p => insideInner(model, p, 0.012) || p === path[0])) continue;
+    model.tubes.push({ path, radius: opening / 2 + MEMB, opening, end, junction: { rim: path[1], on: start, opening, length: Math.hypot(...sub(path[1], start)) } });
+  }
+  for (const c of model.cristae) for (const j of c.junctions) model.junctions.push(j);
+  model.tubes.forEach((t, i) => model.junctions.push({ ...t.junction, tube: i }));
+  return model;
+}
+
+// ---------- where the model sits in a parent (the parent's own placement of a mitochondrion: neuronCell.js `put`) ----------
+// m = { p, dir, roll } from LAYOUT.mitos. Returns a function (model point -> parent point), by the same rotation three.js makes:
+// the unit y axis is turned onto dir, then turned by `roll` about dir.
+export function mitoFrame(m) {
+  const d = nrm(m.dir), up = [0, 1, 0], c = cross(up, d);
+  let q;
+  const r = 1 + dot(up, d);
+  if (r < 1e-6) q = Math.abs(up[0]) > Math.abs(up[2]) ? [-up[1], up[0], 0, 0] : [0, -up[2], up[1], 0];
+  else q = [c[0], c[1], c[2], r];
+  const ql = Math.hypot(...q); q = q.map(x => x / ql);   // x y z w
+  if (m.roll) {
+    const s = Math.sin(m.roll / 2), qb = [d[0] * s, d[1] * s, d[2] * s, Math.cos(m.roll / 2)];
+    // premultiply: q = qb * q
+    q = [qb[3] * q[0] + qb[0] * q[3] + qb[1] * q[2] - qb[2] * q[1], qb[3] * q[1] + qb[1] * q[3] + qb[2] * q[0] - qb[0] * q[2], qb[3] * q[2] + qb[2] * q[3] + qb[0] * q[1] - qb[1] * q[0], qb[3] * q[3] - qb[0] * q[0] - qb[1] * q[1] - qb[2] * q[2]];
+  }
+  const [x, y, z, w] = q;
+  const R = [
+    1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w),
+    2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w),
+    2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y),
+  ];
+  const f = p => [R[0] * p[0] + R[1] * p[1] + R[2] * p[2] + m.p[0], R[3] * p[0] + R[4] * p[1] + R[5] * p[2] + m.p[1], R[6] * p[0] + R[7] * p[1] + R[8] * p[2] + m.p[2]];
+  f.rotate = p => [R[0] * p[0] + R[1] * p[1] + R[2] * p[2], R[3] * p[0] + R[4] * p[1] + R[5] * p[2], R[6] * p[0] + R[7] * p[1] + R[8] * p[2]];
+  f.R = R; f.q = q;
+  return f;
+}
