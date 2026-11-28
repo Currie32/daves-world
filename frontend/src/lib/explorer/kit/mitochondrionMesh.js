@@ -87,28 +87,31 @@ function tube(B, path, radius, sides, capEnd, capStart = false) {
 // the junction neck between a crista's rim and the inner boundary membrane (inwards from the rim a little so it is joined to the sheet)
 function neck(B, j, radius, sides, back) {
   const dx = j.on[0] - j.rim[0], dy = j.on[1] - j.rim[1], dz = j.on[2] - j.rim[2], l = Math.hypot(dx, dy, dz) || 1, t = [dx / l, dy / l, dz / l];
-  const a = [j.rim[0] - t[0] * back, j.rim[1] - t[1] * back, j.rim[2] - t[2] * back], b = [j.on[0] + t[0] * 0.002, j.on[1] + t[1] * 0.002, j.on[2] + t[2] * 0.002];
+  const a = [j.rim[0] - t[0] * back, j.rim[1] - t[1] * back, j.rim[2] - t[2] * back], b = j.on;   // the neck ends exactly on the inner boundary membrane (the shared test checks it)
   tube(B, [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], b], radius, sides, false);
 }
 
 // model: from mitoModel; detail: 'low' | 'high'; opts.frame: model -> scene (kit/mitochondrion.js mitoFrame)
 // opts.cristae === false: no cristae (a mitochondrion that nothing opens, so nothing shows them)
+// opts.split: the junction necks and tubular cristae come as their own meshes (`necks`, `lumenNecks`) instead of inside `cristae` and `lumen`
 export function mitoMeshes(model, detail = 'low', opts = {}) {
   const d = DETAIL[detail], frame = opts.frame || null, out = {};
   out.outer = surface(model, 'outer', d).geometry(frame);
   out.inner = surface(model, 'inner', d).geometry(frame);
   if (opts.cristae === false) return out;
-  const C = new Builder();
+  const C = new Builder(), N = opts.split ? new Builder() : C;
   for (const cr of model.cristae) lens(C, cr, d, SHEET / 2, 0);
-  for (const cr of model.cristae) for (const j of cr.junctions) neck(C, j, j.opening / 2 + MEMB, d.neck, 0.012);
-  for (const t of model.tubes) tube(C, t.path, t.radius, d.tube, true, false);
+  for (const cr of model.cristae) for (const j of cr.junctions) neck(N, j, j.opening / 2 + MEMB, d.neck, 0.012);
+  for (const t of model.tubes) tube(N, t.path, t.radius, d.tube, true, false);
   out.cristae = C.geometry(frame);
+  if (opts.split) out.necks = N.geometry(frame);
   if (detail === 'high') {
-    const Lm = new Builder();
+    const Lm = new Builder(), LN = opts.split ? new Builder() : Lm;
     for (const cr of model.cristae) lens(Lm, cr, d, LUMEN / 2, MEMB);
-    for (const cr of model.cristae) for (const j of cr.junctions) neck(Lm, j, j.opening / 2, d.neck, 0.012);
-    for (const t of model.tubes) tube(Lm, t.path, t.opening / 2, d.tube, true, false);
+    for (const cr of model.cristae) for (const j of cr.junctions) neck(LN, j, j.opening / 2, d.neck, 0.012);
+    for (const t of model.tubes) tube(LN, t.path, t.opening / 2, d.tube, true, false);
     out.lumen = Lm.geometry(frame);
+    if (opts.split) out.lumenNecks = LN.geometry(frame);
   }
   return out;
 }

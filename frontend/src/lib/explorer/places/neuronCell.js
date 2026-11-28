@@ -17,14 +17,16 @@
 //    are fewer than in life, organelles are only placed within about 50 µm of the cell body, only a few dozen of the hundreds of
 //    microtubules are drawn, and cargo moves back and forth (real cargo goes one way for seconds at a time).
 import * as THREE from 'three';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeVertices, mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { register, get as getPlace } from '../registry.js';
 import { phys, CUT_PLANES } from '../kit/materials.js';
 import { createRng } from '../rng.js';
 import { makeNoise3 } from '../kit/noise.js';
 import { InstSet } from '../kit/instances.js';
 import { cutSegments, mottle } from '../kit/sdf.js';
-import { sheetGeometry, poreGeometry, mitoGeometries, rodGeometry, lumpGeometry } from '../kit/organelles.js';
+import { sheetGeometry, poreGeometry, rodGeometry, lumpGeometry } from '../kit/organelles.js';
+import { mitoModel, mitoFrame, surfacePoint } from '../kit/mitochondrion.js';
+import { mitoMeshes } from '../kit/mitochondrionMesh.js';
 import { ca1, DS, SOMA, frames } from '../kit/pyramidal.js';
 import {
   makeShared, cellMaterial, somaSd, somaGeometry, stripStemCaps, dendriteGeometries, axonGeometries, nucleusGeometry, nucleusPoint, nucleusScale,
@@ -250,6 +252,10 @@ function makeLayout() {
   return L;
 }
 export const LAYOUT = makeLayout();
+// Each mitochondrion has its own shape and its own cristae (kit/mitochondrion.js), made from its seed name 'mito-<index>' and its width and
+// length. "Inside a mitochondrion" calls the same function with the same names, so the child shows exactly the parent's mitochondrion.
+export const mitoModelOf = i => mitoModel('mito-' + i, { w: LAYOUT.mitos[i].w, L: LAYOUT.mitos[i].L });
+export const MITO_MODELS = LAYOUT.mitos.map((m, i) => mitoModelOf(i));
 
 // The cargo the zoom into "Transport on a microtubule" continues: one more vesicle, appended after all the others (their indexes and the
 // random draws are unchanged), on the microtubule the child is anchored on, where the child's kinesin carries its vesicle when its
@@ -285,11 +291,23 @@ export const MARKED = (() => {
 // the head of the marked spine, where the "membrane patch you saw" label points
 export const SPINE_AT = MARKED.at;
 // the middle of the busiest group of mitochondria, framed by step 4
-const MITO_HOT = (() => {
+export const MITO_HOT = (() => {
   let best = null, bn = -1;
   for (const m of LAYOUT.mitos) { const n = LAYOUT.mitos.filter(o => Math.hypot(o.p[0] - m.p[0], o.p[1] - m.p[1]) < 3).length; if (n > bn) { bn = n; best = m; } }
   const near = LAYOUT.mitos.filter(o => Math.hypot(o.p[0] - best.p[0], o.p[1] - best.p[1]) < 3);
   return [near.reduce((s, o) => s + o.p[0], 0) / near.length, near.reduce((s, o) => s + o.p[1], 0) / near.length, -0.6];
+})();
+
+// a mitochondrion wholly behind the cut plane (drawn whole, as an orange rod) near the busiest group: where step 4's label "mitochondrion" points
+const MITO_LABEL = (() => {
+  let best = null, bd = Infinity;
+  for (const m of LAYOUT.mitos) {
+    const zhi = m.p[2] + m.w / 2 + m.L / 2 * Math.abs(m.dir[2]);
+    if (zhi > -0.08) continue;
+    const d = Math.hypot(m.p[0] - MITO_HOT[0], m.p[1] - MITO_HOT[1]);
+    if (d < bd) { bd = d; best = m; }
+  }
+  return [best.p[0], best.p[1], best.p[2] + best.w / 2 * 0.5].map(x => Math.round(x * 100) / 100);
 })();
 
 // cargo: where vesicle i is at time t (a pure function of t): it rides its microtubule back and forth, sitting on the side of it
@@ -340,6 +358,8 @@ const HANUS = { cite: 'Hanus & Ehlers, Traffic 2008;9:1437-1445', note: 'Secreto
 const FARQ = { cite: 'Farquhar & Palade, Trends in Cell Biology 1998;8:2-10', note: 'The Golgi apparatus: 100 years of progress and controversy' };
 const ATTWELL = { cite: 'Attwell & Laughlin, Journal of Cerebral Blood Flow and Metabolism 2001;21:1133-1145', note: 'An energy budget for signaling in the grey matter of the brain' };
 const PALADE52 = { cite: 'Palade, Anatomical Record 1952;114:427-451', note: 'The fine structure of mitochondria' };
+const PERKINS = { cite: 'Perkins et al., Journal of Structural Biology 1997;119:260-272', note: 'Electron tomography of neuronal mitochondria: three-dimensional structure and organization of cristae and membrane contacts' };
+const FREY = { cite: 'Frey & Mannella, Trends in Biochemical Sciences 2000;25:319-324', note: 'The internal structure of mitochondria' };
 const COGLIATI = { cite: 'Cogliati et al., Cell 2013;155:160-171', note: 'Mitochondrial cristae shape determines respiratory chain supercomplexes assembly and respiratory efficiency' };
 const KAPITEIN = { cite: 'Kapitein & Hoogenraad, Neuron 2015;87:492-506', note: 'Building the neuronal microtubule cytoskeleton' };
 const BAAS = { cite: 'Baas et al., PNAS 1988;85:8335-8339', note: 'Polarity orientation of microtubules in hippocampal neurons: uniformity in the axon and nonuniformity in the dendrite' };
@@ -367,7 +387,7 @@ const TXT = {
   golgi: ['The Golgi apparatus is a stack of flat, curved, membrane-bound cisternae beside the ER. Proteins arrive at the face towards the nucleus, are trimmed and tagged with sugars as they pass through, and leave the far face in vesicles sorted by destination. Neurons also have small Golgi "outposts" out in the dendrites.'],
   vesicles: ['Vesicles are small membrane-bound compartments, here 50 to 90 nm across, that carry proteins and lipids from one compartment to the next. Those budding from the ER and the Golgi carry the receptors and channels that will end up in the cell membrane.'],
   mito: ['Mitochondria are about 0.5 µm wide and 1 to 2 µm long, with a smooth outer membrane and a folded inner one. They make most of the cell\'s ATP, the molecule that powers almost everything it does; a neuron spends much of its energy on pumps that restore the electrical charge across its membrane after each signal.'],
-  cristae: ['Cristae are the folds of the mitochondrion\'s inner membrane. They hold the proteins that turn the energy of food into ATP, so more folds mean more room for them. Drawn as plates reaching in from alternate sides; real cristae are flat or tubular folds.'],
+  cristae: ['Cristae are the folds of the mitochondrion\'s inner membrane, drawn as flat sheets about 0.1 µm apart, each joined to the rest of the inner membrane by a few narrow necks (crista junctions). They hold the proteins that turn the energy of food into ATP, so more folds mean more room for them. Their number, spacing and outlines are a representative sample: the exact figures are drawn without a source.'],
   lyso: ['Lysosomes are membrane-bound compartments of acid and digestive enzymes, about 0.1 to 1 µm across, that break down worn-out proteins and organelles. Their enzymes work only in acid, so a leak into the neutral cytoplasm does little harm. Neurons also send them along dendrites and the axon.'],
   mt: ['Microtubules are hollow tubes of the protein tubulin, 25 nm wide. They run along the dendrites and the axon like roads and are the tracks for molecular motors; in the axon they all point one way, in dendrites both ways. A few dozen are drawn; a real branch holds many more.'],
   nf: ['Neurofilaments are protein filaments, about 10 nm wide, that give the branches strength and help set their width. They are especially numerous in large axons. A representative few are drawn.'],
@@ -380,7 +400,7 @@ const SRC = {
   chromatin: [ALBERTS('chapter 4, Chromosomal DNA and its packaging')], nucleolus: [ALBERTS('chapter 6, The nucleolus')],
   rer: [PALAY, ALBERTS('chapter 12, The endoplasmic reticulum')], ribosomes: [ALBERTS('chapter 6, From RNA to protein')],
   ser: [BERRIDGE, ALBERTS('chapter 12, The endoplasmic reticulum')], golgi: [FARQ, HANUS], vesicles: [ALBERTS('chapter 13, Intracellular membrane traffic'), HANUS],
-  mito: [ATTWELL, ALBERTS('chapter 14, Energy conversion: mitochondria'), PALADE52], cristae: [PALADE52, COGLIATI], lyso: [FERGUSON, ALBERTS('chapter 13')],
+  mito: [ATTWELL, ALBERTS('chapter 14, Energy conversion: mitochondria'), PALADE52, PERKINS], cristae: [PERKINS, FREY, PALADE52, COGLIATI], lyso: [FERGUSON, ALBERTS('chapter 13')],
   mt: [KAPITEIN, BAAS], nf: [YUAN], cargo: [HIROKAWA, VALE],
 };
 
@@ -423,13 +443,13 @@ export const neuronCellTimeline = {
       ],
       sources: [PALAY, FARQ, HANUS] },
     { id: 'mito', t0: 18, t1: 24, title: 'Mitochondria make ATP',
-      text: 'Mitochondria are about 0.5 µm wide and 1 to 2 µm long. Their inner membrane is folded into cristae, which hold the machinery that turns food energy into ATP. A neuron spends most of its energy on the pumps that restore the charge across its membrane, so it needs many: about 50 are drawn in the cell body and branches.',
+      text: 'Mitochondria are about 0.5 µm wide and 1 to 2 µm long. Their inner membrane is folded into cristae, which hold the machinery that turns food energy into ATP. A neuron spends most of its energy on the pumps that restore the charge across its membrane, so it needs many: about 50 are drawn in the cell body and branches. Where the cut opens one, its membranes and cristae show as dark lines.',
       highlight: ['mito', 'cristae'], focusOn: [spot(MITO_HOT, 10)],
       labels: [
-        { part: 'mito', text: 'mitochondrion (0.5 x 1.5 µm)', side: 1, up: -1 },
+        { part: 'mito', at: MITO_LABEL, text: 'mitochondrion (0.5 x 1.5 µm)', side: 1, up: -1 },
         { part: 'cristae', text: 'cristae: folds of the inner membrane,\nwhere ATP is made', side: -1, up: 1 },
       ],
-      sources: [ATTWELL, PALADE52, COGLIATI] },
+      sources: [ATTWELL, PALADE52, PERKINS, COGLIATI] },
     { id: 'cytoskeleton', t0: 24, t1: 30, title: 'The cytoskeleton runs into the branches and carries cargo',
       text: 'Microtubules (green) and neurofilaments (lilac) run from the cell body into the dendrites and the axon. Motor proteins walk along the microtubules carrying vesicles at about 1 µm/s (each moves back and forth along its track here). This is how new receptors and channels reach the far branches, including a spine far out on a dendrite.',
       goTo: 'transport', goToLabel: 'See a motor carry cargo ›',
@@ -454,7 +474,7 @@ export const COL = {
   rim: mix(PAL.soma.real[1], 0x000000, 0.5),
   nucOuter: 0x8d94bd, nucLining: 0xd9d3ea, chromatin: 0x56628f, euchromatin: 0x9aa3cc, nucleolus: 0x7b4f7a, envRim: 0x4d4a78,
   rer: 0x73a7b8, ribo: 0x33485a, ser: 0xc6d392, golgi: 0xd6b052, ves: 0xcdb1d9, coated: 0xb8a0d0,
-  mitoOut: 0xd48a5a, mitoMatrix: 0xeec6a2, crista: 0xbc6a44, lyso: 0x8b8444,
+  mitoOut: 0xd48a5a, mitoMatrix: 0xeec6a2, crista: 0xbc6a44, mitoRim: 0x5a3322, lyso: 0x8b8444,
   mt: 0x6faf8c, nf: 0xbba9d1, cargo: 0xd98fb5, motor: 0x8f7bb0,
 };
 const LINING = lighter(PAL.soma);
@@ -697,21 +717,33 @@ function build() {
     mk('vesicles', 'Vesicles', [vset.mesh], { anchorMinScale: 0, anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.ves[0], p.y - REF.ves[1]) });
   }
 
-  // ---- mitochondria ----
+  let mitoRim = null;
+  // ---- mitochondria: each its own shape, merged into one mesh per part (positions are in the cell's frame, as the instances were) ----
+  // Only a mitochondrion that the cut plane (z = 0) opens, or is about to open while it sweeps in, shows its inside, so only those get an
+  // inner membrane and cristae; the others are closed shells whose insides nothing can see.
   {
-    const g = mitoGeometries(9);
-    const n = LAYOUT.mitos.length;
-    const outer = new InstSet(g.outer, mat(0xffffff, { r: 0.5, side: THREE.FrontSide }), n, BIG);
-    const inner = new InstSet(g.inner, mat(COL.mitoMatrix, { r: 0.85, side: THREE.BackSide }), n, BIG);
-    const cr = new InstSet(g.cristae, mat(COL.crista, { r: 0.6, side: THREE.DoubleSide }), n, BIG);
-    const col = new THREE.Color();
+    const col = new THREE.Color(), outerG = [], innerG = [], cristaeG = [], cutG = [];
     LAYOUT.mitos.forEach((m, i) => {
-      for (const s of [outer, inner, cr]) put(s, i, m.p, m.dir, m.roll, m.w / 2, m.L / 2, m.w / 2);
-      outer.mesh.setColorAt(i, col.set(COL.mitoOut).multiplyScalar(0.92 + 0.14 * ((i * 37) % 11) / 11));
+      const model = MITO_MODELS[i], frame = mitoFrame(m);
+      let zlo = Infinity, zhi = -Infinity;
+      for (let a = 1; a < 10; a++) for (let j = 0; j < 12; j++) { const q = frame(surfacePoint(model, 'outer', -1 + a / 5, (j / 12) * Math.PI * 2)); zlo = Math.min(zlo, q[2]); zhi = Math.max(zhi, q[2]); }
+      const open = zlo < 0.3 && zhi > -0.03, g = mitoMeshes(model, 'low', { frame, cristae: open });
+      const shade = 0.92 + 0.14 * ((i * 37) % 11) / 11, n = g.outer.attributes.position.count, C = new Float32Array(n * 3);
+      col.set(COL.mitoOut).multiplyScalar(shade);
+      for (let k = 0; k < n; k++) { C[k * 3] = col.r; C[k * 3 + 1] = col.g; C[k * 3 + 2] = col.b; }
+      g.outer.setAttribute('color', new THREE.BufferAttribute(C, 3));
+      outerG.push(g.outer);
+      if (open) { innerG.push(g.inner); cristaeG.push(g.cristae); if (zlo < 0 && zhi > 0) cutG.push(g.outer, g.inner, g.cristae); } else g.inner.dispose();
     });
-    for (const s of [outer, inner, cr]) { s.flush(); within.add(s.mesh); }
-    mk('mito', 'Mitochondria', [outer.mesh, inner.mesh], { anchorMinScale: 0.1, anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.mito[0], p.y - REF.mito[1]) });
-    mk('cristae', 'Cristae', [cr.mesh], { anchorMinScale: 0.1, anchorOk: i => LAYOUT.mitos[i].p[2] > -0.22 && LAYOUT.mitos[i].p[2] < 0.2, /* only a mitochondrion that the cut plane has opened shows its cristae */ anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.crista[0], p.y - REF.crista[1]) });
+    const merged = list => { const out = mergeGeometries(list, false); out.computeBoundingSphere(); return out; };
+    const outerMat = mat(0xffffff, { r: 0.5, side: THREE.DoubleSide }); outerMat.vertexColors = true;
+    const outer = new THREE.Mesh(merged(outerG), outerMat), inner = new THREE.Mesh(merged(innerG), mat(COL.mitoMatrix, { r: 0.85, side: THREE.BackSide })), cr = new THREE.Mesh(merged(cristaeG), mat(COL.crista, { r: 0.6, side: THREE.DoubleSide }));
+    // where the cut plane crosses the membranes and the cristae: a thin dark line, as in a micrograph (like the cell's own cut edge)
+    mitoRim = lineSet(nearSeg(cutG.flatMap(g => cutSegments(g))), COL.mitoRim, 1.4);
+    for (const o of [outer, inner, cr]) within.add(o);
+    within.add(mitoRim.mesh);
+    mk('mito', 'Mitochondria', [outer, inner]);
+    mk('cristae', 'Cristae', [cr]);
   }
 
   // ---- lysosomes ----
@@ -824,8 +856,8 @@ function build() {
         camera.getWorldDirection(fwd);
         const d = fwd.z < -0.05 ? -camera.position.z / fwd.z : camera.position.length();
         const unitPerPx = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / 800, k = clamp01(1 - cutC / 0.5);
-        rim.fit(unitPerPx * Math.max(k, 0.01)); envRim.fit(unitPerPx * Math.max(k, 0.01));
-        rim.mesh.visible = envRim.mesh.visible = k > 0.02;
+        rim.fit(unitPerPx * Math.max(k, 0.01)); envRim.fit(unitPerPx * Math.max(k, 0.01)); mitoRim.fit(unitPerPx * Math.max(k, 0.01));
+        rim.mesh.visible = envRim.mesh.visible = mitoRim.mesh.visible = k > 0.02;
       }
     },
   };

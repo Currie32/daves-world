@@ -43,6 +43,27 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:amunts-2015",
+   "kind": "source",
+   "label": "Amunts A et al. (2015) The structure of the human mitochondrial ribosome",
+   "type": "article",
+   "authors": [
+    "Amunts A",
+    "Brown A",
+    "Toots J",
+    "Scheres SHW",
+    "Ramakrishnan V"
+   ],
+   "title": "The structure of the human mitochondrial ribosome",
+   "container": "Science",
+   "year": 2015,
+   "volume": "348",
+   "pages": "95-98",
+   "doi": "10.1126/science.aaa1193",
+   "url": "https://doi.org/10.1126/science.aaa1193",
+   "verified": "2026-11-28"
+  },
+  {
    "id": "source:araque-1999",
    "kind": "source",
    "label": "Araque A et al. (1999) Tripartite synapses: glia, the unacknowledged partner",
@@ -135,6 +156,23 @@
    "doi": "10.1073/pnas.85.21.8335",
    "url": "https://doi.org/10.1073/pnas.85.21.8335",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:baloyannis-2006",
+   "kind": "source",
+   "label": "Baloyannis SJ (2006) Mitochondrial alterations in Alzheimer's disease",
+   "type": "article",
+   "authors": [
+    "Baloyannis SJ"
+   ],
+   "title": "Mitochondrial alterations in Alzheimer's disease",
+   "container": "Journal of Alzheimer's Disease",
+   "year": 2006,
+   "volume": "9",
+   "pages": "119-126",
+   "doi": "10.3233/jad-2006-9204",
+   "url": "https://doi.org/10.3233/jad-2006-9204",
+   "verified": "2026-11-28"
   },
   {
    "id": "source:bannister-larkman-1995",
@@ -389,6 +427,51 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:davies-2011",
+   "kind": "source",
+   "label": "Davies KM et al. (2011) Macromolecular organization of ATP synthase and complex I in whole mitochondria",
+   "type": "article",
+   "authors": [
+    "Davies KM",
+    "Strauss M",
+    "Daum B",
+    "Kief JH",
+    "Osiewacz HD",
+    "Rycovska A",
+    "Zickermann V",
+    "Kühlbrandt W"
+   ],
+   "title": "Macromolecular organization of ATP synthase and complex I in whole mitochondria",
+   "container": "Proceedings of the National Academy of Sciences",
+   "year": 2011,
+   "volume": "108",
+   "pages": "14121-14126",
+   "doi": "10.1073/pnas.1103621108",
+   "url": "https://doi.org/10.1073/pnas.1103621108",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "source:davies-2012",
+   "kind": "source",
+   "label": "Davies KM et al. (2012) Structure of the yeast F 1 F o -ATP synthase dimer and its role in shaping the mitochondrial cristae",
+   "type": "article",
+   "authors": [
+    "Davies KM",
+    "Anselmi C",
+    "Wittig I",
+    "Faraldo-Gómez JD",
+    "Kühlbrandt W"
+   ],
+   "title": "Structure of the yeast F 1 F o -ATP synthase dimer and its role in shaping the mitochondrial cristae",
+   "container": "Proceedings of the National Academy of Sciences",
+   "year": 2012,
+   "volume": "109",
+   "pages": "13602-13607",
+   "doi": "10.1073/pnas.1204593109",
+   "url": "https://doi.org/10.1073/pnas.1204593109",
+   "verified": "2026-11-28"
+  },
+  {
    "id": "source:dayan-abbott-2001",
    "kind": "source",
    "label": "Dayan P et al. (2001) Theoretical Neuroscience",
@@ -585,6 +668,24 @@
    "verified": "2026-11-25"
   },
   {
+   "id": "source:frey-mannella-2000",
+   "kind": "source",
+   "label": "Frey TG et al. (2000) The internal structure of mitochondria",
+   "type": "article",
+   "authors": [
+    "Frey TG",
+    "Mannella CA"
+   ],
+   "title": "The internal structure of mitochondria",
+   "container": "Trends in Biochemical Sciences",
+   "year": 2000,
+   "volume": "25",
+   "pages": "319-324",
+   "doi": "10.1016/s0968-0004(00)01609-1",
+   "url": "https://doi.org/10.1016/s0968-0004(00)01609-1",
+   "verified": "2026-11-28"
+  },
+  {
    "id": "source:goldstein-2001",
    "kind": "source",
    "label": "Goldstein SAN et al. (2001) Potassium leak channels and the KCNK family of two-p-domain subunits",
@@ -645,6 +746,29 @@
    "verified": "2026-11-25"
   },
   {
+   "id": "source:gu-2016",
+   "kind": "source",
+   "label": "Gu J et al. (2016) The architecture of the mammalian respirasome",
+   "type": "article",
+   "authors": [
+    "Gu J",
+    "Wu M",
+    "Guo R",
+    "Yan K",
+    "Lei J",
+    "Gao N",
+    "Yang M"
+   ],
+   "title": "The architecture of the mammalian respirasome",
+   "container": "Nature",
+   "year": 2016,
+   "volume": "537",
+   "pages": "639-643",
+   "doi": "10.1038/nature19359",
+   "url": "https://doi.org/10.1038/nature19359",
+   "verified": "2026-11-28"
+  },
+  {
    "id": "source:hanus-2008",
    "kind": "source",
    "label": "Hanus C et al. (2008) Secretory Outposts for the Local Processing of Membrane Cargo in Neuronal Dendrites",
@@ -661,6 +785,40 @@
    "doi": "10.1111/j.1600-0854.2008.00775.x",
    "url": "https://doi.org/10.1111/j.1600-0854.2008.00775.x",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:hirai-2001",
+   "kind": "source",
+   "label": "Hirai K et al. (2001) Mitochondrial Abnormalities in Alzheimer's Disease",
+   "type": "article",
+   "authors": [
+    "Hirai K",
+    "Aliev G",
+    "Nunomura A",
+    "Fujioka H",
+    "Russell RL",
+    "Atwood CS",
+    "Johnson AB",
+    "Kress Y",
+    "Vinters HV",
+    "Tabaton M",
+    "Shimohama S",
+    "Cash AD",
+    "Siedlak SL",
+    "Harris PLR",
+    "Jones PK",
+    "Petersen RB",
+    "Perry G",
+    "Smith MA"
+   ],
+   "title": "Mitochondrial Abnormalities in Alzheimer's Disease",
+   "container": "The Journal of Neuroscience",
+   "year": 2001,
+   "volume": "21",
+   "pages": "3017-3023",
+   "doi": "10.1523/jneurosci.21-09-03017.2001",
+   "url": "https://doi.org/10.1523/jneurosci.21-09-03017.2001",
+   "verified": "2026-11-28"
   },
   {
    "id": "source:hirokawa-1989",
@@ -931,6 +1089,28 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:kukat-2011",
+   "kind": "source",
+   "label": "Kukat C et al. (2011) Super-resolution microscopy reveals that mammalian mitochondrial nucleoids have a uniform size and frequently contain a single copy of mtDNA",
+   "type": "article",
+   "authors": [
+    "Kukat C",
+    "Wurm CA",
+    "Spåhr H",
+    "Falkenberg M",
+    "Larsson NG",
+    "Jakobs S"
+   ],
+   "title": "Super-resolution microscopy reveals that mammalian mitochondrial nucleoids have a uniform size and frequently contain a single copy of mtDNA",
+   "container": "Proceedings of the National Academy of Sciences",
+   "year": 2011,
+   "volume": "108",
+   "pages": "13534-13539",
+   "doi": "10.1073/pnas.1109263108",
+   "url": "https://doi.org/10.1073/pnas.1109263108",
+   "verified": "2026-11-28"
+  },
+  {
    "id": "source:lindwall-cole-1984",
    "kind": "source",
    "label": "Lindwall G et al. (1984) Phosphorylation affects the ability of tau protein to promote microtubule assembly.",
@@ -984,6 +1164,23 @@
    "doi": "10.1016/j.neuron.2004.09.012",
    "url": "https://doi.org/10.1016/j.neuron.2004.09.012",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:mannella-2006",
+   "kind": "source",
+   "label": "Mannella CA (2006) Structure and dynamics of the mitochondrial inner membrane cristae",
+   "type": "article",
+   "authors": [
+    "Mannella CA"
+   ],
+   "title": "Structure and dynamics of the mitochondrial inner membrane cristae",
+   "container": "Biochimica et Biophysica Acta (BBA) - Molecular Cell Research",
+   "year": 2006,
+   "volume": "1763",
+   "pages": "542-548",
+   "doi": "10.1016/j.bbamcr.2006.04.006",
+   "url": "https://doi.org/10.1016/j.bbamcr.2006.04.006",
+   "verified": "2026-11-28"
   },
   {
    "id": "source:megias-2001",
@@ -1065,6 +1262,26 @@
    "doi": "10.1038/34465",
    "url": "https://doi.org/10.1038/34465",
    "verified": "2026-11-25"
+  },
+  {
+   "id": "source:noji-1997",
+   "kind": "source",
+   "label": "Noji H et al. (1997) Direct observation of the rotation of F1-ATPase",
+   "type": "article",
+   "authors": [
+    "Noji H",
+    "Yasuda R",
+    "Yoshida M",
+    "Kinosita K"
+   ],
+   "title": "Direct observation of the rotation of F1-ATPase",
+   "container": "Nature",
+   "year": 1997,
+   "volume": "386",
+   "pages": "299-302",
+   "doi": "10.1038/386299a0",
+   "url": "https://doi.org/10.1038/386299a0",
+   "verified": "2026-11-28"
   },
   {
    "id": "source:nowak-1984",
@@ -1156,6 +1373,72 @@
    "doi": "10.1002/cne.901600304",
    "url": "https://doi.org/10.1002/cne.901600304",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:perkins-1997",
+   "kind": "source",
+   "label": "Perkins G et al. (1997) Electron Tomography of Neuronal Mitochondria: Three-Dimensional Structure and Organization of Cristae and Membrane Contacts",
+   "type": "article",
+   "authors": [
+    "Perkins G",
+    "Renken C",
+    "Martone ME",
+    "Young SJ",
+    "Ellisman M",
+    "Frey T"
+   ],
+   "title": "Electron Tomography of Neuronal Mitochondria: Three-Dimensional Structure and Organization of Cristae and Membrane Contacts",
+   "container": "Journal of Structural Biology",
+   "year": 1997,
+   "volume": "119",
+   "pages": "260-272",
+   "doi": "10.1006/jsbi.1997.3885",
+   "url": "https://doi.org/10.1006/jsbi.1997.3885",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "source:pfanner-2014",
+   "kind": "source",
+   "label": "Pfanner N et al. (2014) Uniform nomenclature for the mitochondrial contact site and cristae organizing system",
+   "type": "article",
+   "authors": [
+    "Pfanner N",
+    "van der Laan M",
+    "Amati P",
+    "Capaldi RA",
+    "Caudy AA",
+    "Chacinska A",
+    "Darshi M",
+    "Deckers M",
+    "Hoppins S",
+    "Icho T",
+    "Jakobs S",
+    "Ji J",
+    "Kozjak-Pavlovic V",
+    "Meisinger C",
+    "Odgren PR",
+    "Park SK",
+    "Rehling P",
+    "Reichert AS",
+    "Sheikh MS",
+    "Taylor SS",
+    "Tsuchida N",
+    "van der Bliek AM",
+    "van der Klei IJ",
+    "Weissman JS",
+    "Westermann B",
+    "Zha J",
+    "Neupert W",
+    "Nunnari J"
+   ],
+   "title": "Uniform nomenclature for the mitochondrial contact site and cristae organizing system",
+   "container": "Journal of Cell Biology",
+   "year": 2014,
+   "volume": "204",
+   "pages": "1083-1086",
+   "doi": "10.1083/jcb.201401006",
+   "url": "https://doi.org/10.1083/jcb.201401006",
+   "verified": "2026-11-28"
   },
   {
    "id": "source:reck-peterson-2006",
@@ -1352,6 +1635,26 @@
    "doi": "10.1126/science.1105681",
    "url": "https://doi.org/10.1126/science.1105681",
    "verified": "2026-11-25"
+  },
+  {
+   "id": "source:strauss-2008",
+   "kind": "source",
+   "label": "Strauss M et al. (2008) Dimer ribbons of ATP synthase shape the inner mitochondrial membrane",
+   "type": "article",
+   "authors": [
+    "Strauss M",
+    "Hofhaus G",
+    "Schröder RR",
+    "Kühlbrandt W"
+   ],
+   "title": "Dimer ribbons of ATP synthase shape the inner mitochondrial membrane",
+   "container": "The EMBO Journal",
+   "year": 2008,
+   "volume": "27",
+   "pages": "1154-1160",
+   "doi": "10.1038/emboj.2008.35",
+   "url": "https://doi.org/10.1038/emboj.2008.35",
+   "verified": "2026-11-28"
   },
   {
    "id": "source:stuart-spruston-2015",
@@ -1612,6 +1915,46 @@
    "doi": null,
    "url": null,
    "verified": null
+  },
+  {
+   "id": "source:walker-2013",
+   "kind": "source",
+   "label": "Walker J (2013) The ATP synthase: the understood, the uncertain and the unknown",
+   "type": "article",
+   "authors": [
+    "Walker J"
+   ],
+   "title": "The ATP synthase: the understood, the uncertain and the unknown",
+   "container": "Biochemical Society Transactions",
+   "year": 2013,
+   "volume": "41",
+   "pages": "1-16",
+   "doi": "10.1042/bst20110773",
+   "url": "https://doi.org/10.1042/bst20110773",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "source:wang-2009",
+   "kind": "source",
+   "label": "Wang X et al. (2009) Impaired Balance of Mitochondrial Fission and Fusion in Alzheimer's Disease",
+   "type": "article",
+   "authors": [
+    "Wang X",
+    "Su B",
+    "Lee Hg",
+    "Li X",
+    "Perry G",
+    "Smith MA",
+    "Zhu X"
+   ],
+   "title": "Impaired Balance of Mitochondrial Fission and Fusion in Alzheimer's Disease",
+   "container": "Journal of Neuroscience",
+   "year": 2009,
+   "volume": "29",
+   "pages": "9090-9103",
+   "doi": "10.1523/jneurosci.1357-09.2009",
+   "url": "https://doi.org/10.1523/jneurosci.1357-09.2009",
+   "verified": "2026-11-28"
   },
   {
    "id": "source:west-1994",

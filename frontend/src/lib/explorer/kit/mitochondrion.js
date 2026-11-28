@@ -7,15 +7,16 @@
 // What is drawn (sizes from the sources in knowledge/sources.json; a figure with no source is marked "drawn without a source"):
 //  - the outer membrane: a slightly irregular rounded rod, width w and length L (a gentle bend and a few swellings; the width and the
 //    length are exact, only the swellings and the bend of at most 4 % of w change the box);
-//  - the inner boundary membrane, just inside it: the outer face of the one membrane lies 10 to 18 nm (the intermembrane space) from
-//    the inner face of the other (Frey & Mannella 2000, Mannella 2006: drawn without a source for the exact figure), each membrane
-//    about 7 nm thick (a lipid bilayer: Alberts);
+//  - the inner boundary membrane, just inside it and close to it: each membrane is about 7 nm thick and both together about 22 nm
+//    (Perkins 1997, neuronal mitochondria), so the intermembrane space is 8 nm; drawn 8 to 12 nm;
 //  - lamellar cristae: flat double-walled sheets of the inner membrane, thick 34 nm (two 7 nm membranes round a lumen about 20 nm
-//    wide), mostly roughly perpendicular to the long axis, some reaching across the width, some only partway in from one side, slightly
-//    tilted and bowed (Perkins 1997 for neuronal mitochondria; Palade 1952; Frey & Mannella 2000). The spacing, the tilts and the
-//    outlines are drawn without a source for the exact figures (a seeded sample);
-//  - crista junctions: each crista is joined to the inner boundary membrane by narrow necks, 20 to 40 nm across the opening, 30 to
-//    60 nm long (Perkins 1997, Frey & Mannella 2000; the neck length is drawn without a source for the exact figure);
+//    wide: the lumen width is drawn without a source for the exact figure), mostly roughly perpendicular to the long axis, some
+//    reaching across the width, some only partway in from one side, slightly tilted and bowed (Perkins 1997: in neuronal mitochondria
+//    tubular cristae often merge into lamellar compartments; Palade 1952; Frey & Mannella 2000). The spacing, the tilts and the
+//    outlines are drawn without a source for the exact figures (a seeded sample); a few gaps leave room in the matrix for the
+//    nucleoids and ribosomes (one stretch of two places is left empty on purpose, for a nucleoid);
+//  - crista junctions: each crista is joined to the inner boundary membrane by narrow necks, 20 to 40 nm across the opening (Frey &
+//    Mannella 2000 give 28 nm; Perkins 1997: narrow tubular openings), 30 to 60 nm long (the neck length is drawn without a source);
 //  - a few tubular cristae (tubes about 35 nm across) in the rounded ends, each with a junction of its own.
 import { createRng } from '../rng.js';
 
@@ -23,7 +24,7 @@ export const NM = 0.001;
 export const MEMB = 7 * NM;          // one membrane (a lipid bilayer), µm
 export const LUMEN = 20 * NM;        // the space inside a crista, µm
 export const SHEET = 2 * MEMB + LUMEN;   // a crista, outer face to outer face: 34 nm
-export const IMS = [10 * NM, 18 * NM];   // the gap between the two membranes (the intermembrane space)
+export const IMS = [8 * NM, 12 * NM];    // the gap between the two membranes (the intermembrane space): both membranes together are about 22 nm thick (Perkins 1997)
 export const NECK_OPENING = [20 * NM, 40 * NM];   // the opening of a crista junction
 const PI = Math.PI;
 
@@ -118,7 +119,7 @@ function segDist(p, a, b) {
 
 // make one crista: a sheet at height y, its plane roughly perpendicular to the axis (tilted by `tilt` = [tx, tz], slopes), outline of
 // the given kind, kept at least `neck` µm inside the inner boundary membrane except where its junctions reach out to it
-function makeCrista(model, rng, index, y, tilt, psi, bow, kind) {
+function makeCrista(model, rng, index, y, tilt, psi, bow, kind, dis = 0) {
   const u = uOfY(model, 'inner', y), rho = radiusAt(model, 'inner', u), neck = rng.range(0.030, 0.060);
   const cx = axisX(model, u);
   const ea0 = [Math.cos(psi), 0, Math.sin(psi)], eb0 = [-Math.sin(psi), 0, Math.cos(psi)];
@@ -129,8 +130,9 @@ function makeCrista(model, rng, index, y, tilt, psi, bow, kind) {
   const wob = [rng.range(0, PI * 2), rng.range(0, PI * 2), rng.range(0, PI * 2)], wa = [rng.range(0.05, 0.1), rng.range(0.03, 0.06), rng.range(0.015, 0.03)];
   const Rin = rho - neck;
   let A, B, ca;
-  if (kind === 'across') { A = Rin * rng.range(0.9, 1); B = Rin * rng.range(0.75, 0.95); ca = rng.range(-0.12, 0.12) * Rin; }
-  else { A = Rin * rng.range(0.32, 0.6); B = Rin * rng.range(0.5, 0.9); ca = (rng.chance(0.5) ? 1 : -1) * (Rin - A); }
+  const small = 1 - 0.45 * dis * rng.range(0.4, 1);   // disorganised cristae are smaller, some only a stub
+  if (kind === 'across') { A = Rin * rng.range(0.9, 1) * small; B = Rin * rng.range(0.75, 0.95) * small; ca = rng.range(-0.12, 0.12) * Rin; }
+  else { A = Rin * rng.range(0.32, 0.6) * small; B = Rin * rng.range(0.5, 0.9) * small; ca = (rng.chance(0.5) ? 1 : -1) * (Rin - A); }
   const raw = [];
   for (let j = 0; j < NOUT; j++) {
     const th = (j / NOUT) * PI * 2, r = 1 + wa[0] * Math.sin(3 * th + wob[0]) + wa[1] * Math.sin(5 * th + wob[1]) + wa[2] * Math.sin(8 * th + wob[2]);
@@ -176,40 +178,48 @@ function makeCrista(model, rng, index, y, tilt, psi, bow, kind) {
 }
 
 // ---------- the model ----------
-// w: width (µm), L: length (µm). opts.cristae: a factor on the number of cristae (the Alzheimer's variant has fewer), default 1
+// w: width (µm), L: length (µm).
+// opts.cristae: the share of cristae kept (the Alzheimer's variant has fewer; the ones kept are the healthy ones, unchanged)
+// opts.disorder: 0 to 1, how disorganised the cristae are (leaning every way, smaller, mostly partial): the Alzheimer's variant
 export function mitoModel(seedName, { w, L }, opts = {}) {
-  const rng = createRng(seedName);
+  const rng = createRng(seedName), pick = createRng(seedName + '-keep');
   const shape = makeShape(rng, w);
   const ims = rng.range(IMS[0], IMS[1]), d = ims + MEMB;   // mid surface to mid surface of the two membranes
+  const dis = opts.disorder ?? 0, keep = opts.cristae ?? 1;
   const model = {
     seed: seedName, w, L, shape, ims,
     outer: { R: w / 2, Lh: L / 2 },
     inner: { R: w / 2 - d, Lh: L / 2 - d },
     cristae: [], tubes: [], junctions: [],
   };
-  // cristae: from one end zone to the other, pitch about 100 nm with a little jitter
+  // cristae: from one end zone to the other, pitch about 100 nm with a little jitter, and now and then a gap of one place
   const endZone = rng.range(0.11, 0.17), pitch = rng.range(0.088, 0.112);
-  const span = L - 2 * (d + endZone), n = Math.max(2, Math.floor(span / pitch));
-  const keep = opts.cristae ?? 1;
+  const span = L - 2 * (d + endZone), n = Math.max(2, Math.floor(span / pitch)), lean = 0.3 * (1 + 2.5 * dis);
+  const pocketAt = n >= 6 ? rng.int(1, n - 3) : -1;   // two places left empty: room in the matrix for a nucleoid (about 100 nm across)
+  const slotY = k => -L / 2 + d + endZone + (k + 0.5) * (span / n);
+  if (pocketAt >= 0) model.pocket = { y0: slotY(pocketAt) - span / n / 2, y1: slotY(pocketAt + 1) + span / n / 2 };
   let tx = rng.range(-0.15, 0.15), tz = rng.range(-0.15, 0.15), psi = rng.range(0, PI), bow = rng.range(-0.012, 0.012);
   for (let k = 0; k < n; k++) {
     const y = -L / 2 + d + endZone + (k + 0.5 + rng.range(-0.15, 0.15)) * (span / n);
     // neighbours lean alike (so they stay apart), the leaning wanders slowly
-    tx = Math.max(-0.3, Math.min(0.3, tx * 0.7 + rng.range(-0.1, 0.1))); tz = Math.max(-0.3, Math.min(0.3, tz * 0.7 + rng.range(-0.1, 0.1)));
-    psi += rng.range(-0.25, 0.25); bow = Math.max(-0.014, Math.min(0.014, bow * 0.8 + rng.range(-0.004, 0.004)));
-    const kind = rng.chance(0.6) ? 'across' : 'partial';
-    if (keep < 1 && rng.next() > keep) continue;   // a missing crista (the draw is made either way, so the others do not move)
-    model.cristae.push(makeCrista(model, rng, model.cristae.length, y, [tx, tz], psi, bow, kind));
+    tx = Math.max(-lean, Math.min(lean, tx * 0.7 + rng.range(-0.1, 0.1) * (1 + 2 * dis))); tz = Math.max(-lean, Math.min(lean, tz * 0.7 + rng.range(-0.1, 0.1) * (1 + 2 * dis)));
+    psi += rng.range(-0.25, 0.25) * (1 + 4 * dis); bow = Math.max(-0.014, Math.min(0.014, bow * 0.8 + rng.range(-0.004, 0.004)));
+    const kind = rng.chance(0.6 - 0.5 * dis) ? 'across' : 'partial';
+    const gap = k > 0 && k < n - 1 && rng.chance(0.07);
+    const share = pick.next();
+    if (gap || k === pocketAt || k === pocketAt + 1 || share > keep) continue;   // a missing crista (every draw is made either way, so the others do not move)
+    model.cristae.push(makeCrista(model, createRng(seedName + '-crista-' + k), model.cristae.length, y, [tx, tz], psi, bow, kind, dis));
   }
   // tubular cristae: one in each end zone at most, running in from the membrane and bending a little
   for (const end of [-1, 1]) {
-    if (!rng.chance(0.6)) continue;
-    const y = end * (L / 2 - d - endZone * 0.45), u = uOfY(model, 'inner', y), phi = rng.range(0, PI * 2);
+    const r = createRng(seedName + '-tube-' + end);
+    if (!r.chance(0.6)) continue;
+    const y = end * (L / 2 - d - endZone * 0.45), u = uOfY(model, 'inner', y), phi = r.range(0, PI * 2);
     const start = surfacePoint(model, 'inner', u, phi), inwards = [-(start[0] - axisX(model, u)), 0, -start[2]];
-    const dirIn = nrm(inwards), side = nrm(cross([0, 1, 0], dirIn)), len = rng.range(0.1, 0.22), bendAmt = rng.range(-0.5, 0.5);
+    const dirIn = nrm(inwards), side = nrm(cross([0, 1, 0], dirIn)), len = r.range(0.1, 0.22), bendAmt = r.range(-0.5, 0.5);
     const path = [];
-    for (let s = 0; s <= 8; s++) { const t = s / 8; path.push(add(add(start, scl(dirIn, len * t)), add(scl(side, bendAmt * len * t * t), [0, rng.range(-0.004, 0.004), 0]))); }
-    const opening = rng.range(NECK_OPENING[0], NECK_OPENING[1]);
+    for (let s = 0; s <= 8; s++) { const t = s / 8; path.push(add(add(start, scl(dirIn, len * t)), add(scl(side, bendAmt * len * t * t), [0, r.range(-0.004, 0.004), 0]))); }
+    const opening = r.range(NECK_OPENING[0], NECK_OPENING[1]);
     if (!path.every(p => insideInner(model, p, 0.012) || p === path[0])) continue;
     model.tubes.push({ path, radius: opening / 2 + MEMB, opening, end, junction: { rim: path[1], on: start, opening, length: Math.hypot(...sub(path[1], start)) } });
   }
