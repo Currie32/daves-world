@@ -62,6 +62,8 @@ describe('transport place: registration and structure', () => {
     }
     expect(ids(h).has('tau')).toBe(true);
     // the labels differ by layer: the tangle filament and the let-go tau are labelled in the Alzheimer's layer only, and a healthy label never names them
+    const kin = place.timeline.steps.find(x => x.id === 'kinesin');
+    expect(kin.focusOnAd[0].at).not.toEqual(kin.focusOn[0].at);   // the stalled kinesin and its vesicle sit elsewhere along the lattice: framed on its own spot
     const L = id => place.timeline.steps.find(x => x.id === id).labels;
     expect(L('tau').filter(l => l.layer === 'alzheimers').map(l => l.part).sort()).toEqual(['phf', 'ptau']);
     expect(L('tau').filter(l => ['phf', 'ptau'].includes(l.part)).every(l => l.layer === 'alzheimers')).toBe(true);

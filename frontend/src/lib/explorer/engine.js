@@ -322,7 +322,7 @@ export function createEngine(container, opts = {}) {
   function lctx() {
     const inst = mainInstance();
     labelCtx.pickables = inst.pickables; labelCtx.parts = inst.parts; labelCtx.partOf = inst.partOf; labelCtx.place = place();
-    labelCtx.aspect = size.w / size.h; labelCtx.side = isSide();
+    labelCtx.aspect = size.w / size.h; labelCtx.side = isSide(); labelCtx.layer = variants()[0][0] === 'h' ? 'healthy' : 'alzheimers';
     return labelCtx;
   }
   const stepPose = step => LB.stepPose(lctx(), step);
@@ -1125,7 +1125,7 @@ export function createEngine(container, opts = {}) {
     },
     setLayer(name) {
       if (!['healthy', 'alzheimers', 'side'].includes(name)) return;
-      layer = name; selectedId = null;
+      layer = name; selectedId = null; guideStep = -1;   // the guide frames the step again (framing can differ by layer)
       variants().forEach(([v]) => getInstance(current.id, v));
       applyLimits(place());
       if (!userMoved) { const pose = defaultPose(place(), size.w / size.h, fitAspect()); setCam(pose.pos, pose.target); }

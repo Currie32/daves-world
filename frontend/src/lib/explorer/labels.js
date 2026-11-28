@@ -110,7 +110,8 @@ export function effMax(p, aspect, side) {
 export const fitAspectOf = ctx => (ctx.side ? ctx.aspect / 2 : ctx.aspect);
 // where to look for a step: frame its focusOn (or highlighted) parts, keeping the current viewing direction
 export function stepPose(ctx, step) {
-  const ids = step.focusOn || step.highlight || [];
+  // a step may frame another spot in the Alzheimer's layer (`focusOnAd`): its picture differs
+  const ids = (ctx.layer === 'alzheimers' && step.focusOnAd) || step.focusOn || step.highlight || [];
   _box.makeEmpty();
   const _pb = new THREE.Box3();
   for (const id of ids) {
