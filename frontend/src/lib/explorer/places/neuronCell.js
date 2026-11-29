@@ -20,7 +20,7 @@
 //    ribosomes and those on the ER sheets are a sample of the real thousands (each drawn at true size, but far fewer), organelles are only placed within about 50 µm of the cell body, only a few dozen of the hundreds of
 //    microtubules are drawn, and cargo moves back and forth (real cargo goes one way for seconds at a time).
 import * as THREE from 'three';
-import { mergeVertices, mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { register, get as getPlace } from '../registry.js';
 import { phys, grain, MATRIX_GRAIN, OUTER_GRAIN, CUT_PLANES } from '../kit/materials.js';
 import { createRng } from '../rng.js';
@@ -32,10 +32,11 @@ import { sheetGeometry, poreGeometry, rodGeometry, lumpGeometry, bridgeGeometry,
 import { growNissl, sheetFrame, sheetPoint, inStack, SHEET, BEND_CLASSES } from '../kit/nissl.js';
 import { golgiHoles, golgiRimTubules } from '../kit/golgi.js';
 import { mitoModel, mitoFrame, cutPlaneOf, surfacePoint } from '../kit/mitochondrion.js';
+import { NUC, GAP, NUCLEOLUS, nucDist, nucOuterPoint, shellGeometry, nucleusPores, chromatinClumps, nucleolusGeometry } from '../kit/nucleus.js';
 import { mitoMeshes } from '../kit/mitochondrionMesh.js';
 import { ca1, DS, SOMA, frames } from '../kit/pyramidal.js';
 import {
-  makeShared, cellMaterial, somaSd, somaGeometry, stripStemCaps, dendriteGeometries, axonGeometries, nucleusGeometry, nucleusPoint, nucleusScale,
+  makeShared, cellMaterial, somaSd, somaGeometry, stripStemCaps, dendriteGeometries, axonGeometries, nucleusGeometry, nucleusPoint,
   buildSpines, attachTubePick, spansOf, layerBands, cellView, setLookOn, PAL, LOOKS,
 } from '../kit/neuronMesh.js';
 import PINS from '../pins/neuronCell.json';
@@ -51,21 +52,10 @@ const DURATION = 30;
 const NEAR = { x: 50, y: 75, z: 30 };            // organelles, the cut line and the inner lining are limited to this box around the cell body (µm)
 const inNear = p => Math.abs(p[0]) < NEAR.x && Math.abs(p[1]) < NEAR.y && Math.abs(p[2]) < NEAR.z;
 
-// ---------- the nucleus: the whole neuron's own (slightly lumpy ellipsoid, true size about 10 µm) ----------
-const NUC = SOMA.nucleus;
+// ---------- the nucleus: the whole neuron's own (slightly lumpy ellipsoid, true size about 10 µm); its layout is kit/nucleus.js, shared with "Inside the nucleus" ----------
 const nucPoint = nucleusPoint;   // the point of the outer nuclear membrane in direction d (unit vector)
-// signed distance from the nuclear surface (negative inside); good enough for placing things
-function nucDist(x, y, z) {
-  const px = x - NUC.c[0], py = y - NUC.c[1], pz = z - NUC.c[2], L = Math.hypot(px, py, pz) || 1e-9;
-  const dx = px / L, dy = py / L, dz = pz / L, m = nucleusScale(dx, dy, dz);
-  return L - Math.hypot(dx * NUC.r[0] * m, dy * NUC.r[1] * m, dz * NUC.r[2] * m);
-}
-// the point of the outer nuclear membrane (the drawn envelope, exactly) that lies in direction d (any length) from the centre of the nucleus
-export const nucOuterPoint = (dx, dy, dz) => {
-  const a = dx / NUC.r[0], b = dy / NUC.r[1], c = dz / NUC.r[2], l = Math.hypot(a, b, c) || 1;
-  return nucPoint(a / l, b / l, c / l);
-};
-const GAP = 0.03;   // the space between the two nuclear membranes (30 nm)
+// (nucDist: signed distance from the nuclear surface, negative inside; nucOuterPoint: the point of the drawn envelope in a direction; GAP: the 30 nm between the membranes)
+export { nucOuterPoint };
 
 // ---------- the cell body's surface: the whole neuron's own signed distance function (negative inside) ----------
 export const cellSd = somaSd(cell);
@@ -674,20 +664,7 @@ function build() {
   cellView(shared, sp, spineMat, defaultCam);
 
   // ---- the nucleus: envelope (two shells), nucleoplasm lining, pores, chromatin, nucleolus ----
-  const shellGeo = (inset) => {
-    const g = new THREE.SphereGeometry(1, 96, 64);
-    g.deleteAttribute('uv'); g.deleteAttribute('normal');
-    const m = mergeVertices(g, 1e-5); g.dispose();
-    const P = m.attributes.position;
-    for (let i = 0; i < P.count; i++) {
-      const x = P.getX(i), y = P.getY(i), z = P.getZ(i), pt = nucPoint(x, y, z);
-      let nx = x / NUC.r[0], ny = y / NUC.r[1], nz = z / NUC.r[2]; const l = Math.hypot(nx, ny, nz) || 1;
-      P.setXYZ(i, pt[0] - nx / l * inset, pt[1] - ny / l * inset, pt[2] - nz / l * inset);
-    }
-    m.computeVertexNormals(); m.computeBoundingSphere();
-    return m;
-  };
-  const envOuter = shellGeo(0), envInner = shellGeo(GAP);
+  const envOuter = shellGeometry(0), envInner = shellGeometry(GAP);
   const nucOuter = new THREE.Mesh(envOuter, mat(COL.nucOuter, { r: 0.5, side: THREE.FrontSide }));
   const nucIn = new THREE.Mesh(envInner, mat(COL.nucLining, { r: 0.9, side: THREE.BackSide }));
   mottle(envInner, 0xffffff, noise, 0.08, 0.7); nucIn.material.vertexColors = true;
@@ -697,35 +674,9 @@ function build() {
   mk('nucleus', 'Nucleus', [nucIn], { anchorMinScale: 0 });
   mk('envelope', 'Nuclear envelope (double membrane)', [nucOuter, envRim.mesh], { anchorMinScale: 0, anchorPenalty: p => 0.05 * Math.hypot(p.x + 4.9, p.y - 1.2, 0) });
 
-  // nuclear pores: dart throwing on the outer membrane, only on the half we can see
+  // nuclear pores: dart throwing on the outer membrane, only on the half we can see (kit/nucleus.js)
   {
-    const P = envOuter.attributes.position, I = envOuter.index, tris = [];
-    let total = 0;
-    for (let t = 0; t < I.count / 3; t++) {
-      const a = I.getX(t * 3), b = I.getX(t * 3 + 1), c = I.getX(t * 3 + 2);
-      const cz = (P.getZ(a) + P.getZ(b) + P.getZ(c)) / 3; if (cz > 0.05) continue;
-      const ax = P.getX(b) - P.getX(a), ay = P.getY(b) - P.getY(a), az = P.getZ(b) - P.getZ(a), bx = P.getX(c) - P.getX(a), by = P.getY(c) - P.getY(a), bz = P.getZ(c) - P.getZ(a);
-      const area = 0.5 * Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx); total += area; tris.push([a, b, c, total]);
-    }
-    const bary = (A, i, j, k, w, u, v) => [A.getX, A.getY, A.getZ].map(f => w * f.call(A, i) + u * f.call(A, j) + v * f.call(A, k));
-    const pores = [], cell = 0.18, hash = new Map(), key = (x, y, z) => `${Math.floor(x / cell)},${Math.floor(y / cell)},${Math.floor(z / cell)}`;
-    const N = envOuter.attributes.normal, want = Math.round(total * 9);
-    for (let tries = 0; tries < want * 4 && pores.length < want; tries++) {
-      const r = rngB.next() * total; let lo = 0, hi = tris.length - 1;
-      while (lo < hi) { const mid = (lo + hi) >> 1; if (tris[mid][3] < r) lo = mid + 1; else hi = mid; }
-      const [a, b, c] = tris[lo]; let u = rngB.next(), v = rngB.next(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
-      const w = 1 - u - v, pos = bary(P, a, b, c, w, u, v);
-      if (pos[2] > 0.05) continue;
-      const nn = nrm(bary(N, a, b, c, w, u, v));
-      const kx = Math.floor(pos[0] / cell), ky = Math.floor(pos[1] / cell), kz = Math.floor(pos[2] / cell);
-      let clashes = false;
-      for (let i = -1; i <= 1 && !clashes; i++) for (let j = -1; j <= 1 && !clashes; j++) for (let k = -1; k <= 1 && !clashes; k++) {
-        const l = hash.get(`${kx + i},${ky + j},${kz + k}`); if (l) for (const q of l) if (Math.hypot(q[0] - pos[0], q[1] - pos[1], q[2] - pos[2]) < 0.17) { clashes = true; break; }
-      }
-      if (clashes) continue;
-      pores.push({ p: [pos[0] - nn[0] * GAP / 2, pos[1] - nn[1] * GAP / 2, pos[2] - nn[2] * GAP / 2], n: nn });
-      const kk = key(...pos); (hash.get(kk) || hash.set(kk, []).get(kk)).push(pos);
-    }
+    const pores = nucleusPores(rngB, envOuter);
     const set = new InstSet(poreGeometry(8), mat(0x6f77a6, { r: 0.55, side: THREE.DoubleSide }), pores.length, BIG);
     pores.forEach((q, i) => put(set, i, q.p, q.n, rngB.range(0, 6.28), 1, 1, 1));
     set.flush(); within.add(set.mesh);
@@ -734,18 +685,8 @@ function build() {
 
   // chromatin: dark clumps lining the envelope and scattered through the nucleus
   {
-    const NUCLEOLUS = { c: [-0.9, 0.9, -2.3], r: 1.3 };
     const clumpG = lumpGeometry(1, noise, { detail: 1, amount: 0.3, freq: 1.2 });
-    const list = [];
-    for (let tries = 0; tries < 3000 && list.length < 230; tries++) {
-      const d = rngB.unit(), f = 1 - Math.pow(rngB.next(), 1.6) * 0.62, pt = nucPoint(d[0], d[1], d[2]);
-      const p = [NUC.c[0] + (pt[0] - NUC.c[0]) * f, NUC.c[1] + (pt[1] - NUC.c[1]) * f, NUC.c[2] + (pt[2] - NUC.c[2]) * f];
-      const size = rngB.range(0.1, 0.3) * (f > 0.82 ? 1.2 : 0.85);
-      if (p[2] + size > 0.05) continue;
-      if (Math.hypot(p[0] - NUCLEOLUS.c[0], p[1] - NUCLEOLUS.c[1], p[2] - NUCLEOLUS.c[2]) < NUCLEOLUS.r + size + 0.1) continue;
-      if (nucDist(p[0], p[1], p[2]) > -(size * 0.5 + GAP + 0.04)) continue;
-      list.push({ p, size, edge: f > 0.82, d });
-    }
+    const list = chromatinClumps(rngB);
     const set = new InstSet(clumpG, mat(0xffffff, { r: 0.9 }), list.length, BIG);
     const col = new THREE.Color();
     list.forEach((c, i) => {
@@ -754,8 +695,7 @@ function build() {
     });
     set.flush(); within.add(set.mesh);
     mk('chromatin', 'Chromatin (DNA and protein)', [set.mesh], { anchorMinScale: 0 });
-    const nuGeo = lumpGeometry(NUCLEOLUS.r, noise, { detail: 3, amount: 0.12, freq: 1.1 });
-    mottle(nuGeo, 0xffffff, noise, 0.28, 3.2);
+    const nuGeo = nucleolusGeometry(noise);
     const nu = new THREE.Mesh(nuGeo, mat(COL.nucleolus, { r: 0.85 })); nu.material.vertexColors = true;
     nu.position.set(...NUCLEOLUS.c); within.add(nu);
     mk('nucleolus', 'Nucleolus', [nu]);
