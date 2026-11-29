@@ -117,15 +117,15 @@ export function build(ctx, pkg) {
   function setTint(k) {
     if (Math.abs(k - tint) < 0.002) return;
     tint = k;
-    lumenMat.color.copy(cristaColor).lerp(protonColor, 0.6 * k);
-    imsMat.color.copy(outerColor).lerp(protonColor, 0.6 * k);
+    lumenMat.color.copy(cristaColor).lerp(protonColor, 0.75 * k);
+    imsMat.color.copy(outerColor).lerp(protonColor, 0.75 * k);
   }
   const place3 = (m, i, pos, q, s) => { P1.set(pos.x, pos.y, pos.z); M4.compose(P1, q, S1.set(s, s, s)); m.setMatrixAt(i, M4); };
   const ap = V3(), bq = new THREE.Quaternion();
   function update(t, dt, state, camera) {
     const tp = t || 0;
-    // the tint grows during the second step and fades at the end of the loop
-    const T = E.tint, k = (ad ? T.ad : 1) * smooth((tp - T.start) / (T.full - T.start)) * (1 - smooth((tp - (E.duration - 1.5)) / 1.5));
+    // the tint is already half there when the second step starts (it comes up in the last 0.6 s of the first), grows during the second and fades at the end of the loop
+    const T = E.tint, k = (ad ? T.ad : 1) * smooth((tp - T.start) / T.lead) * (T.base + (1 - T.base) * smooth((tp - T.from) / (T.full - T.from))) * (1 - smooth((tp - (E.duration - 1.5)) / 1.5));
     setTint(k);
     // the rotors
     for (let i = 0; i < synS.n; i++) {

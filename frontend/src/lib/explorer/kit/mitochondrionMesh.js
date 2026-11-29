@@ -11,7 +11,7 @@ import { surfacePoint, cristaPoint, MEMB, LUMEN, SHEET } from './mitochondrion.j
 
 const DETAIL = {
   low: { nu: 16, nphi: 14, outline: 14, flat: [0, 0.6], arc: 2, neck: 5, tube: 5 },
-  high: { nu: 80, nphi: 72, outline: 40, flat: [0, 0.25, 0.5, 0.75, 0.9], arc: 8, neck: 14, tube: 14 },
+  high: { nu: 80, nphi: 72, outline: 40, allOutline: true, flat: [0, 0.25, 0.5, 0.75, 0.9], arc: 8, neck: 14, tube: 14 },
 };
 
 class Builder {
@@ -51,8 +51,11 @@ function surface(model, which, d) {
 
 // one crista as a closed lens: `h` is the half thickness, `shrink` pulls the outline in (for the lumen)
 function lens(B, cr, d, h, shrink) {
-  const N = d.outline, idx = j => Math.round(j * cr.outline.length / N) % cr.outline.length, rings = [];
-  const c0 = [cr.ca, 0];
+  const rings = [], c0 = [cr.ca, 0], len = cr.outline.length;
+  // the outline points drawn: an even subsample, plus the points of any lobe (the crista junctions on the cut), so a junction always meets its sheet
+  const pick = new Set(), no = d.allOutline ? len : Math.min(d.outline, len); for (let j = 0; j < no; j++) pick.add(Math.round(j * len / no) % len);
+  for (const j of cr.keep || []) pick.add(((j % len) + len) % len);
+  const sel = [...pick].sort((p, q) => p - q), N = sel.length, idx = j => sel[j];
   const dirs = [];
   for (let j = 0; j < N; j++) { const [a, b] = cr.outline[idx(j)], va = a - c0[0], vb = b - c0[1], r = Math.hypot(va, vb) || 1e-9; dirs.push({ ea: va / r, eb: vb / r, r: Math.max(r - shrink, 2 * h) }); }
   const ring = (dist, z) => dirs.map(q => cristaPoint(cr, c0[0] + q.ea * dist(q), q.eb * dist(q), z));

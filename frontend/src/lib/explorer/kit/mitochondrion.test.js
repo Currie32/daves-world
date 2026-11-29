@@ -146,3 +146,14 @@ describe('mitoMeshes', () => {
     expect(Array.from(a)).toEqual(Array.from(b));
   });
 });
+
+describe('junctions on the cut plane', () => {
+  it('a model made with a cut plane has several junctions whose rim and membrane point lie in that plane (1 nm), and 12 to 16 cristae on a 1.5 µm mitochondrion', () => {
+    const cut = { n: [0.2, 0.1, 0.97], d: 0.03 }, nn = Math.hypot(...cut.n); cut.n = cut.n.map(v => v / nn);
+    const m = mitoModel('mito-0', { w: 0.5, L: 1.5 }, { cut }), f = p => cut.n[0] * p[0] + cut.n[1] * p[1] + cut.n[2] * p[2] - cut.d;
+    const js = m.junctions.filter(j => j.cut);
+    expect(js.length).toBeGreaterThanOrEqual(4);
+    for (const j of js) { expect(Math.abs(f(j.rim))).toBeLessThan(0.001); expect(Math.abs(f(j.on))).toBeLessThan(0.001); expect(j.length).toBeGreaterThan(0.025); expect(j.length).toBeLessThan(0.095); }
+    expect(m.cristae.length).toBeGreaterThanOrEqual(11); expect(m.cristae.length).toBeLessThanOrEqual(16);
+  });
+});

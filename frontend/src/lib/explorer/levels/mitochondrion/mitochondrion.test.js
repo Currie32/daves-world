@@ -125,10 +125,15 @@ describe('mitochondrion place: the same mitochondrion as its parent', () => {
   });
   it('every crista junction of the parent (the crista junction points of the model) is where the child has the end of a neck, within 1 nm', () => {
     const g = geomOf(b, 'junction'), V = verts(g);
-    let checked = 0;
+    let checked = 0, cutChecked = 0;
     for (const j of MITO_MODEL.junctions) {
       if (j.tube !== undefined) continue;
       const p = T(j.on);
+      if (j.cut) {   // a junction on the cut: its neck is cut along its length, so the half below the plane is there, ending at the membrane point
+        expect(Math.abs(p[2] - CLIP) / 100 * 1000, 'a cut junction lies in the plane (nm)').toBeLessThan(1.0);
+        expect(V.filter(v => Math.hypot(v[0] - p[0], v[1] - p[1], v[2] - p[2]) < (j.opening / 2 + MEMB) * 100 * 1.2).length).toBeGreaterThanOrEqual(5);
+        cutChecked++; continue;
+      }
       if (p[2] > CLIP - 3) continue;   // the cut removes the necks above the plane
       // the vertices of the neck's end ring lie within the tube's radius of the point; their middle is the point
       const ring = V.filter(v => Math.hypot(v[0] - p[0], v[1] - p[1], v[2] - p[2]) < (j.opening / 2 + MEMB) * 100 * 1.2);
@@ -137,7 +142,8 @@ describe('mitochondrion place: the same mitochondrion as its parent', () => {
       expect(Math.hypot(c[0] - p[0], c[1] - p[1], c[2] - p[2]) / 100 * 1000).toBeLessThan(1.0);   // nm
       checked++;
     }
-    expect(checked).toBeGreaterThanOrEqual(5);
+    expect(checked).toBeGreaterThanOrEqual(1);
+    expect(cutChecked).toBeGreaterThanOrEqual(5);   // the cut passes through several junctions
   });
   it('every crista of the parent (its outline) is in the child, at the same place: each outline point has a vertex of the child\'s sheet within 1 nm; the parent draws every third', () => {
     const g = geomOf(b, 'cristae'), V = verts(g);
@@ -228,7 +234,7 @@ describe('mitochondrion place: motion', () => {
   const b = build(null);
   const rotor = partOf(b, 'rotor').objects[0], atp = partOf(b, 'atp').objects[0];
   const visible = o => { const m = new THREE.Matrix4(); let n = 0; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); if (!matrixHidden(m)) n++; } return n; };
-  it('the rotors turn once in six seconds and the lumen is untinted at the start and pink after the second step', () => {
+  it('the rotors turn once in six seconds and the lumen is untinted in the first step, already pink when the second starts, and pinker after it', () => {
     b.update(0);
     const m0 = new THREE.Matrix4(), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4();
     rotor.getMatrixAt(3, m0); b.update(1.5); rotor.getMatrixAt(3, m1); b.update(6); rotor.getMatrixAt(3, m2);
@@ -237,6 +243,9 @@ describe('mitochondrion place: motion', () => {
     for (let k = 0; k < 16; k++) expect(Math.abs(m0.elements[k] - m2.elements[k]), 'after one full turn').toBeLessThan(1e-5);
     const base = new THREE.Color(COL.crista), lumen = partOf(b, 'lumen').objects[0].material.color;
     b.update(0); expect(lumen.getHex()).toBe(base.getHex());
+    b.update(7); expect(lumen.getHex()).toBe(base.getHex());
+    b.update(8); const at8 = Math.abs(lumen.g - base.g); expect(at8, 'tint present when step 2 starts').toBeGreaterThan(0.02);
+    b.update(11); expect(Math.abs(lumen.g - base.g)).toBeGreaterThan(at8);
     b.update(14); expect(lumen.r).toBeGreaterThan(base.r - 1e-9); expect(Math.abs(lumen.g - base.g)).toBeGreaterThan(0.02);
   });
   it('each ATP synthase that makes ATP releases three ATP per turn', () => {

@@ -25,7 +25,7 @@ import { makeNoise3 } from '../kit/noise.js';
 import { InstSet } from '../kit/instances.js';
 import { cutSegments, mottle } from '../kit/sdf.js';
 import { sheetGeometry, poreGeometry, rodGeometry, lumpGeometry } from '../kit/organelles.js';
-import { mitoModel, mitoFrame, surfacePoint } from '../kit/mitochondrion.js';
+import { mitoModel, mitoFrame, cutPlaneOf, surfacePoint } from '../kit/mitochondrion.js';
 import { mitoMeshes } from '../kit/mitochondrionMesh.js';
 import { ca1, DS, SOMA, frames } from '../kit/pyramidal.js';
 import {
@@ -254,7 +254,7 @@ function makeLayout() {
 export const LAYOUT = makeLayout();
 // Each mitochondrion has its own shape and its own cristae (kit/mitochondrion.js), made from its seed name 'mito-<index>' and its width and
 // length. "Inside a mitochondrion" calls the same function with the same names, so the child shows exactly the parent's mitochondrion.
-export const mitoModelOf = i => mitoModel('mito-' + i, { w: LAYOUT.mitos[i].w, L: LAYOUT.mitos[i].L });
+export const mitoModelOf = i => mitoModel('mito-' + i, { w: LAYOUT.mitos[i].w, L: LAYOUT.mitos[i].L }, { cut: cutPlaneOf(LAYOUT.mitos[i]) });
 export const MITO_MODELS = LAYOUT.mitos.map((m, i) => mitoModelOf(i));
 
 // The cargo the zoom into "Transport on a microtubule" continues: one more vesicle, appended after all the others (their indexes and the
@@ -475,7 +475,7 @@ export const COL = {
   rim: mix(PAL.soma.real[1], 0x000000, 0.5),
   nucOuter: 0x8d94bd, nucLining: 0xd9d3ea, chromatin: 0x56628f, euchromatin: 0x9aa3cc, nucleolus: 0x7b4f7a, envRim: 0x4d4a78,
   rer: 0x73a7b8, ribo: 0x33485a, ser: 0xc6d392, golgi: 0xd6b052, ves: 0xcdb1d9, coated: 0xb8a0d0,
-  mitoOut: 0xd48a5a, mitoMatrix: 0xeec6a2, crista: 0xbc6a44, mitoRim: 0x5a3322, lyso: 0x8b8444,
+  mitoOut: 0xd48a5a, mitoMatrix: 0xeec6a2, crista: 0xbc6a44, mitoRim: 0x8f5238, lyso: 0x8b8444,
   mt: 0x6faf8c, nf: 0xbba9d1, cargo: 0xd98fb5, motor: 0x8f7bb0,
 };
 const LINING = lighter(PAL.soma);

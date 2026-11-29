@@ -29,7 +29,7 @@ import { createRng } from '../../rng.js';
 import { attachKnowledge } from '../../../../knowledge/steps.js';
 import { VIEWS, anchorFor } from '../../places/layout.js';
 import { COL as PARENT, LAYOUT } from '../../places/neuronCell.js';
-import { mitoModel, mitoFrame, surfacePoint, axisX, radiusAt, cristaPoint, inCrista, insideInner, MEMB, LUMEN, SHEET } from '../../kit/mitochondrion.js';
+import { mitoModel, mitoFrame, cutPlaneOf, surfacePoint, axisX, radiusAt, cristaPoint, inCrista, insideInner, MEMB, LUMEN, SHEET } from '../../kit/mitochondrion.js';
 import { mitoMeshes } from '../../kit/mitochondrionMesh.js';
 import { cutSegments } from '../../kit/sdf.js';
 import { sourceRefs } from '../refs.js';
@@ -59,7 +59,7 @@ const R = v => FRAME.rotate(v);                                                 
 const shade = 0.92 + 0.14 * ((MI * 37) % 11) / 11;                                                                // the parent's shade of this mitochondrion's outer membrane
 
 // the same mitochondrion in the Alzheimer's layer: the same outline, fewer and disorganised cristae
-const modelOf = layer => (layer === 'ad' ? mitoModel('mito-' + MI, { w: M.w, L: M.L }, { cristae: 0.5, disorder: 0.8 }) : MITO_MODEL);
+const modelOf = layer => (layer === 'ad' ? mitoModel('mito-' + MI, { w: M.w, L: M.L }, { cristae: 0.5, disorder: 0.8, cut: cutPlaneOf(M) }) : MITO_MODEL);
 
 // ---------- small vector helpers ----------
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -269,7 +269,7 @@ function layerData(layer) {
   meshes.push(meshOf('cristae' + sfx, cullAbove(raw.cristae, CLIP)), meshOf('necks' + sfx, cullAbove(raw.necks, CLIP)), meshOf('lumen' + sfx, cullAbove(raw.lumen, CLIP)), meshOf('lumenNecks' + sfx, cullAbove(raw.lumenNecks, CLIP)));
   // ATP synthase dimers on the rims, respiratory chain complexes on the flat faces, nucleoids and ribosomes in the matrix
   const syn = pack(monomers(model, rng.fork('syn'), ad ? 0.35 : 1));
-  const sc = pack(complexes(model, rng.fork('sc'), ad ? 5 : 9));
+  const sc = pack(complexes(model, rng.fork('sc'), ad ? 7 : 14));
   const mx = matrixThings(model, rng.fork('mx'));
   const nucF = pack(mx.nuc.map((o, i) => { const y = unit(createRng('nuc-y' + i).unit()), x0 = createRng('nuc-x' + i).unit(); return { o, y, x: unit(sub(x0, scl(y, dot(x0, y)))) }; }));
   const riboF = pack(mx.ribo.map((o, i) => { const y = unit(createRng('rib-y' + i).unit()), x0 = createRng('rib-x' + i).unit(); return { o, y, x: unit(sub(x0, scl(y, dot(x0, y)))) }; }));
@@ -328,7 +328,7 @@ function build() {
     atp: { slots: 3 },
     spots: { healthy: Object.fromEntries(Object.entries(spots).map(([k, v]) => [k, Array.isArray(v) ? r(v) : v])), ad: Object.fromEntries(Object.entries(adSpots).map(([k, v]) => [k, Array.isArray(v) ? r(v) : v])) },
     view: viewDirs(H0),
-    tint: { start: 8, full: 11, ad: 0.5 },
+    tint: { start: 7.4, lead: 0.6, base: 0.5, from: 8, full: 11, ad: 0.5 },
   };
   return { meshes, arrays, parts, extra, spots, adSpots, H0, ad };
 }
@@ -375,8 +375,9 @@ function focusSpots(info, sideWanted = 0) {
   for (const j of m.junctions) {
     if (j.tube !== undefined) continue;
     const mid = T(scl(add(j.rim, j.on), 0.5)), depth = CLIP - mid[2];
-    if (depth < 0.5 || depth > 4) continue;
-    const score = Math.hypot(mid[0], mid[1]);
+    if (j.cut) mid[2] = CLIP - 0.4;   // a junction on the cut: its neck is opened along its length, the label points into the lower half (4 nm below the plane)
+    else if (depth < 0.5 || depth > 4) continue;
+    const score = Math.hypot(mid[0], mid[1]) + (j.cut ? 0 : 60);   // the ones on the cut first
     if (!jn || score < jn.score) jn = { mid, score };
   }
   const nucAt = info.nuc && info.nuc.n ? Array.from(info.nuc.pos.slice(0, 3)) : matrixAt;
@@ -417,7 +418,7 @@ function placeDescriptor(g) {
       { id: 'chain', t0: 8, t1: 16, title: 'The respiratory chain pumps protons into the cristae',
         text: 'Teal clusters on the flat faces of the cristae are respiratory supercomplexes: complex I with a dimer of complex III and complex IV, roughly 30 nm long, the machines that take electrons from food and use their energy to pump protons (H⁺) across the inner membrane. Protons are about a thousand times too small to see, so the pink tint of the crista lumen stands for them: the more protons, the pinker. Drawn without a source for the exact density: real membranes are far more crowded.',
         ad: 'Fewer supercomplexes are drawn and the tint is weaker, because a weaker gradient is expected where the cristae are disrupted; how much this changes in neurons is uncertain.',
-        highlight: ['supercomplex', 'lumen'], focusOn: [spot(sp.face, 64)], focusOnAd: [spot(ap.face, 64)], viewDir: V.faceOn,
+        highlight: ['supercomplex', 'lumen'], focusOn: [spot(sp.face, 36)], focusOnAd: [spot(ap.face, 36)], viewDir: V.faceOn,
         labels: [
           { part: 'supercomplex', text: 'respiratory supercomplex (about 30 nm):\ncomplexes I, III and IV', side: 1, up: -1 },
           { part: 'lumen', text: 'inside the crista: more protons (H⁺) here,\nshown as a pink tint', side: -1, up: 1 },

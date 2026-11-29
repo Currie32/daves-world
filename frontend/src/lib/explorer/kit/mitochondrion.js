@@ -117,9 +117,64 @@ function segDist(p, a, b) {
   return Math.hypot(d[0], d[1], d[2]);
 }
 
+// The cut plane n.p = d (model frame). Finds where it crosses the outline of a crista; at most `max` of the crossings get a lobe: three new
+// outline points, the tip of which lies in the plane, `neck` from the inner boundary membrane (radially), and a junction whose neck runs
+// in the plane from the tip to the membrane. Uses its own random stream, so nothing else moves.
+function addCutLobes(model, cr, cut, r) {
+  const f = (a, b) => { const p = cristaPoint(cr, a, b); return cut.n[0] * p[0] + cut.n[1] * p[1] + cut.n[2] * p[2] - cut.d; };
+  const out = cr.outline, cross = [];
+  for (let j = 0; j < out.length; j++) {
+    const q0 = out[j], q1 = out[(j + 1) % out.length], f0 = f(q0[0], q0[1]), f1 = f(q1[0], q1[1]);
+    if ((f0 < 0) === (f1 < 0)) continue;
+    const t = f0 / (f0 - f1);
+    cross.push({ j, t, q0, q1, a: q0[0] + t * (q1[0] - q0[0]), b: q0[1] + t * (q1[1] - q0[1]) });
+  }
+  const inserts = [];
+  for (const c of cross) {
+    const accept = r.chance(0.8), len = cr.neck * r.range(1, 1.25);
+    if (!accept) continue;
+    const e = 1e-4, ga = (f(c.a + e, c.b) - f(c.a, c.b)) / e, gb = (f(c.a, c.b + e) - f(c.a, c.b)) / e, gl = Math.hypot(ga, gb) || 1e-9;
+    let ca = -gb / gl, cb = ga / gl;
+    if (ca * (c.a - cr.ca) + cb * c.b < 0) { ca = -ca; cb = -cb; }
+    // walk outwards along the plane while the point keeps `len` of room (radially) from the inner membrane
+    let t = 0, tip = null;
+    for (let s = 0.002; s <= 0.1; s += 0.002) {
+      let pa = c.a + ca * s, pb = c.b + cb * s;
+      for (let it = 0; it < 3; it++) { const v = f(pa, pb); pa -= v * ga / (gl * gl); pb -= v * gb / (gl * gl); }
+      const p = cristaPoint(cr, pa, pb);
+      if (!insideInner(model, p, len)) { t = s - 0.002; break; }
+      tip = [pa, pb];
+      t = s;
+    }
+    if (!tip || t >= 0.098 || t < 0.004) continue;
+    const tp = cristaPoint(cr, tip[0], tip[1]);
+    // the neck runs on along the plane to the inner boundary membrane
+    const probe = cristaPoint(cr, tip[0] + ca * 0.002, tip[1] + cb * 0.002), dir = nrm(sub(probe, tp));
+    let lo = 0, hi = 0.2;
+    if (insideInner(model, add(tp, scl(dir, hi)), 0)) continue;
+    for (let it = 0; it < 40; it++) { const m = (lo + hi) / 2; if (insideInner(model, add(tp, scl(dir, m)), 0)) lo = m; else hi = m; }
+    const on = add(tp, scl(dir, (lo + hi) / 2));
+    // two flank points along the edge, drawn out half way: a lobe, not a spike
+    const el = Math.hypot(c.q1[0] - c.q0[0], c.q1[1] - c.q0[1]) || 1e-9, w = Math.min(0.014, el * 0.45);
+    const ua = (c.q1[0] - c.q0[0]) / el, ub = (c.q1[1] - c.q0[1]) / el;
+    const flank = sg => [c.a + sg * ua * w + ca * t * 0.45, c.b + sg * ub * w + cb * t * 0.45];
+    inserts.push({ after: c.j, pts: [flank(-1), tip, flank(1)], rimOf: tp, on, opening: r.range(NECK_OPENING[0], NECK_OPENING[1]) });
+  }
+  // apply from the last edge to the first so indices stay valid
+  inserts.sort((p, q) => q.after - p.after);
+  for (const ins of inserts) out.splice(ins.after + 1, 0, ...ins.pts);
+  // indices of the tips after all insertions
+  for (const ins of inserts) {
+    let shift = 0; for (const o of inserts) if (o.after < ins.after) shift += 3;
+    const j = ins.after + 1 + shift + 1;
+    cr.junctions.push({ j, crista: cr.index, rim: ins.rimOf, on: ins.on, opening: ins.opening, length: Math.hypot(ins.on[0] - ins.rimOf[0], ins.on[1] - ins.rimOf[1], ins.on[2] - ins.rimOf[2]), cut: true });
+    (cr.keep ||= []).push(j - 1, j, j + 1);
+  }
+}
+
 // make one crista: a sheet at height y, its plane roughly perpendicular to the axis (tilted by `tilt` = [tx, tz], slopes), outline of
 // the given kind, kept at least `neck` µm inside the inner boundary membrane except where its junctions reach out to it
-function makeCrista(model, rng, index, y, tilt, psi, bow, kind, dis = 0) {
+function makeCrista(model, rng, index, y, tilt, psi, bow, kind, dis = 0, cut = null, cutRng = null) {
   const u = uOfY(model, 'inner', y), rho = radiusAt(model, 'inner', u), neck = rng.range(0.030, 0.060);
   const cx = axisX(model, u);
   const ea0 = [Math.cos(psi), 0, Math.sin(psi)], eb0 = [-Math.sin(psi), 0, Math.cos(psi)];
@@ -157,6 +212,9 @@ function makeCrista(model, rng, index, y, tilt, psi, bow, kind, dis = 0) {
   }
   // the axis can pass near the outline's edge: shrink if it still pokes out
   for (let it = 0; it < 20 && slack() < 0.999; it++) for (const q of cr.outline) { q[0] = cr.ca + (q[0] - cr.ca) * 0.97; q[1] *= 0.97; }
+  // junctions on the cut: where the plane cuts the sheet's edge, the edge is drawn out into a short lobe that runs along the plane to the
+  // inner membrane, so the cut opens the neck along its length (a micrograph of a section shows the folds joined to the membrane)
+  if (cut) addCutLobes(model, cr, cut, cutRng);
   cr.R0 = Math.max(...cr.outline.map(([a, b]) => Math.hypot(a - cr.ca, b)));
   let reach = 0;
   for (const [a, b] of cr.outline) reach = Math.max(reach, Math.abs(cristaPoint(cr, a, b)[1] - y));
@@ -166,10 +224,10 @@ function makeCrista(model, rng, index, y, tilt, psi, bow, kind, dis = 0) {
     const p = cristaPoint(cr, q[0], q[1]), uu = uOfY(model, 'inner', p[1]), R = radiusAt(model, 'inner', uu), d = Math.hypot(p[0] - axisX(model, uu), p[2] / model.shape.oval);
     return { j, p, uu, R, gap: R - d, phi: Math.atan2(p[2] / model.shape.oval, p[0] - axisX(model, uu)) };
   }).sort((p, q) => p.gap - q.gap);
-  const want = kind === 'across' ? rng.int(2, 3) : rng.int(1, 2);
+  const want = Math.max(1, kind === 'across' ? rng.int(2, 3) : rng.int(1, 2));
   for (const r of ranked) {
     if (cr.junctions.length >= want || r.gap > 0.09) break;
-    if (cr.junctions.some(k => { let dj = Math.abs(k.j - r.j); dj = Math.min(dj, NOUT - dj); return dj < NOUT * 0.9 / (PI * 2); })) continue;
+    if (cr.junctions.some(k => Math.hypot(k.rim[0] - r.p[0], k.rim[1] - r.p[1], k.rim[2] - r.p[2]) < 0.09)) continue;
     const on = surfacePoint(model, 'inner', r.uu, r.phi);   // the point on the inner boundary membrane, straight out
     const opening = rng.range(NECK_OPENING[0], NECK_OPENING[1]);
     cr.junctions.push({ j: r.j, crista: index, rim: r.p, on, opening, length: Math.hypot(on[0] - r.p[0], on[1] - r.p[1], on[2] - r.p[2]) });
@@ -180,12 +238,13 @@ function makeCrista(model, rng, index, y, tilt, psi, bow, kind, dis = 0) {
 // ---------- the model ----------
 // w: width (µm), L: length (µm).
 // opts.cristae: the share of cristae kept (the Alzheimer's variant has fewer; the ones kept are the healthy ones, unchanged)
+// opts.cut: { n, d } the plane n.p = d in the model's frame that a parent cuts along: junctions are put on it (see addCutLobes)
 // opts.disorder: 0 to 1, how disorganised the cristae are (leaning every way, smaller, mostly partial): the Alzheimer's variant
 export function mitoModel(seedName, { w, L }, opts = {}) {
   const rng = createRng(seedName), pick = createRng(seedName + '-keep');
   const shape = makeShape(rng, w);
   const ims = rng.range(IMS[0], IMS[1]), d = ims + MEMB;   // mid surface to mid surface of the two membranes
-  const dis = opts.disorder ?? 0, keep = opts.cristae ?? 1;
+  const dis = opts.disorder ?? 0, keep = opts.cristae ?? 1, cut = opts.cut || null;
   const model = {
     seed: seedName, w, L, shape, ims,
     outer: { R: w / 2, Lh: L / 2 },
@@ -193,22 +252,22 @@ export function mitoModel(seedName, { w, L }, opts = {}) {
     cristae: [], tubes: [], junctions: [],
   };
   // cristae: from one end zone to the other, pitch about 100 nm with a little jitter, and now and then a gap of one place
-  const endZone = rng.range(0.11, 0.17), pitch = rng.range(0.088, 0.112);
+  const endZone = rng.range(0.06, 0.09), pitch = rng.range(0.08, 0.09);
   const span = L - 2 * (d + endZone), n = Math.max(2, Math.floor(span / pitch)), lean = 0.3 * (1 + 2.5 * dis);
   const pocketAt = n >= 6 ? rng.int(1, n - 3) : -1;   // two places left empty: room in the matrix for a nucleoid (about 100 nm across)
   const slotY = k => -L / 2 + d + endZone + (k + 0.5) * (span / n);
   if (pocketAt >= 0) model.pocket = { y0: slotY(pocketAt) - span / n / 2, y1: slotY(pocketAt + 1) + span / n / 2 };
   let tx = rng.range(-0.15, 0.15), tz = rng.range(-0.15, 0.15), psi = rng.range(0, PI), bow = rng.range(-0.012, 0.012);
   for (let k = 0; k < n; k++) {
-    const y = -L / 2 + d + endZone + (k + 0.5 + rng.range(-0.15, 0.15)) * (span / n);
+    const y = -L / 2 + d + endZone + (k + 0.5 + rng.range(-0.1, 0.1)) * (span / n);
     // neighbours lean alike (so they stay apart), the leaning wanders slowly
     tx = Math.max(-lean, Math.min(lean, tx * 0.7 + rng.range(-0.1, 0.1) * (1 + 2 * dis))); tz = Math.max(-lean, Math.min(lean, tz * 0.7 + rng.range(-0.1, 0.1) * (1 + 2 * dis)));
     psi += rng.range(-0.25, 0.25) * (1 + 4 * dis); bow = Math.max(-0.014, Math.min(0.014, bow * 0.8 + rng.range(-0.004, 0.004)));
     const kind = rng.chance(0.6 - 0.5 * dis) ? 'across' : 'partial';
-    const gap = k > 0 && k < n - 1 && rng.chance(0.07);
+    const gap = k > 0 && k < n - 1 && rng.chance(0.03);
     const share = pick.next();
     if (gap || k === pocketAt || k === pocketAt + 1 || share > keep) continue;   // a missing crista (every draw is made either way, so the others do not move)
-    model.cristae.push(makeCrista(model, createRng(seedName + '-crista-' + k), model.cristae.length, y, [tx, tz], psi, bow, kind, dis));
+    model.cristae.push(makeCrista(model, createRng(seedName + '-crista-' + k), model.cristae.length, y, [tx, tz], psi, bow, kind, dis, cut, createRng(seedName + '-cutj-' + k)));
   }
   // tubular cristae: one in each end zone at most, running in from the membrane and bending a little
   for (const end of [-1, 1]) {
@@ -231,6 +290,10 @@ export function mitoModel(seedName, { w, L }, opts = {}) {
 // ---------- where the model sits in a parent (the parent's own placement of a mitochondrion: neuronCell.js `put`) ----------
 // m = { p, dir, roll } from LAYOUT.mitos. Returns a function (model point -> parent point), by the same rotation three.js makes:
 // the unit y axis is turned onto dir, then turned by `roll` about dir.
+export function cutPlaneOf(m) {
+  const f = mitoFrame(m), R = f.R;
+  return { n: [R[6], R[7], R[8]], d: -m.p[2] };   // the parent's cut plane z = 0: z of a model point is R[6..8] . p + m.p[2]
+}
 export function mitoFrame(m) {
   const d = nrm(m.dir), up = [0, 1, 0], c = cross(up, d);
   let q;
