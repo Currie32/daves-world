@@ -295,7 +295,7 @@ function build() {
   const H0 = healthy.info, spots = focusSpots(H0);
   const near = (pos, n, at) => Array.from({ length: pos.length / 3 }, (_, i) => [i, Math.hypot(pos[i * 3] - at[0], pos[i * 3 + 1] - at[1], pos[i * 3 + 2] - at[2])]).sort((a, b) => a[1] - b[1]).slice(0, n).map(a => a[0]);
   const active = near(H0.syn.pos, 14, spots.synthase);
-  const adSpots = focusSpots(ad.info), activeAd = near(ad.info.syn.pos, 8, adSpots.synthase);
+  const adSpots = focusSpots(ad.info, spots.end), activeAd = near(ad.info.syn.pos, 8, adSpots.synthase);
   const arng = createRng('mito-child-atp');
   const dirs = x => Float32Array.from(x.flatMap(() => { const u = arng.unit(); return [u[0], Math.abs(u[1]) * 0.4 + 0.2, u[2]]; }));
   arrays.push({ name: 'atp:active', data: Float32Array.from(active), itemSize: 1 }, { name: 'atp:dir', data: dirs(active), itemSize: 3 });
@@ -335,31 +335,19 @@ function build() {
 
 // the end crista the later steps look at: the cristae nearest an end of the mitochondrion have open matrix on their outer side; of those, one that
 // the cut leaves in view (at least 60 percent of its outline below the plane, and in places at least 6 units below it)
-function endCrista(m) {
+function endCrista(m, sideWanted = 0) {
   const below = cr => { let n = 0, deep = 0; for (const [a, b] of cr.outline) { const d = CLIP - T(cristaPoint(cr, a, b, 0))[2]; if (d > 0) n++; deep = Math.max(deep, d); } return { share: n / cr.outline.length, deep }; };
-  const ok = m.cristae.filter(cr => { const b = below(cr); return b.share >= 0.6 && b.deep >= 6; });
-  return (ok.length ? ok : m.cristae).slice().sort((a, b) => Math.abs(b.y) - Math.abs(a.y))[0];
+  const onSide = sideWanted ? m.cristae.filter(cr => Math.sign(cr.y) === sideWanted) : m.cristae;   // one view serves both layers: the Alzheimer's variant looks at the same end
+  const ok = (onSide.length ? onSide : m.cristae).filter(cr => { const b = below(cr); return b.share >= 0.6 && b.deep >= 6; });
+  return (ok.length ? ok : onSide.length ? onSide : m.cristae).slice().sort((a, b) => Math.abs(b.y) - Math.abs(a.y))[0];
 }
 
 // where the steps look (scene units): the end crista of the mitochondrion has open matrix on its outer side, so, seen from that side through the
 // opening of the cut, its face (with the respiratory complexes), its rim (with the ATP synthase dimers) and the matrix beside it show
-function focusSpots(info) {
-  const m = info.model, cr = endCrista(m), side = Math.sign(cr.y) || 1;
-  const toward = -0 + side;   // the end the crista is nearest, as +1 / -1 along the model's y
-  const face = cr.outline[Math.round(cr.outline.length * 0.25)];
-  const inCut = p => T(p)[2] <= CLIP;
-  // the point on the outer face of that crista, about halfway to its edge, on the side the cut leaves
-  let best = null;
-  for (let j = 0; j < cr.outline.length; j++) for (const s of [0.45, 0.6]) {
-    const a = cr.ca + (cr.outline[j][0] - cr.ca) * s, b = cr.outline[j][1] * s, p = cristaPoint(cr, a, b, toward * H * 0), q = T(p);
-    const depth = CLIP - q[2];
-    if (depth < 4 || depth > 12) continue;
-    if (!best || Math.abs(depth - 7) < Math.abs(best.depth - 7)) best = { p, q, depth, a, b };
-  }
-  void face; void inCut;
-  let faceAt = best ? T(cristaPoint(cr, best.a, best.b, toward * H)) : T([0, cr.y, 0]);
-  // better: a supercomplex on that crista's outer face (it faces the camera of the second step), a little below the cut
-  const ax = unit(R([0, side, 0]));
+function focusSpots(info, sideWanted = 0) {
+  const m = info.model, cr = endCrista(m, sideWanted), side = Math.sign(cr.y) || 1, ax = unit(R([0, side, 0]));
+  const view = endView(ax);   // the direction the camera looks from in steps 2 to 4
+  // a supercomplex on that crista's outer face (it faces the camera of the second step), a little below the cut
   let pick = null;
   (info.sc.list || []).forEach((q, i) => {
     if (q.crista !== cr.index || dot(R(q.y), ax) < 0.5) return;
@@ -367,18 +355,20 @@ function focusSpots(info) {
     if (depth < 3 || depth > 12) return;
     if (!pick || Math.abs(depth - 6) < Math.abs(pick.depth - 6)) pick = { pos, depth };
   });
-  if (pick) faceAt = pick.pos;
-  // the rim: the nearest rim point to the cut that is not in a junction
-  let rim = null;
-  for (const f of rimFrames(cr)) {
-    if (cr.junctions.some(j => Math.hypot(...sub(f.tip, j.rim)) < 0.07)) continue;
-    const q = T(f.tip), depth = CLIP - q[2];
-    if (depth < 3 || depth > 14) continue;
-    if (!rim || Math.abs(depth - 8) < Math.abs(rim.depth - 8)) rim = { q, depth };
-  }
-  const synthaseAt = rim ? rim.q : faceAt;
+  const faceAt = pick ? pick.pos : T(cristaPoint(cr, cr.ca, 0, side * H));
+  // an ATP synthase monomer on the rim that faces that camera, a little below the cut, nearest to the end crista
+  const centre = T(cr.c);
+  let syn = null;
+  (info.syn.list || []).forEach((q, i) => {
+    if (dot(R(q.y), view) < 0.2) return;
+    const pos = Array.from(info.syn.pos.slice(i * 3, i * 3 + 3)), depth = CLIP - pos[2];
+    if (depth < 2.5 || depth > 13) return;
+    const cost = Math.abs(depth - 7) + 0.25 * Math.hypot(pos[0] - centre[0], pos[1] - centre[1], pos[2] - centre[2]);
+    if (!syn || cost < syn.cost) syn = { pos, cost };
+  });
+  const synthaseAt = syn ? syn.pos : faceAt;
   // the matrix beside it: between the end crista and the end of the mitochondrion
-  const yEnd = toward * (m.L / 2 - 0.09 - (m.L / 2 - Math.abs(cr.y) - 0.09) * 0.45);
+  const yEnd = side * (m.L / 2 - 0.09 - (m.L / 2 - Math.abs(cr.y) - 0.09) * 0.45);
   const matrixAt = T([axisX(m, yEnd / m.inner.Lh), yEnd, -0.0]);
   // a crista junction that the cut plane runs along (its neck is cut open: the label points into it)
   let jn = null;
@@ -390,15 +380,17 @@ function focusSpots(info) {
     if (!jn || score < jn.score) jn = { mid, score };
   }
   const nucAt = info.nuc && info.nuc.n ? Array.from(info.nuc.pos.slice(0, 3)) : matrixAt;
-  return { cristaIndex: [cr.index], face: faceAt, synthase: synthaseAt, matrix: matrixAt, nucleoid: nucAt, junction: jn ? jn.mid : faceAt, end: toward, centre: T([0, 0, 0]) };
+  return { cristaIndex: [cr.index], face: faceAt, synthase: synthaseAt, matrix: matrixAt, nucleoid: nucAt, junction: jn ? jn.mid : faceAt, end: side, centre: T([0, 0, 0]) };
 }
+// the direction the camera looks from in steps 2 to 4: the parent's own, turned towards the end the end crista is nearest
+function endView(axis, k = 0.8) { return unit(add(unit(VIEWS.mitochondrion.camera.pos), scl(axis, k))); }
 // the viewing directions of the steps (unit vectors from the target to the camera): the parent's own for the first, and for the others the
 // same turned towards the end the end crista is nearest
 function viewDirs(info) {
   const cr = endCrista(info.model), side = Math.sign(cr.y) || 1;
   const axis = unit(R([0, side, 0]));
   const p = VIEWS.mitochondrion.camera.pos, d0 = unit(p);
-  const tilt = (k) => unit(add(scl(d0, 1), scl(axis, k)));
+  const tilt = k => endView(axis, k);
   return { default: d0.map(r6), end: tilt(0.8).map(r6), faceOn: tilt(0.45).map(r6), axis: axis.map(r6) };
 }
 
