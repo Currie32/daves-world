@@ -130,3 +130,125 @@ function mergeVerticesFlat(g) {
   out.setIndex(idx);
   return out;
 }
+
+// ---------- the Nissl look: a bridge from the outer nuclear membrane to a rough ER sheet; a Golgi plate with holes ----------
+
+// The radius of a sheet's outline at angle a (the same wobble that sheetGeometry uses), as a multiple of the sheet's radius.
+export function sheetRadius(a, wob = 0.12, phase = 0) {
+  return 1 + wob * (0.6 * Math.sin(3 * a + 0.7 + phase) + 0.35 * Math.sin(5 * a + 2.1 + phase * 1.3) + 0.2 * Math.sin(8 * a + phase)) / 1.15;
+}
+
+// A flared bridge: the outer nuclear membrane peels away from the nucleus and carries on as an ER cisterna, so the space between the
+// two nuclear membranes and the inside of the ER are one space. The bridge is a tapering oval tube from `p0` (a point ON the outer
+// membrane) to `p1` (just inside the rim of the sheet). Across the tube it is `a` wide (half-width, along `side`) and `b` thick (half,
+// along `thick`): as thin as the sheet at the sheet end (a0, b0) and flaring out to a1, b1 at the nucleus, like a funnel.
+// `snap(p)` puts a point of the nuclear end back onto the outer membrane, so the whole mouth lies on it, not just the middle.
+// Returns { geometry, mouth: the ring of points on the nucleus } (world coordinates, micrometres).
+export function bridgeGeometry({ p0, p1, side, thick, a0 = 0.3, b0 = 0.032, a1 = 0.46, b1 = 0.085, snap = p => p, around = 18, along = 10 }) {
+  const ax = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+  const P = [], idx = [], mouth = [];
+  const ring = (t) => {
+    const e = Math.pow(1 - t, 2.6), a = a0 + (a1 - a0) * e, b = b0 + (b1 - b0) * Math.pow(1 - t, 3.2);
+    const c = [p0[0] + ax[0] * t, p0[1] + ax[1] * t, p0[2] + ax[2] * t], pts = [];
+    for (let j = 0; j < around; j++) {
+      const th = (j / around) * Math.PI * 2, ca = Math.cos(th), sa = Math.sin(th);
+      // a superellipse: flat-sided, like the cut edge of a cisterna, not a round pipe
+      const sx = Math.sign(ca) * Math.pow(Math.abs(ca), 0.6), sy = Math.sign(sa) * Math.pow(Math.abs(sa), 0.6);
+      pts.push([c[0] + side[0] * a * sx + thick[0] * b * sy, c[1] + side[1] * a * sx + thick[1] * b * sy, c[2] + side[2] * a * sx + thick[2] * b * sy]);
+    }
+    return pts;
+  };
+  for (let i = 0; i <= along; i++) {
+    let pts = ring(i / along);
+    if (i === 0) { pts = pts.map(snap); mouth.push(...pts); }
+    for (const q of pts) P.push(q[0], q[1], q[2]);
+  }
+  for (let i = 0; i < along; i++) for (let j = 0; j < around; j++) {
+    const a = i * around + j, b = i * around + (j + 1) % around, c = (i + 1) * around + j, d = (i + 1) * around + (j + 1) % around;
+    idx.push(a, c, b, b, c, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return { geometry: g, mouth };
+}
+
+// A Golgi plate: a sheet of radius 1 (like sheetGeometry) with FENESTRAE, round holes through it (a Golgi cisterna is a lace of
+// plate and holes, most of all towards the rim; Farquhar & Palade 1998), cut from a fine grid. `holes` is [[x, z, radius], ...] in the
+// plate's own unit-disc coordinates; keep the middle (radius 0.2) solid. The hole's edge is closed with a short wall, so the plate keeps
+// its true thickness all round each hole.
+export function golgiPlateGeometry({ h = 0.017, bend = 0.3, bulge = 1.3, wob = 0.1, segs = 72, phase = 0, holes = [] } = {}) {
+  const U = [0]; for (let k = 1; k <= 21; k++) U.push(k * 0.04); U.push(0.88, 0.93, 0.97, 0.995, 1);   // fine over the flat part, where the holes are
+  const n = U.length, rows = 2 * n - 1, flat = 22;   // rows 0..flat are the flat top (u up to 0.84 and 0.88)
+  const half = u => {
+    const edge = u < 0.88 ? 1 : Math.sqrt(Math.max(0, 1 - ((u - 0.88) / 0.12) ** 2));
+    return h * (1 + bulge * Math.exp(-(((u - 0.9) / 0.07) ** 2))) * edge;
+  };
+  const uOf = r => U[r < n ? r : 2 * n - 2 - r], sgn = r => (r < n ? 1 : -1);
+  const pos = [];
+  for (let r = 0; r < rows; r++) {
+    const u = uOf(r);
+    for (let j = 0; j < segs; j++) {
+      const a = (j / segs) * Math.PI * 2, rr = sheetRadius(a, wob, phase);
+      pos.push(Math.cos(a) * rr * u, sgn(r) * half(u) + bend * u * u, Math.sin(a) * rr * u);
+    }
+  }
+  const V = (r, j) => r * segs + ((j % segs) + segs) % segs;
+  // which top quads (rows k, k+1; segment j) fall inside a hole
+  const gone = new Set(), key = (k, j) => k * segs + ((j % segs) + segs) % segs;
+  for (let k = 3; k < flat - 1; k++) for (let j = 0; j < segs; j++) {
+    const u = (U[k] + U[k + 1]) / 2, a = ((j + 0.5) / segs) * Math.PI * 2, x = Math.cos(a) * u, z = Math.sin(a) * u;
+    if (holes.some(([cx, cz, rad]) => Math.hypot(x - cx, z - cz) < rad)) gone.add(key(k, j));
+  }
+  // snap the vertices on a hole's edge onto the circle (round holes, not stair-stepped)
+  const edgeV = new Set();
+  for (const q of gone) {
+    const k = Math.floor(q / segs), j = q % segs;
+    const nb = [[k - 1, j], [k + 1, j], [k, j - 1], [k, j + 1]].filter(([kk, jj]) => !gone.has(key(kk, jj)));
+    for (const [kk, jj] of nb) {
+      const corners = kk === k - 1 ? [[k, j], [k, j + 1]] : kk === k + 1 ? [[k + 1, j], [k + 1, j + 1]] : jj === j - 1 ? [[k, j], [k + 1, j]] : [[k, j + 1], [k + 1, j + 1]];
+      for (const [r, jv] of corners) edgeV.add(V(r, jv));
+    }
+  }
+  for (const v of edgeV) {
+    const r = Math.floor(v / segs), j = v % segs, u = U[r], a = (j / segs) * Math.PI * 2, rr = sheetRadius(a, wob, phase);
+    const x = Math.cos(a) * rr * u, z = Math.sin(a) * rr * u;
+    let best = null, bd = 1e9; for (const hh of holes) { const d = Math.hypot(x - hh[0], z - hh[1]); if (d < bd) { bd = d; best = hh; } }
+    if (!best || bd > best[2] + 0.07) continue;
+    const dx = (x - best[0]) / (bd || 1), dz = (z - best[1]) / (bd || 1), nx = best[0] + dx * best[2], nz = best[1] + dz * best[2];
+    for (const rv of [r, 2 * n - 2 - r]) { pos[V(rv, j) * 3] = nx; pos[V(rv, j) * 3 + 2] = nz; }
+  }
+  const idx = [];
+  // which way round the triangles must go for the top face to look up (+y)
+  const tri = (a, b, c) => { const A = [pos[a * 3], pos[a * 3 + 1], pos[a * 3 + 2]], B = [pos[b * 3] - A[0], pos[b * 3 + 1] - A[1], pos[b * 3 + 2] - A[2]], C = [pos[c * 3] - A[0], pos[c * 3 + 1] - A[1], pos[c * 3 + 2] - A[2]]; return B[2] * C[0] - B[0] * C[2]; };
+  const flip = tri(V(5, 0), V(6, 0), V(5, 1)) < 0;   // (a, c, b) of the top quad at row 5 has this y-component of its normal: negative means turn it over
+  for (let k = 0; k < rows - 1; k++) for (let j = 0; j < segs; j++) {
+    const kt = k < n - 1 ? k : 2 * n - 3 - k;   // the top quad this one mirrors
+    if (kt >= 3 && kt < flat - 1 && gone.has(key(kt, j))) continue;
+    const a = V(k, j), b = V(k, j + 1), c = V(k + 1, j), d = V(k + 1, j + 1);
+    if (flip) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d);
+  }
+  // the walls round each hole: along every edge between a missing quad and a quad that is still there
+  const px = i => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
+  for (const q of gone) {
+    const k = Math.floor(q / segs), j = q % segs, ctr = [(U[k] + U[k + 1]) / 2 * Math.cos(((j + 0.5) / segs) * Math.PI * 2), (U[k] + U[k + 1]) / 2 * Math.sin(((j + 0.5) / segs) * Math.PI * 2)];
+    for (const [kk, jj, e0, e1] of [[k - 1, j, [k, j], [k, j + 1]], [k + 1, j, [k + 1, j], [k + 1, j + 1]], [k, j - 1, [k, j], [k + 1, j]], [k, j + 1, [k, j + 1], [k + 1, j + 1]]]) {
+      if (gone.has(key(kk, jj))) continue;
+      const a = V(e0[0], e0[1]), b = V(e1[0], e1[1]), a2 = V(2 * n - 2 - e0[0], e0[1]), b2 = V(2 * n - 2 - e1[0], e1[1]);
+      const A = px(a), B = px(b), A2 = px(a2), em = [(A[0] + B[0]) / 2, (A[2] + B[2]) / 2];
+      const t1 = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], t2 = [A2[0] - A[0], A2[1] - A[1], A2[2] - A[2]];
+      const nx = t1[1] * t2[2] - t1[2] * t2[1], nz = t1[0] * t2[1] - t1[1] * t2[0];
+      // the wall must face into the hole (towards the missing quad), in the plane of the plate
+      const into = (ctr[0] - em[0]) * nx + (ctr[1] - em[1]) * nz;
+      if (into > 0) idx.push(a, b, b2, a, b2, a2); else idx.push(a, b2, b, a, a2, b2);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return g;
+}

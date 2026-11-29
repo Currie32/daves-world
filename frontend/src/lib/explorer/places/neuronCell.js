@@ -11,25 +11,32 @@
 //    spines. The bilayer is 5 nm thick, far less than a pixel, so the cut edge is drawn as a thin dark line (about 60 nm wide).
 //    Where the cut opens the cell, the inside face of the membrane shows in a paler tone of the same pink.
 //  - Inside, at true size: the nucleus (about 10 µm) with its double envelope, nuclear pores, chromatin and a nucleolus; rough ER as
-//    stacked sheets with ribosomes; smooth ER tubules; a Golgi stack with vesicles; mitochondria with cristae; lysosomes;
+//    stacked sheets with ribosomes, the nearest ones opening into the nuclear envelope through flared bridges (Nissl substance, kit/nissl.js); smooth ER tubules;
+//    a Golgi stack of holed plates with short rim tubules (kit/golgi.js), with vesicles; mitochondria with cristae; lysosomes;
 //    microtubules (25 nm) and neurofilaments (10 nm) running into the branches; and cargo vesicles that motors carry along them.
-//  - Not drawn / simplified: the number and exact positions of organelles are a representative sample from a seeded generator, ribosomes
-//    are fewer than in life, organelles are only placed within about 50 µm of the cell body, only a few dozen of the hundreds of
+//  - The cytoplasm between them is crowded: free ribosomes, many strung along one mRNA (polysomes, appended after everything else from their
+//    own random stream: kit/cytoplasm.js), and a faint grain that stands for the small proteins (too small to see; not molecules).
+//  - Not drawn / simplified: the number and exact positions of organelles are a representative sample from a seeded generator, the free
+//    ribosomes and those on the ER sheets are a sample of the real thousands (each drawn at true size, but far fewer), organelles are only placed within about 50 µm of the cell body, only a few dozen of the hundreds of
 //    microtubules are drawn, and cargo moves back and forth (real cargo goes one way for seconds at a time).
 import * as THREE from 'three';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeVertices, mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { register, get as getPlace } from '../registry.js';
 import { phys, CUT_PLANES } from '../kit/materials.js';
 import { createRng } from '../rng.js';
 import { makeNoise3 } from '../kit/noise.js';
 import { InstSet } from '../kit/instances.js';
-import { cutSegments, mottle } from '../kit/sdf.js';
-import { sheetGeometry, poreGeometry, mitoGeometries, rodGeometry, lumpGeometry } from '../kit/organelles.js';
+import { cutSegments, mottle, tubeSd } from '../kit/sdf.js';
+import { growPolysomes, grainPoints, segmentGrid, RIBO_R } from '../kit/cytoplasm.js';
+import { sheetGeometry, poreGeometry, mitoGeometries, rodGeometry, lumpGeometry, bridgeGeometry, golgiPlateGeometry } from '../kit/organelles.js';
+import { growNissl, sheetFrame, sheetPoint, inStack, SHEET, BEND_CLASSES } from '../kit/nissl.js';
+import { golgiHoles, golgiRimTubules } from '../kit/golgi.js';
 import { ca1, DS, SOMA, frames } from '../kit/pyramidal.js';
 import {
   makeShared, cellMaterial, somaSd, somaGeometry, stripStemCaps, dendriteGeometries, axonGeometries, nucleusGeometry, nucleusPoint, nucleusScale,
   buildSpines, attachTubePick, spansOf, layerBands, cellView, setLookOn, PAL, LOOKS,
 } from '../kit/neuronMesh.js';
+import PINS from '../pins/neuronCell.json';
 import { VIEWS, anchorFor } from './layout.js';
 import { SOMA_ANCHOR } from './neuron.js';
 import { transportAnchor, vesicleStartY } from '../levels/transport/anchorMath.js';
@@ -51,6 +58,11 @@ function nucDist(x, y, z) {
   const dx = px / L, dy = py / L, dz = pz / L, m = nucleusScale(dx, dy, dz);
   return L - Math.hypot(dx * NUC.r[0] * m, dy * NUC.r[1] * m, dz * NUC.r[2] * m);
 }
+// the point of the outer nuclear membrane (the drawn envelope, exactly) that lies in direction d (any length) from the centre of the nucleus
+export const nucOuterPoint = (dx, dy, dz) => {
+  const a = dx / NUC.r[0], b = dy / NUC.r[1], c = dz / NUC.r[2], l = Math.hypot(a, b, c) || 1;
+  return nucPoint(a / l, b / l, c / l);
+};
 const GAP = 0.03;   // the space between the two nuclear membranes (30 nm)
 
 // ---------- the cell body's surface: the whole neuron's own signed distance function (negative inside) ----------
@@ -93,6 +105,12 @@ function segDist(p, a, b) {
   let t = ((p[0] - a[0]) * bx + (p[1] - a[1]) * by + (p[2] - a[2]) * bz) / L2; t = Math.max(0, Math.min(1, t));
   return Math.hypot(p[0] - a[0] - bx * t, p[1] - a[1] - by * t, p[2] - a[2] - bz * t);
 }
+// is the ball (q, m) in the volume of the Golgi and its budding vesicles? (a flat cylinder along the stack axis)
+const nearGolgiVol = (q, m) => {
+  const d = [q[0] - GOLGI.c[0], q[1] - GOLGI.c[1], q[2] - GOLGI.c[2]], h = d[0] * GOLGI.axis[0] + d[1] * GOLGI.axis[1] + d[2] * GOLGI.axis[2];
+  return Math.hypot(d[0] - GOLGI.axis[0] * h, d[1] - GOLGI.axis[1] * h, d[2] - GOLGI.axis[2] * h) < 1.9 + m && h > -0.4 - m && h < 1.05 + m;
+};
+const GOLGI_BEND = 0.38;   // how far the rim of a plate lifts above its middle (µm): a bowl
 const GOLGI = { c: [0.6, 7.3, -1.1], axis: nrm([0.15, 1, 0.06]), radii: [1.05, 1.15, 1.1, 1.0, 0.82], step: 0.085 };
 
 function makeLayout() {
@@ -251,6 +269,80 @@ function makeLayout() {
 }
 export const LAYOUT = makeLayout();
 
+// ---------- more rough ER and the crowd (appendices to the layout above: their own random streams, computed after it, so nothing above moves) ----------
+// Where the zoom into "Transport on a microtubule" lands: no new geometry may come within this of the anchor piece of microtubule (its vesicle hangs
+// 60 nm off it), so the child's picture is not crowded by what only the parent adds. Null when the layout has no transport cargo.
+function transportKeepOut(L) {
+  if (!L.cargo.some(c => c.extra)) return null;
+  const A = transportAnchor(L), pts = L.mts[A.mt].pts;
+  return { a: pts[A.seg], b: pts[A.seg + 1], d: 0.45 };
+}
+// More rough ER (kit/nissl.js): radial stacks joined to the outer nuclear membrane by flared bridges, and stacks that wrap the nucleus. Its own random
+// stream, computed after the first nine stacks (which stay exactly where they are), and clear of every mitochondrion, lysosome, vesicle, the Golgi, the nucleus,
+// the filaments (0.05 µm of space; more round the microtubules that carry cargo), the cell wall, and the piece of microtubule and the vesicle the zoom into
+// "Transport on a microtubule" continues (0.45 µm round that piece, see `transportKeepOut`).
+export function makeNissl(L) {
+  const rng = createRng('neuronCell-er2');
+  const cargoMt = new Set(L.cargo.map(c => c.mt)), gMt = segmentGrid(0.3), gOther = segmentGrid(0.3);
+  L.mts.forEach((m, i) => (cargoMt.has(i) ? gMt : gOther).addPolyline(m.pts, 0.0125));
+  for (const f of L.nfs) gOther.addPolyline(f.pts, 0.005);
+  for (const t of L.ser) gOther.addPolyline(t, 0.028);
+  const caps = L.mitos.map(o => ({ a: [o.p[0] - o.dir[0] * o.L / 2, o.p[1] - o.dir[1] * o.L / 2, o.p[2] - o.dir[2] * o.L / 2], b: [o.p[0] + o.dir[0] * o.L / 2, o.p[1] + o.dir[1] * o.L / 2, o.p[2] + o.dir[2] * o.L / 2], w: o.w / 2, c: o.p, reach: o.L / 2 + o.w / 2 + 0.3 }));
+  const balls = [...L.lyso.map(l => [l.p, l.r * 1.12]), ...L.vesicles.map(v => [v.p, v.r]), ...L.golgiVes.map(v => [v.p, v.r])];
+  const keep = transportKeepOut(L);
+  const clear = (q, m) => {
+    if (keep && segDist(q, keep.a, keep.b) < keep.d + m) return false;
+    if (nearGolgiVol(q, m)) return false;
+    for (const [c, r] of balls) if (Math.abs(q[0] - c[0]) < r + m && Math.abs(q[1] - c[1]) < r + m && Math.hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2]) < r + m) return false;
+    for (const o of caps) if (Math.abs(q[0] - o.c[0]) < o.reach && Math.abs(q[1] - o.c[1]) < o.reach && segDist(q, o.a, o.b) < o.w + m) return false;
+    return gMt.gap(q[0], q[1], q[2], 0) > 0.2 && gOther.gap(q[0], q[1], q[2], 0) > 0.12;
+  };
+  return growNissl({ rng, nuc: { c: NUC.c, point: nucOuterPoint, dist: nucDist }, wall: q => cellSd(q[0], q[1], q[2]), clear, old: L.stacks, showBridge: p => ((p[0] - NUC.c[0]) / NUC.r[0]) ** 2 + ((p[1] - NUC.c[1]) / NUC.r[1]) ** 2 > 0.93 });
+}
+// The crowd: free ribosomes and polysomes in the cell body and the first stretches of the branches, behind the cut plane. Each is kept clear of
+// every mitochondrion (capsule), lysosome, vesicle, the Golgi, the nucleus (and its envelope), every rough ER stack, the filaments
+// (0.05 µm of space, 0.17 µm round the microtubules that carry cargo, so a vesicle on its motor never touches one), the smooth ER and the cell wall,
+// and the transport anchor (see `transportKeepOut`).
+export const CROWD_N = 5000;   // free ribosomes drawn (a sample, fewer than in life; each costs 20 triangles)
+export function makeCrowd(L) {
+  const rng = createRng('neuronCell-crowd');
+  const cargoMt = new Set(L.cargo.map(c => c.mt)), gMt = segmentGrid(0.3), gOther = segmentGrid(0.3);
+  L.mts.forEach((m, i) => (cargoMt.has(i) ? gMt : gOther).addPolyline(m.pts, 0.0125));
+  for (const f of L.nfs) gOther.addPolyline(f.pts, 0.005);
+  for (const t of L.ser) gOther.addPolyline(t, 0.028);
+  const stacks = [...L.stacks, ...(L.er2 || [])];
+  const balls = [...L.lyso.map(l => [l.p, l.r * 1.12 + 0.05]), ...L.vesicles.map(v => [v.p, v.r + 0.03]), ...L.golgiVes.map(v => [v.p, v.r + 0.03])];
+  let cur = null;   // the branch the chain being grown belongs to: { b, i0, i1 } (null in the cell body)
+  const bridges = (L.er2 || []).flatMap(st => st.bridges || []);
+  const caps = L.mitos.map(o => ({ a: [o.p[0] - o.dir[0] * o.L / 2, o.p[1] - o.dir[1] * o.L / 2, o.p[2] - o.dir[2] * o.L / 2], b: [o.p[0] + o.dir[0] * o.L / 2, o.p[1] + o.dir[1] * o.L / 2, o.p[2] + o.dir[2] * o.L / 2], c: o.p, reach: o.L / 2 + o.w / 2 + 0.2, w: o.w / 2 + 0.06 }));
+  const keep = transportKeepOut(L);
+  const free = (p, r) => {
+    if (!(p[2] < -0.03) || !inNear(p)) return false;
+    if (keep && segDist(p, keep.a, keep.b) < keep.d + r) return false;
+    const [x, y, z] = p, m = r + 0.06;
+    if (nearGolgiVol(p, r)) return false;
+    for (const [c, rr] of balls) if (Math.abs(c[0] - x) < rr + r && Math.abs(c[1] - y) < rr + r && Math.hypot(c[0] - x, c[1] - y, c[2] - z) < rr + r) return false;
+    for (const o of caps) if (Math.abs(o.c[0] - x) < o.reach && Math.abs(o.c[1] - y) < o.reach && segDist(p, o.a, o.b) < o.w + r) return false;
+    for (const st of stacks) if (inStack(st, p, r + 0.08)) return false;
+    for (const b of bridges) if (segDist(p, b.p0, b.p1) < 0.5 + r + 0.05) return false;
+    if (nucDist(x, y, z) < r + 0.08) return false;
+    if (gMt.gap(x, y, z, r) <= 0.17 || gOther.gap(x, y, z, r) <= 0.05) return false;
+    return cellSd(x, y, z) < -m || !!(cur && tubeSd(x, y, z, cur.b.P, cur.b.R, cur.i0, cur.i1) < -m);
+  };
+  // where chains start: three quarters in the cell body (most of them near the cut plane, where they are in plain view), the rest in
+  // the first stretches of the branches
+  const wBr = BR.map(x => (x.key === 'apical' ? 4 : x.key === 'basal' ? 2 : 1)), wSum = wBr.reduce((a, b) => a + b, 0);
+  const seed = () => {
+    if (rng.chance(0.74)) { cur = null; return [rng.range(-10, 10), rng.range(-11, 11), -(0.04 + 6 * Math.pow(rng.next(), 1.8))]; }
+    let k = rng.next() * wSum, i = 0; while (k > wBr[i] && i < BR.length - 1) { k -= wBr[i]; i++; }
+    const b = BR[i].b, s = rng.range(0, Math.min(b.len, 26)), f = frameAt(b, s), a = rng.range(-0.85, 0.85), c = rng.range(0.04, 0.8), k0 = Math.floor(s / DS);
+    cur = { b, i0: Math.max(0, k0 - 4), i1: Math.min(b.n - 1, k0 + 5) };
+    return [f.p[0] + f.n[0] * a * f.r + f.w[0] * c * f.r, f.p[1] + f.n[1] * a * f.r + f.w[1] * c * f.r, f.p[2] + f.n[2] * a * f.r + f.w[2] * c * f.r];
+  };
+  const crowd = growPolysomes({ rng, seed, free, total: CROWD_N });
+  cur = null;
+  return { ...crowd, free };
+}
 // The cargo the zoom into "Transport on a microtubule" continues: one more vesicle, appended after all the others (their indexes and the
 // random draws are unchanged), on the microtubule the child is anchored on, where the child's kinesin carries its vesicle when its
 // timeline starts. Same radius, colour and distance off the microtubule as the child's. It hangs along the child's x axis and moves very
@@ -264,6 +356,9 @@ export const TRANSPORT_CARGO = (() => {
   LAYOUT.cargo.push(c);
   return { index: LAYOUT.cargo.length - 1, anchor: A };
 })();
+// After the transport cargo above, so the sheets and the crowd see it and its microtubule as obstacles.
+LAYOUT.er2 = makeNissl(LAYOUT);   // before the crowd, which keeps clear of these sheets and bridges
+LAYOUT.crowd = makeCrowd(LAYOUT);
 
 // The marked spine: one of the cell's own spines (the instanced ones the whole-neuron place draws), a mushroom spine on a basal dendrite, in
 // the far half and facing sideways, so it shows whole beside its dendrite. It stands for the spine whose membrane the Cell membrane place shows.
@@ -348,6 +443,10 @@ const VALE = { cite: 'Vale, Reese & Sheetz, Cell 1985;42:39-50', note: 'Identifi
 const YUAN = { cite: 'Yuan et al., Cold Spring Harbor Perspectives in Biology 2017;9:a018309', note: 'Neurofilaments and neurofilament proteins in health and disease' };
 const FERGUSON = { cite: 'Ferguson, Current Opinion in Neurobiology 2018;51:45-51', note: 'Axonal transport and maturation of lysosomes' };
 const BERRIDGE = { cite: 'Berridge, Cell Calcium 2002;32:235-249', note: 'The endoplasmic reticulum: a multifunctional signaling organelle' };
+const FULTON = { cite: 'Fulton, Cell 1982;30:345-347', note: 'How crowded is the cytoplasm?' };
+const ELLIS = { cite: 'Ellis, Trends in Biochemical Sciences 2001;26:597-604', note: 'Macromolecular crowding: obvious but underappreciated' };
+const MILO = { cite: 'Milo, BioEssays 2013;35:1050-1055', note: 'What is the total number of protein molecules per cell volume? A call to rethink some published values' };
+const FRIEDMAN = { cite: 'Friedman & Voeltz, Trends in Cell Biology 2011;21:709-717', note: 'The ER in 3D: a multifunctional dynamic membrane network' };
 const BOURNE = { cite: 'Bourne & Harris, Annual Review of Neuroscience 2008;31:47-67', note: 'Balancing structure and function at hippocampal dendritic spines' };
 
 const TXT = {
@@ -361,10 +460,11 @@ const TXT = {
   pores: ['Nuclear pores are channels through both layers of the envelope, each about 120 nm wide, at about ten per µm² of envelope (a nucleus has thousands). They are the only route for large molecules: messenger RNA leaves through them, and proteins that work on DNA come in.'],
   chromatin: ['Chromatin is DNA wound round proteins. The darker regions (heterochromatin) are tightly packed and mostly switched off; the paler regions (euchromatin) are open and being read. The arrangement drawn is representative, not a map of a real nucleus.'],
   nucleolus: ['The nucleolus is a dense body inside the nucleus, here about 2 µm across, where the RNA and proteins of ribosomes are made and put together. Neurons typically have one large, easily seen nucleolus.'],
-  rer: ['Rough endoplasmic reticulum (rough ER) is a stack of flat, membrane-bound cisternae, about 80 nm thick with their membranes, whose outer face is studded with ribosomes. It makes proteins that go into membranes or out of the cell. In neurons its stacks stain dark blue and are called Nissl substance.'],
-  ribosomes: ['Ribosomes are the machines that build proteins, about 25 to 30 nm across, drawn at true size but fewer than in life so that each one can be seen. Those on the rough ER thread the new protein into the ER as they make it; ribosomes floating free make proteins that stay in the cytoplasm.'],
+  rer: ['Rough endoplasmic reticulum (rough ER) is a stack of flat, membrane-bound cisternae, about 80 nm thick with their membranes, whose outer face is studded with ribosomes. It makes proteins that go into membranes or out of the cell; in neurons its stacks stain dark blue and are called Nissl substance. The outer nuclear membrane is itself part of the ER, so the stacks nearest the nucleus open into the space between the two nuclear membranes through flared necks.'],
+  ribosomes: ['Ribosomes are the machines that build proteins, about 25 to 30 nm across, drawn here at true size. Those on the rough ER thread the new protein into the ER as they make it; ribosomes floating free make proteins that stay in the cytoplasm. The ones drawn are a representative sample.'],
+  polysomes: ['Free ribosomes float in the cytoplasm, many strung along one messenger RNA like beads on a thread (a polysome: 4 to 12 ribosomes about 35 nm apart), and make the proteins that stay in the cell. Far more are packed in a real cell body: those drawn are a sample, fewer than in life, and the faint grain behind them stands for the crowd of small proteins (3 to 8 nm, far too small to see), not individual molecules at their true positions.'],
   ser: ['Smooth ER is a network of branching tubes, about 50 to 100 nm across, with no ribosomes. It is continuous with the rough ER, makes lipids and stores calcium, and in neurons it runs far out into the dendrites and axon.'],
-  golgi: ['The Golgi apparatus is a stack of flat, curved, membrane-bound cisternae beside the ER. Proteins arrive at the face towards the nucleus, are trimmed and tagged with sugars as they pass through, and leave the far face in vesicles sorted by destination. Neurons also have small Golgi "outposts" out in the dendrites.'],
+  golgi: ['The Golgi apparatus is a stack of flat, curved, membrane-bound cisternae beside the ER, each perforated with holes and breaking into short tubules at its rim. Proteins arrive at the face towards the nucleus, are trimmed and tagged with sugars as they pass through, and leave the far face in vesicles sorted by destination. Neurons also have small Golgi "outposts" out in the dendrites.'],
   vesicles: ['Vesicles are small membrane-bound compartments, here 50 to 90 nm across, that carry proteins and lipids from one compartment to the next. Those budding from the ER and the Golgi carry the receptors and channels that will end up in the cell membrane.'],
   mito: ['Mitochondria are about 0.5 µm wide and 1 to 2 µm long, with a smooth outer membrane and a folded inner one. They make most of the cell\'s ATP, the molecule that powers almost everything it does; a neuron spends much of its energy on pumps that restore the electrical charge across its membrane after each signal.'],
   cristae: ['Cristae are the folds of the mitochondrion\'s inner membrane. They hold the proteins that turn the energy of food into ATP, so more folds mean more room for them. Drawn as plates reaching in from alternate sides; real cristae are flat or tubular folds.'],
@@ -378,9 +478,10 @@ const SRC = {
   apical: [SPRUSTON, ISHIZUKA], basal: [SPRUSTON, ISHIZUKA], axon: [KOLE], spines: [BOURNE],
   nucleus: [ALBERTS('chapter 4, DNA, chromosomes and genomes; chapter 12'), PALAY], envelope: [ALBERTS('chapter 12, the nuclear envelope')], pores: [BECK, ALBERTS('chapter 12, Transport into and out of the nucleus')],
   chromatin: [ALBERTS('chapter 4, Chromosomal DNA and its packaging')], nucleolus: [ALBERTS('chapter 6, The nucleolus')],
-  rer: [PALAY, ALBERTS('chapter 12, The endoplasmic reticulum')], ribosomes: [ALBERTS('chapter 6, From RNA to protein')],
+  rer: [PALAY, ALBERTS('chapter 12, The endoplasmic reticulum'), FRIEDMAN], ribosomes: [ALBERTS('chapter 6, From RNA to protein')],
   ser: [BERRIDGE, ALBERTS('chapter 12, The endoplasmic reticulum')], golgi: [FARQ, HANUS], vesicles: [ALBERTS('chapter 13, Intracellular membrane traffic'), HANUS],
   mito: [ATTWELL, ALBERTS('chapter 14, Energy conversion: mitochondria'), PALADE52], cristae: [PALADE52, COGLIATI], lyso: [FERGUSON, ALBERTS('chapter 13')],
+  polysomes: [ALBERTS('chapter 6, From RNA to protein'), FULTON, ELLIS, MILO],
   mt: [KAPITEIN, BAAS], nf: [YUAN], cargo: [HIROKAWA, VALE],
 };
 
@@ -413,8 +514,8 @@ export const neuronCellTimeline = {
       ],
       sources: [ALBERTS('chapter 4 and chapter 12'), BECK] },
     { id: 'proteins', t0: 12, t1: 18, title: 'Rough ER and Golgi make and pack proteins',
-      text: 'Ribosomes on the stacked cisternae of rough ER build proteins and thread them into the ER. Vesicles carry them on to the Golgi apparatus, where they are trimmed, tagged and sorted. Receptors and channels meant for the cell membrane leave the Golgi in vesicles bound for the surface, many for the dendrites. The stacked rough ER is the Nissl substance of the light microscope.',
-      highlight: ['rer', 'ribosomes', 'golgi', 'vesicles'], focusOn: [spot([-1.2, 6.4, -1], 12)],
+      text: 'Ribosomes on the stacked cisternae of rough ER build proteins and thread them into the ER. Vesicles carry them on to the Golgi apparatus, where they are trimmed, tagged and sorted. Receptors and channels meant for the cell membrane leave the Golgi in vesicles bound for the surface, many for the dendrites. The stacked rough ER is the Nissl substance of the light microscope. Between the organelles the cytoplasm is crowded: free ribosomes, many strung together on one messenger RNA, and a faint grain that stands for the small proteins.',
+      highlight: ['rer', 'ribosomes', 'polysomes', 'golgi', 'vesicles'], focusOn: [spot([-1.2, 6.4, -1], 12)],
       labels: [
         { part: 'rer', text: 'rough ER: stacked cisternae', side: 1, up: -1 },
         { part: 'ribosomes', text: 'ribosomes (the dots)', side: 1, up: 1 },
@@ -458,8 +559,11 @@ export const COL = {
   mt: 0x6faf8c, nf: 0xbba9d1, cargo: 0xd98fb5, motor: 0x8f7bb0,
 };
 const LINING = lighter(PAL.soma);
+const GRAIN = 0x7f6a76;   // the cytosol grain (a faint mix of small proteins)
 
 // the cut: a plane that keeps z <= CUT0 (nothing is cut) and then sweeps to z = 0 as the reader arrives
+const ER2_RIBO_DENSITY = 40, ER2_RIBO_MAX = 6500;   // ribosomes per µm² of sheet face on the new sheets, and the most that are added
+const GRAIN_N = 42000;   // points of cytosol grain
 const CUT0 = 30, CUT_DELAY = 0.25, CUT_TIME = 2.2, ORGANELLES_BELOW = 5.5;
 const clamp01 = x => Math.min(1, Math.max(0, x));
 
@@ -661,7 +765,48 @@ function build() {
       }
     }
     set.flush(); within.add(set.mesh);
-    mk('rer', 'Rough endoplasmic reticulum (Nissl substance)', [set.mesh], { anchorMinScale: 0.5, anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.rer[0], p.y - REF.rer[1]) });
+    const rerObjs = [set.mesh];   // more meshes are appended below (never inserted), so the pins keep their mesh index
+    mk('rer', 'Rough endoplasmic reticulum (Nissl substance)', rerObjs, { anchorMinScale: 0.5, anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.rer[0], p.y - REF.rer[1]) });
+    // more Nissl substance (layout: LAYOUT.er2): bowed sheets, and flared bridges to the outer nuclear membrane. Appended after the first nine
+    // stacks (their instances and ribosomes keep their indexes); its own random stream, so nothing above moves.
+    {
+      const rng2 = createRng('neuronCell-build2');
+      const bx = new THREE.Matrix4(), qq = new THREE.Quaternion(), vx = new THREE.Vector3(), vn = new THREE.Vector3(), vz = new THREE.Vector3(), vc = new THREE.Vector3(), sc = new THREE.Vector3();
+      const groups = BEND_CLASSES.map(b => ({ b, items: [] }));
+      for (const st of LAYOUT.er2) for (let j = 0; j < st.nSh; j++) groups[BEND_CLASSES.indexOf(st.bend)].items.push([st, j]);
+      for (const g of groups) {
+        if (!g.items.length) continue;
+        const gs = new InstSet(sheetGeometry({ h: SHEET.h, wob: SHEET.wob, segs: 40, phase: SHEET.phase, bend: g.b }), mat(COL.rer, { r: 0.55, side: THREE.DoubleSide }), g.items.length, BIG);
+        g.items.forEach(([st, j], i) => {
+          const f = sheetFrame(st, j);
+          bx.makeBasis(vx.set(...f.x), vn.set(...f.n), vz.set(...f.z)); qq.setFromRotationMatrix(bx);
+          bx.compose(vc.set(...f.c), qq, sc.set(f.R, 1, f.R * f.asp)); gs.mesh.setMatrixAt(i, bx);
+        });
+        gs.flush(); within.add(gs.mesh); rerObjs.push(gs.mesh);
+      }
+      // ribosomes on both faces of every new sheet (40 per µm² of face, fewer than the first nine so the whole stays light), appended to the same instanced array
+      // (when the density would give more than ER2_RIBO_MAX, every sheet gets the same share of its count, so no stack is left bare)
+      const want = st => Array.from({ length: st.nSh }, (_, j) => { const f = sheetFrame(st, j); return Math.round(Math.PI * (0.78 * f.R) * (0.78 * f.R) * f.asp * 2 * ER2_RIBO_DENSITY); });
+      const share = Math.min(1, ER2_RIBO_MAX / Math.max(1, LAYOUT.er2.reduce((a, st) => a + want(st).reduce((x, y) => x + y, 0), 0)));
+      for (const st of LAYOUT.er2) for (let j = 0; j < st.nSh; j++) {
+        const f = sheetFrame(st, j), n = Math.round(want(st)[j] * share);
+        for (let q = 0; q < n; q++) {
+          const rr = Math.sqrt(rng2.next()) * 0.78, a = rng2.range(0, 6.2832), face = q % 2 ? 1 : -1;
+          if (st.kind === 'radial' && rr > 0.55 && Math.cos(a) > 0.85) continue;   // keep the neck clear
+          const wp = sheetPoint(st, j, Math.cos(a) * rr * f.R, face * 0.054 + st.bend * rr * rr, Math.sin(a) * rr * f.R * f.asp);
+          if (wp[2] > 0) continue;
+          ribo.push(wp);
+        }
+      }
+      // the bridges: the outer nuclear membrane opens into the sheet (end points on the membrane, flared where they meet it)
+      const snap = p => nucOuterPoint(p[0] - NUC.c[0], p[1] - NUC.c[1], p[2] - NUC.c[2]);
+      const geos = LAYOUT.er2.flatMap(st => (st.bridges || []).map(b => bridgeGeometry({ ...b, snap }).geometry));
+      if (geos.length) {
+        const bm = new THREE.Mesh(mergeGeometries(geos), mat(COL.rer, { r: 0.55, side: THREE.DoubleSide }));
+        geos.forEach(g => g.dispose());
+        within.add(bm); rerObjs.push(bm);
+      }
+    }
     const rset = new InstSet(new THREE.IcosahedronGeometry(0.014, 0), mat(COL.ribo, { r: 0.6 }), ribo.length, BIG);
     ribo.forEach((p, i) => rset.set(i, p[0], p[1], p[2], 1));
     rset.flush(); within.add(rset.mesh);
@@ -680,7 +825,8 @@ function build() {
 
   // ---- Golgi: five bowl-shaped plates, and vesicles ----
   {
-    const plateG = sheetGeometry({ h: 0.017, bend: 0.3, bulge: 1.3, wob: 0.1, segs: 36, phase: 1.1 });
+    const rngG = createRng('neuronCell-golgi');
+    const plateG = golgiPlateGeometry({ h: 0.017, bend: GOLGI_BEND, bulge: 1.3, wob: 0.1, segs: 72, phase: 1.1, holes: golgiHoles(rngG, 18) });
     plateG.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.02, 0), 1.3);   // anchor in the plate itself, not in the hollow of the bowl
     const set = new InstSet(plateG, mat(COL.golgi, { r: 0.55, side: THREE.DoubleSide }), GOLGI.radii.length, BIG);
     GOLGI.radii.forEach((R, i) => {
@@ -688,7 +834,23 @@ function build() {
       put(set, i, [GOLGI.c[0] + a[0] * h, GOLGI.c[1] + a[1] * h, GOLGI.c[2] + a[2] * h], a, i * 0.9, R, 1, R * 0.88);
     });
     set.flush(); within.add(set.mesh);
-    mk('golgi', 'Golgi apparatus', [set.mesh], { anchorMinScale: 0 });
+    // short tubules off the rim of every plate (appended as a second mesh of the part: mesh 0 stays the plates)
+    const tubs = [];
+    GOLGI.radii.forEach((R, i) => {
+      const a = GOLGI.axis, origin = [GOLGI.c[0] + a[0] * i * GOLGI.step, GOLGI.c[1] + a[1] * i * GOLGI.step, GOLGI.c[2] + a[2] * i * GOLGI.step];
+      qa.setFromUnitVectors(UP, vp.set(a[0], a[1], a[2]).normalize()); qb.setFromAxisAngle(vp, i * 0.9); qa.premultiply(qb);
+      for (const t of golgiRimTubules(rngG, { count: 11, bend: GOLGI_BEND, wob: 0.1, phase: 1.1 })) {
+        const w = t.map(l => { const v = new THREE.Vector3(l[0] * R, l[1], l[2] * R * 0.88).applyQuaternion(qa); return [origin[0] + v.x, origin[1] + v.y, origin[2] + v.z]; });
+        if (w.some(q => q[2] > 0.02)) continue;
+        if (LAYOUT.golgiVes.some(v => w.some(q => Math.hypot(q[0] - v.p[0], q[1] - v.p[1], q[2] - v.p[2]) < v.r + 0.0175 + 0.02))) continue;   // never through a vesicle
+        tubs.push(w);
+      }
+    });
+    const trods = tubs.flatMap(t => t.slice(0, -1).map((q, k) => [q, t[k + 1]]));
+    const tset = new InstSet(rodGeometry(6), mat(COL.golgi, { r: 0.55 }), trods.length, BIG);
+    trods.forEach(([p0, p1], k) => { const d = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], l = Math.hypot(...d) * 1.1; put(tset, k, p0, d, 0, 0.0175, l, 0.0175); });
+    tset.flush(); within.add(tset.mesh);
+    mk('golgi', 'Golgi apparatus', [set.mesh, tset.mesh], { anchorMinScale: 0 });
     const list = [...LAYOUT.golgiVes, ...LAYOUT.vesicles.map(v => ({ ...v, kind: 'plain' }))];
     const vset = new InstSet(new THREE.IcosahedronGeometry(1, 1), mat(0xffffff, { r: 0.5 }), list.length, BIG);
     const col = new THREE.Color();
@@ -763,6 +925,48 @@ function build() {
   placeCargo(0);
   mk('cargo', 'Cargo vesicle on a motor', [cargoSet.mesh, motorSet.mesh], { anchorMinScale: 0 });
 
+  // ---- the crowd: free ribosomes and polysomes (a part), and the cytosol grain (not a part) ----
+  // Appended after every part above, so the pins of the label rig (part, mesh, instance) keep pointing at what they did. A ribosome that
+  // would sit within 0.15 µm of a pinned label target is left out, so nothing new hides what a label points at.
+  {
+    const pinAt = [], m4p = new THREE.Matrix4();
+    for (const pin of Object.values(PINS.pins)) {
+      const part = parts.find(q => q.id === pin.part); if (!part) continue;
+      const meshes = []; for (const o of part.objects) o.traverse(m => { if (m.isMesh) meshes.push(m); });
+      const m = meshes[pin.mesh]; if (!m) continue;
+      const v = new THREE.Vector3(...pin.at);
+      if (pin.instance != null && m.isInstancedMesh) { m.getMatrixAt(pin.instance, m4p); v.applyMatrix4(m4p); }
+      m.updateMatrix(); v.applyMatrix4(m.matrix); pinAt.push(v);
+    }
+    const C = LAYOUT.crowd, keep = [];
+    for (let i = 0; i < C.p.length; i += 3) if (!pinAt.some(v => Math.hypot(v.x - C.p[i], v.y - C.p[i + 1], v.z - C.p[i + 2]) < 0.15)) keep.push(i);
+    const pset = new InstSet(new THREE.IcosahedronGeometry(RIBO_R, 0), mat(COL.ribo, { r: 0.6 }), keep.length, BIG);
+    keep.forEach((i, k) => pset.set(k, C.p[i], C.p[i + 1], C.p[i + 2], 1));
+    pset.flush(); within.add(pset.mesh);
+    mk('polysomes', 'Free ribosomes and polysomes (cytoplasm)', [pset.mesh], { anchorMinScale: 0.5 });
+    // the grain: faint points that fade with distance, in the cell body behind the cut, clear of the nucleus and the mitochondria
+    const caps = LAYOUT.mitos.map(o => ({ a: [o.p[0] - o.dir[0] * o.L / 2, o.p[1] - o.dir[1] * o.L / 2, o.p[2] - o.dir[2] * o.L / 2], b: [o.p[0] + o.dir[0] * o.L / 2, o.p[1] + o.dir[1] * o.L / 2, o.p[2] + o.dir[2] * o.L / 2], c: o.p, reach: o.L / 2 + o.w / 2 + 0.1, w: o.w / 2 + 0.03 }));
+    const gp = grainPoints({
+      rng: createRng('neuronCell-grain'), n: GRAIN_N, box: [-10, 10, -11, 11, -6, -0.02],
+      free: p => {
+        if (cellSd(p[0], p[1], p[2]) > -0.1 || nucDist(p[0], p[1], p[2]) < 0.04) return false;
+        for (const o of caps) if (Math.abs(o.c[0] - p[0]) < o.reach && Math.abs(o.c[1] - p[1]) < o.reach && segDist(p, o.a, o.b) < o.w) return false;
+        return true;
+      },
+    });
+    const grainGeo = new THREE.BufferGeometry(); grainGeo.setAttribute('position', new THREE.BufferAttribute(gp, 3));
+    const grainMat = new THREE.PointsMaterial({ color: GRAIN, size: 1.7, sizeAttenuation: false, transparent: true, opacity: 0.34, depthWrite: false, clippingPlanes: [cutPlane] });
+    grainMat.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDepth;').replace('#include <project_vertex>', '#include <project_vertex>\nvDepth = -mvPosition.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDepth;').replace('#include <color_fragment>', '#include <color_fragment>\nif (length(gl_PointCoord - 0.5) > 0.5) discard;\ndiffuseColor.a *= 1.0 - 0.8 * clamp((vDepth - 8.0) / 60.0, 0.0, 1.0);');
+    };
+    grainMat.customProgramCacheKey = () => 'neuron-cell-grain-1';
+    const grain = new THREE.Points(grainGeo, grainMat);
+    grain.raycast = () => {};   // not a part: nothing to pick, and it never hides a label's target
+    grain.frustumCulled = false; grain.renderOrder = 1;
+    within.add(grain);
+  }
+
   // every organelle that the cut-away hides uses this place's own plane (the shared one would cut at z = 0 from the start)
   root.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) if (m.clippingPlanes === CUT_PLANES) m.clippingPlanes = [cutPlane]; });
 
@@ -833,9 +1037,9 @@ function build() {
 
 register({
   id: 'neuronCell', name: 'Inside a neuron', parent: 'neuron',
-  text: 'The cell body of the neuron from "A whole neuron", about 30 µm across the view, cut open at the front so you can look in. It is the same cell, with its dendrites, axon and spines. Everything inside is at true size: the nucleus (about 10 µm), mitochondria (0.5 × 1.5 µm), ribosomes (28 nm) and microtubules (25 nm). Step through the five stages, or click a part.',
+  text: 'The cell body of the neuron from "A whole neuron", about 30 µm across the view, cut open at the front so you can look in. It is the same cell, with its dendrites, axon and spines. Everything inside is at true size: the nucleus (about 10 µm), mitochondria (0.5 × 1.5 µm), ribosomes (28 nm) and microtubules (25 nm); the small proteins that crowd the cytoplasm are too small to see and show only as a faint grain. Step through the five stages, or click a part.',
   what: 'the cell body of one neuron, cut in half. The outside is the same pink as in "A whole neuron"; the paler pink lining is the cell membrane seen from inside, with the dendrites leaving at the top and bottom and the axon starting at the bottom. The nucleus (violet), enclosed by the nuclear envelope, is in the middle.',
-  legend: { title: 'Colours', items: [[hex(mix(PAL.soma.real[1], PAL.soma.real[0], 0.2)), 'cell membrane (outside, as in "A whole neuron")'], [hex(mix(LINING.real[1], LINING.real[0], 0.2)), 'cell membrane (inner face)'], [hex(COL.rim), 'membrane cut edge'], ['#d9d3ea', 'nucleus'], ['#6e6395', 'chromatin'], ['#54447c', 'nucleolus'], ['#73a7b8', 'rough ER'], ['#33485a', 'ribosomes'], ['#c6d392', 'smooth ER'], ['#d6b052', 'Golgi'], ['#d48a5a', 'mitochondria'], ['#8b8444', 'lysosomes'], ['#6faf8c', 'microtubules'], ['#bba9d1', 'neurofilaments'], ['#d98fb5', 'cargo vesicles']] },
+  legend: { title: 'Colours', items: [[hex(mix(PAL.soma.real[1], PAL.soma.real[0], 0.2)), 'cell membrane (outside, as in "A whole neuron")'], [hex(mix(LINING.real[1], LINING.real[0], 0.2)), 'cell membrane (inner face)'], [hex(COL.rim), 'membrane cut edge'], ['#d9d3ea', 'nucleus'], ['#6e6395', 'chromatin'], ['#54447c', 'nucleolus'], ['#73a7b8', 'rough ER'], ['#33485a', 'ribosomes'], ['#c6d392', 'smooth ER'], ['#d6b052', 'Golgi'], ['#d48a5a', 'mitochondria'], ['#8b8444', 'lysosomes'], ['#6faf8c', 'microtubules'], ['#bba9d1', 'neurofilaments'], ['#d98fb5', 'cargo vesicles'], ['#7f6a76', 'faint grain: the crowd of small proteins (not molecules)']] },
   regions: [
     { at: [-12.5, 4, -0.5], text: 'outside the cell', steps: ['wrap'] },
     { at: [-3.5, -6.8, -0.5], text: 'cytoplasm', steps: ['wrap'] },

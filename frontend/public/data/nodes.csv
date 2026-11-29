@@ -26,9 +26,12 @@ source:dixit-2008,source,Dixit R et al. (2008) Differential Regulation of Dynein
 source:doyle-1998,source,Doyle DA et al. (1998) The structure of the potassium channel: molecular basis of K+ conduction and selectivity,,10.1126/science.280.5360.69,https://doi.org/10.1126/science.280.5360.69
 source:durr-2014,source,"Dürr K et al. (2014) Structure and dynamics of AMPA receptor GluA2 in resting, pre-open, and desensitized states",,10.1016/j.cell.2014.07.023,https://doi.org/10.1016/j.cell.2014.07.023
 source:duvernoy-2005,source,"Duvernoy HM (2005) The Human Hippocampus: Functional Anatomy, Vascularization and Serial Sections with MRI, 3rd edition",,,
+source:ellis-2001,source,Ellis RJ (2001) Macromolecular crowding: obvious but underappreciated,,10.1016/s0968-0004(01)01938-7,https://doi.org/10.1016/s0968-0004(01)01938-7
 source:farquhar-1998,source,Farquhar MG et al. (1998) The Golgi apparatus: 100 years of progress and controversy,,10.1016/s0962-8924(97)01187-2,https://doi.org/10.1016/s0962-8924(97)01187-2
 source:ferguson-2018,source,Ferguson SM (2018) Axonal transport and maturation of lysosomes,,10.1016/j.conb.2018.02.020,https://doi.org/10.1016/j.conb.2018.02.020
 source:fitzpatrick-2017,source,Fitzpatrick AWP et al. (2017) Cryo-EM structures of tau filaments from Alzheimer’s disease,,10.1038/nature23002,https://doi.org/10.1038/nature23002
+source:friedman-voeltz-2011,source,Friedman JR et al. (2011) The ER in 3D: a multifunctional dynamic membrane network,,10.1016/j.tcb.2011.07.004,https://doi.org/10.1016/j.tcb.2011.07.004
+source:fulton-1982,source,Fulton AB (1982) How crowded is the cytoplasm?,,10.1016/0092-8674(82)90231-8,https://doi.org/10.1016/0092-8674(82)90231-8
 source:goldstein-2001,source,Goldstein SAN et al. (2001) Potassium leak channels and the KCNK family of two-p-domain subunits,,10.1038/35058574,https://doi.org/10.1038/35058574
 source:gorter-grendel-1925,source,Gorter E et al. (1925) On bimolecular layers of lipoids on the chromocytes of the blood,,10.1084/jem.41.4.439,https://doi.org/10.1084/jem.41.4.439
 source:grundke-iqbal-1986,source,Grundke-Iqbal I et al. (1986) Abnormal phosphorylation of the microtubule-associated protein tau (tau) in Alzheimer cytoskeletal pathology.,,10.1073/pnas.83.13.4913,https://doi.org/10.1073/pnas.83.13.4913
@@ -52,6 +55,7 @@ source:lisman-2002,source,Lisman J et al. (2002) The molecular basis of CaMKII f
 source:malenka-bear-2004,source,Malenka RC et al. (2004) LTP and LTD,,10.1016/j.neuron.2004.09.012,https://doi.org/10.1016/j.neuron.2004.09.012
 source:megias-2001,source,Megías M et al. (2001) Total number and distribution of inhibitory and excitatory synapses on hippocampal CA1 pyramidal cells,,10.1016/s0306-4522(00)00496-6,https://doi.org/10.1016/s0306-4522(00)00496-6
 source:miller-long-2012,source,Miller AN et al. (2012) Crystal structure of the human two-pore domain potassium channel K2P1,,10.1126/science.1213274,https://doi.org/10.1126/science.1213274
+source:milo-2013,source,Milo R (2013) What is the total number of protein molecules per cell volume? A call to rethink some published values,,10.1002/bies.201300066,https://doi.org/10.1002/bies.201300066
 source:morth-2007,source,Morth JP et al. (2007) Crystal structure of the sodium–potassium pump,,10.1038/nature06419,https://doi.org/10.1038/nature06419
 source:nogales-1998,source,Nogales E et al. (1998) Structure of the αβ tubulin dimer by electron crystallography,,10.1038/34465,https://doi.org/10.1038/34465
 source:nowak-1984,source,Nowak L et al. (1984) Magnesium gates glutamate-activated channels in mouse central neurones,,10.1038/307462a0,https://doi.org/10.1038/307462a0
@@ -266,6 +270,8 @@ xref:GO:0005764,xref,lysosome,,,http://purl.obolibrary.org/obo/GO_0005764
 part:neuronCell/mt,part,Microtubules,,,
 part:neuronCell/nf,part,Neurofilaments,,,
 part:neuronCell/cargo,part,Cargo vesicle on a motor,,,
+part:neuronCell/polysomes,part,Free ribosomes and polysomes (cytoplasm),,,
+xref:GO:0022626,xref,cytosolic ribosome,,,http://purl.obolibrary.org/obo/GO_0022626
 part:synapse/bouton,part,Presynaptic bouton,,,
 part:synapse/azone,part,Active zone,,,
 xref:GO:0048786,xref,presynaptic active zone,,,http://purl.obolibrary.org/obo/GO_0048786
