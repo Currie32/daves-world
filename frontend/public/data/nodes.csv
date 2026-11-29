@@ -1,11 +1,13 @@
 id,kind,label,status,doi,url
 source:alberts-2014,source,"Alberts B et al. (2014) Molecular Biology of the Cell, 6th edition",,,
 source:amaral-witter-1989,source,Amaral DG et al. (1989) The three-dimensional organization of the hippocampal formation: A review of anatomical data,,10.1016/0306-4522(89)90424-7,https://doi.org/10.1016/0306-4522(89)90424-7
+source:amunts-2015,source,Amunts A et al. (2015) The structure of the human mitochondrial ribosome,,10.1126/science.aaa1193,https://doi.org/10.1126/science.aaa1193
 source:araque-1999,source,"Araque A et al. (1999) Tripartite synapses: glia, the unacknowledged partner",,10.1016/s0166-2236(98)01349-6,https://doi.org/10.1016/s0166-2236(98)01349-6
 source:armstrong-bezanilla-1977,source,Armstrong CM et al. (1977) Inactivation of the sodium channel. II. Gating current experiments,,10.1085/jgp.70.5.567,https://doi.org/10.1085/jgp.70.5.567
 source:armstrong-gouaux-2000,source,Armstrong N et al. (2000) Mechanisms for activation and antagonism of an AMPA-sensitive glutamate receptor: crystal structures of the GluR2 ligand binding core,,10.1016/s0896-6273(00)00094-5,https://doi.org/10.1016/s0896-6273(00)00094-5
 source:attwell-2001,source,Attwell D et al. (2001) An Energy Budget for Signaling in the Grey Matter of the Brain,,10.1097/00004647-200110000-00001,https://doi.org/10.1097/00004647-200110000-00001
 source:baas-1988,source,Baas PW et al. (1988) Polarity orientation of microtubules in hippocampal neurons: uniformity in the axon and nonuniformity in the dendrite.,,10.1073/pnas.85.21.8335,https://doi.org/10.1073/pnas.85.21.8335
+source:baloyannis-2006,source,Baloyannis SJ (2006) Mitochondrial alterations in Alzheimer's disease,,10.3233/jad-2006-9204,https://doi.org/10.3233/jad-2006-9204
 source:bannister-larkman-1995,source,Bannister NJ et al. (1995) Dendritic morphology of CA1 pyramidal neurones from the rat hippocampus: I. Branching patterns,,10.1002/cne.903600111,https://doi.org/10.1002/cne.903600111
 source:beck-2017,source,Beck M et al. (2017) The nuclear pore complex: understanding its function through structural insight,,10.1038/nrm.2016.147,https://doi.org/10.1038/nrm.2016.147
 source:berridge-2002,source,Berridge MJ (2002) The endoplasmic reticulum: a multifunctional signaling organelle,,10.1016/s0143416002001823,https://doi.org/10.1016/s0143416002001823
@@ -19,6 +21,8 @@ source:chen-2000,source,Chen L et al. (2000) Stargazin regulates synaptic target
 source:claiborne-1986,source,Claiborne BJ et al. (1986) A light and electron microscopic analysis of the mossy fibers of the rat dentate gyrus,,10.1002/cne.902460403,https://doi.org/10.1002/cne.902460403
 source:cogliati-2013,source,Cogliati S et al. (2013) Mitochondrial Cristae Shape Determines Respiratory Chain Supercomplexes Assembly and Respiratory Efficiency,,10.1016/j.cell.2013.08.032,https://doi.org/10.1016/j.cell.2013.08.032
 source:danbolt-2001,source,Danbolt NC (2001) Glutamate uptake,,10.1016/s0301-0082(00)00067-8,https://doi.org/10.1016/s0301-0082(00)00067-8
+source:davies-2011,source,Davies KM et al. (2011) Macromolecular organization of ATP synthase and complex I in whole mitochondria,,10.1073/pnas.1103621108,https://doi.org/10.1073/pnas.1103621108
+source:davies-2012,source,Davies KM et al. (2012) Structure of the yeast F 1 F o -ATP synthase dimer and its role in shaping the mitochondrial cristae,,10.1073/pnas.1204593109,https://doi.org/10.1073/pnas.1204593109
 source:dayan-abbott-2001,source,Dayan P et al. (2001) Theoretical Neuroscience,,,
 source:desai-mitchison-1997,source,Desai A et al. (1997) MICROTUBULE POLYMERIZATION DYNAMICS,,10.1146/annurev.cellbio.13.1.83,https://doi.org/10.1146/annurev.cellbio.13.1.83
 source:ding-van-hoesen-2015,source,Ding SL et al. (2015) Organization and detailed parcellation of human hippocampal head and body regions based on a combined analysis of cyto- and chemoarchitecture,,10.1002/cne.23786,https://doi.org/10.1002/cne.23786
@@ -30,12 +34,15 @@ source:ellis-2001,source,Ellis RJ (2001) Macromolecular crowding: obvious but un
 source:farquhar-1998,source,Farquhar MG et al. (1998) The Golgi apparatus: 100 years of progress and controversy,,10.1016/s0962-8924(97)01187-2,https://doi.org/10.1016/s0962-8924(97)01187-2
 source:ferguson-2018,source,Ferguson SM (2018) Axonal transport and maturation of lysosomes,,10.1016/j.conb.2018.02.020,https://doi.org/10.1016/j.conb.2018.02.020
 source:fitzpatrick-2017,source,Fitzpatrick AWP et al. (2017) Cryo-EM structures of tau filaments from Alzheimer’s disease,,10.1038/nature23002,https://doi.org/10.1038/nature23002
+source:frey-mannella-2000,source,Frey TG et al. (2000) The internal structure of mitochondria,,10.1016/s0968-0004(00)01609-1,https://doi.org/10.1016/s0968-0004(00)01609-1
 source:friedman-voeltz-2011,source,Friedman JR et al. (2011) The ER in 3D: a multifunctional dynamic membrane network,,10.1016/j.tcb.2011.07.004,https://doi.org/10.1016/j.tcb.2011.07.004
 source:fulton-1982,source,Fulton AB (1982) How crowded is the cytoplasm?,,10.1016/0092-8674(82)90231-8,https://doi.org/10.1016/0092-8674(82)90231-8
 source:goldstein-2001,source,Goldstein SAN et al. (2001) Potassium leak channels and the KCNK family of two-p-domain subunits,,10.1038/35058574,https://doi.org/10.1038/35058574
 source:gorter-grendel-1925,source,Gorter E et al. (1925) On bimolecular layers of lipoids on the chromocytes of the blood,,10.1084/jem.41.4.439,https://doi.org/10.1084/jem.41.4.439
 source:grundke-iqbal-1986,source,Grundke-Iqbal I et al. (1986) Abnormal phosphorylation of the microtubule-associated protein tau (tau) in Alzheimer cytoskeletal pathology.,,10.1073/pnas.83.13.4913,https://doi.org/10.1073/pnas.83.13.4913
+source:gu-2016,source,Gu J et al. (2016) The architecture of the mammalian respirasome,,10.1038/nature19359,https://doi.org/10.1038/nature19359
 source:hanus-2008,source,Hanus C et al. (2008) Secretory Outposts for the Local Processing of Membrane Cargo in Neuronal Dendrites,,10.1111/j.1600-0854.2008.00775.x,https://doi.org/10.1111/j.1600-0854.2008.00775.x
+source:hirai-2001,source,Hirai K et al. (2001) Mitochondrial Abnormalities in Alzheimer's Disease,,10.1523/jneurosci.21-09-03017.2001,https://doi.org/10.1523/jneurosci.21-09-03017.2001
 source:hirokawa-1989,source,Hirokawa N et al. (1989) Submolecular domains of bovine brain kinesin identified by electron microscopy and monoclonal antibody decoration,,10.1016/0092-8674(89)90691-0,https://doi.org/10.1016/0092-8674(89)90691-0
 source:hirokawa-2010,source,"Hirokawa N et al. (2010) Molecular Motors in Neurons: Transport Mechanisms and Roles in Brain Function, Development, and Disease",,10.1016/j.neuron.2010.09.039,https://doi.org/10.1016/j.neuron.2010.09.039
 source:hodgkin-huxley-1939,source,HODGKIN AL et al. (1939) Action potentials recorded from inside a nerve fibre,,10.1038/144710a0,https://doi.org/10.1038/144710a0
@@ -50,19 +57,24 @@ source:kapitein-2015,source,Kapitein LC et al. (2015) Building the Neuronal Micr
 source:kellogg-2018,source,Kellogg EH et al. (2018) Near-atomic model of microtubule-tau interactions,,10.1126/science.aat1780,https://doi.org/10.1126/science.aat1780
 source:kole-2012,source,Kole MH et al. (2012) Signal Processing in the Axon Initial Segment,,10.1016/j.neuron.2012.01.007,https://doi.org/10.1016/j.neuron.2012.01.007
 source:kornberg-mcconnell-1971,source,Kornberg RD et al. (1971) Inside-outside transitions of phospholipids in vesicle membranes,,10.1021/bi00783a003,https://doi.org/10.1021/bi00783a003
+source:kukat-2011,source,Kukat C et al. (2011) Super-resolution microscopy reveals that mammalian mitochondrial nucleoids have a uniform size and frequently contain a single copy of mtDNA,,10.1073/pnas.1109263108,https://doi.org/10.1073/pnas.1109263108
 source:lindwall-cole-1984,source,Lindwall G et al. (1984) Phosphorylation affects the ability of tau protein to promote microtubule assembly.,,10.1016/s0021-9258(17)42989-9,https://doi.org/10.1016/s0021-9258(17)42989-9
 source:lisman-2002,source,Lisman J et al. (2002) The molecular basis of CaMKII function in synaptic and behavioural memory,,10.1038/nrn753,https://doi.org/10.1038/nrn753
 source:malenka-bear-2004,source,Malenka RC et al. (2004) LTP and LTD,,10.1016/j.neuron.2004.09.012,https://doi.org/10.1016/j.neuron.2004.09.012
+source:mannella-2006,source,Mannella CA (2006) Structure and dynamics of the mitochondrial inner membrane cristae,,10.1016/j.bbamcr.2006.04.006,https://doi.org/10.1016/j.bbamcr.2006.04.006
 source:megias-2001,source,Megías M et al. (2001) Total number and distribution of inhibitory and excitatory synapses on hippocampal CA1 pyramidal cells,,10.1016/s0306-4522(00)00496-6,https://doi.org/10.1016/s0306-4522(00)00496-6
 source:miller-long-2012,source,Miller AN et al. (2012) Crystal structure of the human two-pore domain potassium channel K2P1,,10.1126/science.1213274,https://doi.org/10.1126/science.1213274
 source:milo-2013,source,Milo R (2013) What is the total number of protein molecules per cell volume? A call to rethink some published values,,10.1002/bies.201300066,https://doi.org/10.1002/bies.201300066
 source:morth-2007,source,Morth JP et al. (2007) Crystal structure of the sodium–potassium pump,,10.1038/nature06419,https://doi.org/10.1038/nature06419
 source:nogales-1998,source,Nogales E et al. (1998) Structure of the αβ tubulin dimer by electron crystallography,,10.1038/34465,https://doi.org/10.1038/34465
+source:noji-1997,source,Noji H et al. (1997) Direct observation of the rotation of F1-ATPase,,10.1038/386299a0,https://doi.org/10.1038/386299a0
 source:nowak-1984,source,Nowak L et al. (1984) Magnesium gates glutamate-activated channels in mouse central neurones,,10.1038/307462a0,https://doi.org/10.1038/307462a0
 source:ohvo-rekila-2002,source,Ohvo-Rekilä H (2002) Cholesterol interactions with phospholipids in membranes,,10.1016/s0163-7827(01)00020-0,https://doi.org/10.1016/s0163-7827(01)00020-0
 source:palade-1952,source,Palade GE (1952) The fine structure of mitochondria,,10.1002/ar.1091140304,https://doi.org/10.1002/ar.1091140304
 source:palay-1955,source,Palay SL et al. (1955) THE FINE STRUCTURE OF NEURONS,,10.1083/jcb.1.1.69,https://doi.org/10.1083/jcb.1.1.69
 source:pasternak-woolsey-1975,source,"Pasternak JF et al. (1975) On the ""selectivity"" of the Golgi-Cox method",,10.1002/cne.901600304,https://doi.org/10.1002/cne.901600304
+source:perkins-1997,source,Perkins G et al. (1997) Electron Tomography of Neuronal Mitochondria: Three-Dimensional Structure and Organization of Cristae and Membrane Contacts,,10.1006/jsbi.1997.3885,https://doi.org/10.1006/jsbi.1997.3885
+source:pfanner-2014,source,Pfanner N et al. (2014) Uniform nomenclature for the mitochondrial contact site and cristae organizing system,,10.1083/jcb.201401006,https://doi.org/10.1083/jcb.201401006
 source:reck-peterson-2006,source,Reck-Peterson SL et al. (2006) Single-Molecule Analysis of Dynein Processivity and Stepping Behavior,,10.1016/j.cell.2006.05.046,https://doi.org/10.1016/j.cell.2006.05.046
 source:schnitzer-block-1997,source,Schnitzer MJ et al. (1997) Kinesin hydrolyses one ATP per 8-nm step,,10.1038/41111,https://doi.org/10.1038/41111
 source:scoville-milner-1957,source,Scoville WB et al. (1957) Loss of recent memory after bilateral hippocampal lesions,,10.1136/jnnp.20.1.11,https://doi.org/10.1136/jnnp.20.1.11
@@ -72,6 +84,7 @@ source:snyder-2005,source,Snyder EM et al. (2005) Regulation of NMDA receptor tr
 source:sobolevsky-2009,source,"Sobolevsky AI et al. (2009) X-ray structure, symmetry and mechanism of an AMPA-subtype glutamate receptor",,10.1038/nature08624,https://doi.org/10.1038/nature08624
 source:spruston-2008,source,Spruston N (2008) Pyramidal neurons: dendritic structure and synaptic integration,,10.1038/nrn2286,https://doi.org/10.1038/nrn2286
 source:stokin-2005,source,Stokin GB et al. (2005) Axonopathy and Transport Deficits Early in the Pathogenesis of Alzheimer's Disease,,10.1126/science.1105681,https://doi.org/10.1126/science.1105681
+source:strauss-2008,source,Strauss M et al. (2008) Dimer ribbons of ATP synthase shape the inner mitochondrial membrane,,10.1038/emboj.2008.35,https://doi.org/10.1038/emboj.2008.35
 source:stuart-spruston-2015,source,Stuart GJ et al. (2015) Dendritic integration: 60 years of progress,,10.1038/nn.4157,https://doi.org/10.1038/nn.4157
 source:sudhof-2004,source,Südhof TC (2004) The synaptic vesicle cycle,,10.1146/annurev.neuro.26.041002.131412,https://doi.org/10.1146/annurev.neuro.26.041002.131412
 source:sun-2002,source,Sun Y et al. (2002) Mechanism of glutamate receptor desensitization,,10.1038/417245a,https://doi.org/10.1038/417245a
@@ -83,6 +96,8 @@ source:vale-1985,source,"Vale RD et al. (1985) Identification of a novel force-g
 source:van-meer-2008,source,van Meer G et al. (2008) Membrane lipids: where they are and how they behave,,10.1038/nrm2330,https://doi.org/10.1038/nrm2330
 source:varki-2015,source,Varki A et al. (2015) Symbol Nomenclature for Graphical Representations of Glycans,,10.1093/glycob/cwv091,https://doi.org/10.1093/glycob/cwv091
 source:varki-2022,source,"Varki A et al. (2022) Essentials of Glycobiology, 4th edition",,,
+source:walker-2013,source,"Walker J (2013) The ATP synthase: the understood, the uncertain and the unknown",,10.1042/bst20110773,https://doi.org/10.1042/bst20110773
+source:wang-2009,source,Wang X et al. (2009) Impaired Balance of Mitochondrial Fission and Fusion in Alzheimer's Disease,,10.1523/jneurosci.1357-09.2009,https://doi.org/10.1523/jneurosci.1357-09.2009
 source:west-1994,source,West MJ et al. (1994) Differences in the pattern of hippocampal neuronal loss in normal ageing and Alzheimer's disease,,10.1016/s0140-6736(94)92338-8,https://doi.org/10.1016/s0140-6736(94)92338-8
 source:witter-2007,source,Witter MP (2007) The perforant path: projections from the entorhinal cortex to the dentate gyrus,,10.1016/s0079-6123(07)63003-9,https://doi.org/10.1016/s0079-6123(07)63003-9
 source:yildiz-2004,source,Yildiz A et al. (2004) Kinesin Walks Hand-Over-Hand,,10.1126/science.1093753,https://doi.org/10.1126/science.1093753
@@ -92,6 +107,7 @@ place:brain,place,Brain,,,
 xref:UBERON:0000955,xref,brain,,,http://purl.obolibrary.org/obo/UBERON_0000955
 place:hippocampus,place,Hippocampus,,,
 xref:UBERON:0002421,xref,hippocampal formation,,,http://purl.obolibrary.org/obo/UBERON_0002421
+place:mitochondrion,place,Inside a mitochondrion,,,
 place:transport,place,Transport on a microtubule,,,
 xref:GO:0098930,xref,axonal transport,,,http://purl.obolibrary.org/obo/GO_0098930
 xref:GO:0005874,xref,microtubule,,,http://purl.obolibrary.org/obo/GO_0005874
@@ -172,6 +188,34 @@ part:hippocampus/mossy,part,Mossy fibres,,,
 xref:UBERON:2002210,xref,mossy fiber,,,http://purl.obolibrary.org/obo/UBERON_2002210
 part:hippocampus/schaffer,part,Schaffer collaterals,,,
 part:hippocampus/ca1sub,part,CA1 to subiculum,,,
+part:mitochondrion/outer,part,Outer membrane,,,
+xref:GO:0005741,xref,mitochondrial outer membrane,,,http://purl.obolibrary.org/obo/GO_0005741
+part:mitochondrion/porin,part,Porin channels (VDAC),,,
+xref:PR:000017280,xref,non-selective voltage-gated ion channel VDAC1,,,http://purl.obolibrary.org/obo/PR_000017280
+part:mitochondrion/ims,part,Intermembrane space,,,
+xref:GO:0005758,xref,mitochondrial intermembrane space,,,http://purl.obolibrary.org/obo/GO_0005758
+part:mitochondrion/inner,part,Inner boundary membrane,,,
+xref:GO:0097002,xref,mitochondrial inner boundary membrane,,,http://purl.obolibrary.org/obo/GO_0097002
+xref:GO:0005743,xref,mitochondrial inner membrane,,,http://purl.obolibrary.org/obo/GO_0005743
+part:mitochondrion/cristae,part,Cristae,,,
+xref:GO:0030061,xref,mitochondrial crista,,,http://purl.obolibrary.org/obo/GO_0030061
+xref:GO:0042407,xref,cristae formation,,,http://purl.obolibrary.org/obo/GO_0042407
+part:mitochondrion/junction,part,Crista junction,,,
+xref:GO:0044284,xref,mitochondrial crista junction,,,http://purl.obolibrary.org/obo/GO_0044284
+part:mitochondrion/lumen,part,Crista lumen,,,
+xref:CHEBI:15378,xref,hydron,,,http://purl.obolibrary.org/obo/CHEBI_15378
+part:mitochondrion/synthase,part,ATP synthase,,,
+xref:GO:0045259,xref,proton-transporting ATP synthase complex,,,http://purl.obolibrary.org/obo/GO_0045259
+part:mitochondrion/rotor,part,ATP synthase rotor,,,
+part:mitochondrion/atp,part,ATP,,,
+xref:CHEBI:15422,xref,ATP,,,http://purl.obolibrary.org/obo/CHEBI_15422
+part:mitochondrion/supercomplex,part,Respiratory supercomplex,,,
+xref:GO:0098803,xref,respiratory chain complex,,,http://purl.obolibrary.org/obo/GO_0098803
+part:mitochondrion/nucleoid,part,Nucleoid (mitochondrial DNA),,,
+xref:GO:0042645,xref,mitochondrial nucleoid,,,http://purl.obolibrary.org/obo/GO_0042645
+xref:GO:0000262,xref,mitochondrial chromosome,,,http://purl.obolibrary.org/obo/GO_0000262
+part:mitochondrion/mitoribosome,part,Mitoribosome,,,
+xref:GO:0005761,xref,mitochondrial ribosome,,,http://purl.obolibrary.org/obo/GO_0005761
 part:transport/membrane,part,Axon membrane,,,
 xref:GO:0005886,xref,plasma membrane,,,http://purl.obolibrary.org/obo/GO_0005886
 part:transport/microtubule,part,Microtubule,,,
@@ -187,7 +231,6 @@ xref:GO:0005871,xref,kinesin complex,,,http://purl.obolibrary.org/obo/GO_0005871
 xref:PR:000009317,xref,kinesin-1 heavy chain,,,http://purl.obolibrary.org/obo/PR_000009317
 xref:GO:0008089,xref,anterograde axonal transport,,,http://purl.obolibrary.org/obo/GO_0008089
 part:transport/atp,part,ATP,,,
-xref:CHEBI:15422,xref,ATP,,,http://purl.obolibrary.org/obo/CHEBI_15422
 part:transport/vesicle,part,Cargo vesicle (carried by kinesin),,,
 xref:GO:0030133,xref,transport vesicle,,,http://purl.obolibrary.org/obo/GO_0030133
 part:transport/dynein,part,Cytoplasmic dynein,,,
@@ -264,7 +307,6 @@ xref:GO:0031982,xref,vesicle,,,http://purl.obolibrary.org/obo/GO_0031982
 part:neuronCell/mito,part,Mitochondria,,,
 xref:GO:0005739,xref,mitochondrion,,,http://purl.obolibrary.org/obo/GO_0005739
 part:neuronCell/cristae,part,Cristae,,,
-xref:GO:0030061,xref,mitochondrial crista,,,http://purl.obolibrary.org/obo/GO_0030061
 part:neuronCell/lyso,part,Lysosomes,,,
 xref:GO:0005764,xref,lysosome,,,http://purl.obolibrary.org/obo/GO_0005764
 part:neuronCell/mt,part,Microtubules,,,
@@ -565,6 +607,10 @@ step:hippocampus/layers,step,Cut across: layers folded into two C shapes,draft,,
 step:hippocampus/fields,step,"CA1, CA3 and the dentate gyrus",draft,,
 step:hippocampus/circuit,step,A loop with one direction,draft,,
 step:hippocampus/memory,step,"Why it matters: memory, and Alzheimer's",draft,,
+step:mitochondrion/membranes,step,"Two membranes, and folds that reach in",draft,,
+step:mitochondrion/chain,step,The respiratory chain pumps protons into the cristae,draft,,
+step:mitochondrion/synthase,step,ATP synthase turns and makes ATP,draft,,
+step:mitochondrion/matrix,step,The matrix: its own DNA and ribosomes,draft,,
 step:neuron/whole,step,"One neuron, about half a millimetre tall",sourced,,
 step:neuron/dendrites,step,"Dendrites receive: about 30,000 inputs",sourced,,
 step:neuron/soma,step,The cell body combines the inputs,sourced,,

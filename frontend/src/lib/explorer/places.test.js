@@ -16,10 +16,10 @@ import { tubeSd } from './kit/sdf.js';
 await loadLevelsForNode();   // the hippocampus is a level package: it builds from its baked files
 
 const chain = ['brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse', 'actionPotential'];
-const ids = [...chain, 'membrane', 'ampa', 'neuronCell', 'transport'];
+const ids = [...chain, 'membrane', 'ampa', 'neuronCell', 'transport', 'mitochondrion'];
 
 describe('place registry', () => {
-  it('has the eleven places, a single root and no problems', () => {
+  it('has the twelve places, a single root and no problems', () => {
     expect(registry.all().map(p => p.id).sort()).toEqual([...ids].sort());
     expect(registry.validate()).toEqual([]);
     expect(registry.root().id).toBe('brain');
@@ -31,7 +31,8 @@ describe('place registry', () => {
     expect(registry.children('neurons').map(p => p.id)).toEqual(['neuron']);
     expect(registry.children('neuron').map(p => p.id).sort()).toEqual(['dendrite', 'neuronCell']);
     expect(registry.path('neuronCell')).toEqual([...chain.slice(0, 4), 'neuronCell']);
-    expect(registry.children('neuronCell').map(p => p.id)).toEqual(['transport']);
+    expect(registry.children('neuronCell').map(p => p.id).sort()).toEqual(['mitochondrion', 'transport']);
+    expect(registry.path('mitochondrion')).toEqual([...chain.slice(0, 4), 'neuronCell', 'mitochondrion']);
     expect(registry.path('transport')).toEqual([...chain.slice(0, 4), 'neuronCell', 'transport']);
     expect(registry.children('synapse').map(p => p.id).sort()).toEqual(['actionPotential', 'ampa', 'membrane']);
   });
@@ -452,10 +453,13 @@ describe('inside a neuron place', () => {
     const env = obj('envelope')[0]; env.geometry.computeBoundingBox();
     const sz = env.geometry.boundingBox.getSize(new THREE.Vector3());
     for (const d of [sz.x, sz.y, sz.z]) { expect(d).toBeGreaterThan(8); expect(d).toBeLessThan(12); }
-    const mw = widths(obj('mito')[0], 'x'), ml = widths(obj('mito')[0], 'y');
-    expect(mw.length).toBeGreaterThan(30);
-    for (const w of mw) { expect(w).toBeGreaterThan(0.3); expect(w).toBeLessThan(1.0); }
-    for (const l of ml) { expect(l).toBeGreaterThan(0.8); expect(l).toBeLessThan(2.5); }
+    // every mitochondrion is drawn from its own model at the layout's width and length: 0.3-1 µm wide, 0.8-2.5 µm long, and the merged mesh spans them
+    const { LAYOUT } = await import('./places/neuronCell.js');
+    expect(LAYOUT.mitos.length).toBeGreaterThan(30);
+    for (const m of LAYOUT.mitos) { expect(m.w).toBeGreaterThan(0.3); expect(m.w).toBeLessThan(1.0); expect(m.L).toBeGreaterThan(0.8); expect(m.L).toBeLessThan(2.5); }
+    const mo = obj('mito')[0]; mo.geometry.computeBoundingBox();
+    const mb = mo.geometry.boundingBox;
+    expect(mb.max.x - mb.min.x).toBeGreaterThan(8); expect(mb.max.y - mb.min.y).toBeGreaterThan(8);   // spread over the cell body and the branches
     const rw = widths(obj('ribosomes')[0], 'x')[0]; expect(rw).toBeGreaterThan(0.022); expect(rw).toBeLessThan(0.034);
     const mt = obj('mt')[0], m4 = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
     mt.getMatrixAt(0, m4); m4.decompose(v, q, s); expect(2 * s.x).toBeCloseTo(0.025, 4);

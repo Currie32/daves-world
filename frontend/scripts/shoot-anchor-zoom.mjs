@@ -10,7 +10,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const [base, outDir, size = '1440x900', parentDist = '1.6', look = ''] = process.argv.slice(2);
-const from = 'neuronCell', step = 4, to = 'transport';
+// STEP (zero-based step of the parent that holds the link), TO (the child), ANCHOR ('<module under levels/>:<export>'), DIR (the child's camera, x,y,z) and WIDE
+// (the factor on that camera for the last picture) default to the transport level; for the mitochondrion: STEP=3 TO=mitochondrion ANCHOR=mitochondrion/anchor.js:MITO_ANCHOR DIR=24.3,10.2,228.5 WIDE=1.2
+const from = 'neuronCell', step = Number(process.env.STEP ?? 4), to = process.env.TO || 'transport';
+const [anchorModule, anchorExport] = (process.env.ANCHOR || 'transport/anchor.js:TRANSPORT_ANCHOR').split(':');
+const CHILD_DIR = (process.env.DIR || '6.03,2.53,56.69').split(',').map(Number), WIDE = Number(process.env.WIDE ?? 1.45);
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const [W, H] = size.split('x').map(Number);
@@ -37,8 +41,8 @@ await sleep(800);
 const advance = ms => new Promise(r => { onBudget = r; send('Emulation.setVirtualTimePolicy', { policy: 'pauseIfNetworkFetchesPending', budget: ms }); });
 
 // the parent close up on the anchor: the camera looks along the child's default viewing direction at the anchor point (micrometres)
-const A = JSON.parse(await ev(`(async () => { const m = await import('/src/lib/explorer/levels/transport/anchor.js'); return JSON.stringify(m.TRANSPORT_ANCHOR.at); })()`));
-const dir = [6.03, 2.53, 56.69], dl = Math.hypot(...dir), d = Number(parentDist);
+const A = JSON.parse(await ev(`(async () => { const m = await import('/src/lib/explorer/levels/${anchorModule}'); return JSON.stringify(m.${anchorExport}.at); })()`));
+const dir = CHILD_DIR, dl = Math.hypot(...dir), d = Number(parentDist);
 const shot = async name => writeFileSync(join(out, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
 await ev(`window.__explorer.setCamera([${A.map((x, i) => x + dir[i] / dl * d).join(',')}], [${A.join(',')}]); 1`);
 await sleep(3500);
@@ -47,7 +51,7 @@ await ev(`window.__explorer.goTo('${to}'); 1`);
 for (let k = 0; k < 30; k++) { await sleep(300); await shot(String(k + 1).padStart(2, '0') + '-zoom'); const st = JSON.parse(await ev('JSON.stringify({ p: window.__explorer.getState().placeId, t: window.__explorer.isTransitioning() })')); if (st.p === to && !st.t && k > 3) break; }
 await sleep(2500); await shot('90-arrived');
 // the child at the parent's scale (its widest view, time 0): the same vesicle, microtubule and filaments as the first picture
-await ev(`window.__explorer.pause(); window.__explorer.setTime(0); window.__explorer.setCamera([${(6.03 * 1.45).toFixed(2)}, ${(2.53 * 1.45).toFixed(2)}, ${(56.69 * 1.45).toFixed(2)}], [0, 0, 0]); 1`);
+await ev(`window.__explorer.pause(); window.__explorer.setTime(0); window.__explorer.setCamera([${(CHILD_DIR[0] * WIDE).toFixed(2)}, ${(CHILD_DIR[1] * WIDE).toFixed(2)}, ${(CHILD_DIR[2] * WIDE).toFixed(2)}], [0, 0, 0]); 1`);
 await sleep(3500); await shot('91-child-wide');
 console.log('done', out);
 chrome.kill();

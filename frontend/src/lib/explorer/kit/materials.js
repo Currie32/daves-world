@@ -61,3 +61,23 @@ export function baseEmissive(mat) {
   if (!mat.userData._bk) mat.userData._bk = { em: mat.emissive ? mat.emissive.clone() : new THREE.Color(0), ei: mat.emissiveIntensity ?? 0 };
   return mat.userData._bk;
 }
+
+// A fine grain in the colour of a surface (value noise of the surface's own position, so it stays put as the camera moves): the matrix of a
+// mitochondrion is dense with enzymes and reads as a finely granular fill, not a flat colour. `freq` is grains per unit of the geometry's own
+// coordinates, `amount` the brightness swing (0.07 = 7 %). Parent and child pass the same physical size (the child's unit is 100 times smaller).
+export function grain(material, { freq = 50, amount = 0.07 } = {}) {
+  material.onBeforeCompile = sh => {
+    sh.uniforms.uGrain = { value: new THREE.Vector2(freq, amount) };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGp = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vGp; uniform vec2 uGrain;
+float gh(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float gn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(gh(i), gh(i + vec3(1,0,0)), f.x), mix(gh(i + vec3(0,1,0)), gh(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(gh(i + vec3(0,0,1)), gh(i + vec3(1,0,1)), f.x), mix(gh(i + vec3(0,1,1)), gh(i + vec3(1,1,1)), f.x), f.y), f.z); }`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + uGrain.y * 2.0 * (gn(vGp * uGrain.x) + 0.5 * gn(vGp * uGrain.x * 2.3) - 0.75);');
+  };
+  material.customProgramCacheKey = () => 'grain-' + freq + '-' + amount;
+  return material;
+}
+// the matrix of a mitochondrion: a grain about 30 nm across (the geometry's unit is the µm in the parent; the child's unit is 100 times smaller), a 7 % swing
+export const MATRIX_GRAIN = { freq: 1 / 0.03, amount: 0.07 };
