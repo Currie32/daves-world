@@ -17,6 +17,7 @@ import * as kit from '../../kit/index.js';
 import { VIEWS } from '../../places/layout.js';
 import { stateAt } from '../../timeline.js';
 import { dnaAnchor, DEFAULT_FRAME, DNA_ANCHOR, N_PAIRS, CENTRE_PAIR } from './anchor.js';
+import { LINKER_FRAME } from '../nucleosome/anchor.js';
 import { model, sequence, DODECAMER, build as bakeScene } from './bake.js';
 import { grooveWidths } from '../../kit/dna.js';
 
@@ -36,17 +37,19 @@ async function arrays() {
 }
 
 describe('dna place: registration and structure', () => {
-  it('is a level package with no parent yet, reachable from All places and by its link, with four sourced steps', () => {
+  it('is a level package, the child of the nucleosome level (which has no parent yet), reachable from All places and by its link, with four sourced steps', () => {
     expect(place.pkg).toBeTruthy();
-    expect(place.parent).toBeUndefined();
-    expect(place.detached).toBe(true);   // TODO(phase 2A): the nucleosome level becomes its parent
+    expect(place.parent).toBe('nucleosome');
+    expect(place.detached).toBeUndefined();
+    expect(place.anchor.radius).toBeGreaterThan(0); expect(place.anchor.at.length).toBe(3);
     expect(registry.validate()).toEqual([]);
     expect(registry.root().id).toBe('brain');
-    expect(registry.path('dna')).toEqual(['dna']);
+    expect(registry.path('dna')).toEqual(['nucleosome', 'dna']);
     expect(registry.children('dna')).toEqual([]);
-    // "All places" lists it (as a root of its own), and the deep link #dna finds it
+    expect(registry.children('nucleosome')).toEqual([place]);
+    // "All places" lists it below the nucleosome, and the deep link #dna finds it
     const tree = buildPlacesTree(registry.all());
-    expect(tree.some(n => n.id === 'dna')).toBe(true);
+    expect(tree.find(n => n.id === 'nucleosome').children.map(n => n.id)).toEqual(['dna']);
     expect(registry.get('dna').name).toBe('DNA');
     expect(place.timeline.steps.map(s => s.id)).toEqual(['helix', 'pairs', 'grooves', 'length']);
     const st = place.timeline.steps;
@@ -57,7 +60,7 @@ describe('dna place: registration and structure', () => {
   it('builds with unique, named, short, sourced parts; every highlight and label names a part that is there', () => {
     const b = build(), seen = new Set();
     for (const p of b.parts) { expect(seen.has(p.id), p.id).toBe(false); seen.add(p.id); expect(p.name).toBeTruthy(); expect(p.text.split(/(?<=[.!?])\s+/).length, p.id).toBeLessThanOrEqual(4); expect(p.objects.length, p.id).toBeGreaterThan(0); expect(p.sources.length, p.id).toBeGreaterThan(0); }
-    expect([...seen].sort()).toEqual(['adenine', 'cytosine', 'guanine', 'hbond', 'ions', 'strand1', 'strand2', 'thymine', 'water']);
+    expect([...seen].sort()).toEqual(['adenine', 'continuation', 'cytosine', 'guanine', 'hbond', 'ions', 'strand1', 'strand2', 'thymine', 'water']);
     for (const s of place.timeline.steps) { s.highlight.forEach(i => expect(seen.has(i), i).toBe(true)); s.labels.forEach(l => expect(seen.has(l.part), l.part).toBe(true)); }
   });
   it('says what is a stand-in, and that time is slowed', () => {
@@ -68,12 +71,15 @@ describe('dna place: registration and structure', () => {
     expect(place.timeline.steps[3].text).toMatch(/levels above/);   // points back up the chain
     expect(place.timeline.steps[3].text).toMatch(/3\.05 billion/); expect(place.timeline.steps[3].text).toMatch(/2 m/);
   });
-  it('the anchor takes a parent frame: another origin, axis and phase move and turn the whole scene (TODO phase 2A plugs the nucleosome\'s linker in here)', () => {
+  it('the anchor takes a parent frame: another origin, axis and phase move and turn the whole scene; the DNA level\'s own frame is the nucleosome\'s entry linker', () => {
     const f = { origin: [10, 20, 30], axis: [0, 0, 1], phase: 40 }, a = dnaAnchor(f);
     expect(a.origin).toEqual([10, 20, 30]);
     expect(Math.hypot(...a.axis)).toBeCloseTo(1, 9); expect(a.up[0] * a.axis[0] + a.up[1] * a.axis[1] + a.up[2] * a.axis[2]).toBeCloseTo(0, 9);
-    expect(DNA_ANCHOR.origin).toEqual(DEFAULT_FRAME.origin);
-    const d = model();   // the default frame: the centre pair sits on the origin
+    expect(DNA_ANCHOR.origin).toEqual([0, 0, 0]);
+    expect(DNA_ANCHOR.axis).toEqual(dnaAnchor(LINKER_FRAME).axis);
+    expect(DNA_ANCHOR.phase).toBe(LINKER_FRAME.phase);
+    expect(Math.hypot(...DNA_ANCHOR.axis.map((v, i) => v - DEFAULT_FRAME.axis[i]))).toBeLessThan(1e-9);   // the nucleosome scene is turned so that its linker runs along the old default axis
+    const d = model();   // the centre pair sits on the origin
     const c = d.frames[CENTRE_PAIR].o;
     expect(Math.hypot(...c.map(v => v * 10))).toBeLessThan(1e-9);
   });
@@ -165,7 +171,7 @@ describe('dna place: motion', () => {
     b.update(2.05, 0.016, {}); const p1 = at(m, 5).p.clone();
     b.update(6, 0.016, {}); const p2 = at(m, 5).p.clone();
     expect(p0.distanceTo(p1)).toBeLessThan(0.05);   // smooth: 0.05 units in 0.05 s
-    expect(p0.distanceTo(p2)).toBeLessThan(0.55);   // at most twice the amplitude of 0.25 (per axis; the three axes add up)
+    expect(p0.distanceTo(p2)).toBeLessThan(0.87);   // at most twice the amplitude of 0.25 on each of the three axes: 2 x 0.25 x sqrt(3)
     b.update(2, 0.016, {}); expect(at(m, 5).p.distanceTo(p0)).toBe(0);
   });
   it('keeps every covalent bond within 5 percent of its length while it wobbles', async () => {
@@ -187,7 +193,7 @@ describe('dna place: motion', () => {
 });
 
 describe('dna place: the package', () => {
-  it('bakes the same bytes twice and stays small (data.bin <= 1 MB)', async () => {
+  it('bakes the same bytes twice and stays small (data.bin <= 1 MB)', { timeout: 120000 }, async () => {
     const a = await bakeLevel('dna'), c = await bakeLevel('dna');
     expect(a.hash).toBe(c.hash);
     expect(Buffer.from(a.data).equals(Buffer.from(c.data))).toBe(true);

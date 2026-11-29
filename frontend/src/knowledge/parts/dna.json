@@ -158,6 +158,22 @@
     ]
    ],
    "status": "draft"
+  },
+  {
+   "id": "continuation",
+   "name": "The DNA goes on",
+   "text": "The faded helix on both sides is a stand-in: more of the same straight B-DNA with a made-up sequence, drawn to show that these 44 base pairs are a short piece of a very long molecule. In a cell the DNA runs on for millions of base pairs, wound into nucleosomes along the way.",
+   "sources": [
+    "piovesan-2019",
+    "nurk-2022"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:16991",
+     "deoxyribonucleic acid"
+    ]
+   ],
+   "status": "draft"
   }
  ]
 }

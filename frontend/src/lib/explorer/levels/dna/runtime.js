@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { std } from '../../kit/materials.js';
 
+const ROUGH = 0.88;   // matte (kit/atomStyle.js ROUGHNESS)
 const smooth = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 const M4 = new THREE.Matrix4(), Q1 = new THREE.Quaternion(), P1 = new THREE.Vector3(), S1 = new THREE.Vector3(), UPY = new THREE.Vector3(0, 1, 0), D1 = new THREE.Vector3();
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);   // a scale of 0 (labels.js matrixHidden reads it from the matrix column length)
@@ -52,9 +53,14 @@ export function build(ctx, pkg) {
     const aCols = new Float32Array(atomsOf[g].length * 3), bCols = new Float32Array(bondsOf[g].length * 3);
     atomsOf[g].forEach((i, k) => aCols.set(acol.subarray(i * 3, i * 3 + 3), k * 3));
     bondsOf[g].forEach((b, k) => bCols.set(bcol.subarray(b * 3, b * 3 + 3), k * 3));
-    atomMesh.push(reg('atoms:' + g, instanced(sphere, std(0xffffff, { r: 0.55 }), atomsOf[g].length, aCols)));
-    bondMesh.push(reg('bonds:' + g, instanced(stick, std(0xffffff, { r: 0.6 }), bondsOf[g].length, bCols)));
+    atomMesh.push(reg('atoms:' + g, instanced(sphere, std(0xffffff, { r: ROUGH }), atomsOf[g].length, aCols)));
+    bondMesh.push(reg('bonds:' + g, instanced(stick, std(0xffffff, { r: ROUGH }), bondsOf[g].length, bCols)));
   }
+  // the faded continuation (step 4): more of the same straight helix on both sides, baked with its colours already faded
+  const epos = pkg.array('ext:pos'), erad = pkg.array('ext:r'), ecol = pkg.array('ext:col'), eij = pkg.array('ext:ij');
+  const nE = erad.length, nEB = eij.length / 2;
+  const extAtoms = reg('ext:atoms', instanced(sphere, std(0xffffff, { r: ROUGH }), nE, ecol));
+  const extBonds = reg('ext:bonds', instanced(stick, std(0xffffff, { r: ROUGH }), nEB, (() => { const c = new Float32Array(nEB * 3); for (let k = 0; k < nEB; k++) for (let j = 0; j < 3; j++) c[k * 3 + j] = (ecol[eij[k * 2] * 3 + j] + ecol[eij[k * 2 + 1] * 3 + j]) / 2; return c; })()));
   // hydrogen bonds: dashes along the line from the donor to the acceptor (a stand-in)
   const dashMat = std(C.hbond, { r: 0.5, em: C.hbond, ei: 0.25 });
   const dashes = reg('hbond', instanced(stick, dashMat, nH * E.dashes));
@@ -87,6 +93,8 @@ export function build(ctx, pkg) {
     const x = p[0] * 0.92 + p[1] * 0.4;
     return out.set(p[0] + E.amp * Math.sin(kx * x + w * t), p[1] + E.amp * Math.sin(kx * 1.3 * x + 1.3 * w * t + 1.7), p[2] + E.amp * Math.sin(kx * 0.7 * x + 0.8 * w * t + 3.1));
   };
+  const ecur = Array.from({ length: nE }, () => new THREE.Vector3());
+  const extK = t => smooth((t - (l0 - 2.5)) / 2.5);   // 0 until step 4, solid by its start
   const cur = Array.from({ length: nA }, () => new THREE.Vector3());
   const B1 = new THREE.Vector3(), B2 = new THREE.Vector3();
   const STICK_R = 0.25, DASH_R = 0.09;
@@ -96,7 +104,7 @@ export function build(ctx, pkg) {
     const tp = t || 0;
     if (tp === lastT) return;
     lastT = tp;
-    const k = radiusK(tp), q = tp, hide = 1 - hideK(tp), sk = shellK(tp);
+    const k = radiusK(tp), ek = extK(tp), q = tp, hide = 1 - hideK(tp), sk = shellK(tp);
     for (let i = 0; i < nA; i++) wob(raw(i), q, cur[i]);
     for (let g = 0; g < G; g++) {
       const am = atomMesh[g], list = atomsOf[g];
@@ -126,6 +134,20 @@ export function build(ctx, pkg) {
       }
     }
     dashes.instanceMatrix.needsUpdate = true;
+    // the continuation: shown (and wobbling like the rest) only in step 4
+    for (let i = 0; i < nE; i++) {
+      wob([epos[i * 3], epos[i * 3 + 1], epos[i * 3 + 2]], q, ecur[i]);
+      if (ek < 0.02) extAtoms.setMatrixAt(i, HIDDEN); else { M4.compose(ecur[i], Q1.identity(), S1.setScalar(erad[i] * ek)); extAtoms.setMatrixAt(i, M4); }
+    }
+    extAtoms.instanceMatrix.needsUpdate = true;
+    for (let k = 0; k < nEB; k++) {
+      const a = ecur[eij[k * 2]], c = ecur[eij[k * 2 + 1]];
+      D1.subVectors(c, a); const l = D1.length();
+      if (ek < 0.02) { extBonds.setMatrixAt(k, HIDDEN); continue; }
+      Q1.setFromUnitVectors(UPY, D1.multiplyScalar(1 / l));
+      M4.compose(P1.addVectors(a, c).multiplyScalar(0.5), Q1, S1.set(STICK_R * ek, l, STICK_R * ek)); extBonds.setMatrixAt(k, M4);
+    }
+    extBonds.instanceMatrix.needsUpdate = true;
     // water and ions drift a little more than the DNA
     for (let i = 0; i < nW; i++) {
       const ph = i * 2.399963;

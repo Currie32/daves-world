@@ -1,0 +1,234 @@
+// The "nucleosome" level package: registration (a detached place, the parent of DNA), the rule that the drawn atoms and beads are the kit's, that the DNA level's
+// helix is the entry linker's own atoms (same place, same turn, same sequence), true sizes, motion (tails, breathing keeps bond lengths), a deterministic
+// bake and the package size.
+import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
+import { readFileSync } from 'node:fs';
+import { Buffer } from 'node:buffer';
+import { fileURLToPath } from 'node:url';
+import * as registry from '../../registry.js';
+import { buildPlacesTree } from '../../placesTree.js';
+import { loadLevelsForNode, levelManifests, levelFiles } from '../node.js';
+import { bakeLevel } from '../bake.js';
+import { decodeData, parseManifest } from '../format.js';
+import { inflateRawSync } from 'node:zlib';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { createRng } from '../../rng.js';
+import * as kit from '../../kit/index.js';
+import { VIEWS } from '../../places/layout.js';
+import { stateAt } from '../../timeline.js';
+import { NUC, AT, toScene, rotate, DISC_AXIS, A0, N_LINKER, REPEAT_BP, LINKER_BP } from './anchor.js';
+import { COLORS as NUC_COLORS } from './bake.js';
+import { COLORS as DNA_COLORS_, model as dnaModel, sequence as dnaSequence } from '../dna/bake.js';
+import { N_PAIRS, CENTRE_PAIR } from '../dna/piece.js';
+import { DNA_ANCHOR } from '../dna/anchor.js';
+import { GEOM, HISTONES, BEAD_R } from '../../kit/nucleosome.js';
+
+await loadLevelsForNode();
+const place = registry.get('nucleosome'), dnaPlace = registry.get('dna');
+const manifests = await levelManifests();
+const X = manifests.nucleosome.extra;
+const build = () => place.build({ THREE, rng: createRng('nucleosome'), kit, layer: null });
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+async function arrays(id = 'nucleosome') {
+  const { manifestText, data } = await levelFiles(id);
+  const m = parseManifest(manifestText), buffers = await decodeData(m, data, { decoder: MeshoptDecoder, inflate: b => new Uint8Array(inflateRawSync(b)) });
+  return n => buffers[m.arrays[n]];
+}
+
+describe('nucleosome place: registration and structure', () => {
+  it('is a level package with no parent yet (chromatin comes later), the parent of DNA, with four sourced steps', () => {
+    expect(place.pkg).toBeTruthy();
+    expect(place.parent).toBeUndefined();
+    expect(place.detached).toBe(true);   // TODO(phase 2B): the chromatin level becomes its parent
+    expect(registry.validate()).toEqual([]);
+    expect(registry.path('nucleosome')).toEqual(['nucleosome']);
+    expect(registry.children('nucleosome').map(p => p.id)).toEqual(['dna']);
+    expect(buildPlacesTree(registry.all()).some(n => n.id === 'nucleosome')).toBe(true);
+    expect(place.timeline.steps.map(s => s.id)).toEqual(['octamer', 'wrap', 'tails', 'breathing']);
+    const st = place.timeline.steps;
+    expect(st[0].t0).toBe(0); expect(st.at(-1).t1).toBe(place.timeline.duration);
+    st.forEach((s, i) => { if (i) expect(s.t0).toBe(st[i - 1].t1); expect(s.sources.length).toBeGreaterThan(0); expect(stateAt(place.timeline, s.t0).step.id).toBe(s.id); expect(s.viewDir.length).toBe(3); expect(s.labels.length).toBeGreaterThanOrEqual(2); });
+    // the last step links down to DNA
+    expect(st[3].goTo).toBe('dna'); expect(st[3].goToLabel).toBe('See the DNA double helix ›');
+    expect(st.slice(0, 3).every(s => !s.goTo)).toBe(true);
+  });
+  it('builds with unique, named, short, sourced parts; every highlight and label names a part that is there', () => {
+    const b = build(), seen = new Set();
+    for (const p of b.parts) { seen.add(p.id); expect(p.name).toBeTruthy(); expect(p.text.split(/(?<=[.!?])\s+/).length, p.id).toBeLessThanOrEqual(5); expect(p.objects.length, p.id).toBeGreaterThan(0); expect(p.sources.length, p.id).toBeGreaterThan(0); }
+    expect(b.parts.length).toBe(seen.size);
+    expect([...seen].sort()).toEqual(['arg', 'dna', 'h1', 'h2a', 'h2b', 'h3', 'h4', 'linker', 'marks', 'tails']);
+    for (const s of place.timeline.steps) { s.highlight.forEach(i => expect(seen.has(i), i).toBe(true)); s.labels.forEach(l => expect(seen.has(l.part), l.part).toBe(true)); }
+  });
+  it('says what is a stand-in or approximate', () => {
+    const b = build(), text = id => b.parts.find(p => p.id === id).text;
+    for (const id of ['arg', 'marks', 'h1']) expect(text(id)).toMatch(/stand-in|blob|not its real shape/);
+    expect(text('tails')).toMatch(/one possible shape/);
+    expect(place.text).toMatch(/stand-ins/);
+    expect(place.timeline.steps[0].text).toMatch(/approximate/); expect(place.timeline.steps[0].text).toMatch(/did not copy/);
+    expect(place.timeline.steps[3].text).toMatch(/slowed/);
+    expect(place.timeline.steps[1].text).toMatch(/160 base pairs/);
+    expect(place.legend.items.length).toBeGreaterThanOrEqual(12);
+  });
+});
+
+describe('nucleosome place: the drawn atoms and beads are the kit\'s', () => {
+  it('the DNA atoms in the package are the kit\'s atoms turned into the scene (x10: one unit is 0.1 nm), nothing else makes the geometry', async () => {
+    const get = await arrays(), D = NUC.dna.atoms();
+    const regs = [[], [], []];
+    D.atoms.forEach((a, i) => regs[a.pair < NUC.index.entry[1] ? 0 : a.pair < NUC.index.core[1] ? 1 : 2].push(i));
+    let worst = 0, n = 0;
+    ['entry', 'core', 'exit'].forEach((nm, r) => {
+      const pos = get(`dna:${nm}:pos`), rad = get(`dna:${nm}:r`);
+      expect(pos.length / 3).toBe(regs[r].length);
+      regs[r].forEach((ai, k) => { const p = toScene(D.atoms[ai].p); for (let c = 0; c < 3; c++) worst = Math.max(worst, Math.abs(pos[k * 3 + c] - p[c])); expect(rad[k]).toBeCloseTo(D.atoms[ai].r * 10, 3); n++; });
+    });
+    expect(n).toBe(D.atoms.length);
+    expect(worst).toBeLessThan(0.05);   // the package's 16-bit float quantisation, in units (0.005 nm at 40 nm from the origin)
+    const src = readFileSync(fileURLToPath(new URL('./runtime.js', import.meta.url)), 'utf8');
+    expect(src).not.toMatch(/from\s+['"][^'"]*(kit\/dna|dnaModel|kit\/nucleosome|blobs|tube|rng)/);
+  });
+  it('has 538 histone spheres, 268 tail spheres, 14 arginines (3 beads), 80 H1 beads and 8 marks', async () => {
+    const C = X.counts;
+    expect(C.beads).toBe(538); expect(C.byHistone).toEqual({ H3: 162, H4: 128, H2A: 124, H2B: 124 });
+    expect(C.tailBeads).toBe(2 * (HISTONES.H3.tail + HISTONES.H4.tail + HISTONES.H2A.tail + HISTONES.H2B.tail)); expect(C.tails).toBe(8);
+    expect(C.arginines).toBe(14); expect(C.h1).toBe(80); expect(C.marks).toBe(8);
+    const get = await arrays();
+    expect(get('arg:pos').length / 3).toBe(42);
+    expect(X.sites.length).toBe(14);
+  });
+  it('wraps 147 pairs: 1.65 turns, radius 4.18 nm, pitch 2.39 nm, linkers of 52 pairs on each side, the repeat 160 pairs (about 13 of linker)', () => {
+    expect(X.geom.bp).toBe(147); expect(X.geom.turns).toBe(1.65); expect(X.geom.radius).toBe(4.18); expect(X.geom.pitch).toBe(2.39);
+    expect(X.geom.linkerPairs).toBe(52); expect(N_LINKER).toBe(52);
+    expect(REPEAT_BP).toBe(160); expect(LINKER_BP).toBe(13);
+    expect(X.counts.entry).toBeGreaterThan(40 * 52); expect(X.counts.core).toBeGreaterThan(5000);
+  });
+});
+
+describe('nucleosome place: the DNA level draws the entry linker\'s own atoms', () => {
+  it('the DNA level\'s 44 base pairs are the entry linker\'s, atom for atom, within 0.01 nm in the shared frame, with the same sequence (the dodecamer in the middle)', () => {
+    expect(A0).toBe(0);
+    expect(NUC.entrySeq.slice(A0, A0 + N_PAIRS)).toBe(dnaSequence());
+    expect(NUC.entrySeq.slice(A0 + CENTRE_PAIR - 6, A0 + CENTRE_PAIR + 6)).toBe('CGCGAATTCGCG');
+    const D = dnaModel().atoms(), N = NUC.dna.atoms();
+    // the DNA level's origin sits at `at` of the nucleosome scene (units): its atom p (nm) is the nucleosome's atom at p + at / 10 (nm)
+    const byKey = new Map(N.atoms.map(a => [`${a.strand}:${a.pair}:${a.name}`, a]));
+    let worst = 0, matched = 0;
+    for (const a of D.atoms) {
+      const b = byKey.get(`${a.strand}:${a.pair + A0}:${a.name}`);
+      if (!b) continue;   // the end pairs lack a phosphate on one strand in one of the two
+      const bp = rotate(b.p), want = [bp[0] - AT[0] / 10, bp[1] - AT[1] / 10, bp[2] - AT[2] / 10];
+      worst = Math.max(worst, dist(a.p, want)); matched++;
+      expect(a.el).toBe(b.el); expect(a.part).toBe(b.part); expect(a.base).toBe(b.base); expect(a.r).toBe(b.r);
+    }
+    expect(matched).toBeGreaterThan(D.atoms.length - 12);
+    expect(worst).toBeLessThan(0.01);
+    // the same axis and turn
+    const f = NUC.dna.frames[A0 + CENTRE_PAIR], g = dnaModel().frames[CENTRE_PAIR];
+    expect(dist(rotate(f.z), g.z)).toBeLessThan(1e-6); expect(dist(rotate(f.x), g.x)).toBeLessThan(1e-6);
+    expect(DNA_ANCHOR.origin).toEqual([0, 0, 0]);
+    expect(dist(rotate(f.o), AT.map(v => v / 10))).toBeLessThan(1e-9);
+  });
+  it('the DNA colours are the same objects in both levels, and the baked atom colours have the same hue (shading differs: different neighbours)', async () => {
+    for (const k of ['sugar1', 'phosphate1', 'sugar2', 'phosphate2', 'A', 'T', 'G', 'C']) expect(NUC_COLORS[k], k).toBe(DNA_COLORS_[k]);
+    expect(manifests.dna.extra.colors.A).toBe(NUC_COLORS.A);
+    // the same atom has the same colour up to the shading factor: compare the direction of its colour vector
+    const gd = await arrays('dna'), gn = await arrays('nucleosome');
+    const dcol = gd('atoms:col'), ncol = gn('dna:entry:col');
+    const D = dnaModel().atoms(), N = NUC.dna.atoms();
+    const regIndex = new Map(); let k = 0;
+    N.atoms.forEach((a, i) => { if (a.pair < NUC.index.entry[1]) regIndex.set(`${a.strand}:${a.pair}:${a.name}`, k++); void i; });
+    let worst = 0, cnt = 0;
+    D.atoms.forEach((a, i) => {
+      const j = regIndex.get(`${a.strand}:${a.pair + A0}:${a.name}`); if (j === undefined) return;
+      const u = [0, 1, 2].map(c => dcol[i * 3 + c]), v = [0, 1, 2].map(c => ncol[j * 3 + c]), lu = Math.hypot(...u), lv = Math.hypot(...v);
+      if (lu < 0.15 || lv < 0.15) return;
+      worst = Math.max(worst, Math.hypot(...[0, 1, 2].map(c => u[c] / lu - v[c] / lv))); cnt++;
+    });
+    expect(cnt).toBeGreaterThan(1000);
+    expect(worst).toBeLessThan(0.05);
+  });
+  it('is the parent of DNA in the registry, anchored at the middle pair of its stretch', () => {
+    expect(dnaPlace.parent).toBe('nucleosome');
+    expect(dnaPlace.anchor.at).toEqual(AT.map(v => Math.round(v * 1e6) / 1e6).map((v, i) => dnaPlace.anchor.at[i]));
+    expect(dist(dnaPlace.anchor.at, AT)).toBeLessThan(1e-4);
+    expect(dnaPlace.anchor.radius).toBeCloseTo(dnaPlace.span / 2 / 1e-10, 3);
+  });
+});
+
+describe('nucleosome place: true sizes', () => {
+  it('1 unit is 0.1 nm: the default view about 29 nm tall; the disc about 11 nm across (DNA included), the octamer about 6.5 to 7.7 nm', async () => {
+    expect(VIEWS.nucleosome.unit).toBe(1e-10);
+    expect(place.span).toBeGreaterThan(2.5e-8); expect(place.span).toBeLessThan(3.2e-8);
+    const get = await arrays(), core = get('dna:core:pos'), cr = get('dna:core:r');
+    // radial extent of the wrapped DNA from the superhelix axis, in the scene (axis through the origin along DISC_AXIS)
+    const ax = DISC_AXIS; let far = 0;
+    for (let i = 0; i < cr.length; i++) { const p = [core[i * 3], core[i * 3 + 1], core[i * 3 + 2]], t = p[0] * ax[0] + p[1] * ax[1] + p[2] * ax[2], q = [p[0] - t * ax[0], p[1] - t * ax[1], p[2] - t * ax[2]]; far = Math.max(far, Math.hypot(...q) + cr[i]); }
+    expect(far / 10 * 2).toBeGreaterThan(10); expect(far / 10 * 2).toBeLessThan(12.5);
+    const hist = ['H3', 'H4', 'H2A', 'H2B'].flatMap(h => { const p = get(`hist:${h}:pos`); return Array.from({ length: p.length / 3 }, (_, i) => [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]); });
+    const rho = hist.map(p => { const t = p[0] * ax[0] + p[1] * ax[1] + p[2] * ax[2]; return Math.hypot(p[0] - t * ax[0], p[1] - t * ax[1], p[2] - t * ax[2]); });
+    expect(Math.max(...rho) / 10 * 2).toBeGreaterThan(5.5); expect(Math.max(...rho) / 10 * 2 + 2 * BEAD_R).toBeLessThan(8);
+    expect(X.beadRadius).toBeCloseTo(BEAD_R * 10, 6);
+  });
+  it('the disc is tilted so that the viewer sees its face and the edge of the gyres', () => {
+    const cam = new THREE.Vector3(...VIEWS.nucleosome.camera.pos).sub(new THREE.Vector3(...VIEWS.nucleosome.camera.target)).normalize();
+    const c = Math.abs(cam.dot(new THREE.Vector3(...DISC_AXIS)));
+    expect(Math.acos(c) * 180 / Math.PI).toBeGreaterThan(35); expect(Math.acos(c) * 180 / Math.PI).toBeLessThan(65);
+  });
+});
+
+describe('nucleosome place: motion', () => {
+  const b = build();
+  const part = id => b.parts.find(p => p.id === id), first = id => part(id).objects[0];
+  const at = (mesh, i) => { const m = new THREE.Matrix4(); mesh.getMatrixAt(i, m); return new THREE.Vector3().setFromMatrixPosition(m); };
+  const T4 = place.timeline.steps[3];
+  it('the tails sway a little and smoothly, the marks ride on them; the same time gives the same picture', () => {
+    const m = first('tails');
+    b.update(2, 0.016, {}); const p0 = at(m, 100).clone();
+    b.update(2.05, 0.016, {}); const p1 = at(m, 100).clone();
+    b.update(6, 0.016, {}); const p2 = at(m, 100).clone();
+    expect(p0.distanceTo(p1)).toBeLessThan(0.3); expect(p0.distanceTo(p2)).toBeLessThan(X.tailAmp * 2 * Math.sqrt(3) + 1e-6);
+    b.update(2, 0.016, {}); expect(at(m, 100).distanceTo(p0)).toBe(0);
+    // a mark keeps its offset from its tail bead
+    const mk = first('marks');
+    b.update(3, 0.016, {}); const d3 = at(mk, 0).clone(); b.update(5, 0.016, {}); const d5 = at(mk, 0).clone();
+    expect(d3.distanceTo(d5)).toBeLessThan(X.tailAmp * 2 * Math.sqrt(3) + 1e-6);
+  });
+  it('breathing happens in the last step only: wrapped before, the exit end off the octamer and back as scheduled', () => {
+    const exit = part('linker').objects[1];
+    b.update(T4.t0 - 3, 0.016, {}); const w0 = at(exit, 40).clone();
+    b.update(T4.t0 + 0.5, 0.016, {}); expect(at(exit, 40).distanceTo(w0)).toBeLessThan(1e-9);       // still wrapped at the start of the step
+    b.update(T4.t0 + 3.5, 0.016, {}); const off = at(exit, 40).clone(); expect(off.distanceTo(w0)).toBeGreaterThan(25);   // the linker has swung out of the way (> 2.5 nm)
+    b.update(T4.t0 + 5.8, 0.016, {}); expect(at(exit, 40).distanceTo(w0)).toBeLessThan(1e-6);       // rewrapped
+    b.update(T4.t0 + 9.5, 0.016, {}); expect(at(exit, 40).distanceTo(off)).toBeLessThan(1.0);       // peeled again for the rest of the step (the paused picture)
+    b.update(T4.t0 - 3, 0.016, {});
+  });
+  it('keeps every covalent bond within 5 percent while the DNA end peels (the baked poses and their interpolation)', () => {
+    const N = NUC.dna.atoms(), regs = [[], [], []];
+    N.atoms.forEach((a, i) => regs[a.pair < NUC.index.entry[1] ? 0 : a.pair < NUC.index.core[1] ? 1 : 2].push(i));
+    const slot = new Map(); regs.forEach((l, r) => l.forEach((ai, k) => slot.set(ai, [r, k])));
+    const meshes = [part('linker').objects[0], part('dna').objects[0], part('linker').objects[1]];
+    const P = i => { const [r, k] = slot.get(i); return at(meshes[r], k); };
+    b.update(T4.t0 - 3, 0.016, {});
+    const l0 = N.bonds.map(([i, j]) => P(i).distanceTo(P(j)));
+    let worst = 0;
+    for (const u of [1.3, 1.8, 2.2, 3.5, 4.6, 4.9, 7.0, 9.9]) {
+      b.update(T4.t0 + u, 0.016, {});
+      N.bonds.forEach(([i, j], k) => { worst = Math.max(worst, Math.abs(P(i).distanceTo(P(j)) / l0[k] - 1)); });
+    }
+    expect(worst).toBeLessThan(0.05);
+    b.update(T4.t0 - 3, 0.016, {});
+  });
+});
+
+describe('nucleosome place: the package', () => {
+  it('bakes the same bytes twice and stays small (data.bin <= 1 MB)', { timeout: 120000 }, async () => {
+    const a = await bakeLevel('nucleosome'), c = await bakeLevel('nucleosome');
+    expect(a.hash).toBe(c.hash);
+    expect(Buffer.from(a.data).equals(Buffer.from(c.data))).toBe(true);
+    expect(a.manifestText).toBe(c.manifestText);
+    expect(a.data.length).toBeLessThanOrEqual(1024 * 1024);
+    console.log(`nucleosome package: data ${(a.data.length / 1024).toFixed(0)} KB, manifest ${(a.manifestText.length / 1024).toFixed(1)} KB, ${X.counts.atoms} atoms (${X.counts.moving} move), ${X.counts.beads} histone spheres, ${X.counts.tailBeads} tail spheres`);
+  });
+});

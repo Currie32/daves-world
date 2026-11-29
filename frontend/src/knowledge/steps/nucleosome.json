@@ -1,0 +1,59 @@
+{
+  "place": "nucleosome",
+  "note": "The four steps of the nucleosome place. The place has no parent level yet (the chromatin level will be its parent) and is the parent of the DNA level. Steps stay 'draft' until a person has checked each claim against its sources.",
+  "steps": [
+    {
+      "id": "nucleosome/octamer",
+      "title": "Eight histones: the octamer",
+      "prev": null,
+      "next": "nucleosome/wrap",
+      "models": [],
+      "sources": [
+        "arents-1991",
+        "arents-moudrianakis-1995",
+        "uniprot-histones"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "nucleosome/wrap",
+      "title": "The DNA wraps 1.65 turns",
+      "prev": "nucleosome/octamer",
+      "next": "nucleosome/tails",
+      "models": [],
+      "sources": [
+        "luger-1997",
+        "vertchik-2025",
+        "davey-2002",
+        "richmond-davey-2003",
+        "thomas-thompson-1977"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "nucleosome/tails",
+      "title": "Tails, marks and the linker histone",
+      "prev": "nucleosome/wrap",
+      "next": "nucleosome/breathing",
+      "models": [],
+      "sources": [
+        "luger-richmond-1998",
+        "allis-jenuwein-2016",
+        "bednar-2017"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "nucleosome/breathing",
+      "title": "Breathing: the DNA end unwraps",
+      "prev": "nucleosome/tails",
+      "next": null,
+      "models": [],
+      "sources": [
+        "li-2005",
+        "richmond-davey-2003"
+      ],
+      "status": "draft"
+    }
+  ]
+}

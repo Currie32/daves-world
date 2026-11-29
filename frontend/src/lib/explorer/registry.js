@@ -45,7 +45,7 @@ export function validate() {
     if (typeof p.build !== 'function' && !p.pkg) problems.push(`${p.id}: missing build`);   // a packaged level (pkg) gets its build() when it is loaded
   }
   if (roots.length === 1) {
-    const reach = new Set([roots[0].id]);
+    const reach = new Set([roots[0].id, ...all().filter(p => p.detached).map(p => p.id)]);   // a detached place starts a tree of its own (its children hang on it)
     let grew = true;
     while (grew) {
       grew = false;

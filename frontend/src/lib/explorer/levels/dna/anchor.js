@@ -4,12 +4,12 @@
 // frame says where the helix is and how it is turned: its origin (the middle of the stretch), its axis (a unit vector, the direction
 // strand 1 runs 5' to 3') and its phase (the turn of the middle base pair about the axis, in degrees).
 //
-// TODO(phase 2A): the parent of this level will be the nucleosome level, and the frame will be taken from that level's linker DNA
-// (the point on it, its direction, and the turn of the helix there) by calling dnaAnchor(parentFrame). Until then DEFAULT_FRAME stands in:
-// the level has no parent and is reached from "All places" or by its link #dna.
+// The parent of this level is the nucleosome level, and the frame is taken from that level's entry linker DNA (levels/nucleosome/anchor.js:
+// the point on it, its direction, and the turn of the helix there): dnaAnchor(parentFrame). The scene is built in the nucleosome's own axes
+// (no rotation), with its origin at the middle pair of the stretch, so the two levels draw the same atoms in the same place.
+import { LINKER_FRAME } from '../nucleosome/anchor.js';
 export const UNITS_PER_NM = 10;
-export const N_PAIRS = 44;                  // base pairs built: 14.9 nm, about 4.2 turns
-export const CENTRE_PAIR = 22;              // the pair at the origin
+export { N_PAIRS, CENTRE_PAIR } from './piece.js';
 
 const D2R = Math.PI / 180;
 // the axis is tilted 8 degrees off the horizontal of the default view, so the helix does not look drawn on a ruler
@@ -27,4 +27,4 @@ export function dnaAnchor(frame = DEFAULT_FRAME) {
   if (!isFinite(up[0])) up = unit(cross(axis, [0, 1, 0]));
   return { origin: frame.origin.slice(), axis, phase: frame.phase, up };
 }
-export const DNA_ANCHOR = dnaAnchor();
+export const DNA_ANCHOR = dnaAnchor(LINKER_FRAME);

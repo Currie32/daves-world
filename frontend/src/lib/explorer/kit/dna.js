@@ -72,9 +72,9 @@ export function pathFromPoints(points) {
     return [0, 1, 2].map(k => 0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * f + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * f * f + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * f * f * f));
   });
 }
-// a left-handed superhelix (the nucleosome's path is one; kept here as a test path): radius r, pitch per turn, `turns` turns
+// a superhelix: radius r, pitch per turn, `turns` turns; hand -1 (the default) is left-handed, as the nucleosome's (z falls as the angle grows), +1 right-handed
 export function superhelixPath(radius, pitch, turns, hand = -1) {
-  return parametricPath(u => { const a = u * turns * 2 * Math.PI; return [radius * Math.cos(a), radius * Math.sin(a), hand * pitch * u * turns * -1]; });
+  return parametricPath(u => { const a = u * turns * 2 * Math.PI; return [radius * Math.cos(a), radius * Math.sin(a), hand * pitch * u * turns]; });
 }
 
 // ---------- sequence ----------
@@ -101,17 +101,20 @@ export function hbondPairs(base1) {
 
 // ---------- frames along the path ----------
 // parallel transport of a normal along the path (small sub-steps), so that the twist added on top is the true twist, even on a curve
-function transportFrames(path, n, rise, s0, twistDeg, phaseDeg, up) {
+function transportFrames(path, n, rise, s0, twistDeg, phaseDeg, up, steps) {
+  // arc length and turn of every pair: constants, or accumulated from per-step { rise, twist } (the nucleosome's DNA changes both where it leaves the octamer)
+  const S = [s0], TH = [phaseDeg];
+  for (let i = 1; i < n; i++) { const st = steps ? steps[i - 1] : null; S.push(S[i - 1] + (st ? st.rise : rise)); TH.push(TH[i - 1] + (st ? st.twist : twistDeg)); }
   const frames = [];
-  let prev = path.at(s0), nrm = up ? unit(sub(up, scl(prev.t, dot(up, prev.t)))) : null;
+  let prev = path.at(S[0]), nrm = up ? unit(sub(up, scl(prev.t, dot(up, prev.t)))) : null;
   if (!nrm || len(nrm) < 1e-6) { const a = Math.abs(prev.t[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]; nrm = unit(cross(prev.t, a)); }
   for (let i = 0; i < n; i++) {
-    const s = s0 + i * rise, cur = path.at(s);
+    const s = S[i], cur = path.at(s);
     if (i) {   // move the normal from the previous tangent to this one in a few small rotations
       const SUB = 6;
       let t0 = prev.t;
       for (let k = 1; k <= SUB; k++) {
-        const tk = path.at(s - rise + (rise * k) / SUB).t;
+        const tk = path.at(S[i - 1] + ((s - S[i - 1]) * k) / SUB).t;
         const ax = cross(t0, tk), sinA = len(ax);
         if (sinA > 1e-12) {
           const u = scl(ax, 1 / sinA), c = dot(t0, tk), sn = sinA;
@@ -122,9 +125,9 @@ function transportFrames(path, n, rise, s0, twistDeg, phaseDeg, up) {
       }
       nrm = unit(sub(nrm, scl(cur.t, dot(nrm, cur.t))));
     }
-    const t = cur.t, b = cross(t, nrm), th = (phaseDeg + i * twistDeg) * D2R;
+    const t = cur.t, b = cross(t, nrm), th = TH[i] * D2R;
     const x = add(scl(nrm, Math.cos(th)), scl(b, Math.sin(th)));
-    frames.push({ o: cur.p, x, y: cross(t, x), z: t, s, twist: phaseDeg + i * twistDeg, nrm });
+    frames.push({ o: cur.p, x, y: cross(t, x), z: t, s, twist: TH[i], nrm });
     prev = cur;
   }
   return frames;
@@ -156,8 +159,13 @@ export function dnaAlong(path, opts = {}) {
   const rise = opts.rise ?? PARAMS.rise, twist = opts.twist ?? TWIST, phase = opts.phase ?? 0, s0 = opts.s0 ?? 0;
   const seq = opts.seq ?? randomSequence(opts.n ?? 20, opts.seed ?? 'dna');
   const n = seq.length;
-  const frames = transportFrames(path, n, rise, s0, twist, phase, opts.up);
-  const model = { n, seq, comp: [...seq].map(b => COMPLEMENT[b]).join(''), frames, rise, twist, path, params: { rise, twist, bpPerTurn: 360 / twist } };
+  const steps = opts.steps || null;   // (opts.templates: optional, per pair { rise, twist } of the nucleotide template, default the step that leaves the pair)
+     // optional: per-step { rise (nm), twist (degrees) }, n - 1 of them (default: the same rise and twist everywhere)
+  if (steps && steps.length !== n - 1) throw new Error('dnaAlong: steps needs n - 1 entries');
+  const frames = transportFrames(path, n, rise, s0, twist, phase, opts.up, steps);
+  const model = { n, seq, comp: [...seq].map(b => COMPLEMENT[b]).join(''), frames, rise, twist, steps, path, params: { rise, twist, bpPerTurn: 360 / twist } };
+  // the nucleotide template of a pair: the step that leaves it (the last pair takes the one before)
+  model.template = (base, pair) => { const st = opts.templates ? opts.templates[pair] : steps ? steps[Math.min(pair, n - 2)] : null; return nucleotide(base, st ? st.twist : twist, (st ? st.rise : rise) / NM); };
   let atomsMemo = null, cartoonMemo = null, tubeMemo = null;
   model.atoms = () => atomsMemo ||= buildAtoms(model);
   model.cartoon = () => cartoonMemo ||= buildCartoon(model);
@@ -175,7 +183,7 @@ function buildAtoms(m) {
   const world = new Map();   // `${strand}:${pair}` -> { name -> [x,y,z] } before the phosphates are fixed
   for (let strand = 0; strand < 2; strand++) {
     for (let pair = 0; pair < m.n; pair++) {
-      const base = strand === 0 ? m.seq[pair] : m.comp[pair], nuc = nucleotide(base, m.twist, m.rise / NM), f = m.frames[pair], pos = {};
+      const base = strand === 0 ? m.seq[pair] : m.comp[pair], nuc = m.template(base, pair), f = m.frames[pair], pos = {};
       for (const [name, p] of Object.entries(nuc.atoms)) {
         if (PHOS.has(name)) continue;
         pos[name] = at(f, strand === 0 ? p : flipX(p));
@@ -190,7 +198,7 @@ function buildAtoms(m) {
     for (let pair = 0; pair < m.n; pair++) {
       const nb = strand === 0 ? pair + 1 : pair - 1;
       if (nb < 0 || nb >= m.n) continue;
-      const base = strand === 0 ? m.seq[pair] : m.comp[pair], nuc = nucleotide(base, m.twist, m.rise / NM), f = m.frames[pair];
+      const base = strand === 0 ? m.seq[pair] : m.comp[pair], nuc = m.template(base, pair), f = m.frames[pair];
       const refP = at(f, strand === 0 ? nuc.atoms.P : flipX(nuc.atoms.P));
       phos.set(`${strand}:${pair}`, phosphate(world.get(`${strand}:${pair}`)["O3'"], world.get(`${strand}:${nb}`)["O5'"], refP));
     }
@@ -248,7 +256,7 @@ function buildCartoon(m) {
   });
   const slabs = [];
   for (let pair = 0; pair < m.n; pair++) for (let strand = 0; strand < 2; strand++) {
-    const base = strand === 0 ? m.seq[pair] : m.comp[pair], nuc = nucleotide(base, m.twist, m.rise / NM), f = m.frames[pair];
+    const base = strand === 0 ? m.seq[pair] : m.comp[pair], nuc = m.template(base, pair), f = m.frames[pair];
     let lo = [1e9, 1e9], hi = [-1e9, -1e9];
     for (const [name, p] of Object.entries(nuc.atoms)) {
       if (PHOS.has(name) || SUGAR.has(name)) continue;

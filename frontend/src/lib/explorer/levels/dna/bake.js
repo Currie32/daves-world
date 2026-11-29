@@ -16,10 +16,13 @@
 //  - the slow motion is a smooth wobble of a few tenths of an angstrom, a stand-in for thermal motion, slowed about ten billion times.
 import { dnaAlong, straightPath, randomSequence, grooveWidths, VDW, NM, TWIST, PARAMS, BASE_NAMES, dist } from '../../kit/dna.js';
 import { createRng } from '../../rng.js';
+import { DNA_COLORS, occlusion, shade } from '../../kit/atomStyle.js';
 import { attachKnowledge } from '../../../../knowledge/steps.js';
-import { VIEWS } from '../../places/layout.js';
+import { VIEWS, anchorFor } from '../../places/layout.js';
+import { AT as NUC_AT } from '../nucleosome/anchor.js';
 import { sourceRefs } from '../refs.js';
-import { DNA_ANCHOR, N_PAIRS, CENTRE_PAIR, UNITS_PER_NM } from './anchor.js';
+import { DNA_ANCHOR, UNITS_PER_NM } from './anchor.js';
+import { N_PAIRS, CENTRE_PAIR, DODECAMER, sequence } from './piece.js';
 
 const U = UNITS_PER_NM;
 const DURATION = 38;
@@ -28,20 +31,14 @@ const BALL = 0.3;                      // atom radius scale in the ball-and-stic
 const DASHES = 5;                      // dashes per hydrogen bond
 const AMP = 0.25;                      // units: the thermal wobble
 const WAVE = 50;                       // units: its wavelength (5 nm)
-export const DODECAMER = 'CGCGAATTCGCG';   // Drew et al. 1981: the first B-DNA crystal structure, the middle of the sequence here
+export const EXT_PAIRS = 36;               // base pairs of faded continuation drawn beyond each end (step 4: the DNA goes on)
 
 // ---------- colours: muted, by part ----------
 // groups: 0 and 1 the backbone (sugar + phosphate) of strand 1 and strand 2, one family of terracotta; 2..5 the four bases
 export const GROUPS = ['strand1', 'strand2', 'adenine', 'thymine', 'guanine', 'cytosine'];
 const hex = c => '#' + c.toString(16).padStart(6, '0');
-export const COLORS = {
-  sugar1: 0xc9a074, phosphate1: 0xa85d38, sugar2: 0xbd9484, phosphate2: 0x8f4a42,
-  A: 0x6b8fb8, T: 0xc4a65c, G: 0x6fa07a, C: 0xb97c93,
-  hbond: 0xf1ece4, water: 0xa9bfd0, ion: 0x8f78b4,
-};
+export const COLORS = DNA_COLORS;   // shared with the nucleosome level (kit/atomStyle.js)
 // element shading within a part (a factor on the part's colour)
-const ELEM = { C: [1, 1, 1], N: [0.9, 0.95, 1.1], O: [1.1, 0.92, 0.9], P: [1.08, 1.04, 0.82] };
-const toRgb = c => [(c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255];
 
 // ---------- small vector helpers ----------
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -53,12 +50,6 @@ const unit = a => scl(a, 1 / (len(a) || 1));
 const r6 = x => Math.round(x * 1e6) / 1e6;
 
 // ---------- the DNA ----------
-// the sequence: seeded, with the first crystal structure's 12 base pairs in the middle
-export function sequence() {
-  const s = randomSequence(N_PAIRS, 'level-dna');
-  const a = CENTRE_PAIR - DODECAMER.length / 2;
-  return s.slice(0, a) + DODECAMER + s.slice(a + DODECAMER.length);
-}
 export function model() {
   const A = DNA_ANCHOR, rise = PARAMS.rise;
   // a straight path through the anchor: pair CENTRE_PAIR sits at the origin, and its helix is turned `phase` degrees
@@ -66,31 +57,16 @@ export function model() {
   const path = straightPath(1e3, start, A.axis);
   return dnaAlong(path, { seq: sequence(), phase: A.phase - CENTRE_PAIR * TWIST, up: A.up });
 }
-const groupOf = a => (a.part === 'base' ? 2 + 'ATGC'.indexOf(a.base) : a.strand);
-
-// ambient occlusion: the share of a sky of 40 rays (from just outside the atom) that hit a neighbouring atom within 0.9 nm
-const FIB = Array.from({ length: 40 }, (_, i) => { const z = 1 - (2 * (i + 0.5)) / 40, r = Math.sqrt(1 - z * z), a = i * 2.399963; return [r * Math.cos(a), r * Math.sin(a), z]; });
-function occlusion(pos, rad) {
-  const CS = 15, key = (x, y, z) => x + ',' + y + ',' + z, cell = new Map();
-  pos.forEach((p, i) => { const k = key(Math.floor(p[0] / CS), Math.floor(p[1] / CS), Math.floor(p[2] / CS)); (cell.get(k) || cell.set(k, []).get(k)).push(i); });
-  return pos.map((p, i) => {
-    const near = [], cx = Math.floor(p[0] / CS), cy = Math.floor(p[1] / CS), cz = Math.floor(p[2] / CS);
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) for (const j of cell.get(key(cx + dx, cy + dy, cz + dz)) || []) if (j !== i) near.push(j);
-    let occ = 0;
-    for (const d of FIB) {
-      const o = add(p, scl(d, rad[i]));
-      let hit = 0;
-      for (const j of near) {
-        const oc = sub(o, pos[j]), b = dot(oc, d), c = dot(oc, oc) - rad[j] * rad[j], disc = b * b - c;
-        if (disc <= 0) continue;
-        const t = -b - Math.sqrt(disc);
-        if (t > 0 && t < 9) hit = Math.max(hit, 1 - t / 9);
-      }
-      occ += hit;
-    }
-    return occ / FIB.length;
-  });
+// the straight helix of the core and EXT_PAIRS more on each side: the same path, frames and phase, so the core's atoms are the core's own; the extra
+// pairs' sequence is made up ('level-dna-ext')
+function longModel() {
+  const A = DNA_ANCHOR, rise = PARAMS.rise, E = EXT_PAIRS;
+  const start = sub(A.origin, scl(A.axis, (CENTRE_PAIR + E) * rise));
+  const path = straightPath(1e3, start, A.axis);
+  const seq = randomSequence(E, 'level-dna-ext-a') + sequence() + randomSequence(E, 'level-dna-ext-b');
+  return dnaAlong(path, { seq, phase: A.phase - (CENTRE_PAIR + E) * TWIST, up: A.up });
 }
+const groupOf = a => (a.part === 'base' ? 2 + 'ATGC'.indexOf(a.base) : a.strand);
 
 // ---------- water and ions: stand-ins that keep clear of the DNA ----------
 function shell(atoms, axis, origin, dna) {
@@ -124,6 +100,25 @@ function shell(atoms, axis, origin, dna) {
   return { water, ions };
 }
 
+// the continuation: the long model's atoms outside the core, plus the six phosphate atoms at the two seams that the core model does not have; coloured by
+// the same rules, then faded towards the background with distance from the core
+const FADE_TO = [0.9, 0.87, 0.82];
+function extension() {
+  const lm = longModel(), LD = lm.atoms(), E = EXT_PAIRS, lo = E, hi = E + N_PAIRS;
+  const keep = LD.atoms.filter(a => a.pair < lo || a.pair >= hi || (a.part === 'phosphate' && ((a.pair === lo && a.strand === 1) || (a.pair === hi - 1 && a.strand === 0))));
+  const pos = LD.atoms.map(a => scl(a.p, U)), rad = LD.atoms.map(a => a.r * U), occ = occlusion(pos, rad);
+  const idx = new Map(keep.map((a, k) => [a.i, k]));
+  const col = new Float32Array(keep.length * 3);
+  keep.forEach((a, k) => {
+    const g = groupOf(a), base = g < 2 ? (a.part === 'phosphate' ? COLORS['phosphate' + (g + 1)] : COLORS['sugar' + (g + 1)]) : COLORS['ATGC'[g - 2]];
+    const d = a.pair < lo ? lo - a.pair : a.pair - hi + 1, f = Math.min(1, Math.max(0, (d - 2) / (E - 4))), w = 0.1 + 0.8 * f * f * (3 - 2 * f);
+    const c = shade(base, a.el, occ[a.i]).map((v, j) => v * (1 - w) + FADE_TO[j] * w);
+    col.set(c, k * 3);
+  });
+  const pairs = LD.bonds.filter(([i, j]) => idx.has(i) && idx.has(j)).map(([i, j]) => [idx.get(i), idx.get(j)]);
+  return { pos: Float32Array.from(keep.flatMap(a => scl(a.p, U))), rad: Float32Array.from(keep.map(a => a.r * U)), col, ij: Float32Array.from(pairs.flat()), n: keep.length, nb: pairs.length, rise: lm.rise, pairsPer: E };
+}
+
 // ---------- the scene ----------
 export function build() {
   const dna = model(), D = dna.atoms(), atoms = D.atoms;
@@ -131,8 +126,7 @@ export function build() {
   const grp = atoms.map(groupOf);
   const colOf = (a, g) => {
     const base = g < 2 ? (a.part === 'phosphate' ? COLORS['phosphate' + (g + 1)] : COLORS['sugar' + (g + 1)]) : COLORS['ATGC'[g - 2]];
-    const e = ELEM[a.el] || ELEM.C, c = toRgb(base), sh = 0.88 * (0.26 + 0.74 * Math.pow(1 - occ[a.i], 1.7));
-    return c.map((v, k) => Math.min(1.2, v * e[k] * sh));
+    return shade(base, a.el, occ[a.i]);
   };
   const apos = new Float32Array(atoms.length * 3), arad = new Float32Array(atoms.length), acol = new Float32Array(atoms.length * 3), agrp = new Float32Array(atoms.length);
   atoms.forEach((a, i) => { apos.set(pos[i], i * 3); arad[i] = rad[i]; acol.set(colOf(a, grp[i]), i * 3); agrp[i] = grp[i]; });
@@ -148,11 +142,13 @@ export function build() {
   bonds.forEach(([i, j], k) => { for (let c = 0; c < 3; c++) bcol[k * 3 + c] = (acol[i * 3 + c] + acol[j * 3 + c]) / 2 * 0.92; });
   const hb = new Float32Array(D.hbonds.length * 2);
   D.hbonds.forEach((h, k) => { hb[k * 2] = h.donor; hb[k * 2 + 1] = h.acceptor; });
+  const ext = extension();
   const { water, ions } = shell(atoms, DNA_ANCHOR.axis, DNA_ANCHOR.origin, dna);
   const flat = l => Float32Array.from(l.flat());
   const arrays = [
     { name: 'atoms:pos', data: apos, itemSize: 3 }, { name: 'atoms:r', data: arad, itemSize: 1 }, { name: 'atoms:col', data: acol, itemSize: 3 }, { name: 'atoms:grp', data: agrp, itemSize: 1 },
     { name: 'bonds:ijg', data: bij, itemSize: 3 }, { name: 'bonds:col', data: bcol, itemSize: 3 }, { name: 'hbonds:da', data: hb, itemSize: 2 },
+    { name: 'ext:pos', data: ext.pos, itemSize: 3 }, { name: 'ext:r', data: ext.rad, itemSize: 1 }, { name: 'ext:col', data: ext.col, itemSize: 3 }, { name: 'ext:ij', data: ext.ij, itemSize: 2 },
     { name: 'water:pos', data: flat(water), itemSize: 3 }, { name: 'ions:pos', data: flat(ions), itemSize: 3 },
   ];
   // measurements of what is drawn (tests and the text read them)
@@ -168,6 +164,7 @@ export function build() {
     counts: { atoms: atoms.length, bonds: bonds.length, hbonds: D.hbonds.length, water: water.length, ions: ions.length, at: dna.seq.split('').filter(b => 'AT'.includes(b)).length, gc: dna.seq.split('').filter(b => 'GC'.includes(b)).length },
     sizes: { pRadius: r6(P.reduce((s, a) => s + axisDist(scl(a.p, U)), 0) / P.length / U), groove: { minor: r6(gw.minor), major: r6(gw.major) }, lengthNm: r6(dna.n * dna.rise), turnNm: r6(PARAMS.bpPerTurn * dna.rise), diameterNm: 2.0 },
     anchor: { origin: DNA_ANCHOR.origin, axis: DNA_ANCHOR.axis.map(r6), phase: DNA_ANCHOR.phase, centre: CENTRE_PAIR, dodecamer: DODECAMER, unitsPerNm: U },
+    ext: { atoms: ext.n, bonds: ext.nb, pairs: EXT_PAIRS },
     atomsPerGroup: GROUPS.map((_, g) => grp.filter(x => x === g).length),
   };
   // the groove floors: the base atom that lies furthest into the major groove (largest x in its pair frame) at the pair whose major groove opens most
@@ -215,7 +212,7 @@ function placeDescriptor(g) {
     steps: attachKnowledge('dna', [
       { id: 'helix', t0: S.helix[0], t1: S.helix[1], title: 'The double helix',
         text: 'DNA is two long strands wound round each other into a right-handed spiral, the double helix (Watson & Crick 1953). Each strand has a backbone of sugar (deoxyribose) and phosphate groups, drawn in two shades of terracotta, with a base (a flat ring) hanging off every sugar. The two strands run in opposite directions (antiparallel): one is read from its 5\' end to its 3\' end from left to right, the other from right to left. The helix is about 2 nm across and turns once every 10.5 base pairs, 3.6 nm. Atoms are drawn at their true size (hydrogens are left out).',
-        highlight: ['strand1', 'strand2'], focusOn: [spot(sp.centre, 13)], viewDir: V.side,
+        highlight: ['strand1', 'strand2', 'adenine', 'thymine', 'guanine', 'cytosine'], focusOn: [spot(sp.centre, 13)], viewDir: V.side,
         labels: [
           { part: 'strand1', text: 'strand 1: sugar-phosphate backbone,\nread 5\' to 3\' towards the right', side: -1, up: 1 },
           { part: 'strand2', text: 'strand 2 runs the other way\n(antiparallel)', side: 1, up: -1 },
@@ -237,23 +234,23 @@ function placeDescriptor(g) {
           { part: sp.minor.part, at: sp.minor.at, text: 'minor groove: narrow (about 0.6 nm)', side: 1, up: -1 },
         ] },
       { id: 'length', t0: S.length[0], t1: S.length[1], title: 'How much DNA',
-        text: 'This piece is 44 base pairs, 15 nm long. One set of human chromosomes holds about 3.05 billion base pairs (Nurk 2022), and a cell has two sets: about 6.3 billion pairs, some 2 m of DNA (Piovesan 2019), in a nucleus about 10 µm across. That is 130 million times longer than this piece, and it fits only because the helix is folded again and again: wound round histone proteins (nucleosomes), strung into chromatin and packed into chromosomes, in the levels above this one, in the cell nucleus of "Inside a neuron".',
-        highlight: ['strand1', 'strand2', 'adenine', 'thymine', 'guanine', 'cytosine'], focusOn: [spot(sp.whole, 17)], viewDir: V.side,
+        text: 'This piece is 44 base pairs, 15 nm long, and the DNA goes on in both directions (the faded continuation is a stand-in, drawn as more of the same straight helix with a made-up sequence). One set of human chromosomes holds about 3.05 billion base pairs (Nurk 2022), and a cell has two sets: about 6.3 billion pairs, some 2 m of DNA (Piovesan 2019), in a nucleus about 10 µm across. That is 130 million times longer than this piece, and it fits only because the helix is folded again and again: wound round histone proteins (nucleosomes), strung into chromatin and packed into chromosomes, in the levels above this one, in the cell nucleus of "Inside a neuron".',
+        highlight: ['strand1', 'strand2', 'adenine', 'thymine', 'guanine', 'cytosine', 'continuation'], focusOn: [spot(sp.whole, 110)], viewDir: V.side,
         labels: [
           { part: 'strand1', text: 'these 44 base pairs: 15 nm', side: -1, up: 1 },
-          { part: 'guanine', text: '1 cell: about 6.3 billion pairs,\nabout 2 m end to end', side: 1, up: -1 },
+          { part: 'continuation', text: 'the DNA goes on in both directions\n(a short piece of a very long molecule;\nfaded: a stand-in)', side: 1, up: -1 },
         ] },
     ]).map(s => ({ ...s, sources: sourceRefs(s.sourceIds) })),
   };
   return {
     id: 'dna', name: 'DNA',
-    // TODO(phase 2A): parent: 'nucleosome', anchor: on its linker DNA (levels/dna/anchor.js: dnaAnchor(parentFrame)); `detached` until then
-    detached: true,
+    // the child of the nucleosome level: anchored on its entry linker, whose 44 base pairs this level draws atom by atom (levels/dna/anchor.js: dnaAnchor(parentFrame))
+    parent: 'nucleosome', anchor: anchorFor('nucleosome', 'dna', NUC_AT),
     text: 'B-DNA atom by atom at true size: 44 base pairs, 15 nm of double helix. Two antiparallel strands, a turn every 10.5 base pairs, adenine paired with thymine and guanine with cytosine, and the major and minor grooves where proteins read the bases. Hydrogens are left out, and the water and ions round it are only stand-ins.',
     what: 'a double helix lying across the view, built from space-filling atoms. Two terracotta backbones (sugar and phosphate) wind round each other; between them, the flat rings of the bases (blue adenine, gold thymine, green guanine, rose cytosine) are stacked like coins. A faint haze of pale blue dots (water) and violet dots (sodium ions) surrounds it.',
     legend: { title: 'Colours', items: [[hex(COLORS.phosphate1), 'strand 1 backbone (phosphate deeper, sugar paler)'], [hex(COLORS.phosphate2), 'strand 2 backbone'], [hex(COLORS.A), 'adenine (A)'], [hex(COLORS.T), 'thymine (T)'], [hex(COLORS.G), 'guanine (G)'], [hex(COLORS.C), 'cytosine (C)'], [hex(COLORS.hbond), 'hydrogen bonds (dashes, a stand-in)'], [hex(COLORS.water), 'water (oxygen only, a stand-in)'], [hex(COLORS.ion), 'sodium ions (a stand-in)']] },
     span: VIEWS.dna.span,
-    camera: { ...VIEWS.dna.camera, minDist: 7, maxDist: 320 },
+    camera: { ...VIEWS.dna.camera, minDist: 7, maxDist: 600 },
     fitWidth: 118,
     timeline,
   };
@@ -270,6 +267,7 @@ export function generate() {
     { id: 'guanine', objects: ['atoms:4', 'bonds:4'] },
     { id: 'cytosine', objects: ['atoms:5', 'bonds:5'] },
     { id: 'hbond', objects: ['hbond'] },
+    { id: 'continuation', objects: ['ext:atoms', 'ext:bonds'] },
     { id: 'water', objects: ['water'] },
     { id: 'ions', objects: ['ions'] },
   ];
@@ -277,4 +275,4 @@ export function generate() {
 }
 
 // (for the tests)
-export { U, BALL, BASE_NAMES, NM, VDW };
+export { U, BALL, BASE_NAMES, NM, VDW, DODECAMER, sequence };
