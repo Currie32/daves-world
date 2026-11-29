@@ -224,7 +224,7 @@ describe('mitochondrion place: the Alzheimer\'s variant', () => {
     expect(geomOf(a, 'cristae').attributes.position.count).not.toBe(geomOf(h, 'cristae').attributes.position.count);
     expect(geomOf(a, 'outer').attributes.position.count).toBe(geomOf(h, 'outer').attributes.position.count);
     h.update(14); a.update(14);
-    const lh = partOf(h, 'lumen').objects[0].material.color, la = partOf(a, 'lumen').objects[0].material.color, base = new THREE.Color(COL.crista);
+    const lh = partOf(h, 'lumen').objects[0].material.color, la = partOf(a, 'lumen').objects[0].material.color, base = new THREE.Color(COL.cristaLumen);
     expect(Math.abs(lh.g - base.g)).toBeGreaterThan(Math.abs(la.g - base.g));
     expect(Math.abs(la.g - base.g)).toBeGreaterThan(0);
   });
@@ -241,7 +241,7 @@ describe('mitochondrion place: motion', () => {
     expect(Math.abs(m0.elements[0] - m1.elements[0]) + Math.abs(m0.elements[2] - m1.elements[2])).toBeGreaterThan(0.05);   // a quarter turn later it has moved
     b.update(0); rotor.getMatrixAt(3, m0);
     for (let k = 0; k < 16; k++) expect(Math.abs(m0.elements[k] - m2.elements[k]), 'after one full turn').toBeLessThan(1e-5);
-    const base = new THREE.Color(COL.crista), lumen = partOf(b, 'lumen').objects[0].material.color;
+    const base = new THREE.Color(COL.cristaLumen), lumen = partOf(b, 'lumen').objects[0].material.color;
     b.update(0); expect(lumen.getHex()).toBe(base.getHex());
     b.update(7); expect(lumen.getHex()).toBe(base.getHex());
     b.update(8); const at8 = Math.abs(lumen.g - base.g); expect(at8, 'tint present when step 2 starts').toBeGreaterThan(0.02);

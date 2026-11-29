@@ -13,7 +13,7 @@
 // times, said in the text); each releases three ATP per turn. The pink tint of the crista lumen and the intermembrane space grows during the step
 // "the respiratory chain pumps protons" and stays: protons are far below a pixel, so the tint stands for them.
 import * as THREE from 'three';
-import { phys } from '../../kit/materials.js';
+import { phys, grain, MATRIX_GRAIN } from '../../kit/materials.js';
 
 const PI2 = Math.PI * 2;
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -41,19 +41,19 @@ export function build(ctx, pkg) {
   const cut = new THREE.Plane(new THREE.Vector3(0, 0, -1), E.clip);
   const mat = (color, o = {}) => { const m = phys(color, { r: 0.6, ...o }); m.clippingPlanes = [cut]; return m; };
 
-  const outerColor = new THREE.Color(C.out).multiplyScalar(E.shade), cristaColor = new THREE.Color(C.crista), protonColor = new THREE.Color(C.proton);
+  const outerColor = new THREE.Color(C.out).multiplyScalar(E.shade), cristaColor = new THREE.Color(C.lumen), protonColor = new THREE.Color(C.proton);
   // ----- the membranes: the outer one seen from outside, and from inside (the intermembrane space), the inner one seen from the matrix -----
   const outerGeo = pkg.geometry('outer');
-  const outerMat = mat(outerColor, { r: 0.5 }); outerMat.color.copy(outerColor);
+  const outerMat = mat(outerColor, { r: 0.9, op: E.outerOp, depthWrite: false }); outerMat.color.copy(outerColor); outerMat.side = THREE.FrontSide;
   reg('outer', new THREE.Mesh(outerGeo, outerMat));
-  const imsMat = mat(outerColor, { r: 0.6, side: THREE.BackSide });
+  const imsMat = mat(outerColor, { r: 0.9, side: THREE.BackSide });
   reg('ims', new THREE.Mesh(outerGeo, imsMat));
-  reg('inner', new THREE.Mesh(pkg.geometry('inner'), mat(C.matrix, { r: 0.85, side: THREE.BackSide })));
+  reg('inner', new THREE.Mesh(pkg.geometry('inner'), grain(mat(C.matrix, { r: 0.95, side: THREE.BackSide }), { freq: MATRIX_GRAIN.freq / 100, amount: MATRIX_GRAIN.amount })));   // the same grain as the parent's, in this level's units
   // ----- the cristae: the closed sheets seen from outside, and the lumen seen from inside where the cut opens them -----
-  const cristaMat = mat(C.crista, { r: 0.6 });
+  const cristaMat = mat(C.crista, { r: 0.8 });
   reg('cristae', new THREE.Mesh(pkg.geometry('cristae' + sfx), cristaMat));
   reg('necks', new THREE.Mesh(pkg.geometry('necks' + sfx), cristaMat));
-  const lumenMat = mat(C.crista, { r: 0.7, side: THREE.BackSide });
+  const lumenMat = mat(C.lumen, { r: 0.85, side: THREE.BackSide });
   reg('lumen', new THREE.Mesh(pkg.geometry('lumen' + sfx), lumenMat));
   reg('lumenNecks', new THREE.Mesh(pkg.geometry('lumenNecks' + sfx), lumenMat));
 

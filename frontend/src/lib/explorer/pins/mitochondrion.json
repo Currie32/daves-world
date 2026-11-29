@@ -3,13 +3,13 @@
   "pins": {
     "membranes/0": {"part":"outer","mesh":0,"at":[25.82608,25.7173,-6.225279]},
     "membranes/1": {"part":"inner","mesh":0,"at":[-1.52332,-38.99756,-22.32768]},
-    "membranes/2": {"part":"cristae","mesh":0,"at":[-0.1413116,1.814819,-8.253418]},
-    "chain/0": {"part":"supercomplex","mesh":0,"at":[-0.9722408,0.03420789,-0.2346742],"instance":3},
-    "chain/1": {"part":"lumen","mesh":0,"at":[-10.50879,-48.83984,-10.14063]},
-    "chain/2": {"part":"cristae","mesh":0,"at":[-14.49512,-41.89258,-7.952637]},
-    "synthase/0": {"part":"synthase","mesh":0,"at":[0.08331299,0.6477814,0.001800537],"instance":9},
-    "synthase/1": {"part":"rotor","mesh":0,"at":[0.007629395,0.5464172,0.003189087],"instance":9},
-    "synthase/2": {"part":"synthase","mesh":0,"at":[0.08331299,0.6477814,0.001800537],"instance":11},
+    "membranes/2": {"part":"cristae","mesh":0,"at":[3.199219,3.120117,-10.646]},
+    "chain/0": {"part":"supercomplex","mesh":0,"at":[1.067955,0.2885252,-0.03865285],"instance":33},
+    "chain/1": {"part":"lumen","mesh":0,"at":[-10.18799,-13.20508,-6.433105]},
+    "chain/2": {"part":"cristae","mesh":0,"at":[-0.2918905,6.856893,-5.024412]},
+    "synthase/0": {"part":"synthase","mesh":0,"at":[0.08331299,0.6477814,0.001800537],"instance":203},
+    "synthase/1": {"part":"rotor","mesh":0,"at":[0.007629395,0.5464172,0.003189087],"instance":203},
+    "synthase/2": {"part":"synthase","mesh":0,"at":[0.08331299,0.6477814,0.001800537],"instance":201},
     "matrix/0": {"part":"nucleoid","mesh":0,"at":[-0.1463013,0.1544189,0.2460938],"instance":0},
     "matrix/1": {"part":"mitoribosome","mesh":0,"at":[0.01236044,-0.4263586,0.9929249],"instance":3}
   }

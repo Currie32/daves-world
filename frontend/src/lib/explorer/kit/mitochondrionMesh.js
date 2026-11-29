@@ -114,6 +114,10 @@ export function mitoMeshes(model, detail = 'low', opts = {}) {
     for (const cr of model.cristae) for (const j of cr.junctions) neck(LN, j, j.opening / 2, d.neck, 0.012);
     for (const t of model.tubes) tube(LN, t.path, t.opening / 2, d.tube, true, false);
     out.lumen = Lm.geometry(frame);
+    // the middle of the two membranes of a crista: where the cut line is drawn, so the cut shows two thin dark lines with the pale lumen between them
+    const Md = new Builder();
+    for (const cr of model.cristae) lens(Md, cr, d, (LUMEN + MEMB) / 2, 0);
+    out.mid = Md.geometry(frame);
     if (opts.split) out.lumenNecks = LN.geometry(frame);
   }
   return out;

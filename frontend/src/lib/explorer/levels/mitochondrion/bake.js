@@ -39,13 +39,14 @@ const U = 0.1;                        // scene units per nm
 const UM = 100;                       // scene units per µm
 const DURATION = 30;
 const ROT = (2 * Math.PI) / 6;        // the rotor turns once in six seconds of picture time
+const FACE_TILT = 1.3;                // how far the camera of the second step is turned towards the end of the mitochondrion, to see the faces of the cristae
 const DIMER_PITCH = 0.016;            // µm between ATP synthase dimers along a rim
 const DIMER_ANGLE = 86;               // degrees between the two monomers (Davies 2012)
 const H = SHEET / 2;                  // half the thickness of a crista, which is also the radius of its rim (Strauss 2008: 17 nm)
 
 // ---------- colours: the parent's, and the new ones ----------
 const COLORS = {
-  out: PARENT.mitoOut, matrix: PARENT.mitoMatrix, crista: PARENT.crista, rim: PARENT.mitoRim, ribo: PARENT.ribo,
+  out: PARENT.mitoOut, matrix: PARENT.mitoMatrix, crista: PARENT.crista, lumen: PARENT.cristaLumen, rim: PARENT.mitoRim, ribo: PARENT.ribo,
   porin: 0x8a4f2a, synthase: 0x5b86c7, rotor: 0x2f5a8f, complex: 0x4fa39a, nucleoid: 0x9a63b8, atp: 0xf2c14e, proton: 0xe8467c,
 };
 const hex = c => '#' + new THREE.Color(c).getHexString();
@@ -321,7 +322,7 @@ function build() {
   // the first object of a part that names another's goes after it (a click picks the later, more specific one): cristae before junction, synthase before rotor
   const r = (v) => v.map(r6);
   const extra = {
-    colors: COLORS, shade, clip: r6(CLIP), duration: DURATION, rot: ROT,
+    colors: COLORS, outerOp: PARENT.mitoOuterOp, shade, clip: r6(CLIP), duration: DURATION, rot: ROT,
     anchor: { index: MI, at: AT.map(r6), w: M.w, L: M.L },
     sizes: { head: 10, rotorRadius: 1, supercomplex: 30, nucleoid: 100, ribosome: 28, porin: 3.6, membrane: 7, lumen: LUMEN * 1000, junction: [20, 40], dimerAngle: DIMER_ANGLE, rim: H * 1000 },
     counts: { healthy: { cristae: H0.model.cristae.length, junctions: H0.model.junctions.length, synthase: H0.syn.n, supercomplex: H0.sc.n, nucleoid: H0.nuc.n, ribosome: H0.ribo.n, cut: healthy.segs }, ad: { cristae: ad.model.cristae.length, synthase: ad.info.syn.n, supercomplex: ad.info.sc.n, nucleoid: ad.info.nuc.n, ribosome: ad.info.ribo.n }, porin: por.n },
@@ -347,13 +348,15 @@ function endCrista(m, sideWanted = 0) {
 function focusSpots(info, sideWanted = 0) {
   const m = info.model, cr = endCrista(m, sideWanted), side = Math.sign(cr.y) || 1, ax = unit(R([0, side, 0]));
   const view = endView(ax);   // the direction the camera looks from in steps 2 to 4
-  // a supercomplex on that crista's outer face (it faces the camera of the second step), a little below the cut
+  // a supercomplex on a crista face that the camera of the second step sees (any crista, nearest the middle among the ones a little below the cut)
+  const faceView = endView(ax, FACE_TILT);
   let pick = null;
   (info.sc.list || []).forEach((q, i) => {
-    if (q.crista !== cr.index || dot(R(q.y), ax) < 0.5) return;
+    if (dot(R(q.y), faceView) < 0.45) return;
     const pos = Array.from(info.sc.pos.slice(i * 3, i * 3 + 3)), depth = CLIP - pos[2];
     if (depth < 3 || depth > 12) return;
-    if (!pick || Math.abs(depth - 6) < Math.abs(pick.depth - 6)) pick = { pos, depth };
+    const cost = Math.abs(depth - 6) + 0.12 * Math.hypot(pos[0], pos[1], pos[2]);
+    if (!pick || cost < pick.cost) pick = { pos, depth, cost };
   });
   const faceAt = pick ? pick.pos : T(cristaPoint(cr, cr.ca, 0, side * H));
   // an ATP synthase monomer on the rim that faces that camera, a little below the cut, nearest to the end crista
@@ -392,7 +395,7 @@ function viewDirs(info) {
   const axis = unit(R([0, side, 0]));
   const p = VIEWS.mitochondrion.camera.pos, d0 = unit(p);
   const tilt = k => endView(axis, k);
-  return { default: d0.map(r6), end: tilt(0.8).map(r6), faceOn: tilt(0.45).map(r6), axis: axis.map(r6) };
+  return { default: d0.map(r6), end: tilt(0.8).map(r6), faceOn: tilt(FACE_TILT).map(r6), axis: axis.map(r6) };
 }
 
 // ---------- the place descriptor ----------
@@ -405,7 +408,7 @@ function placeDescriptor(g) {
     title: 'Inside a mitochondrion',
     steps: attachKnowledge('mitochondrion', [
       { id: 'membranes', t0: 0, t1: 8, title: 'Two membranes, and folds that reach in',
-        text: 'The mitochondrion is wrapped in two membranes, each about 7 nm thick, that lie only about 8 nm apart over most of its surface (the thin gap is the intermembrane space). The inner one folds in to make the cristae, flat sheets about 0.1 µm apart. Each crista is joined to the rest of the inner membrane only by a few narrow necks, the crista junctions, about 28 nm across. The sheets are the same ones as in "Inside a neuron", cut by the same plane.',
+        text: 'The mitochondrion is wrapped in two membranes, each about 7 nm thick, that lie only about 8 nm apart over most of its surface (the thin gap is the intermembrane space). The inner one folds in to make the cristae, thin wavy double-membrane sheets less than 0.1 µm apart (about 85 nm here). Each crista is joined to the rest of the inner membrane only by a few narrow necks, the crista junctions, about 28 nm across. The sheets are the same ones as in "Inside a neuron", cut by the same plane.',
         ad: 'In Alzheimer\'s brain the cristae of neuronal mitochondria are altered (Baloyannis 2006) and the number of mitochondria is lower (Hirai 2001). This layer draws fewer cristae, leaning every way, some only stubs; how often a single mitochondrion looks like this is uncertain. It keeps the same size, although Baloyannis also reports smaller mitochondria.',
         highlight: ['outer', 'inner', 'cristae', 'junction'], focusOn: [spot(sp.centre, 230)], viewDir: V.default,
         labels: [
@@ -418,7 +421,7 @@ function placeDescriptor(g) {
       { id: 'chain', t0: 8, t1: 16, title: 'The respiratory chain pumps protons into the cristae',
         text: 'Teal clusters on the flat faces of the cristae are respiratory supercomplexes: complex I with a dimer of complex III and complex IV, roughly 30 nm long, the machines that take electrons from food and use their energy to pump protons (H⁺) across the inner membrane. Protons are about a thousand times too small to see, so the pink tint of the crista lumen stands for them: the more protons, the pinker. Drawn without a source for the exact density: real membranes are far more crowded.',
         ad: 'Fewer supercomplexes are drawn and the tint is weaker, because a weaker gradient is expected where the cristae are disrupted; how much this changes in neurons is uncertain.',
-        highlight: ['supercomplex', 'lumen'], focusOn: [spot(sp.face, 36)], focusOnAd: [spot(ap.face, 36)], viewDir: V.faceOn,
+        highlight: ['supercomplex', 'lumen'], focusOn: [spot(sp.face, 42)], focusOnAd: [spot(ap.face, 42)], viewDir: V.faceOn,
         labels: [
           { part: 'supercomplex', text: 'respiratory supercomplex (about 30 nm):\ncomplexes I, III and IV', side: 1, up: -1 },
           { part: 'lumen', text: 'inside the crista: more protons (H⁺) here,\nshown as a pink tint', side: -1, up: 1 },

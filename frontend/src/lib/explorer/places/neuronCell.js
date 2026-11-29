@@ -19,7 +19,7 @@
 import * as THREE from 'three';
 import { mergeVertices, mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { register, get as getPlace } from '../registry.js';
-import { phys, CUT_PLANES } from '../kit/materials.js';
+import { phys, grain, MATRIX_GRAIN, CUT_PLANES } from '../kit/materials.js';
 import { createRng } from '../rng.js';
 import { makeNoise3 } from '../kit/noise.js';
 import { InstSet } from '../kit/instances.js';
@@ -387,7 +387,7 @@ const TXT = {
   golgi: ['The Golgi apparatus is a stack of flat, curved, membrane-bound cisternae beside the ER. Proteins arrive at the face towards the nucleus, are trimmed and tagged with sugars as they pass through, and leave the far face in vesicles sorted by destination. Neurons also have small Golgi "outposts" out in the dendrites.'],
   vesicles: ['Vesicles are small membrane-bound compartments, here 50 to 90 nm across, that carry proteins and lipids from one compartment to the next. Those budding from the ER and the Golgi carry the receptors and channels that will end up in the cell membrane.'],
   mito: ['Mitochondria are about 0.5 µm wide and 1 to 2 µm long, with a smooth outer membrane and a folded inner one. They make most of the cell\'s ATP, the molecule that powers almost everything it does; a neuron spends much of its energy on pumps that restore the electrical charge across its membrane after each signal.'],
-  cristae: ['Cristae are the folds of the mitochondrion\'s inner membrane, drawn as flat sheets about 0.1 µm apart, each joined to the rest of the inner membrane by a few narrow necks (crista junctions). They hold the proteins that turn the energy of food into ATP, so more folds mean more room for them. Their number, spacing and outlines are a representative sample: the exact figures are drawn without a source.'],
+  cristae: ['Cristae are the folds of the mitochondrion\'s inner membrane, drawn as thin, gently wavy double-membrane sheets less than 0.1 µm apart (about 85 nm here), each joined to the rest of the inner membrane by a few narrow necks (crista junctions). They hold the proteins that turn the energy of food into ATP, so more folds mean more room for them. Their number, spacing and outlines are a representative sample: the exact figures are drawn without a source.'],
   lyso: ['Lysosomes are membrane-bound compartments of acid and digestive enzymes, about 0.1 to 1 µm across, that break down worn-out proteins and organelles. Their enzymes work only in acid, so a leak into the neutral cytoplasm does little harm. Neurons also send them along dendrites and the axon.'],
   mt: ['Microtubules are hollow tubes of the protein tubulin, 25 nm wide. They run along the dendrites and the axon like roads and are the tracks for molecular motors; in the axon they all point one way, in dendrites both ways. A few dozen are drawn; a real branch holds many more.'],
   nf: ['Neurofilaments are protein filaments, about 10 nm wide, that give the branches strength and help set their width. They are especially numerous in large axons. A representative few are drawn.'],
@@ -475,7 +475,7 @@ export const COL = {
   rim: mix(PAL.soma.real[1], 0x000000, 0.5),
   nucOuter: 0x8d94bd, nucLining: 0xd9d3ea, chromatin: 0x56628f, euchromatin: 0x9aa3cc, nucleolus: 0x7b4f7a, envRim: 0x4d4a78,
   rer: 0x73a7b8, ribo: 0x33485a, ser: 0xc6d392, golgi: 0xd6b052, ves: 0xcdb1d9, coated: 0xb8a0d0,
-  mitoOut: 0xd48a5a, mitoMatrix: 0xeec6a2, crista: 0xbc6a44, mitoRim: 0x8f5238, lyso: 0x8b8444,
+  mitoOut: 0xd48a5a, mitoMatrix: 0xe9bb95, crista: 0xb4633f, cristaLumen: 0xe3a88a, mitoOuterOp: 0.68, mitoRim: 0x8f5238, lyso: 0x8b8444,
   mt: 0x6faf8c, nf: 0xbba9d1, cargo: 0xd98fb5, motor: 0x8f7bb0,
 };
 const LINING = lighter(PAL.soma);
@@ -728,7 +728,7 @@ function build() {
       const model = MITO_MODELS[i], frame = mitoFrame(m);
       let zlo = Infinity, zhi = -Infinity;
       for (let a = 1; a < 10; a++) for (let j = 0; j < 12; j++) { const q = frame(surfacePoint(model, 'outer', -1 + a / 5, (j / 12) * Math.PI * 2)); zlo = Math.min(zlo, q[2]); zhi = Math.max(zhi, q[2]); }
-      const open = zlo < 0.3 && zhi > -0.03, g = mitoMeshes(model, 'low', { frame, cristae: open });
+      const open = true, g = mitoMeshes(model, 'low', { frame, cristae: open });
       const shade = 0.92 + 0.14 * ((i * 37) % 11) / 11, n = g.outer.attributes.position.count, C = new Float32Array(n * 3);
       col.set(COL.mitoOut).multiplyScalar(shade);
       for (let k = 0; k < n; k++) { C[k * 3] = col.r; C[k * 3 + 1] = col.g; C[k * 3 + 2] = col.b; }
@@ -737,14 +737,18 @@ function build() {
       if (open) { innerG.push(g.inner); cristaeG.push(g.cristae); if (zlo < 0 && zhi > 0) cutG.push(g.outer, g.inner, g.cristae); } else g.inner.dispose();
     });
     const merged = list => { const out = mergeGeometries(list, false); out.computeBoundingSphere(); return out; };
-    const outerMat = mat(0xffffff, { r: 0.5, side: THREE.DoubleSide }); outerMat.vertexColors = true;
-    const outer = new THREE.Mesh(merged(outerG), outerMat), inner = new THREE.Mesh(merged(innerG), mat(COL.mitoMatrix, { r: 0.85, side: THREE.BackSide })), cr = new THREE.Mesh(merged(cristaeG), mat(COL.crista, { r: 0.6, side: THREE.DoubleSide }));
+    // the outer membrane is a little translucent (the folds show faintly through it), the matrix is a finely granular fill (kit/materials.js grain),
+    // the cristae are seen from outside in the membrane colour and from inside (where the cut opens them) in the paler lumen colour
+    const outerMat = mat(0xffffff, { r: 0.9, op: COL.mitoOuterOp, depthWrite: false, side: THREE.DoubleSide }); outerMat.vertexColors = true;
+    const outer = new THREE.Mesh(merged(outerG), outerMat), inner = new THREE.Mesh(merged(innerG), grain(mat(COL.mitoMatrix, { r: 0.95, side: THREE.BackSide }), MATRIX_GRAIN));
+    const crG = merged(cristaeG), cr = new THREE.Mesh(crG, mat(COL.crista, { r: 0.8, side: THREE.FrontSide })), crIn = new THREE.Mesh(crG, mat(COL.cristaLumen, { r: 0.85, side: THREE.BackSide }));
+    outer.renderOrder = 2;
     // where the cut plane crosses the membranes and the cristae: a thin dark line, as in a micrograph (like the cell's own cut edge)
     mitoRim = lineSet(nearSeg(cutG.flatMap(g => cutSegments(g))), COL.mitoRim, 1.4);
-    for (const o of [outer, inner, cr]) within.add(o);
+    for (const o of [outer, inner, cr, crIn]) within.add(o);
     within.add(mitoRim.mesh);
     mk('mito', 'Mitochondria', [outer, inner]);
-    mk('cristae', 'Cristae', [cr]);
+    mk('cristae', 'Cristae', [cr, crIn]);
   }
 
   // ---- lysosomes ----

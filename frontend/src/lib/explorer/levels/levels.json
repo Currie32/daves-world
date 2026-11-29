@@ -620,12 +620,12 @@
    }
   },
   "mitochondrion": {
-   "dir": "mitochondrion.7fc8f77a54",
-   "hash": "7fc8f77a54",
-   "inputHash": "3755d23fd8dfd8e5",
+   "dir": "mitochondrion.1cc353bcdd",
+   "hash": "1cc353bcdd",
+   "inputHash": "e03a891f6c1d4ef8",
    "bytes": {
-    "manifest": 27605,
-    "data": 430251
+    "manifest": 27623,
+    "data": 445634
    },
    "place": {
     "id": "mitochondrion",
@@ -643,11 +643,11 @@
        "outer membrane (the parent's orange)"
       ],
       [
-       "#bc6a44",
+       "#b4633f",
        "cristae and crista junctions (the parent's brown)"
       ],
       [
-       "#eec6a2",
+       "#e9bb95",
        "matrix (the parent's peach)"
       ],
       [
@@ -691,9 +691,9 @@
     "regions": [
      {
       "at": [
-       -8.721616580264335,
-       -58.274824095904435,
-       -3.376224774287257
+       9.320762015389406,
+       62.33143912944898,
+       3.749746198710993
       ],
       "text": "matrix",
       "steps": [
@@ -740,7 +740,7 @@
        "t0": 0,
        "t1": 8,
        "title": "Two membranes, and folds that reach in",
-       "text": "The mitochondrion is wrapped in two membranes, each about 7 nm thick, that lie only about 8 nm apart over most of its surface (the thin gap is the intermembrane space). The inner one folds in to make the cristae, flat sheets about 0.1 µm apart. Each crista is joined to the rest of the inner membrane only by a few narrow necks, the crista junctions, about 28 nm across. The sheets are the same ones as in \"Inside a neuron\", cut by the same plane.",
+       "text": "The mitochondrion is wrapped in two membranes, each about 7 nm thick, that lie only about 8 nm apart over most of its surface (the thin gap is the intermembrane space). The inner one folds in to make the cristae, thin wavy double-membrane sheets less than 0.1 µm apart (about 85 nm here). Each crista is joined to the rest of the inner membrane only by a few narrow necks, the crista junctions, about 28 nm across. The sheets are the same ones as in \"Inside a neuron\", cut by the same plane.",
        "ad": "In Alzheimer's brain the cristae of neuronal mitochondria are altered (Baloyannis 2006) and the number of mitochondria is lower (Hirai 2001). This layer draws fewer cristae, leaning every way, some only stubs; how often a single mitochondrion looks like this is uncertain. It keeps the same size, although Baloyannis also reports smaller mitochondria.",
        "highlight": [
         "outer",
@@ -785,8 +785,8 @@
         {
          "part": "junction",
          "at": [
-          19.56950806372335,
-          4.276102506144142,
+          -20.281684694991498,
+          -8.963330466512787,
           -5.313010457530617
          ],
          "text": "crista junction: a narrow neck (about 28 nm)",
@@ -867,27 +867,27 @@
        "focusOn": [
         {
          "at": [
-          -11.630257606506348,
-          -51.40567398071289,
-          -11.176249504089355
+          -5.185776233673096,
+          -10.740645408630371,
+          -10.397995948791504
          ],
-         "r": 3.91304347826087
+         "r": 4.565217391304349
         }
        ],
        "focusOnAd": [
         {
          "at": [
-          -17.15668875265388,
-          -51.48378831681075,
-          -7.255677177796599
+          -16.71662712097168,
+          -37.4453125,
+          -10.326190948486328
          ],
-         "r": 3.91304347826087
+         "r": 4.565217391304349
         }
        ],
        "viewDir": [
-        0.037619,
-        -0.382508,
-        0.923186
+        0.171403,
+        0.765506,
+        0.620179
        ],
        "labels": [
         {
@@ -958,9 +958,9 @@
        "focusOn": [
         {
          "at": [
-          -7.5603251457214355,
-          -51.62420654296875,
-          -9.760669708251953
+          -0.612540602684021,
+          15.143904685974121,
+          -8.215746879577637
          ],
          "r": 2.608695652173913
         }
@@ -968,17 +968,17 @@
        "focusOnAd": [
         {
          "at": [
-          3.591658115386963,
-          -48.35760498046875,
-          -11.287930488586426
+          -10.694940567016602,
+          -18.463027954101562,
+          -7.51398229598999
          ],
          "r": 3.0434782608695654
         }
        ],
        "viewDir": [
-        -0.010201,
-        -0.620078,
-        0.784474
+        0.165015,
+        0.615614,
+        0.770577
        ],
        "labels": [
         {
@@ -1061,9 +1061,9 @@
        "focusOn": [
         {
          "at": [
-          2.3653616905212402,
-          49.56254577636719,
-          -7.133673191070557
+          6.520029067993164,
+          44.78427505493164,
+          -6.967029094696045
          ],
          "r": 6.739130434782609
         }
@@ -1071,17 +1071,17 @@
        "focusOnAd": [
         {
          "at": [
-          1.6562306880950928,
-          43.50200653076172,
-          -7.039413928985596
+          1.387277603149414,
+          41.70077133178711,
+          -7.154641628265381
          ],
          "r": 6.739130434782609
         }
        ],
        "viewDir": [
-        -0.010201,
-        -0.620078,
-        0.784474
+        0.165015,
+        0.615614,
+        0.770577
        ],
        "labels": [
         {
@@ -1135,7 +1135,7 @@
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",
-   "inputHash": "50e7fc8565e51ce1",
+   "inputHash": "84bf21a886576d52",
    "bytes": {
     "manifest": 21723,
     "data": 476984

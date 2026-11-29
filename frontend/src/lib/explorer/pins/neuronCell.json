@@ -10,7 +10,7 @@
     "proteins/1": {"part":"ribosomes","mesh":0,"at":[0,0,0],"instance":6020},
     "proteins/2": {"part":"golgi","mesh":0,"at":[5.551115e-17,0.02,-2.220446e-16],"instance":0},
     "proteins/3": {"part":"vesicles","mesh":0,"at":[3.552714e-15,2.842171e-14,0],"instance":36},
-    "mito/1": {"part":"cristae","mesh":0,"at":[-3.087441,-6.27071,-0.032461]},
+    "mito/1": {"part":"cristae","mesh":0,"at":[-3.793416,-4.82933,-0.01256417]},
     "cytoskeleton/0": {"part":"mt","mesh":0,"at":[4.440892e-16,0.5,0.0954915],"instance":179},
     "cytoskeleton/1": {"part":"nf","mesh":0,"at":[0,0.5,0.25],"instance":2142},
     "cytoskeleton/2": {"part":"cargo","mesh":0,"at":[0,0,0],"instance":49}
