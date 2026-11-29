@@ -622,7 +622,7 @@
   "mitochondrion": {
    "dir": "mitochondrion.040156e736",
    "hash": "040156e736",
-   "inputHash": "988e93d1e919c2c9",
+   "inputHash": "b0faa572f7792898",
    "bytes": {
     "manifest": 27552,
     "data": 368318
@@ -906,7 +906,8 @@
          "part": "cristae",
          "text": "crista membrane",
          "side": 1,
-         "up": 1
+         "up": 1,
+         "layer": "healthy"
         }
        ],
        "prev": "mitochondrion/membranes",

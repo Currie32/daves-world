@@ -421,7 +421,7 @@ function placeDescriptor(g) {
         labels: [
           { part: 'supercomplex', text: 'respiratory supercomplex (about 30 nm):\ncomplexes I, III and IV', side: 1, up: -1 },
           { part: 'lumen', text: 'inside the crista: more protons (H⁺) here,\nshown as a pink tint', side: -1, up: 1 },
-          { part: 'cristae', text: 'crista membrane', side: 1, up: 1 },
+          { part: 'cristae', text: 'crista membrane', side: 1, up: 1, layer: 'healthy' },
         ] },
       { id: 'synthase', t0: 16, t1: 24, title: 'ATP synthase turns and makes ATP',
         text: 'Along the tightly curved edge of each crista, ATP synthase molecules stand in rows, in pairs that make a V (86° between the two in yeast). Protons flow back through the membrane part, the ring of c subunits, and turn the rotor; each turn lets the F1 head, 10 nm wide, make three ATP (yellow), released into the matrix. The picture is slowed several hundred times: one turn takes six seconds. Heads and rotor shapes are a sketch.',
