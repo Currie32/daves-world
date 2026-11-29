@@ -13,7 +13,7 @@
 // times, said in the text); each releases three ATP per turn. The pink tint of the crista lumen and the intermembrane space grows during the step
 // "the respiratory chain pumps protons" and stays: protons are far below a pixel, so the tint stands for them.
 import * as THREE from 'three';
-import { phys, grain, MATRIX_GRAIN } from '../../kit/materials.js';
+import { phys, grain, MATRIX_GRAIN, OUTER_GRAIN } from '../../kit/materials.js';
 
 const PI2 = Math.PI * 2;
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -44,11 +44,13 @@ export function build(ctx, pkg) {
   const outerColor = new THREE.Color(C.out).multiplyScalar(E.shade), cristaColor = new THREE.Color(C.lumen), protonColor = new THREE.Color(C.proton);
   // ----- the membranes: the outer one seen from outside, and from inside (the intermembrane space), the inner one seen from the matrix -----
   const outerGeo = pkg.geometry('outer');
-  const outerMat = mat(outerColor, { r: 0.9, op: E.outerOp, depthWrite: false }); outerMat.color.copy(outerColor); outerMat.side = THREE.FrontSide;
+  // the parent's grain: the same noise at the same place (this scene is the parent's cell frame in units of 10 nm, shifted by the anchor)
+  const gOff = E.anchor.at.map(v => v * 100), gOpt = (g) => ({ freq: g.freq / 100, amount: g.amount, offset: gOff });
+  const outerMat = grain(mat(outerColor, { r: 0.9, op: E.outerOp, depthWrite: false }), gOpt(OUTER_GRAIN)); outerMat.color.copy(outerColor); outerMat.side = THREE.FrontSide;
   reg('outer', new THREE.Mesh(outerGeo, outerMat));
-  const imsMat = mat(outerColor, { r: 0.9, side: THREE.BackSide });
+  const imsMat = grain(mat(outerColor, { r: 0.9, side: THREE.BackSide }), gOpt(OUTER_GRAIN));
   reg('ims', new THREE.Mesh(outerGeo, imsMat));
-  reg('inner', new THREE.Mesh(pkg.geometry('inner'), grain(mat(C.matrix, { r: 0.95, side: THREE.BackSide }), { freq: MATRIX_GRAIN.freq / 100, amount: MATRIX_GRAIN.amount })));   // the same grain as the parent's, in this level's units
+  reg('inner', new THREE.Mesh(pkg.geometry('inner'), grain(mat(C.matrix, { r: 0.95, side: THREE.BackSide }), gOpt(MATRIX_GRAIN))));   // the same grain as the parent's, in this level's units
   // ----- the cristae: the closed sheets seen from outside, and the lumen seen from inside where the cut opens them -----
   const cristaMat = mat(C.crista, { r: 0.8 });
   reg('cristae', new THREE.Mesh(pkg.geometry('cristae' + sfx), cristaMat));
@@ -60,21 +62,26 @@ export function build(ctx, pkg) {
   // ----- the cut line: a thin dark line where the plane meets the membranes (true width 7 nm, never thinner than about 1.4 pixels) -----
   const segs = pkg.array('cut' + sfx), nSeg = segs.length / 4;
   const rimMat = phys(C.rim, { r: 0.6 });
-  const rim = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), rimMat, Math.max(1, nSeg));
-  rim.frustumCulled = false; rim.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 400); rim.userData.noPick = true;
+  // each piece of the line is a round rod (a cylinder along x) with a small ball at both ends, so the membrane's cut edge is thin and rounded,
+  // not a slab with square ends
+  const rodGeo = new THREE.CylinderGeometry(0.5, 0.5, 1, 8, 1, true).rotateZ(Math.PI / 2), ballGeo = new THREE.SphereGeometry(0.5, 7, 5);
+  rodGeo.deleteAttribute('uv'); ballGeo.deleteAttribute('uv');
+  const mkRim = (geo, n) => { const m = new THREE.InstancedMesh(geo, rimMat, Math.max(1, n)); m.frustumCulled = false; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 400); m.userData.noPick = true; return m; };
+  const rim = mkRim(rodGeo, nSeg), balls = mkRim(ballGeo, nSeg * 2);
   const ang = new Float32Array(nSeg), len = new Float32Array(nSeg);
   for (let i = 0; i < nSeg; i++) { const dx = segs[i * 4 + 2] - segs[i * 4], dy = segs[i * 4 + 3] - segs[i * 4 + 1]; ang[i] = Math.atan2(dy, dx); len[i] = Math.hypot(dx, dy); }
   let rimW = 0;
   const writeRim = w => {
     for (let i = 0; i < nSeg; i++) {
       Q1.setFromAxisAngle(V3(0, 0, 1), ang[i]);
-      M4.compose(P1.set((segs[i * 4] + segs[i * 4 + 2]) / 2, (segs[i * 4 + 1] + segs[i * 4 + 3]) / 2, E.clip), Q1, S1.set(len[i] * 1.2 + w * 0.6, w, w));
+      M4.compose(P1.set((segs[i * 4] + segs[i * 4 + 2]) / 2, (segs[i * 4 + 1] + segs[i * 4 + 3]) / 2, E.clip), Q1, S1.set(len[i], w, w));
       rim.setMatrixAt(i, M4);
+      for (let k = 0; k < 2; k++) { M4.compose(P1.set(segs[i * 4 + k * 2], segs[i * 4 + k * 2 + 1], E.clip), Q2.identity(), S1.set(w, w, w)); balls.setMatrixAt(i * 2 + k, M4); }
     }
-    rim.instanceMatrix.needsUpdate = true; rimW = w;
+    rim.instanceMatrix.needsUpdate = true; balls.instanceMatrix.needsUpdate = true; rimW = w;
   };
   writeRim(0.7);
-  root.add(rim);
+  root.add(rim, balls);
 
   // ----- molecules -----
   const place = (m, i, pos, quat, scale = 1) => { P1.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); M4.compose(P1, quat, S1.set(scale, scale, scale)); m.setMatrixAt(i, M4); };

@@ -12,11 +12,12 @@ import * as kit from '../../kit/index.js';
 import { COL, LAYOUT, MITO_MODELS, MITO_HOT } from '../../places/neuronCell.js';
 import { VIEWS } from '../../places/layout.js';
 import { mitoFrame, surfacePoint, axisX, radiusAt, cristaPoint, SHEET, MEMB } from '../../kit/mitochondrion.js';
+import { FLARE } from '../../kit/mitochondrionMesh.js';
 import { matrixHidden } from '../../labels.js';
 import { MITO_ANCHOR, MITO_MODEL, mitoAnchor } from './anchor.js';
 import { stateAt } from '../../timeline.js';
 import { childScale, viewHeight } from '../../transition.js';
-import { monomers, complexes, modelOf, T, AT, CLIP } from './bake.js';
+import { monomers, complexes, modelOf, T, AT, CLIP, layerData } from './bake.js';
 
 await loadLevelsForNode();
 const place = registry.get('mitochondrion');
@@ -126,17 +127,23 @@ describe('mitochondrion place: the same mitochondrion as its parent', () => {
   it('every crista junction of the parent (the crista junction points of the model) is where the child has the end of a neck, within 1 nm', () => {
     const g = geomOf(b, 'junction'), V = verts(g);
     let checked = 0, cutChecked = 0;
+    // the neck's last ring lies on the membrane point, across the neck's axis; the neck flares there by FLARE (10 nm) over its last 20 nm
+    const unit3 = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
+    const endRing = (j, p) => {
+      const t = FRAME.rotate(unit3(j.on.map((x, k) => x - j.rim[k]))), rad = (j.opening / 2 + MEMB + FLARE) * 100 * 1.15;
+      return V.filter(v => Math.abs((v[0] - p[0]) * t[0] + (v[1] - p[1]) * t[1] + (v[2] - p[2]) * t[2]) < 0.05 && Math.hypot(v[0] - p[0], v[1] - p[1], v[2] - p[2]) < rad);
+    };
     for (const j of MITO_MODEL.junctions) {
       if (j.tube !== undefined) continue;
       const p = T(j.on);
       if (j.cut) {   // a junction on the cut: its neck is cut along its length, so the half below the plane is there, ending at the membrane point
         expect(Math.abs(p[2] - CLIP) / 100 * 1000, 'a cut junction lies in the plane (nm)').toBeLessThan(1.0);
-        expect(V.filter(v => Math.hypot(v[0] - p[0], v[1] - p[1], v[2] - p[2]) < (j.opening / 2 + MEMB) * 100 * 1.2).length).toBeGreaterThanOrEqual(5);
+        expect(endRing(j, p).length).toBeGreaterThanOrEqual(5);
         cutChecked++; continue;
       }
       if (p[2] > CLIP - 3) continue;   // the cut removes the necks above the plane
-      // the vertices of the neck's end ring lie within the tube's radius of the point; their middle is the point
-      const ring = V.filter(v => Math.hypot(v[0] - p[0], v[1] - p[1], v[2] - p[2]) < (j.opening / 2 + MEMB) * 100 * 1.2);
+      // the vertices of the neck's end ring lie within the flared tube's radius of the point; their middle is the point
+      const ring = endRing(j, p);
       expect(ring.length, 'ring of a junction').toBeGreaterThanOrEqual(10);
       const c = [0, 1, 2].map(k => ring.reduce((s, v) => s + v[k], 0) / ring.length);
       expect(Math.hypot(c[0] - p[0], c[1] - p[1], c[2] - p[2]) / 100 * 1000).toBeLessThan(1.0);   // nm
@@ -276,5 +283,25 @@ describe('mitochondrion place: the package', () => {
   it('the surface of each model point used above really is on the model: surfacePoint is the generator both levels call', () => {
     const p = surfacePoint(MITO_MODEL, 'outer', 0, 0);
     expect(p[0]).toBeCloseTo(axisX(MITO_MODEL, 0) + radiusAt(MITO_MODEL, 'outer', 0), 9);
+  });
+});
+
+describe('mitochondrion place: side by side and the cut line', () => {
+  it('the Alzheimer\'s half has ATP synthase rows and complexes where the shared (healthy) camera looks in steps 2 and 3, fewer than the healthy half', () => {
+    const h = layerData('healthy').info, a = layerData('ad').info, sp = X.spots.healthy;
+    const near = (pos, at, r) => { let n = 0; for (let i = 0; i < pos.length / 3; i++) if (Math.hypot(pos[i * 3] - at[0], pos[i * 3 + 1] - at[1], pos[i * 3 + 2] - at[2]) < r) n++; return n; };
+    expect(near(a.syn.pos, sp.synthase, 24)).toBeGreaterThanOrEqual(8);
+    expect(near(a.syn.pos, sp.synthase, 24)).toBeLessThan(near(h.syn.pos, sp.synthase, 24));
+    expect(near(a.sc.pos, sp.face, 42)).toBeGreaterThanOrEqual(3);
+    expect(near(a.sc.pos, sp.face, 42)).toBeLessThan(near(h.sc.pos, sp.face, 42));
+    expect(X.spots.ad.synthase).toEqual(sp.synthase);   // one framing serves both
+  });
+  it('the cut line of the membranes is made of round rods with round ends (not slabs), one ball at each end of every piece', () => {
+    const b = build(null), rods = b.root.children.filter(o => o.isInstancedMesh && o.geometry.type === 'CylinderGeometry'), balls = b.root.children.filter(o => o.isInstancedMesh && o.geometry.type === 'SphereGeometry');
+    expect(rods.length).toBe(1); expect(balls.length).toBeGreaterThanOrEqual(1);
+    const rod = rods[0], ball = balls.find(o => o.count === rod.count * 2); expect(ball).toBeTruthy();
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3();
+    rod.getMatrixAt(0, m); m.decompose(p, q, sc);
+    expect(sc.y).toBeCloseTo(sc.z, 5); expect(sc.y * 10).toBeGreaterThanOrEqual(7 - 1e-4);   // 7 nm or more (never thinner), round in section
   });
 });

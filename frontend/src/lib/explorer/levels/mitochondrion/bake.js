@@ -60,7 +60,18 @@ const R = v => FRAME.rotate(v);                                                 
 const shade = 0.92 + 0.14 * ((MI * 37) % 11) / 11;                                                                // the parent's shade of this mitochondrion's outer membrane
 
 // the same mitochondrion in the Alzheimer's layer: the same outline, fewer and disorganised cristae
-const modelOf = layer => (layer === 'ad' ? mitoModel('mito-' + MI, { w: M.w, L: M.L }, { cristae: 0.5, disorder: 0.8, cut: cutPlaneOf(M) }) : MITO_MODEL);
+// The Alzheimer's variant keeps, and draws exactly as the healthy model does, the cristae that the healthy camera frames in steps 2 to 4 (the end
+// crista, and the crista nearest to each of the spots the steps look at): in the side-by-side view both halves share one camera, so both have a
+// crista edge, a face and matrix at that spot. Its ATP synthase rows there are broken (see monomers) and it has fewer complexes.
+let healthyMemo = null, forcedMemo = null;
+const forcedSlots = () => forcedMemo ||= (() => {
+  healthyMemo ||= layerData('healthy');
+  const sp = focusSpots(healthyMemo.info), m = MITO_MODEL, spots = [sp.synthase, sp.face, sp.nucleoid];
+  const gap = (cr, s) => Math.min(...cr.outline.map(([a, b]) => { const p = T(cristaPoint(cr, a, b, 0)); return Math.hypot(p[0] - s[0], p[1] - s[1], p[2] - s[2]); }));
+  const nearest = spots.map(s => m.cristae.slice().sort((p, q) => gap(p, s) - gap(q, s))[0]);
+  return [...new Set([...nearest.map(c => c.slot), ...sp.cristaIndex.map(i => m.cristae[i].slot)])].sort((p, q) => p - q);
+})();
+const modelOf = layer => (layer === 'ad' ? mitoModel('mito-' + MI, { w: M.w, L: M.L }, { cristae: 0.4, disorder: 0.8, cut: cutPlaneOf(M), keepSlots: forcedSlots() }) : MITO_MODEL);
 
 // ---------- small vector helpers ----------
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -174,13 +185,15 @@ function rimFrames(cr) {
   }
   return out;
 }
-function monomers(model, rng, keepRun) {
+function monomers(model, rng, keepRun, forced = null) {
+  // forced: { slots, run }: on those cristae the rows are kept with this probability instead (broken stretches, but present)
   const out = [], half = (DIMER_ANGLE / 2) * Math.PI / 180;
   let on = true, left = 0;
   for (const cr of model.cristae) {
+    const keepHere = forced && forced.slots.has(cr.slot) ? forced.run : keepRun;
     for (const f of rimFrames(cr)) {
       if (cr.junctions.some(j => Math.hypot(...sub(f.tip, j.rim)) < 0.05)) continue;   // not in a crista junction
-      if (keepRun < 1) { if (left <= 0) { on = rng.chance(keepRun); left = rng.int(2, 5); } left--; if (!on) continue; }
+      if (keepHere < 1) { if (left <= 0) { on = rng.chance(keepHere); left = rng.int(2, 5); } left--; if (!on) continue; }
       for (const k of [1, -1]) {
         const a = k * half, y = unit(add(scl(f.rhat, Math.cos(a)), scl(f.n, Math.sin(a))));
         const o = add(f.cap, scl(y, H));
@@ -197,14 +210,14 @@ function complexes(model, rng, perFace, minDist = 0.045) {
   const out = [];
   for (const cr of model.cristae) {
     for (const side of [1, -1]) {
-      const pts = [];
+      const pts = [], rg = createRng('mito-sc-' + (cr.slot ?? cr.index) + '-' + side);   // its own stream: a crista has the same complexes whatever else the model holds, and the first 7 of 14 are the Alzheimer's 7
       for (let tries = 0; tries < 400 && pts.length < perFace; tries++) {
-        const th = rng.range(0, Math.PI * 2), rr = Math.sqrt(rng.range(0, 1)) * 0.68, q = cr.outline[Math.round(th / (Math.PI * 2) * cr.outline.length) % cr.outline.length];
+        const th = rg.range(0, Math.PI * 2), rr = Math.sqrt(rg.range(0, 1)) * 0.68, q = cr.outline[Math.round(th / (Math.PI * 2) * cr.outline.length) % cr.outline.length];
         const a = cr.ca + (q[0] - cr.ca) * rr, b = q[1] * rr, p = cristaPoint(cr, a, b, side * H);
         if (pts.some(o => Math.hypot(...sub(o, p)) < minDist)) continue;
         if (cr.junctions.some(j => Math.hypot(...sub(p, j.rim)) < 0.06)) continue;
         pts.push(p);
-        const y = scl(cr.n, side), ang = rng.range(0, Math.PI * 2), x0 = add(scl(cr.ea, Math.cos(ang)), scl(cr.eb, Math.sin(ang))), x = unit(sub(x0, scl(y, dot(x0, y))));
+        const y = scl(cr.n, side), ang = rg.range(0, Math.PI * 2), x0 = add(scl(cr.ea, Math.cos(ang)), scl(cr.eb, Math.sin(ang))), x = unit(sub(x0, scl(y, dot(x0, y))));
         out.push({ o: p, x, y, z: cross(x, y), crista: cr.index });
       }
     }
@@ -256,6 +269,14 @@ function pack(list, keepZ = CLIP + 1) {
   return { pos, quat, n: L.length, list: L.map(l => l.m) };
 }
 
+// the matrix looks the same in the Alzheimer's variant (the text says so): the healthy nucleoids and mitoribosomes, but those that now lie in or
+// against one of its (different) cristae
+function healthyMatrix(model) {
+  const r = createRng('mito-child-healthy'); r.fork('syn'); r.fork('sc');
+  const hm = matrixThings(MITO_MODEL, r.fork('mx'));
+  return { nuc: hm.nuc.filter(p => !inCrista(model, p, 0.05)), ribo: hm.ribo.filter(p => !inCrista(model, p, 0.025)) };
+}
+
 // ---------- one layer (healthy, or the Alzheimer's variant) ----------
 function layerData(layer) {
   const model = modelOf(layer), ad = layer === 'ad', sfx = ad ? ':ad' : '';
@@ -264,14 +285,14 @@ function layerData(layer) {
   const meshes = [], arrays = [];
   const raw = { cristae: g.cristae, necks: g.necks, lumen: g.lumen, lumenNecks: g.lumenNecks };
   // the cut: where the plane meets the membranes and the cristae (a thin dark line in the parent too, kit/sdf.js cutSegments)
-  const segs = [...cutSegments(g.outer, CLIP), ...cutSegments(g.inner, CLIP), ...cutSegments(g.cristae, CLIP), ...cutSegments(g.necks, CLIP)];
+  const segs = [...cutSegments(g.outer, CLIP), ...cutSegments(g.inner, CLIP), ...cutSegments(g.mid, CLIP), ...cutSegments(g.midNecks, CLIP)];   // the cristae's and necks' lines run along the middle of each membrane (13.5 nm from the sheet's middle), with the lumen between
   arrays.push({ name: 'cut' + sfx, data: Float32Array.from(segs), itemSize: 4 });
   if (!ad) { meshes.push(meshOf('outer', cullAbove(g.outer, CLIP)), meshOf('inner', cullAbove(g.inner, CLIP))); }
   meshes.push(meshOf('cristae' + sfx, cullAbove(raw.cristae, CLIP)), meshOf('necks' + sfx, cullAbove(raw.necks, CLIP)), meshOf('lumen' + sfx, cullAbove(raw.lumen, CLIP)), meshOf('lumenNecks' + sfx, cullAbove(raw.lumenNecks, CLIP)));
   // ATP synthase dimers on the rims, respiratory chain complexes on the flat faces, nucleoids and ribosomes in the matrix
-  const syn = pack(monomers(model, rng.fork('syn'), ad ? 0.35 : 1));
+  const syn = pack(monomers(model, rng.fork('syn'), ad ? 0.3 : 1, ad ? { slots: new Set(forcedSlots()), run: 0.6 } : null));
   const sc = pack(complexes(model, rng.fork('sc'), ad ? 7 : 14));
-  const mx = matrixThings(model, rng.fork('mx'));
+  const mx = ad ? healthyMatrix(model) : matrixThings(model, rng.fork('mx'));
   const nucF = pack(mx.nuc.map((o, i) => { const y = unit(createRng('nuc-y' + i).unit()), x0 = createRng('nuc-x' + i).unit(); return { o, y, x: unit(sub(x0, scl(y, dot(x0, y)))) }; }));
   const riboF = pack(mx.ribo.map((o, i) => { const y = unit(createRng('rib-y' + i).unit()), x0 = createRng('rib-x' + i).unit(); return { o, y, x: unit(sub(x0, scl(y, dot(x0, y)))) }; }));
   arrays.push({ name: 'syn:pos' + sfx, data: syn.pos, itemSize: 3 }, { name: 'syn:quat' + sfx, data: syn.quat, itemSize: 4 });
@@ -284,7 +305,7 @@ function layerData(layer) {
 
 // ---------- the whole build ----------
 function build() {
-  const healthy = layerData('healthy'), ad = layerData('ad');
+  const healthy = layerData('healthy'), ad = layerData('ad');   // (the Alzheimer's variant needs the healthy spots: forcedSlots)
   const meshes = [...healthy.meshes, ...ad.meshes], arrays = [...healthy.arrays, ...ad.arrays];
   const prng = createRng('mito-child-porins');
   const por = pack(porins(MITO_MODEL, prng, 2600).map(p => ({ o: p.o, y: p.y, x: unit(cross(p.y, [0, 1, 0])) })));
@@ -296,7 +317,8 @@ function build() {
   const H0 = healthy.info, spots = focusSpots(H0);
   const near = (pos, n, at) => Array.from({ length: pos.length / 3 }, (_, i) => [i, Math.hypot(pos[i * 3] - at[0], pos[i * 3 + 1] - at[1], pos[i * 3 + 2] - at[2])]).sort((a, b) => a[1] - b[1]).slice(0, n).map(a => a[0]);
   const active = near(H0.syn.pos, 14, spots.synthase);
-  const adSpots = focusSpots(ad.info, spots.end), activeAd = near(ad.info.syn.pos, 8, adSpots.synthase);
+  const adSpots = spots;   // the Alzheimer's variant keeps the cristae at those spots, so the same spots serve both layers (and the side-by-side camera)
+  const activeAd = near(ad.info.syn.pos, 8, adSpots.synthase);
   const arng = createRng('mito-child-atp');
   const dirs = x => Float32Array.from(x.flatMap(() => { const u = arng.unit(); return [u[0], Math.abs(u[1]) * 0.4 + 0.2, u[2]]; }));
   arrays.push({ name: 'atp:active', data: Float32Array.from(active), itemSize: 1 }, { name: 'atp:dir', data: dirs(active), itemSize: 3 });
@@ -345,8 +367,8 @@ function endCrista(m, sideWanted = 0) {
 
 // where the steps look (scene units): the end crista of the mitochondrion has open matrix on its outer side, so, seen from that side through the
 // opening of the cut, its face (with the respiratory complexes), its rim (with the ATP synthase dimers) and the matrix beside it show
-function focusSpots(info, sideWanted = 0) {
-  const m = info.model, cr = endCrista(m, sideWanted), side = Math.sign(cr.y) || 1, ax = unit(R([0, side, 0]));
+function focusSpots(info, sideWanted = 0, forceSlot) {
+  const m = info.model, cr = forceSlot === undefined ? endCrista(m, sideWanted) : m.cristae.find(c => c.slot === forceSlot), side = Math.sign(cr.y) || 1, ax = unit(R([0, side, 0]));
   const view = endView(ax);   // the direction the camera looks from in steps 2 to 4
   // a supercomplex on a crista face that the camera of the second step sees (any crista, nearest the middle among the ones a little below the cut)
   const faceView = endView(ax, FACE_TILT);

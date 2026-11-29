@@ -22,7 +22,7 @@
 import * as THREE from 'three';
 import { mergeVertices, mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { register, get as getPlace } from '../registry.js';
-import { phys, grain, MATRIX_GRAIN, CUT_PLANES } from '../kit/materials.js';
+import { phys, grain, MATRIX_GRAIN, OUTER_GRAIN, CUT_PLANES } from '../kit/materials.js';
 import { createRng } from '../rng.js';
 import { makeNoise3 } from '../kit/noise.js';
 import { InstSet } from '../kit/instances.js';
@@ -901,7 +901,7 @@ function build() {
     const merged = list => { const out = mergeGeometries(list, false); out.computeBoundingSphere(); return out; };
     // the outer membrane is a little translucent (the folds show faintly through it), the matrix is a finely granular fill (kit/materials.js grain),
     // the cristae are seen from outside in the membrane colour and from inside (where the cut opens them) in the paler lumen colour
-    const outerMat = mat(0xffffff, { r: 0.9, op: COL.mitoOuterOp, depthWrite: false, side: THREE.DoubleSide }); outerMat.vertexColors = true;
+    const outerMat = grain(mat(0xffffff, { r: 0.9, op: COL.mitoOuterOp, depthWrite: false, side: THREE.DoubleSide }), OUTER_GRAIN); outerMat.vertexColors = true;
     const outer = new THREE.Mesh(merged(outerG), outerMat), inner = new THREE.Mesh(merged(innerG), grain(mat(COL.mitoMatrix, { r: 0.95, side: THREE.BackSide }), MATRIX_GRAIN));
     const crG = merged(cristaeG), cr = new THREE.Mesh(crG, mat(COL.crista, { r: 0.8, side: THREE.FrontSide })), crIn = new THREE.Mesh(crG, mat(COL.cristaLumen, { r: 0.85, side: THREE.BackSide }));
     outer.renderOrder = 2;

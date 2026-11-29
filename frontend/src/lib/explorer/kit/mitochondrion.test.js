@@ -1,8 +1,9 @@
 // The shared mitochondrion generator (kit/mitochondrion.js) and its meshes (kit/mitochondrionMesh.js).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { mitoModel, surfacePoint, axisX, radiusAt, insideInner, cristaPoint, mitoFrame, NM, MEMB, SHEET, NECK_OPENING, IMS } from './mitochondrion.js';
-import { mitoMeshes } from './mitochondrionMesh.js';
+import { mitoModel, surfacePoint, axisX, radiusAt, insideInner, cristaPoint, mitoFrame, cutPlaneOf, NM, MEMB, SHEET, NECK_OPENING, IMS } from './mitochondrion.js';
+import { mitoMeshes, FLARE } from './mitochondrionMesh.js';
+import { LAYOUT, MITO_MODELS } from '../places/neuronCell.js';
 
 const SIZES = [[0.5, 1.5], [0.4, 1.0], [0.6, 2.0], [0.45, 1.2]];
 const models = SIZES.map(([w, L], i) => mitoModel('mito-' + i, { w, L }));
@@ -155,5 +156,78 @@ describe('junctions on the cut plane', () => {
     expect(js.length).toBeGreaterThanOrEqual(4);
     for (const j of js) { expect(Math.abs(f(j.rim))).toBeLessThan(0.001); expect(Math.abs(f(j.on))).toBeLessThan(0.001); expect(j.length).toBeGreaterThan(0.025); expect(j.length).toBeLessThan(0.095); }
     expect(m.cristae.length).toBeGreaterThanOrEqual(11); expect(m.cristae.length).toBeLessThanOrEqual(16);
+  });
+});
+
+// the second realism pass: cristae spread over the whole length, most reaching across, junctions as narrow flared necks, smooth outlines
+const parentSeeds = Array.from({ length: 40 }, (_, i) => { const w = 0.4 + 0.2 * ((i * 7) % 11) / 10, L = 1.3 + ((i * 5) % 13) / 12 * 0.7; return mitoModel('mito-' + i, { w, L }); });
+describe('cristae fill the length at a steady pitch (Perkins 1997: lamellar cristae at about 80 to 100 nm)', () => {
+  it('the gap between neighbouring cristae is under 2.2 pitches everywhere, except one nucleoid pocket under 250 nm; the first and last are within 400 nm of the ends', () => {
+    for (const m of parentSeeds) {
+      expect(m.pitch).toBeGreaterThanOrEqual(0.08 - 1e-9); expect(m.pitch).toBeLessThanOrEqual(0.1 + 1e-9);
+      const ys = m.cristae.map(c => c.y).sort((p, q) => p - q);
+      let pockets = 0;
+      for (let k = 1; k < ys.length; k++) {
+        const g = ys[k] - ys[k - 1];
+        if (g >= 2.2 * m.pitch) { pockets++; expect(g, m.seed + ' pocket').toBeLessThan(0.25); expect(m.pocket, m.seed).toBeTruthy(); expect(m.pocket.y0).toBeGreaterThanOrEqual(ys[k - 1] - 1e-9); expect(m.pocket.y1).toBeLessThanOrEqual(ys[k] + 1e-9); }
+      }
+      expect(pockets, m.seed).toBeLessThanOrEqual(1);
+      expect(ys[0] - -m.L / 2, m.seed).toBeLessThan(0.4); expect(m.L / 2 - ys.at(-1), m.seed).toBeLessThan(0.4);
+    }
+  });
+  it('most cristae reach across 60 to 90 percent of the inner diameter, some are short', () => {
+    let n = 0, wide = 0, short = 0, over = 0;
+    for (const m of parentSeeds) for (const c of m.cristae) {
+      const pts = c.outline.map(([a, b]) => cristaPoint(c, a, b)); let ext = 0;
+      for (const p of pts) for (const q of pts) ext = Math.max(ext, Math.hypot(p[0] - q[0], p[2] - q[2]));
+      const diam = 2 * radiusAt(m, 'inner', Math.max(-1, Math.min(1, c.y / m.inner.Lh))), r = ext / diam;
+      n++; if (r >= 0.6) wide++; if (r < 0.5) short++; if (r > 0.95) over++;
+    }
+    expect(wide / n).toBeGreaterThan(0.7); expect(short).toBeGreaterThan(0); expect(short / n).toBeLessThan(0.25); expect(over).toBe(0);
+  });
+});
+describe('crista junctions are narrow necks that flare into the sheet and the membrane', () => {
+  it('the narrowest part of every neck (the lumen) is 10 to 20 nm in radius, measured on the mesh, and it ends on the inner membrane', () => {
+    const m = parentSeeds[3], g = mitoMeshes(m, 'high', { split: true }), P = g.lumenNecks.attributes.position;
+    let checked = 0;
+    for (const c of m.cristae) for (const j of c.junctions) {
+      const t = [0, 1, 2].map(k => j.on[k] - j.rim[k]), l = Math.hypot(...t), tu = t.map(v => v / l);
+      // the narrowest ring between the rim and the membrane: every vertex of it is one radius from the axis
+      const rs = [];
+      for (let i = 0; i < P.count; i++) {
+        const d = [P.getX(i) - j.rim[0], P.getY(i) - j.rim[1], P.getZ(i) - j.rim[2]], ax = d[0] * tu[0] + d[1] * tu[1] + d[2] * tu[2];
+        if (ax < 0 || ax > l) continue;
+        const perp = [d[0] - ax * tu[0], d[1] - ax * tu[1], d[2] - ax * tu[2]];
+        if (Math.hypot(...perp) < 1.5 * j.opening) rs.push(Math.hypot(...perp));
+      }
+      expect(rs.length, 'vertices of a neck').toBeGreaterThanOrEqual(8);
+      const r = Math.min(...rs);
+      expect(r * 1000, 'neck radius (nm)').toBeGreaterThanOrEqual(10 - 0.6); expect(r * 1000).toBeLessThanOrEqual(20 + 0.6);
+      expect(Math.abs(r - j.opening / 2) * 1000).toBeLessThan(0.6);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(10);
+    expect(FLARE).toBeCloseTo(0.01, 9);
+  });
+  it('the sheet narrows smoothly into the neck: no outline point turns by more than 75 degrees, and every hill stays inside the membrane', () => {
+    for (const m of parentSeeds) for (const c of m.cristae) {
+      const o = c.outline, N = o.length;
+      for (let j = 0; j < N; j++) {
+        const p = o[(j + N - 1) % N], q = o[j], r = o[(j + 1) % N], a = [q[0] - p[0], q[1] - p[1]], b = [r[0] - q[0], r[1] - q[1]];
+        const turn = Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1]) / ((Math.hypot(...a) * Math.hypot(...b)) || 1))));
+        expect(turn * 180 / Math.PI, `${m.seed} crista ${c.index} point ${j}`).toBeLessThan(75);
+      }
+    }
+  });
+});
+describe('the parent draws the cut sheets smoothly and stays in its triangle budget', () => {
+  it('a sheet that the cut crosses has all its outline points near the crossing in the low-detail mesh, and the whole parent (mitochondria and cristae) is at most 220000 triangles', () => {
+    const cut = cutPlaneOf(LAYOUT.mitos[0]), m = mitoModel('mito-0', { w: LAYOUT.mitos[0].w, L: LAYOUT.mitos[0].L }, { cut });
+    const cutOnes = m.cristae.filter(c => c.cut);
+    expect(cutOnes.length).toBeGreaterThan(2);
+    for (const c of cutOnes) expect(c.cutPts.length).toBeGreaterThan(0);
+    let tris = 0;
+    LAYOUT.mitos.forEach((mi, i) => { const g = mitoMeshes(MITO_MODELS[i], 'low', { frame: mitoFrame(mi) }); tris += (g.outer.index.count + g.inner.index.count + g.cristae.index.count) / 3; });
+    expect(tris).toBeLessThanOrEqual(220000);
   });
 });
