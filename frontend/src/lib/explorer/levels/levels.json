@@ -622,7 +622,7 @@
   "mitochondrion": {
    "dir": "mitochondrion.5c1caf13f3",
    "hash": "5c1caf13f3",
-   "inputHash": "e9a98d63fc2030b8",
+   "inputHash": "28ab3c39144ae46b",
    "bytes": {
     "manifest": 27625,
     "data": 445634
@@ -1087,7 +1087,8 @@
          "part": "mitoribosome",
          "text": "mitoribosome (about 28 nm)",
          "side": 1,
-         "up": -1
+         "up": -1,
+         "layer": "healthy"
         }
        ],
        "prev": "mitochondrion/synthase",

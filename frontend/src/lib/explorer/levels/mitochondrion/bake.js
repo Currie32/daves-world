@@ -452,7 +452,7 @@ function placeDescriptor(g) {
         highlight: ['nucleoid', 'mitoribosome'], focusOn: [spot(sp.nucleoid, 62)], focusOnAd: [spot(ap.nucleoid, 62)], viewDir: V.end,
         labels: [
           { part: 'nucleoid', text: 'nucleoid: mitochondrial DNA with its proteins (about 100 nm)', side: -1, up: 1 },
-          { part: 'mitoribosome', text: 'mitoribosome (about 28 nm)', side: 1, up: -1 },
+          { part: 'mitoribosome', text: 'mitoribosome (about 28 nm)', side: 1, up: -1, layer: 'healthy' },
         ] },
     ]).map(s => ({ ...s, sources: sourceRefs(s.sourceIds) })),
   };
