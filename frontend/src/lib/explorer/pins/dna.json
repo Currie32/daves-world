@@ -1,0 +1,13 @@
+{
+  "place": "dna",
+  "pins": {
+    "helix/0": {"part":"strand1","mesh":0,"at":[0,0,0],"instance":207},
+    "helix/1": {"part":"strand2","mesh":0,"at":[8.881784e-16,4.440892e-16,0],"instance":282},
+    "helix/2": {"part":"thymine","mesh":0,"at":[2.775558e-17,0,1.110223e-16],"instance":32},
+    "pairs/0": {"part":"hbond","mesh":0,"at":[0,0,0.04951558],"instance":280},
+    "pairs/1": {"part":"adenine","mesh":0,"at":[8.881784e-16,2.220446e-16,-4.440892e-16],"instance":45},
+    "pairs/2": {"part":"guanine","mesh":0,"at":[3.552714e-15,0,0],"instance":78},
+    "length/0": {"part":"strand1","mesh":0,"at":[-8.881784e-16,0,0],"instance":207},
+    "length/1": {"part":"guanine","mesh":0,"at":[-0.5292699,0.06535899,0.8160038],"instance":210}
+  }
+}

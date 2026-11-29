@@ -51,12 +51,12 @@ describe('placesTree', () => {
     expect(cx(m.get('b'))).toBeCloseTo((cx(m.get('d')) + cx(m.get('e'))) / 2);
     expect(g.edges).toHaveLength(5);
   });
-  it('lists every real place exactly once, brain at the root, and lays them out', () => {
+  it('lists every real place exactly once, brain at the root (and the detached DNA place beside it), and lays them out', () => {
     const t = buildPlacesTree(registry.all());
     const ids = flat(t).map(n => n.id);
     expect([...ids].sort()).toEqual(registry.all().map(p => p.id).sort());
     expect(new Set(ids).size).toBe(ids.length);
-    expect(t.map(n => n.id)).toEqual(['brain']);
+    expect(t.map(n => n.id)).toEqual(['brain', 'dna']);   // the DNA place has no parent yet: a root of its own (levels/dna/anchor.js)
     checkLayout(layoutPlacesGraph(t), ids);
   });
 });

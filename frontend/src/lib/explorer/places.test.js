@@ -19,8 +19,8 @@ const chain = ['brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse
 const ids = [...chain, 'membrane', 'ampa', 'neuronCell', 'transport', 'mitochondrion'];
 
 describe('place registry', () => {
-  it('has the twelve places, a single root and no problems', () => {
-    expect(registry.all().map(p => p.id).sort()).toEqual([...ids].sort());
+  it('has the twelve places and the detached DNA place, a single root and no problems', () => {
+    expect(registry.all().map(p => p.id).sort()).toEqual([...ids, 'dna'].sort());   // (dna has no parent yet: see levels/dna/anchor.js)
     expect(registry.validate()).toEqual([]);
     expect(registry.root().id).toBe('brain');
   });

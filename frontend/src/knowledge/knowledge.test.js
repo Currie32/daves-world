@@ -107,16 +107,17 @@ describe('the checker catches each kind of mistake', () => {
   it('an article without a DOI', () => broken(d => { delete d.sources['hodgkin-huxley-1952'].doi; }, /an article needs a DOI/));
   it('a validation results file that is out of date', () => broken(d => { delete d.results['hodgkin-huxley'].results['spike-peak']; }, /no entry for validation spike-peak/));
 
-  const partNode = (d, id) => d.partFiles[0].parts.find(p => p.id === id);
-  it('a part of a level package with no node in its part file', () => broken(d => { d.partFiles[0].parts = d.partFiles[0].parts.filter(p => p.id !== 'ca1'); }, /part ca1 has no node in parts\/hippocampus.json/));
-  it('a node in a part file that is not a part of the package', () => broken(d => { d.partFiles[0].parts.push({ id: 'ghost', name: 'Ghost', text: 'x', sources: [], xrefs: [], status: 'draft' }); }, /part hippocampus\/ghost: the node is not a part of the level package/));
+  const hipParts = d => d.partFiles.find(f => f.place === 'hippocampus');   // (the part files are in file-name order: dna comes before hippocampus)
+  const partNode = (d, id) => hipParts(d).parts.find(p => p.id === id);
+  it('a part of a level package with no node in its part file', () => broken(d => { hipParts(d).parts = hipParts(d).parts.filter(p => p.id !== 'ca1'); }, /part ca1 has no node in parts\/hippocampus.json/));
+  it('a node in a part file that is not a part of the package', () => broken(d => { hipParts(d).parts.push({ id: 'ghost', name: 'Ghost', text: 'x', sources: [], xrefs: [], status: 'draft' }); }, /part hippocampus\/ghost: the node is not a part of the level package/));
   it('a part node citing a source that is not in the registry', () => broken(d => { partNode(d, 'ca1').sources.push('nobody-1900'); }, /part hippocampus\/ca1: source nobody-1900 is not in the registry/));
   it('a part node with a malformed standard id', () => broken(d => { partNode(d, 'ca1').xrefs.push(['UBERON-1', 'x']); }, /part hippocampus\/ca1: malformed standard id UBERON-1/));
-  it('a part file for a place that does not exist', () => broken(d => { d.partFiles[0].place = 'nowhere'; }, /part file nowhere.json: there is no place nowhere/));
+  it('a part file for a place that does not exist', () => broken(d => { hipParts(d).place = 'nowhere'; }, /part file nowhere.json: there is no place nowhere/));
   it('a part file for a place that has no level package', () => broken(d => { d.partFiles.push({ place: 'brain', parts: [] }); }, /part file brain.json: place brain has no level package/));
   it('a level package with no part file', () => broken(d => { d.partFiles = []; }, /level package hippocampus: there is no part file/));
   it('a part node whose body page is not in the atlas', () => broken(d => { partNode(d, 'ca1').body = 'no_such_page'; }, /part hippocampus\/ca1: body page no_such_page is not in the atlas/));
-  it('a part node defined twice', () => broken(d => { d.partFiles[0].parts.push({ ...partNode(d, 'ca1') }); }, /part hippocampus\/ca1: defined twice/));
+  it('a part node defined twice', () => broken(d => { hipParts(d).parts.push({ ...partNode(d, 'ca1') }); }, /part hippocampus\/ca1: defined twice/));
 
   it('reads test names from a test file', () => {
     const t = testNames("describe('Suite A', () => { it('does x', () => {}); it(\"does 'y'\", () => {}); });");

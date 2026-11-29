@@ -1962,5 +1962,273 @@
     "url": "https://doi.org/10.1523/jneurosci.1357-09.2009",
     "verified": "2026-11-28",
     "note": null
+  },
+  "watson-crick-1953": {
+    "id": "watson-crick-1953",
+    "type": "article",
+    "authors": [
+      "Watson JD",
+      "Crick FHC"
+    ],
+    "title": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid",
+    "container": "Nature",
+    "year": 1953,
+    "volume": "171",
+    "pages": "737-738",
+    "doi": "10.1038/171737a0",
+    "url": "https://doi.org/10.1038/171737a0",
+    "verified": "2026-11-29",
+    "note": null
+  },
+  "franklin-gosling-1953": {
+    "id": "franklin-gosling-1953",
+    "type": "article",
+    "authors": [
+      "Franklin RE",
+      "Gosling RG"
+    ],
+    "title": "Molecular Configuration in Sodium Thymonucleate",
+    "container": "Nature",
+    "year": 1953,
+    "volume": "171",
+    "pages": "740-741",
+    "doi": "10.1038/171740a0",
+    "url": "https://doi.org/10.1038/171740a0",
+    "verified": "2026-11-29",
+    "note": null
+  },
+  "drew-1981": {
+    "id": "drew-1981",
+    "type": "article",
+    "authors": [
+      "Drew HR",
+      "Wing RM",
+      "Takano T",
+      "Broka C",
+      "Tanaka S",
+      "Itakura K",
+      "Dickerson RE"
+    ],
+    "title": "Structure of a B-DNA dodecamer: conformation and dynamics",
+    "container": "Proceedings of the National Academy of Sciences",
+    "year": 1981,
+    "volume": "78",
+    "pages": "2179-2183",
+    "doi": "10.1073/pnas.78.4.2179",
+    "url": "https://doi.org/10.1073/pnas.78.4.2179",
+    "verified": "2026-11-29",
+    "note": null
+  },
+  "arnott-hukins-1972": {
+    "id": "arnott-hukins-1972",
+    "type": "article",
+    "authors": [
+      "Arnott S",
+      "Hukins DWL"
+    ],
+    "title": "Optimised parameters for A-DNA and B-DNA",
+    "container": "Biochemical and Biophysical Research Communications",
+    "year": 1972,
+    "volume": "47",
+    "pages": "1504-1509",
+    "doi": "10.1016/0006-291x(72)90243-4",
+    "url": "https://doi.org/10.1016/0006-291x(72)90243-4",
+    "verified": "2026-11-29",
+    "note": "Fibre-model helical parameters (rise, twist, phosphorus radius). We could not open the paper's tables here; the numbers used are checked in tests, not copied."
+  },
+  "olson-2001": {
+    "id": "olson-2001",
+    "type": "article",
+    "authors": [
+      "Olson WK",
+      "Bansal M",
+      "Burley SK",
+      "Dickerson RE",
+      "Gerstein M",
+      "Harvey SC",
+      "Heinemann U",
+      "Lu X-J",
+      "Neidle S",
+      "Shakked Z",
+      "Sklenar H",
+      "Suzuki M",
+      "Tung C-S",
+      "Westhof E",
+      "Wolberger C",
+      "Berman HM"
+    ],
+    "title": "A standard reference frame for the description of nucleic acid base-pair geometry",
+    "container": "Journal of Molecular Biology",
+    "year": 2001,
+    "volume": "313",
+    "pages": "229-237",
+    "doi": "10.1006/jmbi.2001.4987",
+    "url": "https://doi.org/10.1006/jmbi.2001.4987",
+    "verified": "2026-11-29",
+    "note": "The convention for the base-pair frame used by kit/dna.js (x towards the major groove, the partner base turned 180 degrees about x). Its coordinate table could not be opened here."
+  },
+  "clowney-1996": {
+    "id": "clowney-1996",
+    "type": "article",
+    "authors": [
+      "Clowney L",
+      "Jain SC",
+      "Srinivasan AR",
+      "Westbrook J",
+      "Olson WK",
+      "Berman HM"
+    ],
+    "title": "Geometric Parameters in Nucleic Acids: Nitrogenous Bases",
+    "container": "Journal of the American Chemical Society",
+    "year": 1996,
+    "volume": "118",
+    "pages": "509-518",
+    "doi": "10.1021/ja952883d",
+    "url": "https://doi.org/10.1021/ja952883d",
+    "verified": "2026-11-29",
+    "note": "Typical bond lengths and angles of the bases (used as test ranges)."
+  },
+  "altona-sundaralingam-1972": {
+    "id": "altona-sundaralingam-1972",
+    "type": "article",
+    "authors": [
+      "Altona C",
+      "Sundaralingam M"
+    ],
+    "title": "Conformational analysis of the sugar ring in nucleosides and nucleotides. A new description using the concept of pseudorotation",
+    "container": "Journal of the American Chemical Society",
+    "year": 1972,
+    "volume": "94",
+    "pages": "8205-8212",
+    "doi": "10.1021/ja00778a043",
+    "url": "https://doi.org/10.1021/ja00778a043",
+    "verified": "2026-11-29",
+    "note": null
+  },
+  "seeman-1976": {
+    "id": "seeman-1976",
+    "type": "article",
+    "authors": [
+      "Seeman NC",
+      "Rosenberg JM",
+      "Rich A"
+    ],
+    "title": "Sequence-specific recognition of double helical nucleic acids by proteins",
+    "container": "Proceedings of the National Academy of Sciences",
+    "year": 1976,
+    "volume": "73",
+    "pages": "804-808",
+    "doi": "10.1073/pnas.73.3.804",
+    "url": "https://doi.org/10.1073/pnas.73.3.804",
+    "verified": "2026-11-29",
+    "note": "Groove dimensions of B-DNA as quoted in textbooks (major about 1.2 nm wide, minor about 0.6 nm). We could not open the paper."
+  },
+  "wang-1979": {
+    "id": "wang-1979",
+    "type": "article",
+    "authors": [
+      "Wang JC"
+    ],
+    "title": "Helical repeat of DNA in solution",
+    "container": "Proceedings of the National Academy of Sciences",
+    "year": 1979,
+    "volume": "76",
+    "pages": "200-203",
+    "doi": "10.1073/pnas.76.1.200",
+    "url": "https://doi.org/10.1073/pnas.76.1.200",
+    "verified": "2026-11-29",
+    "note": null
+  },
+  "rhodes-klug-1980": {
+    "id": "rhodes-klug-1980",
+    "type": "article",
+    "authors": [
+      "Rhodes D",
+      "Klug A"
+    ],
+    "title": "Helical periodicity of DNA determined by enzyme digestion",
+    "container": "Nature",
+    "year": 1980,
+    "volume": "286",
+    "pages": "573-578",
+    "doi": "10.1038/286573a0",
+    "url": "https://doi.org/10.1038/286573a0",
+    "verified": "2026-11-29",
+    "note": null
+  },
+  "luger-1997": {
+    "id": "luger-1997",
+    "type": "article",
+    "authors": [
+      "Luger K",
+      "Mäder AW",
+      "Richmond RK",
+      "Sargent DF",
+      "Richmond TJ"
+    ],
+    "title": "Crystal structure of the nucleosome core particle at 2.8 Å resolution",
+    "container": "Nature",
+    "year": 1997,
+    "volume": "389",
+    "pages": "251-260",
+    "doi": "10.1038/38444",
+    "url": "https://doi.org/10.1038/38444",
+    "verified": "2026-11-29",
+    "note": "Cited for the 10.2 bp per turn that DNA has on the nucleosome."
+  },
+  "nurk-2022": {
+    "id": "nurk-2022",
+    "type": "article",
+    "authors": [
+      "Nurk S",
+      "Koren S",
+      "Rhie A"
+    ],
+    "title": "The complete sequence of a human genome",
+    "container": "Science",
+    "year": 2022,
+    "volume": "376",
+    "pages": "44-53",
+    "doi": "10.1126/science.abj6987",
+    "url": "https://doi.org/10.1126/science.abj6987",
+    "verified": "2026-11-29",
+    "note": "T2T-CHM13: 3.055 billion base pairs."
+  },
+  "ihgsc-2004": {
+    "id": "ihgsc-2004",
+    "type": "article",
+    "authors": [
+      "International Human Genome Sequencing Consortium"
+    ],
+    "title": "Finishing the euchromatic sequence of the human genome",
+    "container": "Nature",
+    "year": 2004,
+    "volume": "431",
+    "pages": "931-945",
+    "doi": "10.1038/nature03001",
+    "url": "https://doi.org/10.1038/nature03001",
+    "verified": "2026-11-29",
+    "note": null
+  },
+  "piovesan-2019": {
+    "id": "piovesan-2019",
+    "type": "article",
+    "authors": [
+      "Piovesan A",
+      "Pelleri MC",
+      "Antonaros F",
+      "Strippoli P",
+      "Caracausi M",
+      "Vitale L"
+    ],
+    "title": "On the length, weight and GC content of the human genome",
+    "container": "BMC Research Notes",
+    "year": 2019,
+    "volume": "12",
+    "pages": "106",
+    "doi": "10.1186/s13104-019-4137-z",
+    "url": "https://doi.org/10.1186/s13104-019-4137-z",
+    "verified": "2026-11-29",
+    "note": "Male diploid nuclear genome 6.27 billion base pairs, 205 cm long; GC content 40.9 percent (abstract)."
   }
 }

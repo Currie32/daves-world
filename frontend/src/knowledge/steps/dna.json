@@ -1,0 +1,60 @@
+{
+  "place": "dna",
+  "note": "The four steps of the DNA place. The place has no parent level yet (the nucleosome level will be its parent), so the chain starts here. Steps stay 'draft' until a person has checked each claim against its sources.",
+  "steps": [
+    {
+      "id": "dna/helix",
+      "title": "The double helix",
+      "prev": null,
+      "next": "dna/pairs",
+      "models": [],
+      "sources": [
+        "watson-crick-1953",
+        "franklin-gosling-1953",
+        "arnott-hukins-1972",
+        "wang-1979",
+        "rhodes-klug-1980"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "dna/pairs",
+      "title": "Base pairs: A with T, G with C",
+      "prev": "dna/helix",
+      "next": "dna/grooves",
+      "models": [],
+      "sources": [
+        "watson-crick-1953",
+        "drew-1981",
+        "olson-2001"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "dna/grooves",
+      "title": "Major and minor grooves",
+      "prev": "dna/pairs",
+      "next": "dna/length",
+      "models": [],
+      "sources": [
+        "seeman-1976",
+        "watson-crick-1953",
+        "arnott-hukins-1972"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "dna/length",
+      "title": "How much DNA",
+      "prev": "dna/grooves",
+      "next": null,
+      "models": [],
+      "sources": [
+        "nurk-2022",
+        "piovesan-2019",
+        "ihgsc-2004"
+      ],
+      "status": "draft"
+    }
+  ]
+}

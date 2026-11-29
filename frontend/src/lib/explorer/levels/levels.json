@@ -1,10 +1,398 @@
 {
  "format": 1,
  "levels": {
+  "dna": {
+   "dir": "dna.55e9c2177b",
+   "hash": "55e9c2177b",
+   "inputHash": "6d40492b6557a579",
+   "bytes": {
+    "manifest": 8861,
+    "data": 43371
+   },
+   "place": {
+    "id": "dna",
+    "name": "DNA",
+    "detached": true,
+    "text": "B-DNA atom by atom at true size: 44 base pairs, 15 nm of double helix. Two antiparallel strands, a turn every 10.5 base pairs, adenine paired with thymine and guanine with cytosine, and the major and minor grooves where proteins read the bases. Hydrogens are left out, and the water and ions round it are only stand-ins.",
+    "what": "a double helix lying across the view, built from space-filling atoms. Two terracotta backbones (sugar and phosphate) wind round each other; between them, the flat rings of the bases (blue adenine, gold thymine, green guanine, rose cytosine) are stacked like coins. A faint haze of pale blue dots (water) and violet dots (sodium ions) surrounds it.",
+    "legend": {
+     "title": "Colours",
+     "items": [
+      [
+       "#a85d38",
+       "strand 1 backbone (phosphate deeper, sugar paler)"
+      ],
+      [
+       "#8f4a42",
+       "strand 2 backbone"
+      ],
+      [
+       "#6b8fb8",
+       "adenine (A)"
+      ],
+      [
+       "#c4a65c",
+       "thymine (T)"
+      ],
+      [
+       "#6fa07a",
+       "guanine (G)"
+      ],
+      [
+       "#b97c93",
+       "cytosine (C)"
+      ],
+      [
+       "#f1ece4",
+       "hydrogen bonds (dashes, a stand-in)"
+      ],
+      [
+       "#a9bfd0",
+       "water (oxygen only, a stand-in)"
+      ],
+      [
+       "#8f78b4",
+       "sodium ions (a stand-in)"
+      ]
+     ]
+    },
+    "span": 6.004961248176746e-9,
+    "camera": {
+     "pos": [
+      0,
+      10,
+      94.7
+     ],
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "minDist": 7,
+     "maxDist": 320
+    },
+    "fitWidth": 118,
+    "timeline": {
+     "duration": 38,
+     "title": "DNA",
+     "steps": [
+      {
+       "id": "helix",
+       "t0": 0,
+       "t1": 10,
+       "title": "The double helix",
+       "text": "DNA is two long strands wound round each other into a right-handed spiral, the double helix (Watson & Crick 1953). Each strand has a backbone of sugar (deoxyribose) and phosphate groups, drawn in two shades of terracotta, with a base (a flat ring) hanging off every sugar. The two strands run in opposite directions (antiparallel): one is read from its 5' end to its 3' end from left to right, the other from right to left. The helix is about 2 nm across and turns once every 10.5 base pairs, 3.6 nm. Atoms are drawn at their true size (hydrogens are left out).",
+       "highlight": [
+        "strand1",
+        "strand2"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0,
+          0,
+          0
+         ],
+         "r": 13
+        }
+       ],
+       "viewDir": [
+        0,
+        0.099504,
+        0.995037
+       ],
+       "labels": [
+        {
+         "part": "strand1",
+         "text": "strand 1: sugar-phosphate backbone,\nread 5' to 3' towards the right",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "strand2",
+         "text": "strand 2 runs the other way\n(antiparallel)",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "thymine",
+         "text": "a base (here thymine): the flat ring\nthat carries the code",
+         "side": 1,
+         "up": 1
+        }
+       ],
+       "prev": null,
+       "next": "dna/pairs",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "watson-crick-1953",
+        "franklin-gosling-1953",
+        "arnott-hukins-1972",
+        "wang-1979",
+        "rhodes-klug-1980"
+       ],
+       "sources": [
+        {
+         "id": "watson-crick-1953",
+         "cite": "Watson & Crick 1953",
+         "note": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid"
+        },
+        {
+         "id": "franklin-gosling-1953",
+         "cite": "Franklin & Gosling 1953",
+         "note": "Molecular Configuration in Sodium Thymonucleate"
+        },
+        {
+         "id": "arnott-hukins-1972",
+         "cite": "Arnott & Hukins 1972",
+         "note": "Optimised parameters for A-DNA and B-DNA"
+        },
+        {
+         "id": "wang-1979",
+         "cite": "Wang 1979",
+         "note": "Helical repeat of DNA in solution"
+        },
+        {
+         "id": "rhodes-klug-1980",
+         "cite": "Rhodes & Klug 1980",
+         "note": "Helical periodicity of DNA determined by enzyme digestion"
+        }
+       ]
+      },
+      {
+       "id": "pairs",
+       "t0": 10,
+       "t1": 21,
+       "title": "Base pairs: A with T, G with C",
+       "text": "The rungs of the ladder are pairs of bases, one from each strand. Adenine (A, blue) always pairs with thymine (T, gold) through two hydrogen bonds, and guanine (G, green) with cytosine (C, rose) through three, so each strand carries the same information as the other. Here the backbones are hidden and the atoms shrunk (ball and stick) to show the bonds, and the dashes are stand-ins for the hydrogen bonds (a shared pull of a hydrogen between a nitrogen or oxygen on each base, about 0.29 nm long, not a rod). The middle 12 pairs spell the first B-DNA crystal structure (Drew 1981); the rest of the sequence is made up.",
+       "highlight": [
+        "adenine",
+        "thymine",
+        "guanine",
+        "cytosine",
+        "hbond"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -8.417279,
+          -1.182971,
+          0
+         ],
+         "r": 3.6
+        }
+       ],
+       "viewDir": [
+        0.6079,
+        0.184447,
+        0.772293
+       ],
+       "labels": [
+        {
+         "part": "hbond",
+         "text": "hydrogen bonds (drawn as dashes):\ntwo in A-T, three in G-C",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "adenine",
+         "text": "adenine",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "guanine",
+         "text": "guanine",
+         "side": -1,
+         "up": -1
+        }
+       ],
+       "prev": "dna/helix",
+       "next": "dna/grooves",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "watson-crick-1953",
+        "drew-1981",
+        "olson-2001"
+       ],
+       "sources": [
+        {
+         "id": "watson-crick-1953",
+         "cite": "Watson & Crick 1953",
+         "note": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid"
+        },
+        {
+         "id": "drew-1981",
+         "cite": "Drew et al. 1981",
+         "note": "Structure of a B-DNA dodecamer: conformation and dynamics"
+        },
+        {
+         "id": "olson-2001",
+         "cite": "Olson et al. 2001",
+         "note": "A standard reference frame for the description of nucleic acid base-pair geometry"
+        }
+       ]
+      },
+      {
+       "id": "grooves",
+       "t0": 21,
+       "t1": 30,
+       "title": "Major and minor grooves",
+       "text": "Because the two strands are not exactly opposite each other, the helix has two grooves winding round it: a wide major groove (about 1.2 nm) and a narrow minor groove (about 0.6 nm). The edges of the bases show on the floor of the grooves, and proteins read the DNA by feeling those edges without unwinding it; the major groove tells the four pairs apart best. The faint haze of water is left out here so that the groove floors show.",
+       "highlight": [
+        "strand1",
+        "strand2",
+        "adenine",
+        "thymine",
+        "guanine",
+        "cytosine"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -10.643469,
+          2.442194,
+          -0.890084
+         ],
+         "r": 7
+        }
+       ],
+       "viewDir": [
+        0.048092,
+        -0.269318,
+        0.96185
+       ],
+       "labels": [
+        {
+         "part": "thymine",
+         "at": [
+          0.683479,
+          -4.863206,
+          1.866
+         ],
+         "text": "major groove: wide (about 1.2 nm),\nbase edges easy to tell apart",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "guanine",
+         "at": [
+          -16.773189,
+          -2.802597,
+          3.522625
+         ],
+         "text": "minor groove: narrow (about 0.6 nm)",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": "dna/pairs",
+       "next": "dna/length",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "seeman-1976",
+        "watson-crick-1953",
+        "arnott-hukins-1972"
+       ],
+       "sources": [
+        {
+         "id": "seeman-1976",
+         "cite": "Seeman et al. 1976",
+         "note": "Sequence-specific recognition of double helical nucleic acids by proteins"
+        },
+        {
+         "id": "watson-crick-1953",
+         "cite": "Watson & Crick 1953",
+         "note": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid"
+        },
+        {
+         "id": "arnott-hukins-1972",
+         "cite": "Arnott & Hukins 1972",
+         "note": "Optimised parameters for A-DNA and B-DNA"
+        }
+       ]
+      },
+      {
+       "id": "length",
+       "t0": 30,
+       "t1": 38,
+       "title": "How much DNA",
+       "text": "This piece is 44 base pairs, 15 nm long. One set of human chromosomes holds about 3.05 billion base pairs (Nurk 2022), and a cell has two sets: about 6.3 billion pairs, some 2 m of DNA (Piovesan 2019), in a nucleus about 10 µm across. That is 130 million times longer than this piece, and it fits only because the helix is folded again and again: wound round histone proteins (nucleosomes), strung into chromatin and packed into chromosomes, in the levels above this one, in the cell nucleus of \"Inside a neuron\".",
+       "highlight": [
+        "strand1",
+        "strand2",
+        "adenine",
+        "thymine",
+        "guanine",
+        "cytosine"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0,
+          0,
+          0
+         ],
+         "r": 17
+        }
+       ],
+       "viewDir": [
+        0,
+        0.099504,
+        0.995037
+       ],
+       "labels": [
+        {
+         "part": "strand1",
+         "text": "these 44 base pairs: 15 nm",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "guanine",
+         "text": "1 cell: about 6.3 billion pairs,\nabout 2 m end to end",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": "dna/grooves",
+       "next": null,
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "nurk-2022",
+        "piovesan-2019",
+        "ihgsc-2004"
+       ],
+       "sources": [
+        {
+         "id": "nurk-2022",
+         "cite": "Nurk et al. 2022",
+         "note": "The complete sequence of a human genome"
+        },
+        {
+         "id": "piovesan-2019",
+         "cite": "Piovesan et al. 2019",
+         "note": "On the length, weight and GC content of the human genome"
+        },
+        {
+         "id": "ihgsc-2004",
+         "cite": "International Human Genome Sequencing Consortium 2004",
+         "note": "Finishing the euchromatic sequence of the human genome"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
   "hippocampus": {
    "dir": "hippocampus.77f65721b0",
    "hash": "77f65721b0",
-   "inputHash": "8bf2582ce64503fc",
+   "inputHash": "005cfc85a25548a5",
    "bytes": {
     "manifest": 43265,
     "data": 2119293
@@ -622,7 +1010,7 @@
   "mitochondrion": {
    "dir": "mitochondrion.01ccd24f60",
    "hash": "01ccd24f60",
-   "inputHash": "2e21069a58293c01",
+   "inputHash": "b212d5630f7d3d44",
    "bytes": {
     "manifest": 27691,
     "data": 811315
@@ -1129,7 +1517,7 @@
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",
-   "inputHash": "3767951a0f466838",
+   "inputHash": "81d6bca3cac74bbd",
    "bytes": {
     "manifest": 21723,
     "data": 476984
