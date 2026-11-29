@@ -4,7 +4,7 @@
   "hippocampus": {
    "dir": "hippocampus.77f65721b0",
    "hash": "77f65721b0",
-   "inputHash": "89a45416d6fece27",
+   "inputHash": "8bf2582ce64503fc",
    "bytes": {
     "manifest": 43265,
     "data": 2119293
@@ -622,7 +622,7 @@
   "mitochondrion": {
    "dir": "mitochondrion.5c1caf13f3",
    "hash": "5c1caf13f3",
-   "inputHash": "28ab3c39144ae46b",
+   "inputHash": "1fca0805a812388e",
    "bytes": {
     "manifest": 27625,
     "data": 445634
@@ -1129,7 +1129,7 @@
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",
-   "inputHash": "84bf21a886576d52",
+   "inputHash": "383b53a0a1220f1f",
    "bytes": {
     "manifest": 21723,
     "data": 476984
@@ -1263,7 +1263,9 @@
        "highlight": [
         "microtubule",
         "alpha",
-        "beta"
+        "beta",
+        "kinesin",
+        "vesicle"
        ],
        "focusOn": [
         {
