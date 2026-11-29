@@ -16,7 +16,7 @@
 //    2007), Cajal bodies (Gall 2000).
 //  - Drawn without a source for the exact figure: the thickness of the packed layer at the rim, the share of the nucleus that is packed, the
 //    sizes and numbers of fibrillar centres, speckle granules and the Cajal body, and the gene-density order of the chromosomes (an approximate
-//    ranking: chromosome 19 richest, 13, 18 and Y poorest, as in Croft et al. 1999 and Boyle et al. 2001).
+//    ranking: chromosome 19 richest, 13, 18 and Y poorest, as in Croft et al. 1999).
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { nucleusPoint, nucleusScale } from './neuronMesh.js';
@@ -117,8 +117,8 @@ export function chromatinClumps(rng) {
 // draw the very same surface. `noise` is the parent's instance (any instance made from that seed gives the same shape).
 export const SURFACE_NOISE_SEED = 'neuronCell-surface';
 export const NUCLEOLUS_SHAPE = { detail: 3, amount: 0.12, freq: 1.1 };
-export function nucleolusGeometry(noise = makeNoise3(SURFACE_NOISE_SEED)) {
-  const g = lumpGeometry(NUCLEOLUS.r, noise, NUCLEOLUS_SHAPE);
+export function nucleolusGeometry(noise = makeNoise3(SURFACE_NOISE_SEED), detail = NUCLEOLUS_SHAPE.detail) {
+  const g = lumpGeometry(NUCLEOLUS.r, noise, { ...NUCLEOLUS_SHAPE, detail });
   mottle(g, 0xffffff, noise, 0.28, 3.2);
   return g;
 }
@@ -260,12 +260,14 @@ let zonesMemo = null;
 export function nucleolusZones() {
   if (zonesMemo) return zonesMemo;
   const rng = createRng('nucleus-nucleolus-zones'), out = [];
-  for (let tries = 0; tries < 4000 && out.length < 14; tries++) {
-    const u = rng.unit(), s = nucleolusRadius(u), f = rng.range(0.15, 0.82), rf = rng.range(0.08, 0.15);
+  for (let tries = 0; tries < 20000 && out.length < 26; tries++) {
+    // a bigger share lies near the plane through the nucleolus' middle (the second cut of the child), so that the section meets many of them
+    const u = rng.unit(), s = nucleolusRadius(u), f = rng.range(0.12, 0.85), rf = rng.range(0.09, 0.17);
     const c = [NUCLEOLUS.c[0] + u[0] * s * f, NUCLEOLUS.c[1] + u[1] * s * f, NUCLEOLUS.c[2] + u[2] * s * f];
-    const rd = rf + 0.065;                                      // the dense shell round the centre
+    if (out.length < 15 && Math.abs(c[2] - NUCLEOLUS.c[2]) > 0.1) continue;
+    const rd = rf + 0.05;                                       // the dense shell round the centre
     if (s * f + rd > s * 0.93) continue;
-    if (out.some(o => Math.hypot(o.c[0] - c[0], o.c[1] - c[1], o.c[2] - c[2]) < o.rd + rd + 0.04)) continue;
+    if (out.some(o => Math.hypot(o.c[0] - c[0], o.c[1] - c[1], o.c[2] - c[2]) < o.rd + rd + 0.03)) continue;
     out.push({ c, rf, rd });
   }
   zonesMemo = out;
@@ -316,13 +318,16 @@ export function cajalBody() {
 export const VOLUME_N = 64;
 export const VOLUME_HALF = 6.0;
 export function sampleVolume() {
-  const n = VOLUME_N, T = territories(), dh = new Uint8Array(n ** 3), da = new Uint8Array(n ** 3), ter = new Uint8Array(n ** 3).fill(255);
+  const n = VOLUME_N, T = territories(), warp = makeNoise3('nucleus-territory-warp'), dh = new Uint8Array(n ** 3), da = new Uint8Array(n ** 3), ter = new Uint8Array(n ** 3).fill(255);
   for (let k = 0; k < n; k++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const p = [NUC.c[0] + ((i + 0.5) / n * 2 - 1) * VOLUME_HALF, NUC.c[1] + ((j + 0.5) / n * 2 - 1) * VOLUME_HALF, NUC.c[2] + ((k + 0.5) / n * 2 - 1) * VOLUME_HALF];
     const o = i + n * (j + n * k);
     if (nucDist(p[0], p[1], p[2]) > 0.05) { continue; }   // (outside: stays 0 and 255)
     dh[o] = Math.round(255 * chromatinDensity(p)); da[o] = Math.round(255 * chromatinDensity(p, { relax: 1 }));
-    ter[o] = T.at(p);
+    // ragged borders: the point is moved by a smooth noise (about 0.5 µm, in two sizes) before it is given to a territory
+    const w = (a, f) => [warp(p[0] * f + a, p[1] * f, p[2] * f), warp(p[0] * f, p[1] * f + a + 7, p[2] * f), warp(p[0] * f, p[1] * f, p[2] * f + a + 13)];
+    const w1 = w(3, 1.1), w2 = w(11, 3.2);
+    ter[o] = T.at([p[0] + 0.55 * w1[0] + 0.18 * w2[0], p[1] + 0.55 * w1[1] + 0.18 * w2[1], p[2] + 0.55 * w1[2] + 0.18 * w2[2]]);
   }
   return { n, half: VOLUME_HALF, healthy: dh, ad: da, territory: ter };
 }

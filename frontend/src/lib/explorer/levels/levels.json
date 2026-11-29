@@ -4,7 +4,7 @@
   "hippocampus": {
    "dir": "hippocampus.77f65721b0",
    "hash": "77f65721b0",
-   "inputHash": "8bf2582ce64503fc",
+   "inputHash": "696c29d654cda386",
    "bytes": {
     "manifest": 43265,
     "data": 2119293
@@ -622,7 +622,7 @@
   "mitochondrion": {
    "dir": "mitochondrion.01ccd24f60",
    "hash": "01ccd24f60",
-   "inputHash": "2e21069a58293c01",
+   "inputHash": "5224364d84bc6fe9",
    "bytes": {
     "manifest": 27691,
     "data": 811315
@@ -1126,10 +1126,531 @@
     }
    }
   },
+  "nucleus": {
+   "dir": "nucleus.4368ddd0e1",
+   "hash": "4368ddd0e1",
+   "inputHash": "16534fbfcc0bf76b",
+   "bytes": {
+    "manifest": 26809,
+    "data": 635911
+   },
+   "place": {
+    "id": "nucleus",
+    "name": "Inside the nucleus",
+    "parent": "neuronCell",
+    "layers": true,
+    "text": "The nucleus of the neuron from \"Inside a neuron\", about 10 µm across, cut by the same plane and at true size: the membranes are 5 nm thick, the pores 120 nm wide. It is the same nucleus, with the same pores, the same nucleolus and the same colours, now in detail: the lamina under the envelope, 46 chromosome territories, packed and open chromatin, the three zones of the nucleolus, speckles and a Cajal body. The fine grain of the chromatin is a stand-in for clumps of nucleosomes, not molecules at true positions.",
+    "what": "the nucleus cut open: lilac wall with the envelope at its edge, small rings (the nuclear pores) in it, a grainy blue-grey texture that is darker where chromatin is packed (a thin layer at the rim and a ring round the nucleolus) and paler where it is open, and the dark purple nucleolus. In the second step each chromosome territory takes its own tint.",
+    "legend": {
+     "title": "Colours",
+     "items": [
+      [
+       "#d9d3ea",
+       "nucleoplasm and inner membrane (the parent's lilac)"
+      ],
+      [
+       "#56628f",
+       "packed chromatin (the parent's dark blue-grey)"
+      ],
+      [
+       "#9aa3cc",
+       "open chromatin (paler)"
+      ],
+      [
+       "#7b4f7a",
+       "nucleolus (the parent's purple)"
+      ],
+      [
+       "#8d94bd",
+       "outer membrane"
+      ],
+      [
+       "#4d4a78",
+       "membrane cut edge"
+      ],
+      [
+       "#6f77a6",
+       "nuclear pore complex"
+      ]
+     ]
+    },
+    "regions": [],
+    "span": 0.000011978293495612358,
+    "camera": {
+     "pos": [
+      200.7,
+      84.3,
+      1887
+     ],
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "minDist": 6,
+     "maxDist": 4400
+    },
+    "limits": {
+     "minAzimuth": -2.6,
+     "maxAzimuth": 2.6,
+     "minPolar": 0.3,
+     "maxPolar": 2.7
+    },
+    "anchor": {
+     "at": [
+      0,
+      0.5,
+      -0.4
+     ],
+     "radius": 5.9891467478061795
+    },
+    "fitWidth": 1300,
+    "timeline": {
+     "duration": 30,
+     "title": "Inside the nucleus",
+     "steps": [
+      {
+       "id": "envelope",
+       "t0": 0,
+       "t1": 8,
+       "title": "Two membranes, pores and the lamina",
+       "text": "The nucleus is wrapped in two membranes, each a lipid bilayer about 5 nm thick, with a gap between them (drawn 30 nm wide). The outer one carries on into the rough ER: the funnels where the two join are the start of the Nissl stacks of the cell. Nuclear pore complexes, about 120 nm across, pierce both membranes; the ring and spoke shapes are our own low-detail stand-ins, and the membranes are drawn unbroken at the pores. Just under the inner membrane lies the nuclear lamina, a meshwork of 3.5 nm lamin filaments in a layer about 14 nm thick (Turgay et al. 2017).",
+       "ad": "In tau models and in post-mortem Alzheimer's brain the envelope is folded into the nucleus and the lamina is disrupted (Frost et al. 2016: seen in Drosophila neurons and, by super-resolution microscopy, in human brain tissue). This layer folds the envelope inward in five places and breaks up the lamina; how often a single neuron looks like this is uncertain.",
+       "highlight": [
+        "envelope",
+        "pores",
+        "lamina",
+        "er"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -491.081287,
+          -4.378261,
+          35
+         ],
+         "r": 45.652173913043484
+        }
+       ],
+       "focusOnAd": [
+        {
+         "at": [
+          -118.571632,
+          -52.590165,
+          -333.277612
+         ],
+         "r": 76.08695652173914
+        }
+       ],
+       "labels": [
+        {
+         "part": "envelope",
+         "text": "two membranes (5 nm each)\nwith a 30 nm gap",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "pores",
+         "text": "nuclear pore complex (about 120 nm)",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "lamina",
+         "text": "lamina: a meshwork of filaments, 14 nm thick",
+         "side": -1,
+         "up": -1
+        },
+        {
+         "part": "er",
+         "text": "the outer membrane carries on\ninto the rough ER",
+         "side": 1,
+         "up": -1,
+         "layer": "healthy"
+        },
+        {
+         "part": "envelope",
+         "text": "folds of the envelope pushed in,\nlamina broken up (uncertain)",
+         "side": 1,
+         "up": -1,
+         "layer": "alzheimers"
+        }
+       ],
+       "prev": null,
+       "next": "nucleus/territories",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "hetzer-2010",
+        "turgay-2017",
+        "beck-2017",
+        "frost-2016",
+        "alberts-2014"
+       ],
+       "sources": [
+        {
+         "id": "hetzer-2010",
+         "cite": "Hetzer 2010",
+         "note": "The Nuclear Envelope"
+        },
+        {
+         "id": "turgay-2017",
+         "cite": "Turgay et al. 2017",
+         "note": "The molecular architecture of lamins in somatic cells"
+        },
+        {
+         "id": "beck-2017",
+         "cite": "Beck & Hurt 2017",
+         "note": "The nuclear pore complex: understanding its function through structural insight"
+        },
+        {
+         "id": "frost-2016",
+         "cite": "Frost et al. 2016",
+         "note": "Lamin Dysfunction Mediates Neurodegeneration in Tauopathies"
+        },
+        {
+         "id": "alberts-2014",
+         "cite": "Alberts et al. 2014",
+         "note": "Molecular Biology of the Cell, 6th edition"
+        }
+       ]
+      },
+      {
+       "id": "territories",
+       "t0": 8,
+       "t1": 14,
+       "title": "Every chromosome has its own territory",
+       "text": "The 46 chromosomes do not mix: each fills its own region of the nucleus, a chromosome territory, with a volume in proportion to the length of its chromosome (here the lengths of the human reference genome, from 47 to 249 million base pairs). Gene-rich chromosomes tend to lie nearer the middle and gene-poor ones near the rim (Cremer & Cremer 2010; Bolzer et al. 2005 found that in flat nuclei size matters most). The colours here are for telling territories apart; real chromosomes are not coloured, and the positions are a seeded sample.",
+       "ad": "The territories are drawn as in the healthy nucleus: the sources describe changes in packing and in the lamina, not a reshuffling of territories.",
+       "highlight": [
+        "territories"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0,
+          0,
+          -60
+         ],
+         "r": 179.34782608695653
+        }
+       ],
+       "labels": [
+        {
+         "part": "territories",
+         "at": [
+          -455.375877,
+          159.381557,
+          -113.843969
+         ],
+         "text": "one chromosome territory",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "territories",
+         "text": "its pair: the other copy\nhas its own territory",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "nucleus",
+         "text": "about 10 µm across",
+         "side": 1,
+         "up": 1
+        }
+       ],
+       "prev": "nucleus/envelope",
+       "next": "nucleus/chromatin",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "cremer-cremer-2010",
+        "bolzer-2005",
+        "croft-1999",
+        "schneider-2017"
+       ],
+       "sources": [
+        {
+         "id": "cremer-cremer-2010",
+         "cite": "Cremer & Cremer 2010",
+         "note": "Chromosome Territories"
+        },
+        {
+         "id": "bolzer-2005",
+         "cite": "Bolzer et al. 2005",
+         "note": "Three-Dimensional Maps of All Chromosomes in Human Male Fibroblast Nuclei and Prometaphase Rosettes"
+        },
+        {
+         "id": "croft-1999",
+         "cite": "Croft et al. 1999",
+         "note": "Differences in the Localization and Morphology of Chromosomes in the Human Nucleus"
+        },
+        {
+         "id": "schneider-2017",
+         "cite": "Schneider et al. 2017",
+         "note": "Evaluation of GRCh38 and de novo haploid genome assemblies demonstrates the enduring quality of the reference assembly"
+        }
+       ]
+      },
+      {
+       "id": "chromatin",
+       "t0": 14,
+       "t1": 22,
+       "title": "Packed and open chromatin",
+       "text": "Inside a territory the DNA is wound with proteins into chromatin. Tightly packed chromatin (heterochromatin, mostly switched off, darker) lines the nucleus just under the lamina and wraps the nucleolus; open chromatin (euchromatin, being read, paler) fills most of a neuron's nucleus. The fine grain is a stand-in for clumps of nucleosomes, not molecules at true places. Nuclear speckles, clusters of small granules rich in splicing machinery, sit in the open stretches between chromatin domains (Spector & Lamond 2011).",
+       "ad": "In tau models and in Alzheimer's brain, heterochromatin is lost: the packed layer under the lamina and the rings round the nucleolus thin out (Frost et al. 2014: tau transgenic flies and mice, and human brain). Drawn here as thinner, patchier layers and fewer dense clumps; the amount in a single neuron is uncertain.",
+       "highlight": [
+        "chromatin",
+        "speckles"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -455.375877,
+          159.381557,
+          -113.843969
+         ],
+         "r": 60.86956521739131
+        }
+       ],
+       "labels": [
+        {
+         "part": "chromatin",
+         "at": [
+          -455.375877,
+          159.381557,
+          -113.843969
+         ],
+         "text": "packed chromatin (heterochromatin)\nunder the lamina",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "chromatin",
+         "text": "open chromatin (euchromatin)",
+         "side": -1,
+         "up": -1
+        },
+        {
+         "part": "speckles",
+         "text": "nuclear speckle",
+         "side": 1,
+         "up": 1,
+         "layer": "healthy"
+        },
+        {
+         "part": "chromatin",
+         "text": "thinner packed layer\n(uncertain how much)",
+         "side": 1,
+         "up": 1,
+         "layer": "alzheimers"
+        }
+       ],
+       "prev": "nucleus/territories",
+       "next": "nucleus/nucleolus",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "bolzer-2005",
+        "gruenbaum-foisner-2015",
+        "spector-lamond-2011",
+        "frost-2014",
+        "ou-2017"
+       ],
+       "sources": [
+        {
+         "id": "bolzer-2005",
+         "cite": "Bolzer et al. 2005",
+         "note": "Three-Dimensional Maps of All Chromosomes in Human Male Fibroblast Nuclei and Prometaphase Rosettes"
+        },
+        {
+         "id": "gruenbaum-foisner-2015",
+         "cite": "Gruenbaum & Foisner 2015",
+         "note": "Lamins: Nuclear Intermediate Filament Proteins with Fundamental Functions in Nuclear Mechanics and Genome Regulation"
+        },
+        {
+         "id": "spector-lamond-2011",
+         "cite": "Spector & Lamond 2011",
+         "note": "Nuclear Speckles"
+        },
+        {
+         "id": "frost-2014",
+         "cite": "Frost et al. 2014",
+         "note": "Tau promotes neurodegeneration through global chromatin relaxation"
+        },
+        {
+         "id": "ou-2017",
+         "cite": "Ou et al. 2017",
+         "note": "ChromEMT: Visualizing 3D chromatin structure and compaction in interphase and mitotic cells"
+        }
+       ]
+      },
+      {
+       "id": "nucleolus",
+       "t0": 22,
+       "t1": 27,
+       "title": "The nucleolus makes the parts of ribosomes",
+       "text": "The nucleolus, here about 2.6 µm across, is where ribosome parts are made. It forms round the genes for ribosomal RNA and has three zones (Boisvert et al. 2007): pale fibrillar centres, each wrapped in a dark shell of dense fibrillar component where the RNA is made, in a granular component where the parts are put together. A second cut, through its middle, opens it. Packed chromatin wraps its surface. A Cajal body, a ball of coiled threads, lies beside it (Gall 2000).",
+       "ad": "The nucleolus is drawn as in the healthy nucleus. The packed ring round it is thinner (Frost et al. 2014: the perinucleolar chromocentres are reduced in tauopathy mice); nothing else about it is drawn as changed.",
+       "highlight": [
+        "nucleolus",
+        "fibrillar",
+        "cajal"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -108.740729,
+          -29.362299,
+          -193.135694
+         ],
+         "r": 65.21739130434783
+        }
+       ],
+       "labels": [
+        {
+         "part": "nucleolus",
+         "text": "nucleolus (about 2.6 µm)",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "fibrillar",
+         "text": "fibrillar centre in a dark shell\nof dense fibrillar component",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "nucleolus",
+         "at": [
+          -90,
+          40,
+          -190
+         ],
+         "text": "granular component",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "cajal",
+         "text": "Cajal body",
+         "side": -1,
+         "up": -1
+        }
+       ],
+       "prev": "nucleus/chromatin",
+       "next": "nucleus/pores",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "boisvert-2007",
+        "gall-2000",
+        "frost-2014",
+        "palay-1955"
+       ],
+       "sources": [
+        {
+         "id": "boisvert-2007",
+         "cite": "Boisvert et al. 2007",
+         "note": "The multifunctional nucleolus"
+        },
+        {
+         "id": "gall-2000",
+         "cite": "Gall 2000",
+         "note": "Cajal Bodies: The First 100 Years"
+        },
+        {
+         "id": "frost-2014",
+         "cite": "Frost et al. 2014",
+         "note": "Tau promotes neurodegeneration through global chromatin relaxation"
+        },
+        {
+         "id": "palay-1955",
+         "cite": "Palay & Palade 1955",
+         "note": "THE FINE STRUCTURE OF NEURONS"
+        }
+       ]
+      },
+      {
+       "id": "pores",
+       "t0": 27,
+       "t1": 30,
+       "title": "Traffic through the pores",
+       "text": "Everything that goes in or out of the nucleus goes through the pores: proteins made in the cytoplasm go in, messenger RNA copies of genes and the new ribosome parts go out. Each pore complex handles traffic in both directions; the picture shows the pores, not single moving molecules.",
+       "ad": "Tau can bind the proteins of the pore and disturb its traffic in tau-transgenic mice and in human Alzheimer's brain (Eftekharzadeh et al. 2018). The pores are drawn the same here: the change is in how they work, not in how they look.",
+       "highlight": [
+        "pores",
+        "lamina"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          69.533573,
+          -39.45758,
+          -476.447504
+         ],
+         "r": 16.304347826086957
+        }
+       ],
+       "viewDir": [
+        -0.14816,
+        0.13399,
+        0.979845
+       ],
+       "labels": [
+        {
+         "part": "pores",
+         "text": "nuclear pore complex:\nthe only gate in the envelope",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "pores",
+         "text": "messenger RNA and ribosome parts go out,\nproteins come in",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": "nucleus/nucleolus",
+       "next": null,
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "beck-2017",
+        "alberts-2014",
+        "eftekharzadeh-2018"
+       ],
+       "sources": [
+        {
+         "id": "beck-2017",
+         "cite": "Beck & Hurt 2017",
+         "note": "The nuclear pore complex: understanding its function through structural insight"
+        },
+        {
+         "id": "alberts-2014",
+         "cite": "Alberts et al. 2014",
+         "note": "Molecular Biology of the Cell, 6th edition"
+        },
+        {
+         "id": "eftekharzadeh-2018",
+         "cite": "Eftekharzadeh et al. 2018",
+         "note": "Tau Protein Disrupts Nucleocytoplasmic Transport in Alzheimer's Disease"
+        }
+       ]
+      }
+     ]
+    },
+    "link": {
+     "id": "neuronCell",
+     "label": "See the whole cell ›"
+    }
+   }
+  },
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",
-   "inputHash": "3767951a0f466838",
+   "inputHash": "70b84ed2b8f6345d",
    "bytes": {
     "manifest": 21723,
     "data": 476984

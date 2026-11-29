@@ -515,6 +515,7 @@ export const neuronCellTimeline = {
       sources: [ALBERTS('chapter 10'), SPRUSTON] },
     { id: 'nucleus', t0: 6, t1: 12, title: 'The nucleus holds the DNA',
       text: 'The nucleus is about 10 µm across, the largest thing in the cell. It is wrapped in a double membrane, the nuclear envelope, with thousands of nuclear pores. Inside, the DNA is wound with proteins into chromatin: the darker regions are tightly packed (heterochromatin), and the dense body is the nucleolus, where the parts of ribosomes are made.',
+      goTo: 'nucleus', goToLabel: 'See inside the nucleus ›',
       highlight: ['nucleus', 'envelope', 'pores', 'chromatin', 'nucleolus'], focusOn: [spot([NUC.c[0], NUC.c[1], NUC.c[2]], 20)],
       labels: [
         { part: 'chromatin', text: 'DNA, wound into chromatin\n(darker = packed tight)', side: -1, up: 1 },

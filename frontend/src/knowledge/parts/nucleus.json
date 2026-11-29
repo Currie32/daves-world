@@ -1,0 +1,214 @@
+{
+  "place": "nucleus",
+  "note": "The parts of the Inside the nucleus place: names, texts, sources and standard ids. The level package (levels/nucleus/bake.js) lists which 3D objects each part is; the bake joins the two. Standard ids (xrefs) were looked up in the EBI OLS by exact label on 2026-11-29 (record: checks/research/ols-nucleus.json); there is no standard term for a chromosome territory. Parts stay draft until a person has checked each claim against its sources.",
+  "parts": [
+    {
+      "id": "nucleus",
+      "name": "Nucleus",
+      "text": "The nucleus is the compartment that holds the cell's DNA, about 10 µm across in this neuron and wrapped in a double membrane. Cut open here, you look into its far half; the wall in front of you is the inner nuclear membrane with the lamina under it. Everything inside is drawn at true size.",
+      "sources": [
+        "alberts-2014",
+        "hetzer-2010"
+      ],
+      "xrefs": [
+        [
+          "GO:0005634",
+          "nucleus"
+        ],
+        [
+          "GO:0005654",
+          "nucleoplasm"
+        ]
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "envelope",
+      "name": "Nuclear envelope (two membranes)",
+      "text": "The nuclear envelope is two lipid bilayers, each about 5 nm thick, with a gap between them (drawn 30 nm wide; the exact width is drawn without a verified source). The outer membrane is continuous with the endoplasmic reticulum, and its cut edge is drawn as a dark line. In the Alzheimer's layer it is folded into the nucleus in five places.",
+      "sources": [
+        "hetzer-2010",
+        "alberts-2014",
+        "frost-2016"
+      ],
+      "xrefs": [
+        [
+          "GO:0005635",
+          "nuclear envelope"
+        ],
+        [
+          "GO:0005640",
+          "nuclear outer membrane"
+        ],
+        [
+          "GO:0005637",
+          "nuclear inner membrane"
+        ]
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "lamina",
+      "name": "Nuclear lamina",
+      "text": "The lamina is a meshwork of lamin filaments just under the inner membrane. In cells the filaments are 3.5 nm thick and packed into a layer about 14 nm thick, covering about half of the surface (Turgay 2017); it anchors packed chromatin to the envelope. Here it is drawn as a thin net of pale lines, shown as a faint average where the mesh is finer than a pixel, and in the Alzheimer's layer thinner and broken (Frost 2016).",
+      "sources": [
+        "turgay-2017",
+        "gruenbaum-foisner-2015",
+        "frost-2016"
+      ],
+      "xrefs": [
+        [
+          "GO:0005652",
+          "nuclear lamina"
+        ],
+        [
+          "GO:0005638",
+          "lamin filament"
+        ]
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "pores",
+      "name": "Nuclear pore complexes",
+      "text": "A nuclear pore complex is a ring-shaped channel through both membranes, about 120 nm across, with eight-fold symmetry; this nucleus has thousands, about nine per µm² here. They are the parent's own pores, drawn as our own low-detail rings and spokes with a dark channel and a plug, and the membranes are drawn unbroken at them. They are the only gate for large molecules: messenger RNA out, proteins in.",
+      "sources": [
+        "beck-2017",
+        "alberts-2014",
+        "eftekharzadeh-2018"
+      ],
+      "xrefs": [
+        [
+          "GO:0005643",
+          "nuclear pore"
+        ]
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "er",
+      "name": "Link to the rough ER",
+      "text": "The outer nuclear membrane is continuous with the membrane of the endoplasmic reticulum, so the space between the two nuclear membranes opens into the ER lumen. The funnels drawn here are the start of the bridges that the parent draws to the stacked rough ER sheets (the Nissl substance); their number and places are the parent's seeded sample.",
+      "sources": [
+        "alberts-2014",
+        "palay-1955"
+      ],
+      "xrefs": [
+        [
+          "GO:0042175",
+          "nuclear outer membrane-endoplasmic reticulum membrane network"
+        ]
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "chromatin",
+      "name": "Chromatin: packed and open",
+      "text": "Chromatin is DNA wound with proteins. Packed chromatin (heterochromatin, darker) forms a layer under the lamina and a ring round the nucleolus, and open chromatin (euchromatin, paler) fills most of a neuron's nucleus; the layers and the share of packed chromatin are drawn without a source for the exact figures. The grain is a stand-in for clumps of nucleosomes, not molecules at true places; it is a view through the nucleus, not a single thin section.",
+      "sources": [
+        "bolzer-2005",
+        "gruenbaum-foisner-2015",
+        "frost-2014",
+        "ou-2017"
+      ],
+      "xrefs": [
+        [
+          "GO:0000785",
+          "chromatin"
+        ],
+        [
+          "GO:0000792",
+          "heterochromatin"
+        ],
+        [
+          "GO:0000791",
+          "euchromatin"
+        ]
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "territories",
+      "name": "Chromosome territories",
+      "text": "Each of the 46 chromosomes fills its own region of the nucleus, a chromosome territory. The volumes here are in proportion to the length of each chromosome in the human reference genome (GRCh38.p14), with gene-rich chromosomes nearer the middle and gene-poor ones nearer the rim; the order of gene density is approximate and the positions are a seeded sample, and the colours are only for telling them apart.",
+      "sources": [
+        "cremer-cremer-2010",
+        "bolzer-2005",
+        "croft-1999",
+        "schneider-2017"
+      ],
+      "xrefs": [],
+      "status": "draft"
+    },
+    {
+      "id": "nucleolus",
+      "name": "Nucleolus",
+      "text": "The nucleolus is a dense body where the parts of ribosomes are made, here about 2.6 µm across, the same shape and colour as in the parent. It forms round the genes for ribosomal RNA, and packed chromatin wraps its surface. A second cut in the fourth step opens it to show its three zones.",
+      "sources": [
+        "boisvert-2007",
+        "alberts-2014",
+        "palay-1955"
+      ],
+      "xrefs": [
+        [
+          "GO:0005730",
+          "nucleolus"
+        ]
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "fibrillar",
+      "name": "Fibrillar centres and dense fibrillar component",
+      "text": "Inside the nucleolus the pale fibrillar centres (where the ribosomal genes sit) are each wrapped in a dark shell of dense fibrillar component (where the RNA is made), set in the granular component (where the ribosome parts are put together). The number and sizes of the zones are drawn without a source for the exact figures.",
+      "sources": [
+        "boisvert-2007"
+      ],
+      "xrefs": [
+        [
+          "GO:0001650",
+          "fibrillar center"
+        ],
+        [
+          "GO:0001651",
+          "dense fibrillar component"
+        ],
+        [
+          "GO:0001652",
+          "granular component"
+        ]
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "speckles",
+      "name": "Nuclear speckles",
+      "text": "Nuclear speckles (interchromatin granule clusters) are irregular clusters of small granules rich in splicing machinery, about 20 to 50 per nucleus, in the open spaces between chromatin domains (Spector & Lamond 2011). About two dozen are drawn here, each a cloud of granules about 25 nm across, a size drawn without a source.",
+      "sources": [
+        "spector-lamond-2011"
+      ],
+      "xrefs": [
+        [
+          "GO:0016607",
+          "nuclear speck"
+        ]
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cajal",
+      "name": "Cajal body",
+      "text": "A Cajal body is a ball of coiled threads in the nucleus, about 0.1 to 2 µm across, that helps assemble small RNA-protein machines such as those that splice RNA (Gall 2000). One is drawn here beside the nucleolus, about 0.8 µm across; its size and place are drawn without a source for the exact figures.",
+      "sources": [
+        "gall-2000"
+      ],
+      "xrefs": [
+        [
+          "GO:0015030",
+          "Cajal body"
+        ]
+      ],
+      "status": "draft"
+    }
+  ]
+}

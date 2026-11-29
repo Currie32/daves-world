@@ -1,0 +1,77 @@
+{
+  "place": "nucleus",
+  "note": "The five steps of the Inside the nucleus place, reached from the nucleus step of Inside a neuron by a link (that place has no step file yet, so the chain starts here). Steps stay 'draft' until a person has checked each claim against its sources.",
+  "steps": [
+    {
+      "id": "nucleus/envelope",
+      "title": "Two membranes, pores and the lamina",
+      "prev": null,
+      "next": "nucleus/territories",
+      "models": [],
+      "sources": [
+        "hetzer-2010",
+        "turgay-2017",
+        "beck-2017",
+        "frost-2016",
+        "alberts-2014"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "nucleus/territories",
+      "title": "Every chromosome has its own territory",
+      "prev": "nucleus/envelope",
+      "next": "nucleus/chromatin",
+      "models": [],
+      "sources": [
+        "cremer-cremer-2010",
+        "bolzer-2005",
+        "croft-1999",
+        "schneider-2017"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "nucleus/chromatin",
+      "title": "Packed and open chromatin",
+      "prev": "nucleus/territories",
+      "next": "nucleus/nucleolus",
+      "models": [],
+      "sources": [
+        "bolzer-2005",
+        "gruenbaum-foisner-2015",
+        "spector-lamond-2011",
+        "frost-2014",
+        "ou-2017"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "nucleus/nucleolus",
+      "title": "The nucleolus makes the parts of ribosomes",
+      "prev": "nucleus/chromatin",
+      "next": "nucleus/pores",
+      "models": [],
+      "sources": [
+        "boisvert-2007",
+        "gall-2000",
+        "frost-2014",
+        "palay-1955"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "nucleus/pores",
+      "title": "Traffic through the pores",
+      "prev": "nucleus/nucleolus",
+      "next": null,
+      "models": [],
+      "sources": [
+        "beck-2017",
+        "alberts-2014",
+        "eftekharzadeh-2018"
+      ],
+      "status": "draft"
+    }
+  ]
+}
