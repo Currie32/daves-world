@@ -383,7 +383,17 @@ function focusSpots(info, sideWanted = 0) {
     const score = Math.hypot(mid[0], mid[1]) + (j.cut ? 0 : 60);   // the ones on the cut first
     if (!jn || score < jn.score) jn = { mid, score };
   }
-  const nucAt = info.nuc && info.nuc.n ? Array.from(info.nuc.pos.slice(0, 3)) : matrixAt;
+  let nucAt = info.nuc && info.nuc.n ? Array.from(info.nuc.pos.slice(0, 3)) : matrixAt;
+  // the step shows a nucleoid and a mitoribosome together: look half way between the nucleoid and the nearest mitoribosome that the cut leaves in view
+  if (info.ribo && info.ribo.n) {
+    let best = null;
+    for (let i = 0; i < info.ribo.n; i++) {
+      const p = Array.from(info.ribo.pos.slice(i * 3, i * 3 + 3)), depth = CLIP - p[2], d = Math.hypot(p[0] - nucAt[0], p[1] - nucAt[1], p[2] - nucAt[2]);
+      if (depth < 2 || depth > 14 || d > 40) continue;
+      if (!best || d < best.d) best = { p, d };
+    }
+    if (best) nucAt = nucAt.map((v, k) => (v + best.p[k]) / 2);
+  }
   return { cristaIndex: [cr.index], face: faceAt, synthase: synthaseAt, matrix: matrixAt, nucleoid: nucAt, junction: jn ? jn.mid : faceAt, end: side, centre: T([0, 0, 0]) };
 }
 // the direction the camera looks from in steps 2 to 4: the parent's own, turned towards the end the end crista is nearest
@@ -425,7 +435,6 @@ function placeDescriptor(g) {
         labels: [
           { part: 'supercomplex', text: 'respiratory supercomplex (about 30 nm):\ncomplexes I, III and IV', side: 1, up: -1 },
           { part: 'lumen', text: 'inside the crista: more protons (H⁺) here,\nshown as a pink tint', side: -1, up: 1 },
-          { part: 'cristae', text: 'crista membrane', side: 1, up: 1, layer: 'healthy' },
         ] },
       { id: 'synthase', t0: 16, t1: 24, title: 'ATP synthase turns and makes ATP',
         text: 'Along the tightly curved edge of each crista, ATP synthase molecules stand in rows, in pairs that make a V (86° between the two in yeast). Protons flow back through the membrane part, the ring of c subunits, and turn the rotor; each turn lets the F1 head, 10 nm wide, make three ATP (yellow), released into the matrix. The picture is slowed several hundred times: one turn takes six seconds. Heads and rotor shapes are a sketch.',

@@ -620,11 +620,11 @@
    }
   },
   "mitochondrion": {
-   "dir": "mitochondrion.1cc353bcdd",
-   "hash": "1cc353bcdd",
-   "inputHash": "e03a891f6c1d4ef8",
+   "dir": "mitochondrion.5c1caf13f3",
+   "hash": "5c1caf13f3",
+   "inputHash": "e9a98d63fc2030b8",
    "bytes": {
-    "manifest": 27623,
+    "manifest": 27625,
     "data": 445634
    },
    "place": {
@@ -901,13 +901,6 @@
          "text": "inside the crista: more protons (H⁺) here,\nshown as a pink tint",
          "side": -1,
          "up": 1
-        },
-        {
-         "part": "cristae",
-         "text": "crista membrane",
-         "side": 1,
-         "up": 1,
-         "layer": "healthy"
         }
        ],
        "prev": "mitochondrion/membranes",
@@ -1061,9 +1054,9 @@
        "focusOn": [
         {
          "at": [
-          6.520029067993164,
-          44.78427505493164,
-          -6.967029094696045
+          6.557098865509033,
+          38.98391342163086,
+          -12.166227102279663
          ],
          "r": 6.739130434782609
         }
@@ -1071,9 +1064,9 @@
        "focusOnAd": [
         {
          "at": [
-          1.387277603149414,
-          41.70077133178711,
-          -7.154641628265381
+          0.6487146504223347,
+          37.5391960144043,
+          -11.99425482749939
          ],
          "r": 6.739130434782609
         }

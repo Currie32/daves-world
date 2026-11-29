@@ -6,7 +6,6 @@
     "membranes/2": {"part":"cristae","mesh":0,"at":[3.199219,3.120117,-10.646]},
     "chain/0": {"part":"supercomplex","mesh":0,"at":[1.067955,0.2885252,-0.03865285],"instance":33},
     "chain/1": {"part":"lumen","mesh":0,"at":[-10.18799,-13.20508,-6.433105]},
-    "chain/2": {"part":"cristae","mesh":0,"at":[-0.2918905,6.856893,-5.024412]},
     "synthase/0": {"part":"synthase","mesh":0,"at":[0.08331299,0.6477814,0.001800537],"instance":203},
     "synthase/1": {"part":"rotor","mesh":0,"at":[0.007629395,0.5464172,0.003189087],"instance":203},
     "synthase/2": {"part":"synthase","mesh":0,"at":[0.08331299,0.6477814,0.001800537],"instance":201},
