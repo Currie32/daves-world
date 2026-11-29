@@ -290,7 +290,7 @@ function layerData(layer) {
   if (!ad) { meshes.push(meshOf('outer', cullAbove(g.outer, CLIP)), meshOf('inner', cullAbove(g.inner, CLIP))); }
   meshes.push(meshOf('cristae' + sfx, cullAbove(raw.cristae, CLIP)), meshOf('necks' + sfx, cullAbove(raw.necks, CLIP)), meshOf('lumen' + sfx, cullAbove(raw.lumen, CLIP)), meshOf('lumenNecks' + sfx, cullAbove(raw.lumenNecks, CLIP)));
   // ATP synthase dimers on the rims, respiratory chain complexes on the flat faces, nucleoids and ribosomes in the matrix
-  const syn = pack(monomers(model, rng.fork('syn'), ad ? 0.3 : 1, ad ? { slots: new Set(forcedSlots()), run: 0.6 } : null));
+  const syn = pack(monomers(model, rng.fork('syn'), ad ? 0.3 : 1, ad ? { slots: new Set(forcedSlots()), run: 0.8 } : null));
   const sc = pack(complexes(model, rng.fork('sc'), ad ? 7 : 14));
   const mx = ad ? healthyMatrix(model) : matrixThings(model, rng.fork('mx'));
   const nucF = pack(mx.nuc.map((o, i) => { const y = unit(createRng('nuc-y' + i).unit()), x0 = createRng('nuc-x' + i).unit(); return { o, y, x: unit(sub(x0, scl(y, dot(x0, y)))) }; }));
@@ -461,7 +461,7 @@ function placeDescriptor(g) {
       { id: 'synthase', t0: 16, t1: 24, title: 'ATP synthase turns and makes ATP',
         text: 'Along the tightly curved edge of each crista, ATP synthase molecules stand in rows, in pairs that make a V (86° between the two in yeast). Protons flow back through the membrane part, the ring of c subunits, and turn the rotor; each turn lets the F1 head, 10 nm wide, make three ATP (yellow), released into the matrix. The picture is slowed several hundred times: one turn takes six seconds. Heads and rotor shapes are a sketch.',
         ad: 'Fewer rows of ATP synthase are drawn, in broken stretches (uncertain: the sources show changed cristae, not counted rows).',
-        highlight: ['synthase', 'atp', 'rotor'], focusOn: [spot(sp.synthase, 24)], focusOnAd: [spot(ap.synthase, 28)], viewDir: V.end,
+        highlight: ['synthase', 'atp', 'rotor'], focusOn: [spot(sp.synthase, 24)], focusOnAd: [spot(ap.synthase, 24)], viewDir: V.end,
         labels: [
           { part: 'synthase', text: 'ATP synthase: pairs in a row along the crista edge', side: -1, up: -1 },
           { part: 'rotor', text: 'rotor: turns as protons flow through', side: 1, up: 1 },

@@ -620,12 +620,12 @@
    }
   },
   "mitochondrion": {
-   "dir": "mitochondrion.56d5a88a60",
-   "hash": "56d5a88a60",
-   "inputHash": "75785d8b0be879cf",
+   "dir": "mitochondrion.01ccd24f60",
+   "hash": "01ccd24f60",
+   "inputHash": "2e21069a58293c01",
    "bytes": {
-    "manifest": 27690,
-    "data": 811029
+    "manifest": 27691,
+    "data": 811315
    },
    "place": {
     "id": "mitochondrion",
@@ -965,7 +965,7 @@
           30.02105712890625,
           -7.526665687561035
          ],
-         "r": 3.0434782608695654
+         "r": 2.608695652173913
         }
        ],
        "viewDir": [
