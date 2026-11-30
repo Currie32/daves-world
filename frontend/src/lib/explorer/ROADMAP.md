@@ -69,10 +69,27 @@ Shared generators built along the way (the start of a molecular kit): `kit/nucle
 
 - **Ask a question:** ask Claude about whatever you are looking at, answered from the current place and the knowledge graph, with sources.
 - **Free exploration:** move and fly freely inside a level, not only along the guided steps.
-- **A cell and organelle kit:** one parameterised cell generator plus a shared organelle library (mitochondrion, ER, Golgi, nucleus,
-  lysosome, cytoskeleton), so a new cell type is mostly a sourced parameter file.
-- **An organ kit:** rule-based generators for tubes and branching trees, lobed solids, layered walls and folded sheets, so a new organ is
-  mostly sourced data. Use it to build a coarse whole body with every organ system, then go deep where a story needs it.
+- **A cell, organelle and molecular kit (do this one first).** Extract it from the generators we already have (`kit/mitochondrion.js`,
+  `kit/nucleus.js`, `kit/dna.js`, `kit/nucleosome.js`, `kit/chromatin.js`, `kit/pyramidal.js`, `kit/nissl.js`, `kit/golgi.js`):
+  - one parameterised cell generator plus a shared organelle library (mitochondrion, ER, Golgi, nucleus, lysosome, cytoskeleton);
+  - packing from sourced counts and sizes, in the style of cellPACK;
+  - molecules built from published geometry.
+
+  A new cell type then becomes mostly a sourced parameter file. Kits are best practice for things whose shape follows rules and repeats:
+  cells, organelles, molecules, branching trees and layered tissue.
+- **Organs: build directly, then extract a toolbox.** Whole organs (liver, heart, kidney, skull, the folds of the brain) have particular
+  shapes that rules alone render as generic. Don't build an organ kit up front:
+  - build the next one or two organs directly in code, each with a hand-authored overall shape made of sourced pieces, as the hippocampus is;
+  - then extract what they share into a toolbox: tubes and branching trees (vessels, airways, ducts), layered walls (gut, artery, skin),
+    lobes, surface detail and LODs.
+
+  The toolbox supplies the parts; each organ keeps its own authored shape. Use it to build a coarse whole body with every organ system,
+  then go deep where a story needs it. If organ shapes ever need more fidelity, the only licence-free route is meshes we build ourselves
+  from public-domain (CC0) scan data, and that is the user's call.
+- **Rules for every kit:**
+  - Extract shared code once two or three real uses exist, never as a speculative framework.
+  - Natural variation (seeded) and sources are part of every kit's contract, so kit-built things never all look the same.
+  - Every kit provides LODs that coincide, so zooms stay consistent.
 - **Levels as data:** steps, labels and framing in data files that are checked automatically, so new levels are faster to write and review.
 - **Journeys:** guided stories across levels and diseases (Alzheimer's first, then heart failure and diabetes), linked to the disease maps
   in the atlas.
@@ -80,8 +97,8 @@ Shared generators built along the way (the start of a molecular kit): `kit/nucle
 
 ## Open decisions
 
-- Which "Later" item comes after the nucleus → DNA chain. The current recommendation is the cell and organelle kit, because it speeds up
-  everything after it.
+- Which "Later" item comes after the nucleus → DNA chain. Agreed direction (29 November 2026): the cell, organelle and molecular kit
+  first; organs built directly, with their toolbox extracted afterwards.
 - When to move to its own repo and site.
 
 ## Way of working
