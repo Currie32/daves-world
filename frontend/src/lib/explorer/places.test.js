@@ -19,8 +19,8 @@ const chain = ['brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse
 const ids = [...chain, 'membrane', 'ampa', 'neuronCell', 'transport', 'mitochondrion'];
 
 describe('place registry', () => {
-  it('has the twelve places and the detached DNA place, a single root and no problems', () => {
-    expect(registry.all().map(p => p.id).sort()).toEqual([...ids, 'dna'].sort());   // (dna has no parent yet: see levels/dna/anchor.js)
+  it('has the twelve places, the detached nucleosome place and DNA below it, a single root and no problems', () => {
+    expect(registry.all().map(p => p.id).sort()).toEqual([...ids, 'nucleosome', 'dna'].sort());   // (the nucleosome has no parent yet, chromatin comes later; DNA hangs on it)
     expect(registry.validate()).toEqual([]);
     expect(registry.root().id).toBe('brain');
   });

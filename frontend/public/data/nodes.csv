@@ -1,9 +1,12 @@
 id,kind,label,status,doi,url
 source:alberts-2014,source,"Alberts B et al. (2014) Molecular Biology of the Cell, 6th edition",,,
+source:allis-jenuwein-2016,source,Allis CD et al. (2016) The molecular hallmarks of epigenetic control,,10.1038/nrg.2016.59,https://doi.org/10.1038/nrg.2016.59
 source:altona-sundaralingam-1972,source,Altona C et al. (1972) Conformational analysis of the sugar ring in nucleosides and nucleotides. A new description using the concept of pseudorotation,,10.1021/ja00778a043,https://doi.org/10.1021/ja00778a043
 source:amaral-witter-1989,source,Amaral DG et al. (1989) The three-dimensional organization of the hippocampal formation: A review of anatomical data,,10.1016/0306-4522(89)90424-7,https://doi.org/10.1016/0306-4522(89)90424-7
 source:amunts-2015,source,Amunts A et al. (2015) The structure of the human mitochondrial ribosome,,10.1126/science.aaa1193,https://doi.org/10.1126/science.aaa1193
 source:araque-1999,source,"Araque A et al. (1999) Tripartite synapses: glia, the unacknowledged partner",,10.1016/s0166-2236(98)01349-6,https://doi.org/10.1016/s0166-2236(98)01349-6
+source:arents-1991,source,Arents G et al. (1991) The nucleosomal core histone octamer at 3.1 A resolution: a tripartite protein assembly and a left-handed superhelix.,,10.1073/pnas.88.22.10148,https://doi.org/10.1073/pnas.88.22.10148
+source:arents-moudrianakis-1995,source,Arents G et al. (1995) The histone fold: a ubiquitous architectural motif utilized in DNA compaction and protein dimerization.,,10.1073/pnas.92.24.11170,https://doi.org/10.1073/pnas.92.24.11170
 source:armstrong-bezanilla-1977,source,Armstrong CM et al. (1977) Inactivation of the sodium channel. II. Gating current experiments,,10.1085/jgp.70.5.567,https://doi.org/10.1085/jgp.70.5.567
 source:armstrong-gouaux-2000,source,Armstrong N et al. (2000) Mechanisms for activation and antagonism of an AMPA-sensitive glutamate receptor: crystal structures of the GluR2 ligand binding core,,10.1016/s0896-6273(00)00094-5,https://doi.org/10.1016/s0896-6273(00)00094-5
 source:arnott-hukins-1972,source,Arnott S et al. (1972) Optimised parameters for A-DNA and B-DNA,,10.1016/0006-291x(72)90243-4,https://doi.org/10.1016/0006-291x(72)90243-4
@@ -12,6 +15,7 @@ source:baas-1988,source,Baas PW et al. (1988) Polarity orientation of microtubul
 source:baloyannis-2006,source,Baloyannis SJ (2006) Mitochondrial alterations in Alzheimer's disease,,10.3233/jad-2006-9204,https://doi.org/10.3233/jad-2006-9204
 source:bannister-larkman-1995,source,Bannister NJ et al. (1995) Dendritic morphology of CA1 pyramidal neurones from the rat hippocampus: I. Branching patterns,,10.1002/cne.903600111,https://doi.org/10.1002/cne.903600111
 source:beck-2017,source,Beck M et al. (2017) The nuclear pore complex: understanding its function through structural insight,,10.1038/nrm.2016.147,https://doi.org/10.1038/nrm.2016.147
+source:bednar-2017,source,Bednar J et al. (2017) Structure and Dynamics of a 197 bp Nucleosome in Complex with Linker Histone H1,,10.1016/j.molcel.2017.04.012,https://doi.org/10.1016/j.molcel.2017.04.012
 source:berridge-2002,source,Berridge MJ (2002) The endoplasmic reticulum: a multifunctional signaling organelle,,10.1016/s0143416002001823,https://doi.org/10.1016/s0143416002001823
 source:bourne-harris-2008,source,Bourne JN et al. (2008) Balancing Structure and Function at Hippocampal Dendritic Spines,,10.1146/annurev.neuro.31.060407.125646,https://doi.org/10.1146/annurev.neuro.31.060407.125646
 source:braak-braak-1991,source,Braak H et al. (1991) Neuropathological stageing of Alzheimer-related changes,,10.1007/bf00308809,https://doi.org/10.1007/bf00308809
@@ -24,6 +28,7 @@ source:claiborne-1986,source,Claiborne BJ et al. (1986) A light and electron mic
 source:clowney-1996,source,Clowney L et al. (1996) Geometric Parameters in Nucleic Acids: Nitrogenous Bases,,10.1021/ja952883d,https://doi.org/10.1021/ja952883d
 source:cogliati-2013,source,Cogliati S et al. (2013) Mitochondrial Cristae Shape Determines Respiratory Chain Supercomplexes Assembly and Respiratory Efficiency,,10.1016/j.cell.2013.08.032,https://doi.org/10.1016/j.cell.2013.08.032
 source:danbolt-2001,source,Danbolt NC (2001) Glutamate uptake,,10.1016/s0301-0082(00)00067-8,https://doi.org/10.1016/s0301-0082(00)00067-8
+source:davey-2002,source,Davey CA et al. (2002) Solvent Mediated Interactions in the Structure of the Nucleosome Core Particle at 1.9Å Resolution,,10.1016/S0022-2836(02)00386-8,https://doi.org/10.1016/S0022-2836(02)00386-8
 source:davies-2011,source,Davies KM et al. (2011) Macromolecular organization of ATP synthase and complex I in whole mitochondria,,10.1073/pnas.1103621108,https://doi.org/10.1073/pnas.1103621108
 source:davies-2012,source,Davies KM et al. (2012) Structure of the yeast F 1 F o -ATP synthase dimer and its role in shaping the mitochondrial cristae,,10.1073/pnas.1204593109,https://doi.org/10.1073/pnas.1204593109
 source:dayan-abbott-2001,source,Dayan P et al. (2001) Theoretical Neuroscience,,,
@@ -64,9 +69,11 @@ source:kellogg-2018,source,Kellogg EH et al. (2018) Near-atomic model of microtu
 source:kole-2012,source,Kole MH et al. (2012) Signal Processing in the Axon Initial Segment,,10.1016/j.neuron.2012.01.007,https://doi.org/10.1016/j.neuron.2012.01.007
 source:kornberg-mcconnell-1971,source,Kornberg RD et al. (1971) Inside-outside transitions of phospholipids in vesicle membranes,,10.1021/bi00783a003,https://doi.org/10.1021/bi00783a003
 source:kukat-2011,source,Kukat C et al. (2011) Super-resolution microscopy reveals that mammalian mitochondrial nucleoids have a uniform size and frequently contain a single copy of mtDNA,,10.1073/pnas.1109263108,https://doi.org/10.1073/pnas.1109263108
+source:li-2005,source,Li G et al. (2005) Rapid spontaneous accessibility of nucleosomal DNA,,10.1038/nsmb869,https://doi.org/10.1038/nsmb869
 source:lindwall-cole-1984,source,Lindwall G et al. (1984) Phosphorylation affects the ability of tau protein to promote microtubule assembly.,,10.1016/s0021-9258(17)42989-9,https://doi.org/10.1016/s0021-9258(17)42989-9
 source:lisman-2002,source,Lisman J et al. (2002) The molecular basis of CaMKII function in synaptic and behavioural memory,,10.1038/nrn753,https://doi.org/10.1038/nrn753
 source:luger-1997,source,Luger K et al. (1997) Crystal structure of the nucleosome core particle at 2.8 Å resolution,,10.1038/38444,https://doi.org/10.1038/38444
+source:luger-richmond-1998,source,Luger K et al. (1998) The histone tails of the nucleosome,,10.1016/S0959-437X(98)80134-2,https://doi.org/10.1016/S0959-437X(98)80134-2
 source:malenka-bear-2004,source,Malenka RC et al. (2004) LTP and LTD,,10.1016/j.neuron.2004.09.012,https://doi.org/10.1016/j.neuron.2004.09.012
 source:mannella-2006,source,Mannella CA (2006) Structure and dynamics of the mitochondrial inner membrane cristae,,10.1016/j.bbamcr.2006.04.006,https://doi.org/10.1016/j.bbamcr.2006.04.006
 source:megias-2001,source,Megías M et al. (2001) Total number and distribution of inhibitory and excitatory synapses on hippocampal CA1 pyramidal cells,,10.1016/s0306-4522(00)00496-6,https://doi.org/10.1016/s0306-4522(00)00496-6
@@ -87,6 +94,7 @@ source:pfanner-2014,source,Pfanner N et al. (2014) Uniform nomenclature for the 
 source:piovesan-2019,source,"Piovesan A et al. (2019) On the length, weight and GC content of the human genome",,10.1186/s13104-019-4137-z,https://doi.org/10.1186/s13104-019-4137-z
 source:reck-peterson-2006,source,Reck-Peterson SL et al. (2006) Single-Molecule Analysis of Dynein Processivity and Stepping Behavior,,10.1016/j.cell.2006.05.046,https://doi.org/10.1016/j.cell.2006.05.046
 source:rhodes-klug-1980,source,Rhodes D et al. (1980) Helical periodicity of DNA determined by enzyme digestion,,10.1038/286573a0,https://doi.org/10.1038/286573a0
+source:richmond-davey-2003,source,Richmond TJ et al. (2003) The structure of DNA in the nucleosome core,,10.1038/nature01595,https://doi.org/10.1038/nature01595
 source:schnitzer-block-1997,source,Schnitzer MJ et al. (1997) Kinesin hydrolyses one ATP per 8-nm step,,10.1038/41111,https://doi.org/10.1038/41111
 source:scoville-milner-1957,source,Scoville WB et al. (1957) Loss of recent memory after bilateral hippocampal lesions,,10.1136/jnnp.20.1.11,https://doi.org/10.1136/jnnp.20.1.11
 source:seeman-1976,source,Seeman NC et al. (1976) Sequence-specific recognition of double helical nucleic acids by proteins,,10.1073/pnas.73.3.804,https://doi.org/10.1073/pnas.73.3.804
@@ -101,13 +109,16 @@ source:stuart-spruston-2015,source,Stuart GJ et al. (2015) Dendritic integration
 source:sudhof-2004,source,Südhof TC (2004) The synaptic vesicle cycle,,10.1146/annurev.neuro.26.041002.131412,https://doi.org/10.1146/annurev.neuro.26.041002.131412
 source:sun-2002,source,Sun Y et al. (2002) Mechanism of glutamate receptor desensitization,,10.1038/417245a,https://doi.org/10.1038/417245a
 source:svoboda-1993,source,Svoboda K et al. (1993) Direct observation of kinesin stepping by optical trapping interferometry,,10.1038/365721a0,https://doi.org/10.1038/365721a0
+source:thomas-thompson-1977,source,Thomas JO et al. (1977) Variation in chromatin structure in two cell types from the same tissue: a short DNA repeat length in cerebral cortex neurons,,10.1016/0092-8674(77)90096-4,https://doi.org/10.1016/0092-8674(77)90096-4
 source:traynelis-2010,source,"Traynelis SF et al. (2010) Glutamate Receptor Ion Channels: Structure, Regulation, and Function",,10.1124/pr.109.002451,https://doi.org/10.1124/pr.109.002451
 source:twomey-2016,source,Twomey EC et al. (2016) Elucidation of AMPA receptor–stargazin complexes by cryo–electron microscopy,,10.1126/science.aaf8411,https://doi.org/10.1126/science.aaf8411
+source:uniprot-histones,source,"The UniProt Consortium (2026) UniProt: the human histone entries P68431 (H3.1, 136 residues with the start methionine), P62805 (H4, 103), P0C0S8 (H2A type 1, 130), P62807 (H2B type 1, 126) and P16401 (H1.5, 226)",,,https://rest.uniprot.org/uniprotkb/P68431
 source:urnavicius-2015,source,Urnavicius L et al. (2015) The structure of the dynactin complex and its interaction with dynein,,10.1126/science.aaa4080,https://doi.org/10.1126/science.aaa4080
 source:vale-1985,source,"Vale RD et al. (1985) Identification of a novel force-generating protein, kinesin, involved in microtubule-based motility",,10.1016/s0092-8674(85)80099-4,https://doi.org/10.1016/s0092-8674(85)80099-4
 source:van-meer-2008,source,van Meer G et al. (2008) Membrane lipids: where they are and how they behave,,10.1038/nrm2330,https://doi.org/10.1038/nrm2330
 source:varki-2015,source,Varki A et al. (2015) Symbol Nomenclature for Graphical Representations of Glycans,,10.1093/glycob/cwv091,https://doi.org/10.1093/glycob/cwv091
 source:varki-2022,source,"Varki A et al. (2022) Essentials of Glycobiology, 4th edition",,,
+source:vertchik-2025,source,Vertchik K et al. (2025) Helical correlations in curved DNA condensates,,10.1093/nar/gkaf989,https://doi.org/10.1093/nar/gkaf989
 source:walker-2013,source,"Walker J (2013) The ATP synthase: the understood, the uncertain and the unknown",,10.1042/bst20110773,https://doi.org/10.1042/bst20110773
 source:wang-1979,source,Wang JC (1979) Helical repeat of DNA in solution,,10.1073/pnas.76.1.200,https://doi.org/10.1073/pnas.76.1.200
 source:wang-2009,source,Wang X et al. (2009) Impaired Balance of Mitochondrial Fission and Fusion in Alzheimer's Disease,,10.1523/jneurosci.1357-09.2009,https://doi.org/10.1523/jneurosci.1357-09.2009
@@ -123,6 +134,7 @@ place:dna,place,DNA,,,
 place:hippocampus,place,Hippocampus,,,
 xref:UBERON:0002421,xref,hippocampal formation,,,http://purl.obolibrary.org/obo/UBERON_0002421
 place:mitochondrion,place,Inside a mitochondrion,,,
+place:nucleosome,place,The nucleosome,,,
 place:transport,place,Transport on a microtubule,,,
 xref:GO:0098930,xref,axonal transport,,,http://purl.obolibrary.org/obo/GO_0098930
 xref:GO:0005874,xref,microtubule,,,http://purl.obolibrary.org/obo/GO_0005874
@@ -179,6 +191,7 @@ xref:CHEBI:16235,xref,guanine,,,http://purl.obolibrary.org/obo/CHEBI_16235
 part:dna/cytosine,part,Cytosine (C),,,
 xref:CHEBI:16040,xref,cytosine,,,http://purl.obolibrary.org/obo/CHEBI_16040
 part:dna/hbond,part,Hydrogen bonds,,,
+part:dna/continuation,part,The DNA goes on,,,
 part:dna/water,part,Water (stand-in),,,
 xref:CHEBI:15377,xref,water,,,http://purl.obolibrary.org/obo/CHEBI_15377
 part:dna/ions,part,Sodium ions (stand-in),,,
@@ -249,6 +262,26 @@ xref:GO:0042645,xref,mitochondrial nucleoid,,,http://purl.obolibrary.org/obo/GO_
 xref:GO:0000262,xref,mitochondrial chromosome,,,http://purl.obolibrary.org/obo/GO_0000262
 part:mitochondrion/mitoribosome,part,Mitoribosome,,,
 xref:GO:0005761,xref,mitochondrial ribosome,,,http://purl.obolibrary.org/obo/GO_0005761
+part:nucleosome/dna,part,Wrapped DNA (147 base pairs),,,
+xref:GO:0000786,xref,nucleosome,,,http://purl.obolibrary.org/obo/GO_0000786
+xref:GO:0031492,xref,nucleosomal DNA binding,,,http://purl.obolibrary.org/obo/GO_0031492
+part:nucleosome/linker,part,Linker DNA,,,
+part:nucleosome/h3,part,Histone H3 (two copies),,,
+xref:PR:000027594,xref,histone H3,,,http://purl.obolibrary.org/obo/PR_000027594
+part:nucleosome/h4,part,Histone H4 (two copies),,,
+xref:PR:000008603,xref,histone H4,,,http://purl.obolibrary.org/obo/PR_000008603
+part:nucleosome/h2a,part,Histone H2A (two copies),,,
+xref:PR:000027547,xref,histone H2A,,,http://purl.obolibrary.org/obo/PR_000027547
+part:nucleosome/h2b,part,Histone H2B (two copies),,,
+xref:PR:000036509,xref,histone H2B,,,http://purl.obolibrary.org/obo/PR_000036509
+part:nucleosome/tails,part,Histone tails,,,
+part:nucleosome/arg,part,Arginines in the minor groove,,,
+xref:CHEBI:29952,xref,L-arginine residue,,,http://purl.obolibrary.org/obo/CHEBI_29952
+part:nucleosome/marks,part,Histone marks,,,
+xref:CHEBI:40574,xref,acetyl group,,,http://purl.obolibrary.org/obo/CHEBI_40574
+xref:CHEBI:32875,xref,methyl group,,,http://purl.obolibrary.org/obo/CHEBI_32875
+part:nucleosome/h1,part,Linker histone H1,,,
+xref:PR:000038372,xref,histone H1,,,http://purl.obolibrary.org/obo/PR_000038372
 part:transport/membrane,part,Axon membrane,,,
 xref:GO:0005886,xref,plasma membrane,,,http://purl.obolibrary.org/obo/GO_0005886
 part:transport/microtubule,part,Microtubule,,,
@@ -652,6 +685,10 @@ step:neuron/dendrites,step,"Dendrites receive: about 30,000 inputs",sourced,,
 step:neuron/soma,step,The cell body combines the inputs,sourced,,
 step:neuron/ais,step,The axon initial segment is where the action potential starts,sourced,,
 step:neuron/axon,step,The axon carries the signal away,sourced,,
+step:nucleosome/octamer,step,Eight histones: the octamer,draft,,
+step:nucleosome/wrap,step,The DNA wraps 1.65 turns,draft,,
+step:nucleosome/tails,step,"Tails, marks and the linker histone",draft,,
+step:nucleosome/breathing,step,Breathing: the DNA end unwraps,draft,,
 step:synapse/ap,step,An action potential arrives,draft,,
 step:synapse/ca-in,step,Calcium channels open,draft,,
 step:synapse/fuse,step,A vesicle fuses,draft,,

@@ -4,7 +4,7 @@
   "dna": {
    "dir": "dna.c665c69276",
    "hash": "c665c69276",
-   "inputHash": "99fcbf5062af18f8",
+   "inputHash": "6a4fac8ffe0fd2a0",
    "bytes": {
     "manifest": 10261,
     "data": 79594
@@ -405,7 +405,7 @@
   "hippocampus": {
    "dir": "hippocampus.77f65721b0",
    "hash": "77f65721b0",
-   "inputHash": "6392e651e38e2d33",
+   "inputHash": "9070c8506fc46917",
    "bytes": {
     "manifest": 43265,
     "data": 2119293
@@ -1023,7 +1023,7 @@
   "mitochondrion": {
    "dir": "mitochondrion.01ccd24f60",
    "hash": "01ccd24f60",
-   "inputHash": "7963189e8aa594aa",
+   "inputHash": "acd46b9448049c0b",
    "bytes": {
     "manifest": 27691,
     "data": 811315
@@ -1530,7 +1530,7 @@
   "nucleosome": {
    "dir": "nucleosome.e6d3bd2ba7",
    "hash": "e6d3bd2ba7",
-   "inputHash": "574b22a91ed70f6a",
+   "inputHash": "c9483af00e7f086f",
    "bytes": {
     "manifest": 17425,
     "data": 263416
@@ -1598,12 +1598,12 @@
       ]
      ]
     },
-    "span": 3.020531130717475e-8,
+    "span": 2.142224154859118e-8,
     "camera": {
      "pos": [
-      -7.5,
-      14,
-      478
+      -15.4,
+      10,
+      339
      ],
      "target": [
       -35,
@@ -1613,7 +1613,7 @@
      "minDist": 40,
      "maxDist": 900
     },
-    "fitWidth": 330,
+    "fitWidth": 250,
     "timeline": {
      "duration": 44,
      "title": "The nucleosome",
@@ -1637,7 +1637,7 @@
           0,
           0
          ],
-         "r": 50
+         "r": 27
         }
        ],
        "viewDir": [
@@ -1716,7 +1716,7 @@
           0,
           0
          ],
-         "r": 55
+         "r": 30
         }
        ],
        "viewDir": [
@@ -1802,7 +1802,7 @@
           -26.370733,
           17.433353
          ],
-         "r": 70
+         "r": 38
         }
        ],
        "viewDir": [
@@ -1878,13 +1878,13 @@
           5.732529,
           -41.634026
          ],
-         "r": 85
+         "r": 55
         }
        ],
        "viewDir": [
-        0.057412,
-        0.029228,
-        0.997923
+        0.057696,
+        0.029437,
+        0.9979
        ],
        "goTo": "dna",
        "goToLabel": "See the DNA double helix ›",
@@ -1930,7 +1930,7 @@
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",
-   "inputHash": "0e1a83faf7691e38",
+   "inputHash": "b41cd86b6ddeb355",
    "bytes": {
     "manifest": 21723,
     "data": 476984

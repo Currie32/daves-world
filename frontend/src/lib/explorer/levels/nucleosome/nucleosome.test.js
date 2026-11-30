@@ -158,9 +158,9 @@ describe('nucleosome place: the DNA level draws the entry linker\'s own atoms', 
 });
 
 describe('nucleosome place: true sizes', () => {
-  it('1 unit is 0.1 nm: the default view about 29 nm tall; the disc about 11 nm across (DNA included), the octamer about 6.5 to 7.7 nm', async () => {
+  it('1 unit is 0.1 nm: the default view about 21 nm tall; the disc about 11 nm across (DNA included), the octamer about 6.5 to 7.7 nm', async () => {
     expect(VIEWS.nucleosome.unit).toBe(1e-10);
-    expect(place.span).toBeGreaterThan(2.5e-8); expect(place.span).toBeLessThan(3.2e-8);
+    expect(place.span).toBeGreaterThan(1.8e-8); expect(place.span).toBeLessThan(2.5e-8);
     const get = await arrays(), core = get('dna:core:pos'), cr = get('dna:core:r');
     // radial extent of the wrapped DNA from the superhelix axis, in the scene (axis through the origin along DISC_AXIS)
     const ax = DISC_AXIS; let far = 0;

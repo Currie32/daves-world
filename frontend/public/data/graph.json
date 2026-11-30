@@ -25,6 +25,24 @@
    "verified": null
   },
   {
+   "id": "source:allis-jenuwein-2016",
+   "kind": "source",
+   "label": "Allis CD et al. (2016) The molecular hallmarks of epigenetic control",
+   "type": "article",
+   "authors": [
+    "Allis CD",
+    "Jenuwein T"
+   ],
+   "title": "The molecular hallmarks of epigenetic control",
+   "container": "Nature Reviews Genetics",
+   "year": 2016,
+   "volume": "17",
+   "pages": "487-500",
+   "doi": "10.1038/nrg.2016.59",
+   "url": "https://doi.org/10.1038/nrg.2016.59",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:altona-sundaralingam-1972",
    "kind": "source",
    "label": "Altona C et al. (1972) Conformational analysis of the sugar ring in nucleosides and nucleotides. A new description using the concept of pseudorotation",
@@ -100,6 +118,45 @@
    "doi": "10.1016/s0166-2236(98)01349-6",
    "url": "https://doi.org/10.1016/s0166-2236(98)01349-6",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:arents-1991",
+   "kind": "source",
+   "label": "Arents G et al. (1991) The nucleosomal core histone octamer at 3.1 A resolution: a tripartite protein assembly and a left-handed superhelix.",
+   "type": "article",
+   "authors": [
+    "Arents G",
+    "Burlingame RW",
+    "Wang BC",
+    "Love WE",
+    "Moudrianakis EN"
+   ],
+   "title": "The nucleosomal core histone octamer at 3.1 A resolution: a tripartite protein assembly and a left-handed superhelix.",
+   "container": "Proceedings of the National Academy of Sciences",
+   "year": 1991,
+   "volume": "88",
+   "pages": "10148-10152",
+   "doi": "10.1073/pnas.88.22.10148",
+   "url": "https://doi.org/10.1073/pnas.88.22.10148",
+   "verified": "2026-11-29"
+  },
+  {
+   "id": "source:arents-moudrianakis-1995",
+   "kind": "source",
+   "label": "Arents G et al. (1995) The histone fold: a ubiquitous architectural motif utilized in DNA compaction and protein dimerization.",
+   "type": "article",
+   "authors": [
+    "Arents G",
+    "Moudrianakis EN"
+   ],
+   "title": "The histone fold: a ubiquitous architectural motif utilized in DNA compaction and protein dimerization.",
+   "container": "Proceedings of the National Academy of Sciences",
+   "year": 1995,
+   "volume": "92",
+   "pages": "11170-11174",
+   "doi": "10.1073/pnas.92.24.11170",
+   "url": "https://doi.org/10.1073/pnas.92.24.11170",
+   "verified": "2026-11-29"
   },
   {
    "id": "source:armstrong-bezanilla-1977",
@@ -245,6 +302,43 @@
    "doi": "10.1038/nrm.2016.147",
    "url": "https://doi.org/10.1038/nrm.2016.147",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:bednar-2017",
+   "kind": "source",
+   "label": "Bednar J et al. (2017) Structure and Dynamics of a 197 bp Nucleosome in Complex with Linker Histone H1",
+   "type": "article",
+   "authors": [
+    "Bednar J",
+    "Garcia-Saez I",
+    "Boopathi R",
+    "Cutter AR",
+    "Papai G",
+    "Reymer A",
+    "Syed SH",
+    "Lone IN",
+    "Tonchev O",
+    "Crucifix C",
+    "Menoni H",
+    "Papin C",
+    "Skoufias DA",
+    "Kurumizaka H",
+    "Lavery R",
+    "Hamiche A",
+    "Hayes JJ",
+    "Schultz P",
+    "Angelov D",
+    "Petosa C",
+    "Dimitrov S"
+   ],
+   "title": "Structure and Dynamics of a 197 bp Nucleosome in Complex with Linker Histone H1",
+   "container": "Molecular Cell",
+   "year": 2017,
+   "volume": "66",
+   "pages": "384-397.e8",
+   "doi": "10.1016/j.molcel.2017.04.012",
+   "url": "https://doi.org/10.1016/j.molcel.2017.04.012",
+   "verified": "2026-11-29"
   },
   {
    "id": "source:berridge-2002",
@@ -483,6 +577,27 @@
    "doi": "10.1016/s0301-0082(00)00067-8",
    "url": "https://doi.org/10.1016/s0301-0082(00)00067-8",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:davey-2002",
+   "kind": "source",
+   "label": "Davey CA et al. (2002) Solvent Mediated Interactions in the Structure of the Nucleosome Core Particle at 1.9Å Resolution",
+   "type": "article",
+   "authors": [
+    "Davey CA",
+    "Sargent DF",
+    "Luger K",
+    "Maeder AW",
+    "Richmond TJ"
+   ],
+   "title": "Solvent Mediated Interactions in the Structure of the Nucleosome Core Particle at 1.9Å Resolution",
+   "container": "Journal of Molecular Biology",
+   "year": 2002,
+   "volume": "319",
+   "pages": "1097-1113",
+   "doi": "10.1016/S0022-2836(02)00386-8",
+   "url": "https://doi.org/10.1016/S0022-2836(02)00386-8",
+   "verified": "2026-11-29"
   },
   {
    "id": "source:davies-2011",
@@ -1279,6 +1394,26 @@
    "verified": "2026-11-28"
   },
   {
+   "id": "source:li-2005",
+   "kind": "source",
+   "label": "Li G et al. (2005) Rapid spontaneous accessibility of nucleosomal DNA",
+   "type": "article",
+   "authors": [
+    "Li G",
+    "Levitus M",
+    "Bustamante C",
+    "Widom J"
+   ],
+   "title": "Rapid spontaneous accessibility of nucleosomal DNA",
+   "container": "Nature Structural & Molecular Biology",
+   "year": 2005,
+   "volume": "12",
+   "pages": "46-53",
+   "doi": "10.1038/nsmb869",
+   "url": "https://doi.org/10.1038/nsmb869",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:lindwall-cole-1984",
    "kind": "source",
    "label": "Lindwall G et al. (1984) Phosphorylation affects the ability of tau protein to promote microtubule assembly.",
@@ -1334,6 +1469,24 @@
    "pages": "251-260",
    "doi": "10.1038/38444",
    "url": "https://doi.org/10.1038/38444",
+   "verified": "2026-11-29"
+  },
+  {
+   "id": "source:luger-richmond-1998",
+   "kind": "source",
+   "label": "Luger K et al. (1998) The histone tails of the nucleosome",
+   "type": "article",
+   "authors": [
+    "Luger K",
+    "Richmond TJ"
+   ],
+   "title": "The histone tails of the nucleosome",
+   "container": "Current Opinion in Genetics & Development",
+   "year": 1998,
+   "volume": "8",
+   "pages": "140-146",
+   "doi": "10.1016/S0959-437X(98)80134-2",
+   "url": "https://doi.org/10.1016/S0959-437X(98)80134-2",
    "verified": "2026-11-29"
   },
   {
@@ -1760,6 +1913,24 @@
    "verified": "2026-11-29"
   },
   {
+   "id": "source:richmond-davey-2003",
+   "kind": "source",
+   "label": "Richmond TJ et al. (2003) The structure of DNA in the nucleosome core",
+   "type": "article",
+   "authors": [
+    "Richmond TJ",
+    "Davey CA"
+   ],
+   "title": "The structure of DNA in the nucleosome core",
+   "container": "Nature",
+   "year": 2003,
+   "volume": "423",
+   "pages": "145-150",
+   "doi": "10.1038/nature01595",
+   "url": "https://doi.org/10.1038/nature01595",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:schnitzer-block-1997",
    "kind": "source",
    "label": "Schnitzer MJ et al. (1997) Kinesin hydrolyses one ATP per 8-nm step",
@@ -2050,6 +2221,24 @@
    "verified": "2026-11-25"
   },
   {
+   "id": "source:thomas-thompson-1977",
+   "kind": "source",
+   "label": "Thomas JO et al. (1977) Variation in chromatin structure in two cell types from the same tissue: a short DNA repeat length in cerebral cortex neurons",
+   "type": "article",
+   "authors": [
+    "Thomas JO",
+    "Thompson R"
+   ],
+   "title": "Variation in chromatin structure in two cell types from the same tissue: a short DNA repeat length in cerebral cortex neurons",
+   "container": "Cell",
+   "year": 1977,
+   "volume": "10",
+   "pages": "633-640",
+   "doi": "10.1016/0092-8674(77)90096-4",
+   "url": "https://doi.org/10.1016/0092-8674(77)90096-4",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:traynelis-2010",
    "kind": "source",
    "label": "Traynelis SF et al. (2010) Glutamate Receptor Ion Channels: Structure, Regulation, and Function",
@@ -2095,6 +2284,21 @@
    "doi": "10.1126/science.aaf8411",
    "url": "https://doi.org/10.1126/science.aaf8411",
    "verified": "2026-11-11"
+  },
+  {
+   "id": "source:uniprot-histones",
+   "kind": "source",
+   "label": "The UniProt Consortium (2026) UniProt: the human histone entries P68431 (H3.1, 136 residues with the start methionine), P62805 (H4, 103), P0C0S8 (H2A type 1, 130), P62807 (H2B type 1, 126) and P16401 (H1.5, 226)",
+   "type": "book",
+   "authors": [
+    "The UniProt Consortium"
+   ],
+   "title": "UniProt: the human histone entries P68431 (H3.1, 136 residues with the start methionine), P62805 (H4, 103), P0C0S8 (H2A type 1, 130), P62807 (H2B type 1, 126) and P16401 (H1.5, 226)",
+   "container": "UniProt Knowledgebase",
+   "year": 2026,
+   "doi": null,
+   "url": "https://rest.uniprot.org/uniprotkb/P68431",
+   "verified": null
   },
   {
    "id": "source:urnavicius-2015",
@@ -2231,6 +2435,28 @@
    "doi": null,
    "url": null,
    "verified": null
+  },
+  {
+   "id": "source:vertchik-2025",
+   "kind": "source",
+   "label": "Vertchik K et al. (2025) Helical correlations in curved DNA condensates",
+   "type": "article",
+   "authors": [
+    "Vertchik K",
+    "Bony S",
+    "Taiki F",
+    "Degrouard J",
+    "Victor J",
+    "Leforestier A"
+   ],
+   "title": "Helical correlations in curved DNA condensates",
+   "container": "Nucleic Acids Research",
+   "year": 2025,
+   "volume": null,
+   "pages": "gkaf989",
+   "doi": "10.1093/nar/gkaf989",
+   "url": "https://doi.org/10.1093/nar/gkaf989",
+   "verified": "2026-11-29"
   },
   {
    "id": "source:walker-2013",
@@ -2698,6 +2924,12 @@
    "body": "mitochondrion"
   },
   {
+   "id": "place:nucleosome",
+   "kind": "place",
+   "label": "The nucleosome",
+   "body": null
+  },
+  {
    "id": "place:transport",
    "kind": "place",
    "label": "Transport on a microtubule",
@@ -3031,6 +3263,12 @@
    "id": "part:dna/hbond",
    "kind": "part",
    "label": "Hydrogen bonds",
+   "body": null
+  },
+  {
+   "id": "part:dna/continuation",
+   "kind": "part",
+   "label": "The DNA goes on",
    "body": null
   },
   {
@@ -3452,6 +3690,126 @@
    "kind": "xref",
    "label": "mitochondrial ribosome",
    "url": "http://purl.obolibrary.org/obo/GO_0005761"
+  },
+  {
+   "id": "part:nucleosome/dna",
+   "kind": "part",
+   "label": "Wrapped DNA (147 base pairs)",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0000786",
+   "kind": "xref",
+   "label": "nucleosome",
+   "url": "http://purl.obolibrary.org/obo/GO_0000786"
+  },
+  {
+   "id": "xref:GO:0031492",
+   "kind": "xref",
+   "label": "nucleosomal DNA binding",
+   "url": "http://purl.obolibrary.org/obo/GO_0031492"
+  },
+  {
+   "id": "part:nucleosome/linker",
+   "kind": "part",
+   "label": "Linker DNA",
+   "body": null
+  },
+  {
+   "id": "part:nucleosome/h3",
+   "kind": "part",
+   "label": "Histone H3 (two copies)",
+   "body": null
+  },
+  {
+   "id": "xref:PR:000027594",
+   "kind": "xref",
+   "label": "histone H3",
+   "url": "http://purl.obolibrary.org/obo/PR_000027594"
+  },
+  {
+   "id": "part:nucleosome/h4",
+   "kind": "part",
+   "label": "Histone H4 (two copies)",
+   "body": null
+  },
+  {
+   "id": "xref:PR:000008603",
+   "kind": "xref",
+   "label": "histone H4",
+   "url": "http://purl.obolibrary.org/obo/PR_000008603"
+  },
+  {
+   "id": "part:nucleosome/h2a",
+   "kind": "part",
+   "label": "Histone H2A (two copies)",
+   "body": null
+  },
+  {
+   "id": "xref:PR:000027547",
+   "kind": "xref",
+   "label": "histone H2A",
+   "url": "http://purl.obolibrary.org/obo/PR_000027547"
+  },
+  {
+   "id": "part:nucleosome/h2b",
+   "kind": "part",
+   "label": "Histone H2B (two copies)",
+   "body": null
+  },
+  {
+   "id": "xref:PR:000036509",
+   "kind": "xref",
+   "label": "histone H2B",
+   "url": "http://purl.obolibrary.org/obo/PR_000036509"
+  },
+  {
+   "id": "part:nucleosome/tails",
+   "kind": "part",
+   "label": "Histone tails",
+   "body": null
+  },
+  {
+   "id": "part:nucleosome/arg",
+   "kind": "part",
+   "label": "Arginines in the minor groove",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:29952",
+   "kind": "xref",
+   "label": "L-arginine residue",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_29952"
+  },
+  {
+   "id": "part:nucleosome/marks",
+   "kind": "part",
+   "label": "Histone marks",
+   "body": null
+  },
+  {
+   "id": "xref:CHEBI:40574",
+   "kind": "xref",
+   "label": "acetyl group",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_40574"
+  },
+  {
+   "id": "xref:CHEBI:32875",
+   "kind": "xref",
+   "label": "methyl group",
+   "url": "http://purl.obolibrary.org/obo/CHEBI_32875"
+  },
+  {
+   "id": "part:nucleosome/h1",
+   "kind": "part",
+   "label": "Linker histone H1",
+   "body": null
+  },
+  {
+   "id": "xref:PR:000038372",
+   "kind": "xref",
+   "label": "histone H1",
+   "url": "http://purl.obolibrary.org/obo/PR_000038372"
   },
   {
    "id": "part:transport/membrane",
@@ -6059,6 +6417,30 @@
    "status": "sourced"
   },
   {
+   "id": "step:nucleosome/octamer",
+   "kind": "step",
+   "label": "Eight histones: the octamer",
+   "status": "draft"
+  },
+  {
+   "id": "step:nucleosome/wrap",
+   "kind": "step",
+   "label": "The DNA wraps 1.65 turns",
+   "status": "draft"
+  },
+  {
+   "id": "step:nucleosome/tails",
+   "kind": "step",
+   "label": "Tails, marks and the linker histone",
+   "status": "draft"
+  },
+  {
+   "id": "step:nucleosome/breathing",
+   "kind": "step",
+   "label": "Breathing: the DNA end unwraps",
+   "status": "draft"
+  },
+  {
    "id": "step:synapse/ap",
    "kind": "step",
    "label": "An action potential arrives",
@@ -6175,6 +6557,11 @@
    "source": "place:brain",
    "target": "body-page:brain",
    "kind": "described-by"
+  },
+  {
+   "source": "place:dna",
+   "target": "place:nucleosome",
+   "kind": "part-of"
   },
   {
    "source": "place:hippocampus",
@@ -6550,6 +6937,16 @@
    "source": "part:dna/hbond",
    "target": "place:dna",
    "kind": "located-in"
+  },
+  {
+   "source": "part:dna/continuation",
+   "target": "place:dna",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:dna/continuation",
+   "target": "xref:CHEBI:16991",
+   "kind": "xref"
   },
   {
    "source": "part:dna/water",
@@ -7019,6 +7416,116 @@
   {
    "source": "part:mitochondrion/mitoribosome",
    "target": "xref:GO:0005761",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleosome/dna",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleosome/dna",
+   "target": "xref:GO:0000786",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleosome/dna",
+   "target": "xref:GO:0031492",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleosome/dna",
+   "target": "xref:CHEBI:16991",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleosome/linker",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleosome/linker",
+   "target": "xref:CHEBI:16991",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleosome/h3",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleosome/h3",
+   "target": "xref:PR:000027594",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleosome/h4",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleosome/h4",
+   "target": "xref:PR:000008603",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleosome/h2a",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleosome/h2a",
+   "target": "xref:PR:000027547",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleosome/h2b",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleosome/h2b",
+   "target": "xref:PR:000036509",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleosome/tails",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleosome/arg",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleosome/arg",
+   "target": "xref:CHEBI:29952",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleosome/marks",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleosome/marks",
+   "target": "xref:CHEBI:40574",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleosome/marks",
+   "target": "xref:CHEBI:32875",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleosome/h1",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleosome/h1",
+   "target": "xref:PR:000038372",
    "kind": "xref"
   },
   {
@@ -9919,6 +10426,106 @@
   {
    "source": "step:neuron/axon",
    "target": "source:cenquizca-swanson-2007",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleosome/octamer",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:nucleosome/octamer",
+   "target": "step:nucleosome/wrap",
+   "kind": "next"
+  },
+  {
+   "source": "step:nucleosome/octamer",
+   "target": "source:arents-1991",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleosome/octamer",
+   "target": "source:arents-moudrianakis-1995",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleosome/octamer",
+   "target": "source:uniprot-histones",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleosome/wrap",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:nucleosome/wrap",
+   "target": "step:nucleosome/tails",
+   "kind": "next"
+  },
+  {
+   "source": "step:nucleosome/wrap",
+   "target": "source:luger-1997",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleosome/wrap",
+   "target": "source:vertchik-2025",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleosome/wrap",
+   "target": "source:davey-2002",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleosome/wrap",
+   "target": "source:richmond-davey-2003",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleosome/wrap",
+   "target": "source:thomas-thompson-1977",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleosome/tails",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:nucleosome/tails",
+   "target": "step:nucleosome/breathing",
+   "kind": "next"
+  },
+  {
+   "source": "step:nucleosome/tails",
+   "target": "source:luger-richmond-1998",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleosome/tails",
+   "target": "source:allis-jenuwein-2016",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleosome/tails",
+   "target": "source:bednar-2017",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleosome/breathing",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:nucleosome/breathing",
+   "target": "source:li-2005",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleosome/breathing",
+   "target": "source:richmond-davey-2003",
    "kind": "cites"
   },
   {

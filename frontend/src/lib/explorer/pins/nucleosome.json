@@ -1,0 +1,17 @@
+{
+  "place": "nucleosome",
+  "pins": {
+    "octamer/0": {"part":"h3","mesh":0,"at":[2.220446e-16,2.220446e-16,0],"instance":158},
+    "octamer/1": {"part":"h4","mesh":0,"at":[0,5.551115e-17,-4.440892e-16],"instance":91},
+    "octamer/2": {"part":"h2a","mesh":0,"at":[-4.440892e-16,0,-4.440892e-16],"instance":78},
+    "octamer/3": {"part":"h2b","mesh":0,"at":[-0.6655062,0.1014329,0.7040238],"instance":109},
+    "wrap/0": {"part":"dna","mesh":0,"at":[-0.02939767,0,7.105427e-15],"instance":59},
+    "wrap/1": {"part":"arg","mesh":0,"at":[-0.3135267,-0.0836085,0.9167725],"instance":2},
+    "wrap/2": {"part":"linker","mesh":0,"at":[-0.02939767,0,0],"instance":2092},
+    "tails/0": {"part":"tails","mesh":0,"at":[0,-3.552714e-15,1.776357e-15],"instance":49},
+    "tails/1": {"part":"marks","mesh":0,"at":[-0.8816611,0.2069631,0.3748592],"instance":4},
+    "tails/2": {"part":"h1","mesh":0,"at":[-0.4249685,-0.303742,0.8253772],"instance":62},
+    "breathing/0": {"part":"linker","mesh":0,"at":[-0.02939767,0,7.105427e-15],"instance":2107},
+    "breathing/1": {"part":"dna","mesh":0,"at":[-0.02939767,-1.110223e-16,0],"instance":19}
+  }
+}

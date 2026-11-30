@@ -158,7 +158,7 @@ function placeDescriptor(g) {
     steps: attachKnowledge('nucleosome', [
       { id: 'octamer', t0: S.octamer[0], t1: S.octamer[1], title: 'Eight histones: the octamer',
         text: 'DNA is not left loose in the nucleus: it is wound round a core of eight histone proteins, the histone octamer, two each of H3, H4, H2A and H2B. H3 and H4 pair up and two such pairs make a tetramer in the middle; an H2A-H2B pair sits on each face (Arents 1991). Every histone has the same fold, three alpha-helices (the rods you see) joined by loops, and each partner clasps the other in a "handshake" (Arents & Moudrianakis 1995). The octamer is a disc about 6.5 nm across. Each amino acid is drawn as one sphere; the placement is our own and approximate (we did not copy the published structure), and the DNA is faded here.',
-        highlight: ['h3', 'h4', 'h2a', 'h2b'], focusOn: [spot(sp.centre, 50)], viewDir: V.octamer,
+        highlight: ['h3', 'h4', 'h2a', 'h2b'], focusOn: [spot(sp.centre, 27)], viewDir: V.octamer,
         labels: [
           { part: 'h3', text: 'H3 (two copies)', side: -1, up: 1 },
           { part: 'h4', text: 'H4 (two copies)', side: 1, up: 1 },
@@ -167,7 +167,7 @@ function placeDescriptor(g) {
         ] },
       { id: 'wrap', t0: S.wrap[0], t1: S.wrap[1], title: 'The DNA wraps 1.65 turns',
         text: 'Here 147 base pairs of DNA, 50 nm if it were straight, wind about 1.65 times round the octamer in a left-handed spiral 4.18 nm in radius, 2.39 nm per turn (Luger 1997). The double helix turns once every 10.2 base pairs on the octamer, so its minor groove faces the histones at 14 places, and at each one an arginine reaches into the groove (small stand-ins, drawn as deep as the atoms allow; Luger 1997, Davey 2002). The DNA leaves at both ends as straight "linker" DNA: about 18 nm of it is drawn on each side, but in neurons of the cerebral cortex the repeat is only about 160 base pairs (Thomas & Thompson 1977), so the next nucleosome starts only about 13 base pairs on, closer than drawn. The sequence is made up.',
-        highlight: ['dna', 'arg', 'linker'], focusOn: [spot(sp.centre, 55)], viewDir: V.wrap,
+        highlight: ['dna', 'arg', 'linker'], focusOn: [spot(sp.centre, 30)], viewDir: V.wrap,
         labels: [
           { part: 'dna', text: '147 base pairs of DNA, wound\nabout 1.65 turns round the octamer', side: -1, up: 1 },
           { part: 'arg', text: 'an arginine reaching into the minor\ngroove (small stand-in), 14 in all', side: 1, up: -1 },
@@ -175,7 +175,7 @@ function placeDescriptor(g) {
         ] },
       { id: 'tails', t0: S.tails[0], t1: S.tails[1], title: 'Tails, marks and the linker histone',
         text: 'Each histone has a flexible tail that is not folded: the tails of H3 and H2B slip out between the two turns of DNA, the others leave the faces. A tail has no fixed shape, so this is one possible shape, and it sways slowly (far slower than a real tail, which moves in a flash: the sway is only a hint). Chemical marks on tail lysines, small methyl and acetyl groups (drawn as single stand-in spheres), help decide how tightly the DNA is held (Allis & Jenuwein 2016). The linker histone H1 sits on the dyad, the line through the middle of the DNA, between the two linkers, and draws them together (Bednar 2017); its real shape is not drawn, only a blob of 80 amino acids in about the right place.',
-        highlight: ['tails', 'marks', 'h1', 'linker'], focusOn: [spot(sp.dyad, 70)], viewDir: V.tails,
+        highlight: ['tails', 'marks', 'h1', 'linker'], focusOn: [spot(sp.dyad, 38)], viewDir: V.tails,
         labels: [
           { part: 'tails', text: 'a histone tail (flexible, no fixed shape;\nthis is one possible shape)', side: -1, up: 1 },
           { part: 'marks', text: 'a chemical mark on a lysine\n(methyl or acetyl, stand-in)', side: 1, up: 1 },
@@ -183,7 +183,7 @@ function placeDescriptor(g) {
         ] },
       { id: 'breathing', t0: S.breath[0], t1: S.breath[1], title: 'Breathing: the DNA end unwraps',
         text: 'The DNA does not stay wrapped: from one end a stretch unpeels from the octamer and then rewraps (Li 2005), which is how proteins reach DNA that would otherwise be buried. In the experiment the DNA stays fully wrapped for about 250 milliseconds, unwrapped DNA rewraps within 10 to 50 milliseconds, and how much comes off varies: here the outer 18 base pairs come off, drawn as an illustration, and the picture is slowed down by roughly 20 to 80 times (the rewrap takes 0.8 s here, 10 to 50 ms in the experiment). The unwrapped DNA is straight DNA again, a double helix like the next level down.',
-        highlight: ['dna', 'linker', 'h3', 'h4', 'h2a', 'h2b'], focusOn: [spot(sp.exitEnd, 85)], viewDir: V.breath,
+        highlight: ['dna', 'linker', 'h3', 'h4', 'h2a', 'h2b'], focusOn: [spot(sp.exitEnd, 55)], viewDir: V.breath,
         goTo: 'dna', goToLabel: 'See the DNA double helix ›',
         labels: [
           { part: 'linker', text: 'this end of the DNA peels off the\noctamer and then rewraps', side: -1, up: 1 },
@@ -200,7 +200,7 @@ function placeDescriptor(g) {
     legend: { title: 'Colours', items: [[hex(COLORS.H3), 'histone H3'], [hex(COLORS.H4), 'histone H4'], [hex(COLORS.H2A), 'histone H2A'], [hex(COLORS.H2B), 'histone H2B'], [hex(COLORS.H1), 'linker histone H1 (approximate)'], [hex(COLORS.phosphate1), 'DNA backbone (strand 1; strand 2 is a little redder)'], [hex(COLORS.A), 'DNA bases: adenine'], [hex(COLORS.T), 'thymine'], [hex(COLORS.G), 'guanine'], [hex(COLORS.C), 'cytosine'], [hex(COLORS.arginine), 'arginine in the minor groove (stand-in)'], [hex(COLORS.methyl), 'methyl mark (stand-in)'], [hex(COLORS.acetyl), 'acetyl mark (stand-in)']] },
     span: VIEWS.nucleosome.span,
     camera: { ...VIEWS.nucleosome.camera, minDist: 40, maxDist: 900 },
-    fitWidth: 330,
+    fitWidth: 250,
     timeline,
   };
 }

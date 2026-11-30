@@ -20,8 +20,8 @@ export const VIEWS = {
   mitochondrion: view([24.3, 10.2, 228.5], [0, 0, 0], 1e-8),
   // DNA: 1 unit = 0.1 nm (one angstrom). The camera looks down -z at a helix lying across the view, about 6 nm tall.
   dna: view([0, 10, 94.7], [0, 0, 0], 1e-10),
-  // The nucleosome: 1 unit = 0.1 nm, as DNA. The camera looks from about +z (the direction the DNA level looks from) at the disc, tilted 52 degrees; ~28 nm tall.
-  nucleosome: view([-7.5, 14, 478], [-35, 0, 0], 1e-10),
+  // The nucleosome: 1 unit = 0.1 nm, as DNA. The camera looks from about +z (the direction the DNA level looks from) at the disc, tilted 52 degrees; ~21 nm tall.
+  nucleosome: view([-15.4, 10, 339], [-35, 0, 0], 1e-10),
   dendrite: view([0, 0.6, 15.5], [0, 0.6, 0], 1e-6),
   synapse: view([2.6, 0.6, 12.4], [0, -0.45, -0.2], 150e-9),
   actionPotential: view([0, 2.55, 6.4], [0, 2.07, -0.3], 100e-9),
