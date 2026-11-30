@@ -12,17 +12,22 @@
 //  - H1: a blob of 80 beads on the dyad (stand-in: its real shape and exact place are not drawn);
 //  - the marks: a methyl or acetyl group as one small sphere next to a lysine (stand-in);
 //  - breathing: the end of the exit side unwraps and rewraps; the poses are baked (the same dnaAlong with a blended path) and interpolated.
+import * as THREE from 'three';
 import { attachKnowledge } from '../../../../knowledge/steps.js';
 import { VIEWS, anchorFor } from '../../places/layout.js';
 import { sourceRefs } from '../refs.js';
-import { DNA_COLORS, occlusion, shade } from '../../kit/atomStyle.js';
+import { DNA_COLORS, HISTONE_COLORS, occlusion, shade } from '../../kit/atomStyle.js';
 import { GEOM, BEAD_R, TAIL_R, PEEL_PAIRS, SH_RISE, BREATH, breathingAt, TAIL_AMP, HISTONES, MARKS, H1_RESIDUES } from '../../kit/nucleosome.js';
-import { NUC, AT, toScene, rotate, DISC_AXIS, DYAD_AXIS, REPEAT_BP, LINKER_BP, N_LINKER, A0, UNITS_PER_NM } from './anchor.js';
+import { NUC, AT, toScene, rotate, DISC_AXIS, DYAD_AXIS, REPEAT_BP, LINKER_BP, N_ENTRY, N_EXIT, A0, UNITS_PER_NM, neighbours, fromChromatin } from './anchor.js';
+import { getChain, densityAt, PLUS1_AT } from '../chromatin/anchor.js';
+import { MeshBuilder, coreMesh, wrapMesh, toneOf, OWN_CORE, OWN_DNA, BLEND, COLORS as CHROM_COLORS } from '../chromatin/bake.js';
 import { N_PAIRS } from '../dna/piece.js';
 
 const U = UNITS_PER_NM;
 const DURATION = 44;
 const STEPS = { octamer: [0, 11], wrap: [11, 23], tails: [23, 34], breath: [34, 44] };
+const NEIGHBOUR_REACH = 40;            // nm: the chain's nucleosomes this near the +1 nucleosome are drawn (faded)
+const PLUS1_AT_NM = PLUS1_AT;
 const POSES = 9;                       // baked breathing poses (0 = wrapped, 8 = peeled)
 const hex = c => '#' + c.toString(16).padStart(6, '0');
 const r6 = x => Math.round(x * 1e6) / 1e6;
@@ -30,7 +35,7 @@ const r6 = x => Math.round(x * 1e6) / 1e6;
 // ---------- colours: the DNA's, and muted natural ones for the histones ----------
 export const COLORS = {
   ...DNA_COLORS,
-  H3: 0x8a6aa6, H4: 0x3f9a9a, H2A: 0x9aa845, H2B: 0xd0705a, H1: 0xaab6c8,
+  ...HISTONE_COLORS,
   arginine: 0xb3262e, methyl: 0x2f3d8f, acetyl: 0xeab23c,
 };
 const HNAMES = ['H3', 'H4', 'H2A', 'H2B'];
@@ -115,6 +120,27 @@ export function build() {
     { name: 'h1:pos', data: hpos, itemSize: 3 }, { name: 'h1:col', data: hcol, itemSize: 3 },
     { name: 'breath:ref', data: bref, itemSize: 2 }, { name: 'breath:pos', data: bpos, itemSize: 3 },
   ];
+  // ----- the parent's chain round this nucleosome: the same nucleosomes and linkers as the chromatin level, in this scene's units (the instances are scaled
+  // by 10 by the runtime: the shapes are the chromatin level's, in nm), a little paler than there so that this nucleosome stands out -----
+  const chain = getChain(), near = neighbours(NEIGHBOUR_REACH), ids = new Set(near.map(q => q.id)), plus1 = chain.nucleosomes[chain.ndr.plus1];
+  const FADE = 0.3, lining = new THREE.Color(CHROM_COLORS.lining), fade = c => [c[0] + (lining.r - c[0]) * FADE, c[1] + (lining.g - c[1]) * FADE, c[2] + (lining.b - c[2]) * FADE];
+  const nbPose = new Float32Array(near.length * 12), nbCore = new Float32Array(near.length * 3), nbDna = new Float32Array(near.length * 3);
+  near.forEach((q, i) => {
+    nbPose.set(q.R, i * 12); nbPose.set(fromChromatin(q.t), i * 12 + 9);
+    nbCore.set(fade(toneOf(OWN_CORE, BLEND.core, q.density, q.t[2])), i * 3); nbDna.set(fade(toneOf(OWN_DNA, BLEND.dna, q.density, q.t[2])), i * 3);
+  });
+  const nbLinks = new MeshBuilder();
+  for (const L of chain.links) {
+    if (L.from === plus1.id || L.to === plus1.id) continue;
+    if (!((L.from !== null && ids.has(L.from)) || (L.to !== null && ids.has(L.to)))) continue;
+    const pts = [], step = 2; for (let i = 0; i < L.pts.length; i += step) pts.push(fromChromatin(L.pts[i]));
+    if ((L.pts.length - 1) % step) pts.push(fromChromatin(L.pts[L.pts.length - 1]));
+    if (pts.length > 1) nbLinks.tube(pts, 10, 6, k => fade(toneOf(OWN_DNA, BLEND.dna, densityAt(L.pts[Math.min(L.pts.length - 1, k * step)]), L.pts[0][2])), { caps: true });
+  }
+  const strand = chain.strands.find(st => st.includes(plus1.id)), nextNuc = chain.nucleosomes[strand[strand.indexOf(plus1.id) + 1]];
+  const nextAt = fromChromatin(nextNuc.t);
+  arrays.push({ name: 'nb:pose', data: nbPose, itemSize: 12 }, { name: 'nb:core', data: nbCore, itemSize: 3 }, { name: 'nb:dna', data: nbDna, itemSize: 3 });
+  const nbMeshes = [coreMesh(), wrapMesh()].map(m => ({ ...m, name: 'nb' + m.name })).concat([nbLinks.mesh('nblinkers')]);
   const sites = NUC.sites.map(s => ({ pair: s.pair, shl: s.shl, side: s.side, at: toScene(s.o).map(r6) }));
   const frame = k => NUC.dna.frames[k];
   const extra = {
@@ -123,7 +149,7 @@ export function build() {
       atoms: atoms.length, entry: regs[0].length, core: regs[1].length, exit: regs[2].length, moving: moving.length, beads: oct.beads.length, byHistone: oct.byHistone,
       tailBeads: tailBeads.length, tails: tails.length, marks: marks.length, arginines: arg.length, h1: h1.beads.length,
     },
-    geom: { ...GEOM, shRise: r6(SH_RISE), twistOnOctamer: r6(NUC.twist), peelPairs: PEEL_PAIRS, linkerPairs: N_LINKER, repeat: REPEAT_BP, linkerBp: LINKER_BP, a0: A0, dnaPairs: N_PAIRS },
+    geom: { ...GEOM, shRise: r6(SH_RISE), twistOnOctamer: r6(NUC.twist), peelPairs: PEEL_PAIRS, entryPairs: N_ENTRY, exitPairs: N_EXIT, repeat: REPEAT_BP, linkerBp: LINKER_BP, a0: A0, dnaPairs: N_PAIRS },
     index: NUC.index, sites,
     anchor: { at: AT.map(r6), dyad: DYAD_AXIS.map(r6), disc: DISC_AXIS.map(r6) },
     marks: marks.map(m => ({ h: m.h, res: m.res, kind: m.kind, copy: m.copy })),
@@ -133,12 +159,15 @@ export function build() {
   const spots = {
     centre: [0, 0, 0],
     dyad: spot([GEOM.radius + 1.5, 0, 0]),
-    entry: toScene(frame(Math.round(N_LINKER / 2)).o).map(r6),
-    exit: toScene(frame(NUC.index.exit[0] + Math.round(N_LINKER / 2)).o).map(r6),
+    entry: toScene(frame(Math.round(N_ENTRY / 2)).o).map(r6),
+    exit: toScene(frame(NUC.index.exit[0] + Math.round(N_EXIT / 2)).o).map(r6),
+    entryEnd: toScene(frame(Math.round(N_ENTRY * 0.15)).o).map(r6),
+    next: nextAt.map(r6),
     exitEnd: toScene(frame(NUC.index.core[1] - 8).o).map(r6),
     wrapped: [0, 0, 0],
   };
-  return { atoms, arrays, extra, spots, sites, tails, marks, arg };
+  extra.chain = { neighbours: near.length, reach: NEIGHBOUR_REACH, plus1At: PLUS1_AT_NM, nextId: nextNuc.id };
+  return { atoms, arrays, extra, spots, sites, tails, marks, arg, nbMeshes };
 }
 
 // viewing directions (from the target to the camera) of the steps, in the particle's own axes: a (the disc's axis, towards the viewer), d (the dyad), e = a x d
@@ -166,7 +195,7 @@ function placeDescriptor(g) {
           { part: 'h2b', text: 'H2B (two copies)', side: 1, up: -1 },
         ] },
       { id: 'wrap', t0: S.wrap[0], t1: S.wrap[1], title: 'The DNA wraps 1.65 turns',
-        text: 'Here 147 base pairs of DNA, 50 nm if it were straight, wind about 1.65 times round the octamer in a left-handed spiral 4.18 nm in radius, 2.39 nm per turn (Luger 1997). The double helix turns once every 10.2 base pairs on the octamer, so its minor groove faces the histones at 14 places, and at each one an arginine reaches into the groove (small stand-ins, drawn as deep as the atoms allow; Luger 1997, Davey 2002). The DNA leaves at both ends as straight "linker" DNA: about 18 nm of it is drawn on each side, but in neurons of the cerebral cortex the repeat is only about 160 base pairs (Thomas & Thompson 1977), so the next nucleosome starts only about 13 base pairs on, closer than drawn. The sequence is made up.',
+        text: 'Here 147 base pairs of DNA, 50 nm if it were straight, wind about 1.65 times round the octamer in a left-handed spiral 4.18 nm in radius, 2.39 nm per turn (Luger 1997). The double helix turns once every 10.2 base pairs on the octamer, so its minor groove faces the histones at 14 places, and at each one an arginine reaches into the groove (small stand-ins, drawn as deep as the atoms allow; Luger 1997, Davey 2002). The DNA leaves at both ends as straight "linker" DNA. This is the +1 nucleosome of a gene from the chromatin level: on one side lies the 150 base pairs of bare DNA of the nucleosome-depleted region (51 nm; the faded nucleosome at its far end is the -1), on the other, in neurons of the cerebral cortex where the repeat is only about 160 base pairs (Thomas & Thompson 1977), a linker of about 13 base pairs, 4 nm, to the next nucleosome (faded, as the chromatin level draws it). The sequence is made up.',
         highlight: ['dna', 'arg', 'linker'], focusOn: [spot(sp.centre, 30)], viewDir: V.wrap,
         labels: [
           { part: 'dna', text: '147 base pairs of DNA, wound\nabout 1.65 turns round the octamer', side: -1, up: 1 },
@@ -193,8 +222,8 @@ function placeDescriptor(g) {
   };
   return {
     id: 'nucleosome', name: 'The nucleosome',
-    // TODO(phase 2B): parent: 'chromatin', anchor: on the chromatin level's nucleosome (levels/nucleosome/anchor.js); `detached` until then
-    detached: true,
+    // the child of the chromatin level, anchored on its +1 nucleosome (levels/nucleosome/anchor.js)
+    parent: 'chromatin', anchor: anchorFor('chromatin', 'nucleosome', PLUS1_AT),
     text: 'One nucleosome at true size: a core of eight histone proteins with 147 base pairs of DNA wound about 1.65 times round it, linker DNA leaving on both sides, the flexible histone tails with a few chemical marks, and the linker histone H1 on the dyad. Our own geometry, approximately placed; the tails, the arginines, H1 and the marks are stand-ins.',
     what: 'a flat disc seen at an angle: a core of purple, teal, olive and coral spheres (the histone octamer) with a double helix of DNA winding twice round its rim, two straight lengths of DNA leaving on one side, and thin strings of paler spheres (the histone tails) escaping between the two turns.',
     legend: { title: 'Colours', items: [[hex(COLORS.H3), 'histone H3'], [hex(COLORS.H4), 'histone H4'], [hex(COLORS.H2A), 'histone H2A'], [hex(COLORS.H2B), 'histone H2B'], [hex(COLORS.H1), 'linker histone H1 (approximate)'], [hex(COLORS.phosphate1), 'DNA backbone (strand 1; strand 2 is a little redder)'], [hex(COLORS.A), 'DNA bases: adenine'], [hex(COLORS.T), 'thymine'], [hex(COLORS.G), 'guanine'], [hex(COLORS.C), 'cytosine'], [hex(COLORS.arginine), 'arginine in the minor groove (stand-in)'], [hex(COLORS.methyl), 'methyl mark (stand-in)'], [hex(COLORS.acetyl), 'acetyl mark (stand-in)']] },
@@ -219,8 +248,9 @@ export function generate() {
     { id: 'arg', objects: ['arg'] },
     { id: 'marks', objects: ['marks'] },
     { id: 'h1', objects: ['h1'] },
+    { id: 'chain', objects: ['nbcore', 'nbwrap', 'nblinkers'] },
   ];
-  return { place, meshes: [], textures: [], arrays: g.arrays, parts, extra: g.extra };
+  return { place, meshes: g.nbMeshes, textures: [], arrays: g.arrays, parts, extra: g.extra };
 }
 
 export { U, TAIL_R, HISTONES, MARKS, breathingAt, rotate, anchorFor };

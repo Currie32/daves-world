@@ -37,19 +37,20 @@ async function arrays() {
 }
 
 describe('dna place: registration and structure', () => {
-  it('is a level package, the child of the nucleosome level (which has no parent yet), reachable from All places and by its link, with four sourced steps', () => {
+  it('is a level package, the child of the nucleosome level (itself the child of chromatin), reachable from All places and by its link, with four sourced steps', () => {
     expect(place.pkg).toBeTruthy();
     expect(place.parent).toBe('nucleosome');
     expect(place.detached).toBeUndefined();
     expect(place.anchor.radius).toBeGreaterThan(0); expect(place.anchor.at.length).toBe(3);
     expect(registry.validate()).toEqual([]);
     expect(registry.root().id).toBe('brain');
-    expect(registry.path('dna')).toEqual(['nucleosome', 'dna']);
+    expect(registry.path('dna').slice(-5)).toEqual(['neuronCell', 'nucleus', 'chromatin', 'nucleosome', 'dna']);
     expect(registry.children('dna')).toEqual([]);
     expect(registry.children('nucleosome')).toEqual([place]);
     // "All places" lists it below the nucleosome, and the deep link #dna finds it
     const tree = buildPlacesTree(registry.all());
-    expect(tree.find(n => n.id === 'nucleosome').children.map(n => n.id)).toEqual(['dna']);
+    const flat = ns => ns.flatMap(n => [n, ...flat(n.children || [])]);
+    expect(flat(tree).find(n => n.id === 'nucleosome').children.map(n => n.id)).toEqual(['dna']);
     expect(registry.get('dna').name).toBe('DNA');
     expect(place.timeline.steps.map(s => s.id)).toEqual(['helix', 'pairs', 'grooves', 'length']);
     const st = place.timeline.steps;

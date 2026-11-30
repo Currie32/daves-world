@@ -1,0 +1,59 @@
+{
+  "place": "chromatin",
+  "note": "The four steps of the Chromatin place: the child of the nucleus level's packed-and-open step and the parent of the nucleosome level. Steps stay 'draft' until a person has checked each claim against its sources.",
+  "steps": [
+    {
+      "id": "chromatin/fibre",
+      "title": "Beads on a string: the 10 nm fibre",
+      "prev": null,
+      "next": "chromatin/packed",
+      "models": [],
+      "sources": [
+        "olins-olins-1974",
+        "kornberg-1974",
+        "thomas-thompson-1977",
+        "ou-2017"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "chromatin/packed",
+      "title": "Packed and open",
+      "prev": "chromatin/fibre",
+      "next": "chromatin/loops",
+      "models": [],
+      "sources": [
+        "ricci-2015",
+        "ou-2017",
+        "frost-2014",
+        "bednar-2017"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "chromatin/loops",
+      "title": "Loops: cohesin and CTCF",
+      "prev": "chromatin/packed",
+      "next": "chromatin/gene",
+      "models": [],
+      "sources": [
+        "rao-2014",
+        "haering-2002"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "chromatin/gene",
+      "title": "Reading a gene",
+      "prev": "chromatin/loops",
+      "next": null,
+      "models": [],
+      "sources": [
+        "jiang-pugh-2009",
+        "lai-pugh-2017",
+        "cramer-2001"
+      ],
+      "status": "draft"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
  "place": "nucleosome",
- "note": "The parts of the nucleosome place: names, texts, sources and standard ids. The level package (levels/nucleosome/bake.js) lists which 3D objects each part is; the bake joins the two. Standard ids were looked up in the EBI OLS by exact label on 2026-11-29 (record: checks/research/ols-nucleosome.json); no exact standard term was found for the histone octamer, the tails, the minor groove or the histone marks, so those parts have none. Parts stay draft until a person has checked each claim against its sources.",
+ "note": "The parts of the nucleosome place: names, texts, sources and standard ids. The level package (levels/nucleosome/bake.js) lists which 3D objects each part is; the bake joins the two. Standard ids were looked up in the EBI OLS by exact label on 2026-11-29 (record: checks/research/ols-nucleosome.json); no exact standard term was found for the histone octamer, the tails, the minor groove or the histone marks, so those parts have none. The chain part joins the chromatin level (its parent). Parts stay draft until a person has checked each claim against its sources.",
  "parts": [
   {
    "id": "dna",
@@ -31,10 +31,11 @@
   {
    "id": "linker",
    "name": "Linker DNA",
-   "text": "Straight B-DNA leaving the nucleosome on both sides, 52 base pairs (about 18 nm) drawn on each side, continuing the wrapped DNA without a kink. In cerebral cortex neurons the repeat is only about 160 base pairs (rabbit), so the real linker to the next nucleosome is about 13 base pairs. The DNA level shows 44 base pairs of the entry linker atom by atom.",
+   "text": "Straight B-DNA leaving the nucleosome on both sides, continuing the wrapped DNA without a kink. Here the entry side is the 150 base pairs (51 nm) of bare DNA of the nucleosome-depleted region of the chromatin level (this is the +1 nucleosome of a gene), and the exit side the real linker to the next nucleosome: in cerebral cortex neurons the repeat is only about 160 base pairs (rabbit), so about 13 base pairs. The DNA level shows 44 base pairs of the entry linker atom by atom.",
    "sources": [
     "thomas-thompson-1977",
-    "bednar-2017"
+    "bednar-2017",
+    "jiang-pugh-2009"
    ],
    "xrefs": [
     [
@@ -172,6 +173,22 @@
     [
      "PR:000038372",
      "histone H1"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "chain",
+   "name": "The chromatin chain round it",
+   "text": "The nucleosomes and linker DNA of the chromatin level within 40 nm of this one: the very same chain, drawn at the chromatin level's low detail (a disc and a 2 nm DNA tube) and a little paler, so that this nucleosome stands out. The -1 nucleosome lies at the far end of the bare DNA, the next nucleosome of the gene 13 base pairs past the exit.",
+   "sources": [
+    "thomas-thompson-1977",
+    "ou-2017"
+   ],
+   "xrefs": [
+    [
+     "GO:0000785",
+     "chromatin"
     ]
    ],
    "status": "draft"

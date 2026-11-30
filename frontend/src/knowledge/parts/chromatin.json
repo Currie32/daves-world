@@ -1,0 +1,171 @@
+{
+ "place": "chromatin",
+ "note": "The parts of the Chromatin place: names, texts, sources and standard ids. The level package (levels/chromatin/bake.js) lists which 3D objects each part is; the bake joins the two. Standard ids were looked up in the EBI OLS by exact label on 2026-11-29 (record: checks/research/ols-chromatin.json); there is no exact term for the nucleosome-depleted region or for a chromatin loop, so those parts have none. Parts stay draft until a person has checked each claim against its sources.",
+ "parts": [
+  {
+   "id": "nucleosomes",
+   "name": "Nucleosomes",
+   "text": "A nucleosome is DNA wound round a core of eight histone proteins. Drawn here at low detail: an 11 nm wide, 5.5 nm tall disc (the octamer in the middle, 6.5 nm across) with the 2 nm DNA tube wound 1.65 times round it along the very path the nucleosome level draws. Every nucleosome is a rigid copy, placed and turned at random along a seeded chain; the packing follows the nucleus level's chromatin density.",
+   "sources": [
+    "luger-1997",
+    "kornberg-1974",
+    "olins-olins-1974",
+    "ricci-2015",
+    "ou-2017"
+   ],
+   "xrefs": [
+    [
+     "GO:0000786",
+     "nucleosome"
+    ],
+    [
+     "GO:0000785",
+     "chromatin"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "linker",
+   "name": "Linker DNA",
+   "text": "The bare DNA between two nucleosomes. In neurons of the cerebral cortex the repeat is about 160 base pairs, so the linker is about 13 base pairs, 4 nm; the scatter of 5 to 24 base pairs drawn is our illustration. It is straight and stiff over such a short length, and it carries the twist of the double helix, which decides how the next nucleosome is turned.",
+   "sources": [
+    "thomas-thompson-1977",
+    "ou-2017"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:16991",
+     "deoxyribonucleic acid"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "ndr",
+   "name": "Nucleosome-depleted region",
+   "text": "A stretch of bare DNA at a gene's promoter, between the -1 and the +1 nucleosomes, where the proteins that switch the gene on can reach the DNA. Drawn 150 base pairs (about 50 nm) long and straight; the figure is an illustration, since the reviews cited give none in their abstracts.",
+   "sources": [
+    "jiang-pugh-2009",
+    "lai-pugh-2017"
+   ],
+   "xrefs": [],
+   "status": "draft"
+  },
+  {
+   "id": "h1",
+   "name": "Linker histone H1",
+   "text": "H1 sits on the nucleosome at the dyad, where the DNA enters and leaves, and draws the two linkers together; there is more of it on nucleosomes in packed chromatin (drawn here on a larger share where the packing is high: our illustration). Drawn as a small blob; its real shape and exact place are not drawn.",
+   "sources": [
+    "bednar-2017"
+   ],
+   "xrefs": [
+    [
+     "PR:000038372",
+     "histone H1"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "cohesin",
+   "name": "Cohesin ring",
+   "text": "Cohesin is a ring built from two SMC proteins (long rods with a 45 nm coiled coil each) and two more proteins that close it; it can hold DNA inside. At the base of a loop it holds two stretches of DNA together. Drawn as a ring about 45 nm across with three bumps (the hinge and two heads), our own low-detail stand-in; the ring keeps a thin slab round it free of nucleosomes.",
+   "sources": [
+    "haering-2002",
+    "rao-2014"
+   ],
+   "xrefs": [
+    [
+     "GO:0008278",
+     "cohesin complex"
+    ],
+    [
+     "PR:000013667",
+     "double-strand-break repair protein rad21 homolog"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "ctcf",
+   "name": "CTCF",
+   "text": "CTCF is a protein that binds DNA at particular sites; the anchors of the loops mapped in human cells carry CTCF sites (Rao et al. 2014). Drawn as a blob 6 nm across on the DNA beside the ring: a stand-in for its size and shape.",
+   "sources": [
+    "rao-2014"
+   ],
+   "xrefs": [
+    [
+     "PR:000005997",
+     "transcriptional repressor CTCF"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "pol2",
+   "name": "RNA polymerase II",
+   "text": "RNA polymerase II is the enzyme that copies a gene into RNA. It grips the DNA in a clamp and moves along it, and the RNA leaves behind it. Drawn as a three-lobed blob about 15 nm across round the DNA, our own low-detail stand-in (Cramer et al. 2001 solved the structure; the size drawn is ours).",
+   "sources": [
+    "cramer-2001"
+   ],
+   "xrefs": [
+    [
+     "GO:0005665",
+     "RNA polymerase II, core complex"
+    ],
+    [
+     "GO:0006351",
+     "DNA-templated transcription"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "rna",
+   "name": "Nascent RNA",
+   "text": "The RNA that RNA polymerase II is making, leaving the enzyme behind it. Drawn as a thin chain of about 100 nucleotides (about 0.6 nm of length each) in a random shape that keeps clear of the nucleosomes: a stand-in, since a real RNA folds and gathers proteins as it leaves.",
+   "sources": [
+    "cramer-2001"
+   ],
+   "xrefs": [
+    [
+     "GO:0006351",
+     "DNA-templated transcription"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "envelope",
+   "name": "Nuclear envelope",
+   "text": "The two membranes of the nuclear envelope, each a lipid bilayer about 5 nm thick, with a gap of 30 nm between them (drawn without a source for the exact gap). The inner one is the lilac band next to the lamina; the outer one lies 35 nm further out. Only a strip of them is in the picture, taken from the same surfaces as the nucleus level.",
+   "sources": [
+    "turgay-2017"
+   ],
+   "xrefs": [
+    [
+     "GO:0005637",
+     "nuclear inner membrane"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "lamina",
+   "name": "Nuclear lamina",
+   "text": "A meshwork of lamin filaments, 3.5 nm across, in a layer about 14 nm thick just under the inner membrane (Turgay et al. 2017). It holds packed chromatin at the edge of the nucleus (Gruenbaum & Foisner 2015). Drawn as two crossing sets of wavy filaments with gaps; the spacing is drawn without a source.",
+   "sources": [
+    "turgay-2017",
+    "gruenbaum-foisner-2015"
+   ],
+   "xrefs": [
+    [
+     "GO:0005652",
+     "nuclear lamina"
+    ]
+   ],
+   "status": "draft"
+  }
+ ]
+}

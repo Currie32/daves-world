@@ -1,4 +1,4 @@
-// The "nucleosome" level package: registration (a detached place, the parent of DNA), the rule that the drawn atoms and beads are the kit's, that the DNA level's
+// The "nucleosome" level package: registration (the child of the chromatin level, the parent of DNA), the rule that the drawn atoms and beads are the kit's, that the DNA level's
 // helix is the entry linker's own atoms (same place, same turn, same sequence), true sizes, motion (tails, breathing keeps bond lengths), a deterministic
 // bake and the package size.
 import { describe, it, expect } from 'vitest';
@@ -17,7 +17,7 @@ import { createRng } from '../../rng.js';
 import * as kit from '../../kit/index.js';
 import { VIEWS } from '../../places/layout.js';
 import { stateAt } from '../../timeline.js';
-import { NUC, AT, toScene, rotate, DISC_AXIS, A0, N_LINKER, REPEAT_BP, LINKER_BP } from './anchor.js';
+import { NUC, AT, toScene, rotate, DISC_AXIS, A0, N_ENTRY, N_EXIT, REPEAT_BP, LINKER_BP } from './anchor.js';
 import { COLORS as NUC_COLORS } from './bake.js';
 import { COLORS as DNA_COLORS_, model as dnaModel, sequence as dnaSequence } from '../dna/bake.js';
 import { N_PAIRS, CENTRE_PAIR } from '../dna/piece.js';
@@ -38,14 +38,17 @@ async function arrays(id = 'nucleosome') {
 }
 
 describe('nucleosome place: registration and structure', () => {
-  it('is a level package with no parent yet (chromatin comes later), the parent of DNA, with four sourced steps', () => {
+  it('is a level package, the child of the chromatin level and the parent of DNA, with four sourced steps', () => {
     expect(place.pkg).toBeTruthy();
-    expect(place.parent).toBeUndefined();
-    expect(place.detached).toBe(true);   // TODO(phase 2B): the chromatin level becomes its parent
+    expect(place.parent).toBe('chromatin');
+    expect(place.detached).toBeUndefined();
+    expect(place.anchor.radius).toBeGreaterThan(0); expect(place.anchor.at.length).toBe(3);
     expect(registry.validate()).toEqual([]);
-    expect(registry.path('nucleosome')).toEqual(['nucleosome']);
+    expect(registry.path('nucleosome').slice(-3)).toEqual(['nucleus', 'chromatin', 'nucleosome']);
+    expect(registry.root().id).toBe('brain');
     expect(registry.children('nucleosome').map(p => p.id)).toEqual(['dna']);
-    expect(buildPlacesTree(registry.all()).some(n => n.id === 'nucleosome')).toBe(true);
+    const flat = ns => ns.flatMap(n => [n, ...flat(n.children || [])]);
+    expect(flat(buildPlacesTree(registry.all())).find(n => n.id === 'chromatin').children.map(n => n.id)).toEqual(['nucleosome']);
     expect(place.timeline.steps.map(s => s.id)).toEqual(['octamer', 'wrap', 'tails', 'breathing']);
     const st = place.timeline.steps;
     expect(st[0].t0).toBe(0); expect(st.at(-1).t1).toBe(place.timeline.duration);
@@ -58,7 +61,7 @@ describe('nucleosome place: registration and structure', () => {
     const b = build(), seen = new Set();
     for (const p of b.parts) { seen.add(p.id); expect(p.name).toBeTruthy(); expect(p.text.split(/(?<=[.!?])\s+/).length, p.id).toBeLessThanOrEqual(5); expect(p.objects.length, p.id).toBeGreaterThan(0); expect(p.sources.length, p.id).toBeGreaterThan(0); }
     expect(b.parts.length).toBe(seen.size);
-    expect([...seen].sort()).toEqual(['arg', 'dna', 'h1', 'h2a', 'h2b', 'h3', 'h4', 'linker', 'marks', 'tails']);
+    expect([...seen].sort()).toEqual(['arg', 'chain', 'dna', 'h1', 'h2a', 'h2b', 'h3', 'h4', 'linker', 'marks', 'tails']);
     for (const s of place.timeline.steps) { s.highlight.forEach(i => expect(seen.has(i), i).toBe(true)); s.labels.forEach(l => expect(seen.has(l.part), l.part).toBe(true)); }
   });
   it('says what is a stand-in or approximate', () => {
@@ -98,17 +101,17 @@ describe('nucleosome place: the drawn atoms and beads are the kit\'s', () => {
     expect(get('arg:pos').length / 3).toBe(42);
     expect(X.sites.length).toBe(14);
   });
-  it('wraps 147 pairs: 1.65 turns, radius 4.18 nm, pitch 2.39 nm, linkers of 52 pairs on each side, the repeat 160 pairs (about 13 of linker)', () => {
+  it('wraps 147 pairs: 1.65 turns, radius 4.18 nm, pitch 2.39 nm; the entry linker is the 150 base pair NDR, the exit linker 13 pairs (the repeat 160)', () => {
     expect(X.geom.bp).toBe(147); expect(X.geom.turns).toBe(1.65); expect(X.geom.radius).toBe(4.18); expect(X.geom.pitch).toBe(2.39);
-    expect(X.geom.linkerPairs).toBe(52); expect(N_LINKER).toBe(52);
+    expect(X.geom.entryPairs).toBe(150); expect(N_ENTRY).toBe(150); expect(X.geom.exitPairs).toBe(13); expect(N_EXIT).toBe(13);
     expect(REPEAT_BP).toBe(160); expect(LINKER_BP).toBe(13);
-    expect(X.counts.entry).toBeGreaterThan(40 * 52); expect(X.counts.core).toBeGreaterThan(5000);
+    expect(X.counts.entry).toBeGreaterThan(40 * 150); expect(X.counts.core).toBeGreaterThan(5000);
   });
 });
 
 describe('nucleosome place: the DNA level draws the entry linker\'s own atoms', () => {
   it('the DNA level\'s 44 base pairs are the entry linker\'s, atom for atom, within 0.01 nm in the shared frame, with the same sequence (the dodecamer in the middle)', () => {
-    expect(A0).toBe(0);
+    expect(A0).toBe(40); expect(A0 + N_PAIRS).toBeLessThanOrEqual(N_ENTRY);   // inside the NDR, clear of both ends
     expect(NUC.entrySeq.slice(A0, A0 + N_PAIRS)).toBe(dnaSequence());
     expect(NUC.entrySeq.slice(A0 + CENTRE_PAIR - 6, A0 + CENTRE_PAIR + 6)).toBe('CGCGAATTCGCG');
     const D = dnaModel().atoms(), N = NUC.dna.atoms();

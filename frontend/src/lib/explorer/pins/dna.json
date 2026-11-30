@@ -1,13 +1,13 @@
 {
   "place": "dna",
   "pins": {
-    "helix/0": {"part":"strand1","mesh":0,"at":[0,4.440892e-16,8.881784e-16],"instance":251},
-    "helix/1": {"part":"strand2","mesh":0,"at":[0,-1.110223e-16,0],"instance":211},
-    "helix/2": {"part":"thymine","mesh":0,"at":[0.2727978,0.3712103,0.8634643],"instance":44},
+    "helix/0": {"part":"strand1","mesh":0,"at":[-8.881784e-16,-2.220446e-16,0],"instance":208},
+    "helix/1": {"part":"strand2","mesh":0,"at":[0,2.220446e-16,0],"instance":281},
+    "helix/2": {"part":"thymine","mesh":0,"at":[-4.440892e-16,2.220446e-16,5.551115e-17],"instance":140},
     "pairs/0": {"part":"hbond","mesh":0,"at":[-7.105427e-15,2.775558e-16,0.04951558],"instance":289},
     "pairs/1": {"part":"adenine","mesh":0,"at":[8.881784e-16,0,-8.881784e-16],"instance":47},
     "pairs/2": {"part":"guanine","mesh":0,"at":[3.552714e-15,0,0],"instance":82},
-    "length/0": {"part":"strand1","mesh":0,"at":[2.220446e-16,4.440892e-16,0],"instance":251},
-    "length/1": {"part":"continuation","mesh":0,"at":[7.105427e-15,0,0],"instance":740}
+    "length/0": {"part":"strand1","mesh":0,"at":[0,0,8.881784e-16],"instance":196},
+    "length/1": {"part":"continuation","mesh":0,"at":[7.105427e-15,0,0],"instance":2261}
   }
 }

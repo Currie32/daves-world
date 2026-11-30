@@ -20,6 +20,8 @@ export const VIEWS = {
   mitochondrion: view([24.3, 10.2, 228.5], [0, 0, 0], 1e-8),
   // Inside the nucleus: 1 unit = 10 nm, the origin at the middle of the nucleus; the same viewing direction as the parent's default camera (5, 2.1, 47), 12 µm across.
   nucleus: view([200.7, 84.3, 1887], [0, 0, 0], 1e-8),
+  // Chromatin: 1 unit = 1 nm, the origin on the nucleus' cut plane at the edge of the packed rim; the same viewing direction as the nucleus' default camera, about 280 nm tall.
+  chromatin: view([47.1, 19.8, 411], [0, 0, -30], 1e-9),
   // DNA: 1 unit = 0.1 nm (one angstrom). The camera looks down -z at a helix lying across the view, about 6 nm tall.
   dna: view([0, 10, 94.7], [0, 0, 0], 1e-10),
   // The nucleosome: 1 unit = 0.1 nm, as DNA. The camera looks from about +z (the direction the DNA level looks from) at the disc, tilted 52 degrees; ~21 nm tall.
