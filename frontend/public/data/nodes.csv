@@ -11,6 +11,8 @@ source:baloyannis-2006,source,Baloyannis SJ (2006) Mitochondrial alterations in 
 source:bannister-larkman-1995,source,Bannister NJ et al. (1995) Dendritic morphology of CA1 pyramidal neurones from the rat hippocampus: I. Branching patterns,,10.1002/cne.903600111,https://doi.org/10.1002/cne.903600111
 source:beck-2017,source,Beck M et al. (2017) The nuclear pore complex: understanding its function through structural insight,,10.1038/nrm.2016.147,https://doi.org/10.1038/nrm.2016.147
 source:berridge-2002,source,Berridge MJ (2002) The endoplasmic reticulum: a multifunctional signaling organelle,,10.1016/s0143416002001823,https://doi.org/10.1016/s0143416002001823
+source:boisvert-2007,source,Boisvert FM et al. (2007) The multifunctional nucleolus,,10.1038/nrm2184,https://doi.org/10.1038/nrm2184
+source:bolzer-2005,source,Bolzer A et al. (2005) Three-Dimensional Maps of All Chromosomes in Human Male Fibroblast Nuclei and Prometaphase Rosettes,,10.1371/journal.pbio.0030157,https://doi.org/10.1371/journal.pbio.0030157
 source:bourne-harris-2008,source,Bourne JN et al. (2008) Balancing Structure and Function at Hippocampal Dendritic Spines,,10.1146/annurev.neuro.31.060407.125646,https://doi.org/10.1146/annurev.neuro.31.060407.125646
 source:braak-braak-1991,source,Braak H et al. (1991) Neuropathological stageing of Alzheimer-related changes,,10.1007/bf00308809,https://doi.org/10.1007/bf00308809
 source:bretscher-1972,source,BRETSCHER MS (1972) Asymmetrical lipid bilayer structure for biological membranes,,10.1038/newbio236011a0,https://doi.org/10.1038/newbio236011a0
@@ -20,6 +22,8 @@ source:cenquizca-swanson-2007,source,Cenquizca LA et al. (2007) Spatial organiza
 source:chen-2000,source,Chen L et al. (2000) Stargazin regulates synaptic targeting of AMPA receptors by two distinct mechanisms,,10.1038/35050030,https://doi.org/10.1038/35050030
 source:claiborne-1986,source,Claiborne BJ et al. (1986) A light and electron microscopic analysis of the mossy fibers of the rat dentate gyrus,,10.1002/cne.902460403,https://doi.org/10.1002/cne.902460403
 source:cogliati-2013,source,Cogliati S et al. (2013) Mitochondrial Cristae Shape Determines Respiratory Chain Supercomplexes Assembly and Respiratory Efficiency,,10.1016/j.cell.2013.08.032,https://doi.org/10.1016/j.cell.2013.08.032
+source:cremer-cremer-2010,source,Cremer T et al. (2010) Chromosome Territories,,10.1101/cshperspect.a003889,https://doi.org/10.1101/cshperspect.a003889
+source:croft-1999,source,Croft JA et al. (1999) Differences in the Localization and Morphology of Chromosomes in the Human Nucleus,,10.1083/jcb.145.6.1119,https://doi.org/10.1083/jcb.145.6.1119
 source:danbolt-2001,source,Danbolt NC (2001) Glutamate uptake,,10.1016/s0301-0082(00)00067-8,https://doi.org/10.1016/s0301-0082(00)00067-8
 source:davies-2011,source,Davies KM et al. (2011) Macromolecular organization of ATP synthase and complex I in whole mitochondria,,10.1073/pnas.1103621108,https://doi.org/10.1073/pnas.1103621108
 source:davies-2012,source,Davies KM et al. (2012) Structure of the yeast F 1 F o -ATP synthase dimer and its role in shaping the mitochondrial cristae,,10.1073/pnas.1204593109,https://doi.org/10.1073/pnas.1204593109
@@ -30,18 +34,24 @@ source:dixit-2008,source,Dixit R et al. (2008) Differential Regulation of Dynein
 source:doyle-1998,source,Doyle DA et al. (1998) The structure of the potassium channel: molecular basis of K+ conduction and selectivity,,10.1126/science.280.5360.69,https://doi.org/10.1126/science.280.5360.69
 source:durr-2014,source,"Dürr K et al. (2014) Structure and dynamics of AMPA receptor GluA2 in resting, pre-open, and desensitized states",,10.1016/j.cell.2014.07.023,https://doi.org/10.1016/j.cell.2014.07.023
 source:duvernoy-2005,source,"Duvernoy HM (2005) The Human Hippocampus: Functional Anatomy, Vascularization and Serial Sections with MRI, 3rd edition",,,
+source:eftekharzadeh-2018,source,Eftekharzadeh B et al. (2018) Tau Protein Disrupts Nucleocytoplasmic Transport in Alzheimer's Disease,,10.1016/j.neuron.2018.07.039,https://doi.org/10.1016/j.neuron.2018.07.039
 source:ellis-2001,source,Ellis RJ (2001) Macromolecular crowding: obvious but underappreciated,,10.1016/s0968-0004(01)01938-7,https://doi.org/10.1016/s0968-0004(01)01938-7
 source:farquhar-1998,source,Farquhar MG et al. (1998) The Golgi apparatus: 100 years of progress and controversy,,10.1016/s0962-8924(97)01187-2,https://doi.org/10.1016/s0962-8924(97)01187-2
 source:ferguson-2018,source,Ferguson SM (2018) Axonal transport and maturation of lysosomes,,10.1016/j.conb.2018.02.020,https://doi.org/10.1016/j.conb.2018.02.020
 source:fitzpatrick-2017,source,Fitzpatrick AWP et al. (2017) Cryo-EM structures of tau filaments from Alzheimer’s disease,,10.1038/nature23002,https://doi.org/10.1038/nature23002
 source:frey-mannella-2000,source,Frey TG et al. (2000) The internal structure of mitochondria,,10.1016/s0968-0004(00)01609-1,https://doi.org/10.1016/s0968-0004(00)01609-1
 source:friedman-voeltz-2011,source,Friedman JR et al. (2011) The ER in 3D: a multifunctional dynamic membrane network,,10.1016/j.tcb.2011.07.004,https://doi.org/10.1016/j.tcb.2011.07.004
+source:frost-2014,source,Frost B et al. (2014) Tau promotes neurodegeneration through global chromatin relaxation,,10.1038/nn.3639,https://doi.org/10.1038/nn.3639
+source:frost-2016,source,Frost B et al. (2016) Lamin Dysfunction Mediates Neurodegeneration in Tauopathies,,10.1016/j.cub.2015.11.039,https://doi.org/10.1016/j.cub.2015.11.039
 source:fulton-1982,source,Fulton AB (1982) How crowded is the cytoplasm?,,10.1016/0092-8674(82)90231-8,https://doi.org/10.1016/0092-8674(82)90231-8
+source:gall-2000,source,Gall JG (2000) Cajal Bodies: The First 100 Years,,10.1146/annurev.cellbio.16.1.273,https://doi.org/10.1146/annurev.cellbio.16.1.273
 source:goldstein-2001,source,Goldstein SAN et al. (2001) Potassium leak channels and the KCNK family of two-p-domain subunits,,10.1038/35058574,https://doi.org/10.1038/35058574
 source:gorter-grendel-1925,source,Gorter E et al. (1925) On bimolecular layers of lipoids on the chromocytes of the blood,,10.1084/jem.41.4.439,https://doi.org/10.1084/jem.41.4.439
+source:gruenbaum-foisner-2015,source,Gruenbaum Y et al. (2015) Lamins: Nuclear Intermediate Filament Proteins with Fundamental Functions in Nuclear Mechanics and Genome Regulation,,10.1146/annurev-biochem-060614-034115,https://doi.org/10.1146/annurev-biochem-060614-034115
 source:grundke-iqbal-1986,source,Grundke-Iqbal I et al. (1986) Abnormal phosphorylation of the microtubule-associated protein tau (tau) in Alzheimer cytoskeletal pathology.,,10.1073/pnas.83.13.4913,https://doi.org/10.1073/pnas.83.13.4913
 source:gu-2016,source,Gu J et al. (2016) The architecture of the mammalian respirasome,,10.1038/nature19359,https://doi.org/10.1038/nature19359
 source:hanus-2008,source,Hanus C et al. (2008) Secretory Outposts for the Local Processing of Membrane Cargo in Neuronal Dendrites,,10.1111/j.1600-0854.2008.00775.x,https://doi.org/10.1111/j.1600-0854.2008.00775.x
+source:hetzer-2010,source,Hetzer MW (2010) The Nuclear Envelope,,10.1101/cshperspect.a000539,https://doi.org/10.1101/cshperspect.a000539
 source:hirai-2001,source,Hirai K et al. (2001) Mitochondrial Abnormalities in Alzheimer's Disease,,10.1523/jneurosci.21-09-03017.2001,https://doi.org/10.1523/jneurosci.21-09-03017.2001
 source:hirokawa-1989,source,Hirokawa N et al. (1989) Submolecular domains of bovine brain kinesin identified by electron microscopy and monoclonal antibody decoration,,10.1016/0092-8674(89)90691-0,https://doi.org/10.1016/0092-8674(89)90691-0
 source:hirokawa-2010,source,"Hirokawa N et al. (2010) Molecular Motors in Neurons: Transport Mechanisms and Roles in Brain Function, Development, and Disease",,10.1016/j.neuron.2010.09.039,https://doi.org/10.1016/j.neuron.2010.09.039
@@ -70,18 +80,21 @@ source:nogales-1998,source,Nogales E et al. (1998) Structure of the αβ tubulin
 source:noji-1997,source,Noji H et al. (1997) Direct observation of the rotation of F1-ATPase,,10.1038/386299a0,https://doi.org/10.1038/386299a0
 source:nowak-1984,source,Nowak L et al. (1984) Magnesium gates glutamate-activated channels in mouse central neurones,,10.1038/307462a0,https://doi.org/10.1038/307462a0
 source:ohvo-rekila-2002,source,Ohvo-Rekilä H (2002) Cholesterol interactions with phospholipids in membranes,,10.1016/s0163-7827(01)00020-0,https://doi.org/10.1016/s0163-7827(01)00020-0
+source:ou-2017,source,Ou HD et al. (2017) ChromEMT: Visualizing 3D chromatin structure and compaction in interphase and mitotic cells,,10.1126/science.aag0025,https://doi.org/10.1126/science.aag0025
 source:palade-1952,source,Palade GE (1952) The fine structure of mitochondria,,10.1002/ar.1091140304,https://doi.org/10.1002/ar.1091140304
 source:palay-1955,source,Palay SL et al. (1955) THE FINE STRUCTURE OF NEURONS,,10.1083/jcb.1.1.69,https://doi.org/10.1083/jcb.1.1.69
 source:pasternak-woolsey-1975,source,"Pasternak JF et al. (1975) On the ""selectivity"" of the Golgi-Cox method",,10.1002/cne.901600304,https://doi.org/10.1002/cne.901600304
 source:perkins-1997,source,Perkins G et al. (1997) Electron Tomography of Neuronal Mitochondria: Three-Dimensional Structure and Organization of Cristae and Membrane Contacts,,10.1006/jsbi.1997.3885,https://doi.org/10.1006/jsbi.1997.3885
 source:pfanner-2014,source,Pfanner N et al. (2014) Uniform nomenclature for the mitochondrial contact site and cristae organizing system,,10.1083/jcb.201401006,https://doi.org/10.1083/jcb.201401006
 source:reck-peterson-2006,source,Reck-Peterson SL et al. (2006) Single-Molecule Analysis of Dynein Processivity and Stepping Behavior,,10.1016/j.cell.2006.05.046,https://doi.org/10.1016/j.cell.2006.05.046
+source:schneider-2017,source,Schneider VA et al. (2017) Evaluation of GRCh38 and de novo haploid genome assemblies demonstrates the enduring quality of the reference assembly,,10.1101/gr.213611.116,https://doi.org/10.1101/gr.213611.116
 source:schnitzer-block-1997,source,Schnitzer MJ et al. (1997) Kinesin hydrolyses one ATP per 8-nm step,,10.1038/41111,https://doi.org/10.1038/41111
 source:scoville-milner-1957,source,Scoville WB et al. (1957) Loss of recent memory after bilateral hippocampal lesions,,10.1136/jnnp.20.1.11,https://doi.org/10.1136/jnnp.20.1.11
 source:shankar-2008,source,Shankar GM et al. (2008) Amyloid-β protein dimers isolated directly from Alzheimer's brains impair synaptic plasticity and memory,,10.1038/nm1782,https://doi.org/10.1038/nm1782
 source:singer-nicolson-1972,source,Singer SJ et al. (1972) The fluid mosaic model of the structure of cell membranes,,10.1126/science.175.4023.720,https://doi.org/10.1126/science.175.4023.720
 source:snyder-2005,source,Snyder EM et al. (2005) Regulation of NMDA receptor trafficking by amyloid-β,,10.1038/nn1503,https://doi.org/10.1038/nn1503
 source:sobolevsky-2009,source,"Sobolevsky AI et al. (2009) X-ray structure, symmetry and mechanism of an AMPA-subtype glutamate receptor",,10.1038/nature08624,https://doi.org/10.1038/nature08624
+source:spector-lamond-2011,source,Spector DL et al. (2011) Nuclear Speckles,,10.1101/cshperspect.a000646,https://doi.org/10.1101/cshperspect.a000646
 source:spruston-2008,source,Spruston N (2008) Pyramidal neurons: dendritic structure and synaptic integration,,10.1038/nrn2286,https://doi.org/10.1038/nrn2286
 source:stokin-2005,source,Stokin GB et al. (2005) Axonopathy and Transport Deficits Early in the Pathogenesis of Alzheimer's Disease,,10.1126/science.1105681,https://doi.org/10.1126/science.1105681
 source:strauss-2008,source,Strauss M et al. (2008) Dimer ribbons of ATP synthase shape the inner mitochondrial membrane,,10.1038/emboj.2008.35,https://doi.org/10.1038/emboj.2008.35
@@ -90,6 +103,7 @@ source:sudhof-2004,source,Südhof TC (2004) The synaptic vesicle cycle,,10.1146/
 source:sun-2002,source,Sun Y et al. (2002) Mechanism of glutamate receptor desensitization,,10.1038/417245a,https://doi.org/10.1038/417245a
 source:svoboda-1993,source,Svoboda K et al. (1993) Direct observation of kinesin stepping by optical trapping interferometry,,10.1038/365721a0,https://doi.org/10.1038/365721a0
 source:traynelis-2010,source,"Traynelis SF et al. (2010) Glutamate Receptor Ion Channels: Structure, Regulation, and Function",,10.1124/pr.109.002451,https://doi.org/10.1124/pr.109.002451
+source:turgay-2017,source,Turgay Y et al. (2017) The molecular architecture of lamins in somatic cells,,10.1038/nature21382,https://doi.org/10.1038/nature21382
 source:twomey-2016,source,Twomey EC et al. (2016) Elucidation of AMPA receptor–stargazin complexes by cryo–electron microscopy,,10.1126/science.aaf8411,https://doi.org/10.1126/science.aaf8411
 source:urnavicius-2015,source,Urnavicius L et al. (2015) The structure of the dynactin complex and its interaction with dynein,,10.1126/science.aaa4080,https://doi.org/10.1126/science.aaa4080
 source:vale-1985,source,"Vale RD et al. (1985) Identification of a novel force-generating protein, kinesin, involved in microtubule-based motility",,10.1016/s0092-8674(85)80099-4,https://doi.org/10.1016/s0092-8674(85)80099-4
@@ -108,6 +122,7 @@ xref:UBERON:0000955,xref,brain,,,http://purl.obolibrary.org/obo/UBERON_0000955
 place:hippocampus,place,Hippocampus,,,
 xref:UBERON:0002421,xref,hippocampal formation,,,http://purl.obolibrary.org/obo/UBERON_0002421
 place:mitochondrion,place,Inside a mitochondrion,,,
+place:nucleus,place,Inside the nucleus,,,
 place:transport,place,Transport on a microtubule,,,
 xref:GO:0098930,xref,axonal transport,,,http://purl.obolibrary.org/obo/GO_0098930
 xref:GO:0005874,xref,microtubule,,,http://purl.obolibrary.org/obo/GO_0005874
@@ -216,6 +231,35 @@ xref:GO:0042645,xref,mitochondrial nucleoid,,,http://purl.obolibrary.org/obo/GO_
 xref:GO:0000262,xref,mitochondrial chromosome,,,http://purl.obolibrary.org/obo/GO_0000262
 part:mitochondrion/mitoribosome,part,Mitoribosome,,,
 xref:GO:0005761,xref,mitochondrial ribosome,,,http://purl.obolibrary.org/obo/GO_0005761
+part:nucleus/nucleus,part,Nucleus,,,
+xref:GO:0005634,xref,nucleus,,,http://purl.obolibrary.org/obo/GO_0005634
+xref:GO:0005654,xref,nucleoplasm,,,http://purl.obolibrary.org/obo/GO_0005654
+part:nucleus/envelope,part,Nuclear envelope (two membranes),,,
+xref:GO:0005635,xref,nuclear envelope,,,http://purl.obolibrary.org/obo/GO_0005635
+xref:GO:0005640,xref,nuclear outer membrane,,,http://purl.obolibrary.org/obo/GO_0005640
+xref:GO:0005637,xref,nuclear inner membrane,,,http://purl.obolibrary.org/obo/GO_0005637
+part:nucleus/lamina,part,Nuclear lamina,,,
+xref:GO:0005652,xref,nuclear lamina,,,http://purl.obolibrary.org/obo/GO_0005652
+xref:GO:0005638,xref,lamin filament,,,http://purl.obolibrary.org/obo/GO_0005638
+part:nucleus/pores,part,Nuclear pore complexes,,,
+xref:GO:0005643,xref,nuclear pore,,,http://purl.obolibrary.org/obo/GO_0005643
+part:nucleus/er,part,Link to the rough ER,,,
+xref:GO:0042175,xref,nuclear outer membrane-endoplasmic reticulum membrane network,,,http://purl.obolibrary.org/obo/GO_0042175
+part:nucleus/chromatin,part,Chromatin: packed and open,,,
+xref:GO:0000785,xref,chromatin,,,http://purl.obolibrary.org/obo/GO_0000785
+xref:GO:0000792,xref,heterochromatin,,,http://purl.obolibrary.org/obo/GO_0000792
+xref:GO:0000791,xref,euchromatin,,,http://purl.obolibrary.org/obo/GO_0000791
+part:nucleus/territories,part,Chromosome territories,,,
+part:nucleus/nucleolus,part,Nucleolus,,,
+xref:GO:0005730,xref,nucleolus,,,http://purl.obolibrary.org/obo/GO_0005730
+part:nucleus/fibrillar,part,Fibrillar centres and dense fibrillar component,,,
+xref:GO:0001650,xref,fibrillar center,,,http://purl.obolibrary.org/obo/GO_0001650
+xref:GO:0001651,xref,dense fibrillar component,,,http://purl.obolibrary.org/obo/GO_0001651
+xref:GO:0001652,xref,granular component,,,http://purl.obolibrary.org/obo/GO_0001652
+part:nucleus/speckles,part,Nuclear speckles,,,
+xref:GO:0016607,xref,nuclear speck,,,http://purl.obolibrary.org/obo/GO_0016607
+part:nucleus/cajal,part,Cajal body,,,
+xref:GO:0015030,xref,Cajal body,,,http://purl.obolibrary.org/obo/GO_0015030
 part:transport/membrane,part,Axon membrane,,,
 xref:GO:0005886,xref,plasma membrane,,,http://purl.obolibrary.org/obo/GO_0005886
 part:transport/microtubule,part,Microtubule,,,
@@ -260,7 +304,6 @@ xref:UBERON:0001982,xref,capillary,,,http://purl.obolibrary.org/obo/UBERON_00019
 part:neurons/rbc,part,Red blood cells,,,
 part:neuron/soma,part,Cell body (soma),,,
 part:neuron/nucleus,part,Nucleus,,,
-xref:GO:0005634,xref,nucleus,,,http://purl.obolibrary.org/obo/GO_0005634
 part:neuron/apical,part,Apical dendrite (trunk),,,
 xref:GO:0097440,xref,apical dendrite,,,http://purl.obolibrary.org/obo/GO_0097440
 part:neuron/oblique,part,Oblique branches,,,
@@ -287,13 +330,9 @@ part:neuronCell/axon,part,Axon hillock and initial segment,,,
 part:neuronCell/spines,part,Dendritic spines,,,
 part:neuronCell/nucleus,part,Nucleus,,,
 part:neuronCell/envelope,part,Nuclear envelope (double membrane),,,
-xref:GO:0005635,xref,nuclear envelope,,,http://purl.obolibrary.org/obo/GO_0005635
 part:neuronCell/pores,part,Nuclear pores,,,
-xref:GO:0005643,xref,nuclear pore,,,http://purl.obolibrary.org/obo/GO_0005643
 part:neuronCell/chromatin,part,Chromatin (DNA and protein),,,
-xref:GO:0000785,xref,chromatin,,,http://purl.obolibrary.org/obo/GO_0000785
 part:neuronCell/nucleolus,part,Nucleolus,,,
-xref:GO:0005730,xref,nucleolus,,,http://purl.obolibrary.org/obo/GO_0005730
 part:neuronCell/rer,part,Rough endoplasmic reticulum (Nissl substance),,,
 xref:GO:0005791,xref,rough endoplasmic reticulum,,,http://purl.obolibrary.org/obo/GO_0005791
 part:neuronCell/ribosomes,part,Ribosomes,,,
@@ -616,6 +655,11 @@ step:neuron/dendrites,step,"Dendrites receive: about 30,000 inputs",sourced,,
 step:neuron/soma,step,The cell body combines the inputs,sourced,,
 step:neuron/ais,step,The axon initial segment is where the action potential starts,sourced,,
 step:neuron/axon,step,The axon carries the signal away,sourced,,
+step:nucleus/envelope,step,"Two membranes, pores and the lamina",draft,,
+step:nucleus/territories,step,Every chromosome has its own territory,draft,,
+step:nucleus/chromatin,step,Packed and open chromatin,draft,,
+step:nucleus/nucleolus,step,The nucleolus makes the parts of ribosomes,draft,,
+step:nucleus/pores,step,Traffic through the pores,draft,,
 step:synapse/ap,step,An action potential arrives,draft,,
 step:synapse/ca-in,step,Calcium channels open,draft,,
 step:synapse/fuse,step,A vesicle fuses,draft,,

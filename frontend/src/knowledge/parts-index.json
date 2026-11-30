@@ -32,6 +32,13 @@
    "xrefs": []
   },
   {
+   "id": "nucleus",
+   "name": "Inside the nucleus",
+   "parent": "neuronCell",
+   "body": null,
+   "xrefs": []
+  },
+  {
    "id": "transport",
    "name": "Transport on a microtubule",
    "parent": "neuronCell",
@@ -717,6 +724,165 @@
     [
      "GO:0005761",
      "mitochondrial ribosome"
+    ]
+   ]
+  },
+  {
+   "place": "nucleus",
+   "id": "nucleus",
+   "name": "Nucleus",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005634",
+     "nucleus"
+    ],
+    [
+     "GO:0005654",
+     "nucleoplasm"
+    ]
+   ]
+  },
+  {
+   "place": "nucleus",
+   "id": "envelope",
+   "name": "Nuclear envelope (two membranes)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005635",
+     "nuclear envelope"
+    ],
+    [
+     "GO:0005640",
+     "nuclear outer membrane"
+    ],
+    [
+     "GO:0005637",
+     "nuclear inner membrane"
+    ]
+   ]
+  },
+  {
+   "place": "nucleus",
+   "id": "lamina",
+   "name": "Nuclear lamina",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005652",
+     "nuclear lamina"
+    ],
+    [
+     "GO:0005638",
+     "lamin filament"
+    ]
+   ]
+  },
+  {
+   "place": "nucleus",
+   "id": "pores",
+   "name": "Nuclear pore complexes",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005643",
+     "nuclear pore"
+    ]
+   ]
+  },
+  {
+   "place": "nucleus",
+   "id": "er",
+   "name": "Link to the rough ER",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0042175",
+     "nuclear outer membrane-endoplasmic reticulum membrane network"
+    ]
+   ]
+  },
+  {
+   "place": "nucleus",
+   "id": "chromatin",
+   "name": "Chromatin: packed and open",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0000785",
+     "chromatin"
+    ],
+    [
+     "GO:0000792",
+     "heterochromatin"
+    ],
+    [
+     "GO:0000791",
+     "euchromatin"
+    ]
+   ]
+  },
+  {
+   "place": "nucleus",
+   "id": "territories",
+   "name": "Chromosome territories",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "nucleus",
+   "id": "nucleolus",
+   "name": "Nucleolus",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005730",
+     "nucleolus"
+    ]
+   ]
+  },
+  {
+   "place": "nucleus",
+   "id": "fibrillar",
+   "name": "Fibrillar centres and dense fibrillar component",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0001650",
+     "fibrillar center"
+    ],
+    [
+     "GO:0001651",
+     "dense fibrillar component"
+    ],
+    [
+     "GO:0001652",
+     "granular component"
+    ]
+   ]
+  },
+  {
+   "place": "nucleus",
+   "id": "speckles",
+   "name": "Nuclear speckles",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0016607",
+     "nuclear speck"
+    ]
+   ]
+  },
+  {
+   "place": "nucleus",
+   "id": "cajal",
+   "name": "Cajal body",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0015030",
+     "Cajal body"
     ]
    ]
   },

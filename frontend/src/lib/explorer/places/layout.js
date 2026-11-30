@@ -18,6 +18,8 @@ export const VIEWS = {
   transport: view([6.03, 2.53, 56.69], [0, 0, 0], 1e-8),
   // Inside a mitochondrion: 1 unit = 10 nm, the origin at the middle of one mitochondrion; the same viewing direction as the parent's default camera (5, 2.1, 47).
   mitochondrion: view([24.3, 10.2, 228.5], [0, 0, 0], 1e-8),
+  // Inside the nucleus: 1 unit = 10 nm, the origin at the middle of the nucleus; the same viewing direction as the parent's default camera (5, 2.1, 47), 12 µm across.
+  nucleus: view([200.7, 84.3, 1887], [0, 0, 0], 1e-8),
   dendrite: view([0, 0.6, 15.5], [0, 0.6, 0], 1e-6),
   synapse: view([2.6, 0.6, 12.4], [0, -0.45, -0.2], 150e-9),
   actionPotential: view([0, 2.55, 6.4], [0, 2.07, -0.3], 100e-9),

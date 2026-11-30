@@ -228,6 +228,53 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:boisvert-2007",
+   "kind": "source",
+   "label": "Boisvert FM et al. (2007) The multifunctional nucleolus",
+   "type": "article",
+   "authors": [
+    "Boisvert FM",
+    "van Koningsbruggen S",
+    "Navascués J",
+    "Lamond AI"
+   ],
+   "title": "The multifunctional nucleolus",
+   "container": "Nature Reviews Molecular Cell Biology",
+   "year": 2007,
+   "volume": "8",
+   "pages": "574-585",
+   "doi": "10.1038/nrm2184",
+   "url": "https://doi.org/10.1038/nrm2184",
+   "verified": "2026-11-29"
+  },
+  {
+   "id": "source:bolzer-2005",
+   "kind": "source",
+   "label": "Bolzer A et al. (2005) Three-Dimensional Maps of All Chromosomes in Human Male Fibroblast Nuclei and Prometaphase Rosettes",
+   "type": "article",
+   "authors": [
+    "Bolzer A",
+    "Kreth G",
+    "Solovei I",
+    "Koehler D",
+    "Saracoglu K",
+    "Fauth C",
+    "Müller S",
+    "Eils R",
+    "Cremer C",
+    "Speicher MR",
+    "Cremer T"
+   ],
+   "title": "Three-Dimensional Maps of All Chromosomes in Human Male Fibroblast Nuclei and Prometaphase Rosettes",
+   "container": "PLoS Biology",
+   "year": 2005,
+   "volume": "3",
+   "pages": "e157",
+   "doi": "10.1371/journal.pbio.0030157",
+   "url": "https://doi.org/10.1371/journal.pbio.0030157",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:bourne-harris-2008",
    "kind": "source",
    "label": "Bourne JN et al. (2008) Balancing Structure and Function at Hippocampal Dendritic Spines",
@@ -408,6 +455,46 @@
    "doi": "10.1016/j.cell.2013.08.032",
    "url": "https://doi.org/10.1016/j.cell.2013.08.032",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:cremer-cremer-2010",
+   "kind": "source",
+   "label": "Cremer T et al. (2010) Chromosome Territories",
+   "type": "article",
+   "authors": [
+    "Cremer T",
+    "Cremer M"
+   ],
+   "title": "Chromosome Territories",
+   "container": "Cold Spring Harbor Perspectives in Biology",
+   "year": 2010,
+   "volume": "2",
+   "pages": "a003889",
+   "doi": "10.1101/cshperspect.a003889",
+   "url": "https://doi.org/10.1101/cshperspect.a003889",
+   "verified": "2026-11-29"
+  },
+  {
+   "id": "source:croft-1999",
+   "kind": "source",
+   "label": "Croft JA et al. (1999) Differences in the Localization and Morphology of Chromosomes in the Human Nucleus",
+   "type": "article",
+   "authors": [
+    "Croft JA",
+    "Bridger JM",
+    "Boyle S",
+    "Perry P",
+    "Teague P",
+    "Bickmore WA"
+   ],
+   "title": "Differences in the Localization and Morphology of Chromosomes in the Human Nucleus",
+   "container": "The Journal of Cell Biology",
+   "year": 1999,
+   "volume": "145",
+   "pages": "1119-1131",
+   "doi": "10.1083/jcb.145.6.1119",
+   "url": "https://doi.org/10.1083/jcb.145.6.1119",
+   "verified": "2026-11-29"
   },
   {
    "id": "source:danbolt-2001",
@@ -607,6 +694,52 @@
    "verified": null
   },
   {
+   "id": "source:eftekharzadeh-2018",
+   "kind": "source",
+   "label": "Eftekharzadeh B et al. (2018) Tau Protein Disrupts Nucleocytoplasmic Transport in Alzheimer's Disease",
+   "type": "article",
+   "authors": [
+    "Eftekharzadeh B",
+    "Daigle JG",
+    "Kapinos LE",
+    "Coyne A",
+    "Schiantarelli J",
+    "Carlomagno Y",
+    "Cook C",
+    "Miller SJ",
+    "Dujardin S",
+    "Amaral AS",
+    "Grima JC",
+    "Bennett RE",
+    "Tepper K",
+    "DeTure M",
+    "Vanderburg CR",
+    "Corjuc BT",
+    "DeVos SL",
+    "Gonzalez JA",
+    "Chew J",
+    "Vidensky S",
+    "Gage FH",
+    "Mertens J",
+    "Troncoso J",
+    "Mandelkow E",
+    "Salvatella X",
+    "Lim RY",
+    "Petrucelli L",
+    "Wegmann S",
+    "Rothstein JD",
+    "Hyman BT"
+   ],
+   "title": "Tau Protein Disrupts Nucleocytoplasmic Transport in Alzheimer's Disease",
+   "container": "Neuron",
+   "year": 2018,
+   "volume": "99",
+   "pages": "925-940.e7",
+   "doi": "10.1016/j.neuron.2018.07.039",
+   "url": "https://doi.org/10.1016/j.neuron.2018.07.039",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:ellis-2001",
    "kind": "source",
    "label": "Ellis RJ (2001) Macromolecular crowding: obvious but underappreciated",
@@ -721,6 +854,45 @@
    "verified": "2026-11-26"
   },
   {
+   "id": "source:frost-2014",
+   "kind": "source",
+   "label": "Frost B et al. (2014) Tau promotes neurodegeneration through global chromatin relaxation",
+   "type": "article",
+   "authors": [
+    "Frost B",
+    "Hemberg M",
+    "Lewis J",
+    "Feany MB"
+   ],
+   "title": "Tau promotes neurodegeneration through global chromatin relaxation",
+   "container": "Nature Neuroscience",
+   "year": 2014,
+   "volume": "17",
+   "pages": "357-366",
+   "doi": "10.1038/nn.3639",
+   "url": "https://doi.org/10.1038/nn.3639",
+   "verified": "2026-11-29"
+  },
+  {
+   "id": "source:frost-2016",
+   "kind": "source",
+   "label": "Frost B et al. (2016) Lamin Dysfunction Mediates Neurodegeneration in Tauopathies",
+   "type": "article",
+   "authors": [
+    "Frost B",
+    "Bardai FH",
+    "Feany MB"
+   ],
+   "title": "Lamin Dysfunction Mediates Neurodegeneration in Tauopathies",
+   "container": "Current Biology",
+   "year": 2016,
+   "volume": "26",
+   "pages": "129-136",
+   "doi": "10.1016/j.cub.2015.11.039",
+   "url": "https://doi.org/10.1016/j.cub.2015.11.039",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:fulton-1982",
    "kind": "source",
    "label": "Fulton AB (1982) How crowded is the cytoplasm?",
@@ -736,6 +908,23 @@
    "doi": "10.1016/0092-8674(82)90231-8",
    "url": "https://doi.org/10.1016/0092-8674(82)90231-8",
    "verified": "2026-11-26"
+  },
+  {
+   "id": "source:gall-2000",
+   "kind": "source",
+   "label": "Gall JG (2000) Cajal Bodies: The First 100 Years",
+   "type": "article",
+   "authors": [
+    "Gall JG"
+   ],
+   "title": "Cajal Bodies: The First 100 Years",
+   "container": "Annual Review of Cell and Developmental Biology",
+   "year": 2000,
+   "volume": "16",
+   "pages": "273-300",
+   "doi": "10.1146/annurev.cellbio.16.1.273",
+   "url": "https://doi.org/10.1146/annurev.cellbio.16.1.273",
+   "verified": "2026-11-29"
   },
   {
    "id": "source:goldstein-2001",
@@ -774,6 +963,24 @@
    "doi": "10.1084/jem.41.4.439",
    "url": "https://doi.org/10.1084/jem.41.4.439",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:gruenbaum-foisner-2015",
+   "kind": "source",
+   "label": "Gruenbaum Y et al. (2015) Lamins: Nuclear Intermediate Filament Proteins with Fundamental Functions in Nuclear Mechanics and Genome Regulation",
+   "type": "article",
+   "authors": [
+    "Gruenbaum Y",
+    "Foisner R"
+   ],
+   "title": "Lamins: Nuclear Intermediate Filament Proteins with Fundamental Functions in Nuclear Mechanics and Genome Regulation",
+   "container": "Annual Review of Biochemistry",
+   "year": 2015,
+   "volume": "84",
+   "pages": "131-164",
+   "doi": "10.1146/annurev-biochem-060614-034115",
+   "url": "https://doi.org/10.1146/annurev-biochem-060614-034115",
+   "verified": "2026-11-29"
   },
   {
    "id": "source:grundke-iqbal-1986",
@@ -837,6 +1044,23 @@
    "doi": "10.1111/j.1600-0854.2008.00775.x",
    "url": "https://doi.org/10.1111/j.1600-0854.2008.00775.x",
    "verified": "2026-11-12"
+  },
+  {
+   "id": "source:hetzer-2010",
+   "kind": "source",
+   "label": "Hetzer MW (2010) The Nuclear Envelope",
+   "type": "article",
+   "authors": [
+    "Hetzer MW"
+   ],
+   "title": "The Nuclear Envelope",
+   "container": "Cold Spring Harbor Perspectives in Biology",
+   "year": 2010,
+   "volume": "2",
+   "pages": "a000539",
+   "doi": "10.1101/cshperspect.a000539",
+   "url": "https://doi.org/10.1101/cshperspect.a000539",
+   "verified": "2026-11-29"
   },
   {
    "id": "source:hirai-2001",
@@ -1391,6 +1615,28 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:ou-2017",
+   "kind": "source",
+   "label": "Ou HD et al. (2017) ChromEMT: Visualizing 3D chromatin structure and compaction in interphase and mitotic cells",
+   "type": "article",
+   "authors": [
+    "Ou HD",
+    "Phan S",
+    "Deerinck TJ",
+    "Thor A",
+    "Ellisman MH",
+    "O’Shea CC"
+   ],
+   "title": "ChromEMT: Visualizing 3D chromatin structure and compaction in interphase and mitotic cells",
+   "container": "Science",
+   "year": 2017,
+   "volume": "357",
+   "pages": "eaag0025",
+   "doi": "10.1126/science.aag0025",
+   "url": "https://doi.org/10.1126/science.aag0025",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:palade-1952",
    "kind": "source",
    "label": "Palade GE (1952) The fine structure of mitochondria",
@@ -1532,6 +1778,60 @@
    "verified": "2026-11-25"
   },
   {
+   "id": "source:schneider-2017",
+   "kind": "source",
+   "label": "Schneider VA et al. (2017) Evaluation of GRCh38 and de novo haploid genome assemblies demonstrates the enduring quality of the reference assembly",
+   "type": "article",
+   "authors": [
+    "Schneider VA",
+    "Graves-Lindsay T",
+    "Howe K",
+    "Bouk N",
+    "Chen HC",
+    "Kitts PA",
+    "Murphy TD",
+    "Pruitt KD",
+    "Thibaud-Nissen F",
+    "Albracht D",
+    "Fulton RS",
+    "Kremitzki M",
+    "Magrini V",
+    "Markovic C",
+    "McGrath S",
+    "Steinberg KM",
+    "Auger K",
+    "Chow W",
+    "Collins J",
+    "Harden G",
+    "Hubbard T",
+    "Pelan S",
+    "Simpson JT",
+    "Threadgold G",
+    "Torrance J",
+    "Wood JM",
+    "Clarke L",
+    "Koren S",
+    "Boitano M",
+    "Peluso P",
+    "Li H",
+    "Chin CS",
+    "Phillippy AM",
+    "Durbin R",
+    "Wilson RK",
+    "Flicek P",
+    "Eichler EE",
+    "Church DM"
+   ],
+   "title": "Evaluation of GRCh38 and de novo haploid genome assemblies demonstrates the enduring quality of the reference assembly",
+   "container": "Genome Research",
+   "year": 2017,
+   "volume": "27",
+   "pages": "849-864",
+   "doi": "10.1101/gr.213611.116",
+   "url": "https://doi.org/10.1101/gr.213611.116",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:schnitzer-block-1997",
    "kind": "source",
    "label": "Schnitzer MJ et al. (1997) Kinesin hydrolyses one ATP per 8-nm step",
@@ -1660,6 +1960,24 @@
    "doi": "10.1038/nature08624",
    "url": "https://doi.org/10.1038/nature08624",
    "verified": "2026-11-10"
+  },
+  {
+   "id": "source:spector-lamond-2011",
+   "kind": "source",
+   "label": "Spector DL et al. (2011) Nuclear Speckles",
+   "type": "article",
+   "authors": [
+    "Spector DL",
+    "Lamond AI"
+   ],
+   "title": "Nuclear Speckles",
+   "container": "Cold Spring Harbor Perspectives in Biology",
+   "year": 2011,
+   "volume": "3",
+   "pages": "a000646",
+   "doi": "10.1101/cshperspect.a000646",
+   "url": "https://doi.org/10.1101/cshperspect.a000646",
+   "verified": "2026-11-29"
   },
   {
    "id": "source:spruston-2008",
@@ -1827,6 +2145,32 @@
    "doi": "10.1124/pr.109.002451",
    "url": "https://doi.org/10.1124/pr.109.002451",
    "verified": "2026-11-11"
+  },
+  {
+   "id": "source:turgay-2017",
+   "kind": "source",
+   "label": "Turgay Y et al. (2017) The molecular architecture of lamins in somatic cells",
+   "type": "article",
+   "authors": [
+    "Turgay Y",
+    "Eibauer M",
+    "Goldman AE",
+    "Shimi T",
+    "Khayat M",
+    "Ben-Harush K",
+    "Dubrovsky-Gaupp A",
+    "Sapra KT",
+    "Goldman RD",
+    "Medalia O"
+   ],
+   "title": "The molecular architecture of lamins in somatic cells",
+   "container": "Nature",
+   "year": 2017,
+   "volume": "543",
+   "pages": "261-264",
+   "doi": "10.1038/nature21382",
+   "url": "https://doi.org/10.1038/nature21382",
+   "verified": "2026-11-29"
   },
   {
    "id": "source:twomey-2016",
@@ -2408,6 +2752,12 @@
    "kind": "place",
    "label": "Inside a mitochondrion",
    "body": "mitochondrion"
+  },
+  {
+   "id": "place:nucleus",
+   "kind": "place",
+   "label": "Inside the nucleus",
+   "body": null
   },
   {
    "id": "place:transport",
@@ -3058,6 +3408,180 @@
    "url": "http://purl.obolibrary.org/obo/GO_0005761"
   },
   {
+   "id": "part:nucleus/nucleus",
+   "kind": "part",
+   "label": "Nucleus",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005634",
+   "kind": "xref",
+   "label": "nucleus",
+   "url": "http://purl.obolibrary.org/obo/GO_0005634"
+  },
+  {
+   "id": "xref:GO:0005654",
+   "kind": "xref",
+   "label": "nucleoplasm",
+   "url": "http://purl.obolibrary.org/obo/GO_0005654"
+  },
+  {
+   "id": "part:nucleus/envelope",
+   "kind": "part",
+   "label": "Nuclear envelope (two membranes)",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005635",
+   "kind": "xref",
+   "label": "nuclear envelope",
+   "url": "http://purl.obolibrary.org/obo/GO_0005635"
+  },
+  {
+   "id": "xref:GO:0005640",
+   "kind": "xref",
+   "label": "nuclear outer membrane",
+   "url": "http://purl.obolibrary.org/obo/GO_0005640"
+  },
+  {
+   "id": "xref:GO:0005637",
+   "kind": "xref",
+   "label": "nuclear inner membrane",
+   "url": "http://purl.obolibrary.org/obo/GO_0005637"
+  },
+  {
+   "id": "part:nucleus/lamina",
+   "kind": "part",
+   "label": "Nuclear lamina",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005652",
+   "kind": "xref",
+   "label": "nuclear lamina",
+   "url": "http://purl.obolibrary.org/obo/GO_0005652"
+  },
+  {
+   "id": "xref:GO:0005638",
+   "kind": "xref",
+   "label": "lamin filament",
+   "url": "http://purl.obolibrary.org/obo/GO_0005638"
+  },
+  {
+   "id": "part:nucleus/pores",
+   "kind": "part",
+   "label": "Nuclear pore complexes",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005643",
+   "kind": "xref",
+   "label": "nuclear pore",
+   "url": "http://purl.obolibrary.org/obo/GO_0005643"
+  },
+  {
+   "id": "part:nucleus/er",
+   "kind": "part",
+   "label": "Link to the rough ER",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0042175",
+   "kind": "xref",
+   "label": "nuclear outer membrane-endoplasmic reticulum membrane network",
+   "url": "http://purl.obolibrary.org/obo/GO_0042175"
+  },
+  {
+   "id": "part:nucleus/chromatin",
+   "kind": "part",
+   "label": "Chromatin: packed and open",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0000785",
+   "kind": "xref",
+   "label": "chromatin",
+   "url": "http://purl.obolibrary.org/obo/GO_0000785"
+  },
+  {
+   "id": "xref:GO:0000792",
+   "kind": "xref",
+   "label": "heterochromatin",
+   "url": "http://purl.obolibrary.org/obo/GO_0000792"
+  },
+  {
+   "id": "xref:GO:0000791",
+   "kind": "xref",
+   "label": "euchromatin",
+   "url": "http://purl.obolibrary.org/obo/GO_0000791"
+  },
+  {
+   "id": "part:nucleus/territories",
+   "kind": "part",
+   "label": "Chromosome territories",
+   "body": null
+  },
+  {
+   "id": "part:nucleus/nucleolus",
+   "kind": "part",
+   "label": "Nucleolus",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005730",
+   "kind": "xref",
+   "label": "nucleolus",
+   "url": "http://purl.obolibrary.org/obo/GO_0005730"
+  },
+  {
+   "id": "part:nucleus/fibrillar",
+   "kind": "part",
+   "label": "Fibrillar centres and dense fibrillar component",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0001650",
+   "kind": "xref",
+   "label": "fibrillar center",
+   "url": "http://purl.obolibrary.org/obo/GO_0001650"
+  },
+  {
+   "id": "xref:GO:0001651",
+   "kind": "xref",
+   "label": "dense fibrillar component",
+   "url": "http://purl.obolibrary.org/obo/GO_0001651"
+  },
+  {
+   "id": "xref:GO:0001652",
+   "kind": "xref",
+   "label": "granular component",
+   "url": "http://purl.obolibrary.org/obo/GO_0001652"
+  },
+  {
+   "id": "part:nucleus/speckles",
+   "kind": "part",
+   "label": "Nuclear speckles",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0016607",
+   "kind": "xref",
+   "label": "nuclear speck",
+   "url": "http://purl.obolibrary.org/obo/GO_0016607"
+  },
+  {
+   "id": "part:nucleus/cajal",
+   "kind": "part",
+   "label": "Cajal body",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0015030",
+   "kind": "xref",
+   "label": "Cajal body",
+   "url": "http://purl.obolibrary.org/obo/GO_0015030"
+  },
+  {
    "id": "part:transport/membrane",
    "kind": "part",
    "label": "Axon membrane",
@@ -3322,12 +3846,6 @@
    "body": null
   },
   {
-   "id": "xref:GO:0005634",
-   "kind": "xref",
-   "label": "nucleus",
-   "url": "http://purl.obolibrary.org/obo/GO_0005634"
-  },
-  {
    "id": "part:neuron/apical",
    "kind": "part",
    "label": "Apical dendrite (trunk)",
@@ -3484,22 +4002,10 @@
    "body": null
   },
   {
-   "id": "xref:GO:0005635",
-   "kind": "xref",
-   "label": "nuclear envelope",
-   "url": "http://purl.obolibrary.org/obo/GO_0005635"
-  },
-  {
    "id": "part:neuronCell/pores",
    "kind": "part",
    "label": "Nuclear pores",
    "body": null
-  },
-  {
-   "id": "xref:GO:0005643",
-   "kind": "xref",
-   "label": "nuclear pore",
-   "url": "http://purl.obolibrary.org/obo/GO_0005643"
   },
   {
    "id": "part:neuronCell/chromatin",
@@ -3508,22 +4014,10 @@
    "body": null
   },
   {
-   "id": "xref:GO:0000785",
-   "kind": "xref",
-   "label": "chromatin",
-   "url": "http://purl.obolibrary.org/obo/GO_0000785"
-  },
-  {
    "id": "part:neuronCell/nucleolus",
    "kind": "part",
    "label": "Nucleolus",
    "body": null
-  },
-  {
-   "id": "xref:GO:0005730",
-   "kind": "xref",
-   "label": "nucleolus",
-   "url": "http://purl.obolibrary.org/obo/GO_0005730"
   },
   {
    "id": "part:neuronCell/rer",
@@ -5645,6 +6139,36 @@
    "status": "sourced"
   },
   {
+   "id": "step:nucleus/envelope",
+   "kind": "step",
+   "label": "Two membranes, pores and the lamina",
+   "status": "draft"
+  },
+  {
+   "id": "step:nucleus/territories",
+   "kind": "step",
+   "label": "Every chromosome has its own territory",
+   "status": "draft"
+  },
+  {
+   "id": "step:nucleus/chromatin",
+   "kind": "step",
+   "label": "Packed and open chromatin",
+   "status": "draft"
+  },
+  {
+   "id": "step:nucleus/nucleolus",
+   "kind": "step",
+   "label": "The nucleolus makes the parts of ribosomes",
+   "status": "draft"
+  },
+  {
+   "id": "step:nucleus/pores",
+   "kind": "step",
+   "label": "Traffic through the pores",
+   "status": "draft"
+  },
+  {
    "id": "step:synapse/ap",
    "kind": "step",
    "label": "An action potential arrives",
@@ -5786,6 +6310,11 @@
    "source": "place:mitochondrion",
    "target": "body-page:mitochondrion",
    "kind": "described-by"
+  },
+  {
+   "source": "place:nucleus",
+   "target": "place:neuronCell",
+   "kind": "part-of"
   },
   {
    "source": "place:transport",
@@ -6500,6 +7029,151 @@
   {
    "source": "part:mitochondrion/mitoribosome",
    "target": "xref:GO:0005761",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/nucleus",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleus/nucleus",
+   "target": "xref:GO:0005634",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/nucleus",
+   "target": "xref:GO:0005654",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/envelope",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleus/envelope",
+   "target": "xref:GO:0005635",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/envelope",
+   "target": "xref:GO:0005640",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/envelope",
+   "target": "xref:GO:0005637",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/lamina",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleus/lamina",
+   "target": "xref:GO:0005652",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/lamina",
+   "target": "xref:GO:0005638",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/pores",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleus/pores",
+   "target": "xref:GO:0005643",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/er",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleus/er",
+   "target": "xref:GO:0042175",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/chromatin",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleus/chromatin",
+   "target": "xref:GO:0000785",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/chromatin",
+   "target": "xref:GO:0000792",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/chromatin",
+   "target": "xref:GO:0000791",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/territories",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleus/nucleolus",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleus/nucleolus",
+   "target": "xref:GO:0005730",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/fibrillar",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleus/fibrillar",
+   "target": "xref:GO:0001650",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/fibrillar",
+   "target": "xref:GO:0001651",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/fibrillar",
+   "target": "xref:GO:0001652",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/speckles",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleus/speckles",
+   "target": "xref:GO:0016607",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleus/cajal",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleus/cajal",
+   "target": "xref:GO:0015030",
    "kind": "xref"
   },
   {
@@ -9295,6 +9969,156 @@
   {
    "source": "step:neuron/axon",
    "target": "source:cenquizca-swanson-2007",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/envelope",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:nucleus/envelope",
+   "target": "step:nucleus/territories",
+   "kind": "next"
+  },
+  {
+   "source": "step:nucleus/envelope",
+   "target": "source:hetzer-2010",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/envelope",
+   "target": "source:turgay-2017",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/envelope",
+   "target": "source:beck-2017",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/envelope",
+   "target": "source:frost-2016",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/envelope",
+   "target": "source:alberts-2014",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/territories",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:nucleus/territories",
+   "target": "step:nucleus/chromatin",
+   "kind": "next"
+  },
+  {
+   "source": "step:nucleus/territories",
+   "target": "source:cremer-cremer-2010",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/territories",
+   "target": "source:bolzer-2005",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/territories",
+   "target": "source:croft-1999",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/territories",
+   "target": "source:schneider-2017",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/chromatin",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:nucleus/chromatin",
+   "target": "step:nucleus/nucleolus",
+   "kind": "next"
+  },
+  {
+   "source": "step:nucleus/chromatin",
+   "target": "source:bolzer-2005",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/chromatin",
+   "target": "source:gruenbaum-foisner-2015",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/chromatin",
+   "target": "source:spector-lamond-2011",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/chromatin",
+   "target": "source:frost-2014",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/chromatin",
+   "target": "source:ou-2017",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/nucleolus",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:nucleus/nucleolus",
+   "target": "step:nucleus/pores",
+   "kind": "next"
+  },
+  {
+   "source": "step:nucleus/nucleolus",
+   "target": "source:boisvert-2007",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/nucleolus",
+   "target": "source:gall-2000",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/nucleolus",
+   "target": "source:frost-2014",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/nucleolus",
+   "target": "source:palay-1955",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/pores",
+   "target": "place:nucleus",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:nucleus/pores",
+   "target": "source:beck-2017",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/pores",
+   "target": "source:alberts-2014",
+   "kind": "cites"
+  },
+  {
+   "source": "step:nucleus/pores",
+   "target": "source:eftekharzadeh-2018",
    "kind": "cites"
   },
   {
