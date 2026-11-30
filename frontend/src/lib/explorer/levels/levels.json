@@ -4,7 +4,7 @@
   "dna": {
    "dir": "dna.c665c69276",
    "hash": "c665c69276",
-   "inputHash": "57a5d8c2a194c2a2",
+   "inputHash": "79ac1ff6e2a28db3",
    "bytes": {
     "manifest": 10261,
     "data": 79594
@@ -405,7 +405,7 @@
   "hippocampus": {
    "dir": "hippocampus.77f65721b0",
    "hash": "77f65721b0",
-   "inputHash": "b8a3c1d99760e852",
+   "inputHash": "60045c9335225769",
    "bytes": {
     "manifest": 43265,
     "data": 2119293
@@ -1023,7 +1023,7 @@
   "mitochondrion": {
    "dir": "mitochondrion.01ccd24f60",
    "hash": "01ccd24f60",
-   "inputHash": "845873d65c04c22c",
+   "inputHash": "d0163ce7776d23ae",
    "bytes": {
     "manifest": 27691,
     "data": 811315
@@ -1530,7 +1530,7 @@
   "nucleosome": {
    "dir": "nucleosome.e6d3bd2ba7",
    "hash": "e6d3bd2ba7",
-   "inputHash": "d9951bf1c8745eec",
+   "inputHash": "31a0be48daa1a154",
    "bytes": {
     "manifest": 17425,
     "data": 263416
@@ -1928,12 +1928,12 @@
    }
   },
   "nucleus": {
-   "dir": "nucleus.ecbda94c9d",
-   "hash": "ecbda94c9d",
-   "inputHash": "774894fcb6d06a55",
+   "dir": "nucleus.c0de4559e1",
+   "hash": "c0de4559e1",
+   "inputHash": "a22b2862cba250d9",
    "bytes": {
-    "manifest": 26879,
-    "data": 635911
+    "manifest": 29898,
+    "data": 869666
    },
    "place": {
     "id": "nucleus",
@@ -1941,7 +1941,7 @@
     "parent": "neuronCell",
     "layers": true,
     "text": "The nucleus of the neuron from \"Inside a neuron\", about 10 µm across, cut by the same plane and at true size: the membranes are 5 nm thick, the pores 120 nm wide. It is the same nucleus, with the same pores, the same nucleolus and the same colours, now in detail: the lamina under the envelope, 46 chromosome territories, packed and open chromatin, the three zones of the nucleolus, speckles and a Cajal body. The fine grain of the chromatin is a stand-in for clumps of nucleosomes, not molecules at true positions.",
-    "what": "the nucleus cut open: lilac wall with the envelope at its edge, small rings (the nuclear pores) in it, a grainy blue-grey texture that is darker where chromatin is packed (a thin layer at the rim and a ring round the nucleolus) and paler where it is open, and the dark purple nucleolus. In the second step each chromosome territory takes its own tint.",
+    "what": "the nucleus cut open as one thin section: the envelope at the edge with a thin dark layer of packed chromatin under it that is broken at the pores, dark clumps round the nucleolus, pale finely grained open chromatin between, faint ring dimples (the nuclear pores) on the lilac wall behind, and the purple nucleolus. In the second step each chromosome territory takes its own tint.",
     "legend": {
      "title": "Colours",
      "items": [
@@ -2015,8 +2015,8 @@
        "t0": 0,
        "t1": 8,
        "title": "Two membranes, pores and the lamina",
-       "text": "The nucleus is wrapped in two membranes, each a lipid bilayer about 5 nm thick, with a gap between them (drawn 30 nm wide). The outer one carries on into the rough ER: the funnels where the two join are the start of the Nissl stacks of the cell. Nuclear pore complexes, about 120 nm across, pierce both membranes; the ring and spoke shapes are our own low-detail stand-ins, and the membranes are drawn unbroken at the pores. Just under the inner membrane lies the nuclear lamina, a meshwork of 3.5 nm lamin filaments in a layer about 14 nm thick (Turgay et al. 2017).",
-       "ad": "In tau models and in post-mortem Alzheimer's brain the envelope is folded into the nucleus and the lamina is disrupted (Frost et al. 2016: seen in Drosophila neurons and, by super-resolution microscopy, in human brain tissue). This layer folds the envelope inward in five places and breaks up the lamina; how often a single neuron looks like this is uncertain.",
+       "text": "The nucleus is wrapped in two membranes, each a lipid bilayer about 5 nm thick, with a gap between them (drawn 30 nm wide). The outer one carries on into the rough ER: the funnels where the two join are the start of the Nissl stacks of the cell. Nuclear pore complexes, about 120 nm across, pierce both membranes: the two membranes join round each pore (where the cut passes through one, you see them bend into each other), and the pore shapes are our own stand-ins. Just under the inner membrane lies the nuclear lamina, a layer about 14 nm thick of lamin filaments 3.5 nm across (Turgay et al. 2017). At the cut it is the thin line under the membrane; single filaments are far smaller than a pixel here, so they show only when you zoom in very close.",
+       "ad": "In tau models and in post-mortem Alzheimer's brain the envelope is folded into the nucleus and the lamina is disrupted (Frost et al. 2016: seen in Drosophila neurons and, by super-resolution microscopy, in human brain tissue). This layer pushes the envelope inward as five narrow, branching tubes lined by lamina, and breaks up the lamina; the widths and lengths are drawn, and how often a single neuron looks like this is uncertain.",
        "highlight": [
         "envelope",
         "pores",
@@ -2058,7 +2058,7 @@
         },
         {
          "part": "lamina",
-         "text": "lamina: a meshwork of filaments, 14 nm thick",
+         "text": "lamina: a layer 14 nm thick",
          "side": -1,
          "up": -1
         },
@@ -2071,7 +2071,7 @@
         },
         {
          "part": "envelope",
-         "text": "folds of the envelope pushed in,\nlamina broken up (uncertain)",
+         "text": "tubes of the envelope pushed in,\nlamina broken up (uncertain)",
          "side": 1,
          "up": -1,
          "layer": "alzheimers"
@@ -2199,7 +2199,7 @@
        "t0": 14,
        "t1": 22,
        "title": "Packed and open chromatin",
-       "text": "Inside a territory the DNA is wound with proteins into chromatin. Tightly packed chromatin (heterochromatin, mostly switched off, darker) lines the nucleus just under the lamina and wraps the nucleolus; open chromatin (euchromatin, being read, paler) fills most of a neuron's nucleus. The fine grain is a stand-in for clumps of nucleosomes, not molecules at true places. Nuclear speckles, clusters of small granules rich in splicing machinery, sit in the open stretches between chromatin domains (Spector & Lamond 2011).",
+       "text": "Inside a territory the DNA is wound with proteins into chromatin. Tightly packed chromatin (heterochromatin, mostly switched off, dark) forms a thin layer under the lamina, broken at every pore where packed chromatin is kept out (Krull et al. 2010), and clumps round the nucleolus; open chromatin (euchromatin, being read, pale and finely grained) fills most of a neuron's nucleus. The cut face is drawn as one thin section. The grain, about 30 nm, is a stand-in for clumps of nucleosomes, not molecules at true places. Nuclear speckles, clusters of small granules rich in splicing machinery, sit in the open stretches between chromatin domains (Spector & Lamond 2011).",
        "ad": "In tau models and in Alzheimer's brain, heterochromatin is lost: the packed layer under the lamina and the rings round the nucleolus thin out (Frost et al. 2014: tau transgenic flies and mice, and human brain). Drawn here as thinner, patchier layers and fewer dense clumps; the amount in a single neuron is uncertain.",
        "highlight": [
         "chromatin",
@@ -2292,7 +2292,7 @@
        "t0": 22,
        "t1": 27,
        "title": "The nucleolus makes the parts of ribosomes",
-       "text": "The nucleolus, here about 2.6 µm across, is where ribosome parts are made. It forms round the genes for ribosomal RNA and has three zones (Boisvert et al. 2007): pale fibrillar centres, each wrapped in a dark shell of dense fibrillar component where the RNA is made, in a granular component where the parts are put together. A second cut, through its middle, opens it. Packed chromatin wraps its surface. A Cajal body, a ball of coiled threads, lies beside it (Gall 2000).",
+       "text": "The nucleolus, here about 2.6 µm across, is where ribosome parts are made. It forms round the genes for ribosomal RNA and has three zones (Boisvert et al. 2007): several small pale fibrillar centres (drawn 0.2 to 0.5 µm across), each wrapped in a thin dark shell of dense fibrillar component where the RNA is made, in a granular component of granules about 15 to 20 nm across where the parts are put together (sizes drawn without a verified source). A second cut, through its middle, opens it. Packed chromatin wraps its surface. A Cajal body, a ball of coiled threads, lies beside it (Gall 2000).",
        "ad": "Drawn as in the healthy nucleus, but with a thinner packed ring (Frost et al. 2014, tauopathy mice; uncertain for one neuron).",
        "highlight": [
         "nucleolus",
@@ -2451,7 +2451,7 @@
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",
-   "inputHash": "8c5578247e510f9d",
+   "inputHash": "1bf3e7b04ba48189",
    "bytes": {
     "manifest": 21723,
     "data": 476984

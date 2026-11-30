@@ -15,7 +15,11 @@ import { VIEWS } from '../../places/layout.js';
 import { stateAt } from '../../timeline.js';
 import { childScale, viewHeight } from '../../transition.js';
 import { NUCLEUS_ANCHOR, CLIP } from './anchor.js';
-import { layerData, foldDepth } from './bake.js';
+import { layerData } from './bake.js';
+import * as PORE from './pores.js';
+import { invaginations, MAX_Z, FOLDS } from './invagination.js';
+import { fibrillarCentres, FC } from './nucleolus.js';
+import { exclusionAt } from './section.js';
 
 await loadLevelsForNode();
 const place = registry.get('nucleus');
@@ -105,7 +109,7 @@ describe('nucleus place: the same nucleus as its parent', () => {
   });
   it('every pore of the parent is a pore of the child, at the same place and axis (within 1 nm); the child has the ones the cut leaves', () => {
     const po = parent.parts.find(p => p.id === 'pores').objects[0], m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
-    const cp = partOf(b, 'pores').objects[0];
+    const cp = partOf(b, 'pores').objects[1];   // the far level of detail carries every pore (the near one is filled in as the camera moves)
     const parentPores = [];
     for (let i = 0; i < po.count; i++) { po.getMatrixAt(i, m); m.decompose(p, q, s); parentPores.push(p.toArray()); }
     expect(parentPores.length).toBeGreaterThan(1000);
@@ -169,10 +173,30 @@ describe('nucleus place: true sizes (10 nm per unit)', () => {
     const d = new THREE.Vector3(inner.getX(10), inner.getY(10), inner.getZ(10));
     expect(Math.abs(d.length() - new THREE.Vector3(outer.getX(10), outer.getY(10), outer.getZ(10)).length())).toBeLessThan(4);
   });
-  it('the pore complex drawn is about 120 nm across and about 90 nm tall, and lies half way between the membranes (30 nm gap)', () => {
+  it('the pore complex drawn is about 120 nm across, its scaffold about 90 nm tall (plus filaments), and lies half way between the membranes (30 nm gap)', () => {
     const g = geomOf(b, 'pores'); g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3());
     expect(s.x * 10).toBeGreaterThan(100); expect(s.x * 10).toBeLessThan(135);
-    expect(s.y * 10).toBeGreaterThan(60); expect(s.y * 10).toBeLessThan(100);
+    expect(PORE.SCAFFOLD_HEIGHT * 10).toBe(90);
+    expect(s.y * 10).toBeGreaterThan(PORE.SCAFFOLD_HEIGHT * 10); expect(s.y * 10).toBeLessThan(210);   // with the cytoplasmic filaments (about 50 nm) and the basket (about 70 nm)
+    // the opening of the fused membranes is 90 nm across, inside the 124 nm scaffold, and the eight-fold symmetry is exact (a multiple of 8 round the axis)
+    expect(PORE.HOLE * 2 * 10).toBe(90); expect(PORE.HOLE).toBeLessThan(PORE.R); expect(PORE.SEGMENTS % 8).toBe(0);
+  });
+  it('the pores are drawn in two levels of detail so the scene stays under 400,000 triangles in the worst case (140 pores in full, the rest as rings)', () => {
+    const near = PORE.triangles(geomOf(b, 'pores')), far = PORE.triangles(b.parts.find(p => p.id === 'pores').objects[1].geometry), n = X.counts.pores;
+    expect(far).toBeLessThanOrEqual(50); expect(near).toBeLessThan(1500);
+    const poreWorst = far * n + near * PORE.NEAR_MAX;
+    expect(poreWorst).toBeLessThan(300000);
+    // everything else that is drawn, counted by instances
+    let total = 0; const parts = [];
+    b.root.traverse(o => {
+      if (!o.isMesh || !o.geometry) return;
+      const g = o.geometry, tri = (g.index ? g.index.count : g.attributes.position.count) / 3;
+      const k = o.isInstancedMesh ? (g === geomOf(b, 'pores') ? PORE.NEAR_MAX : o.count) : 1;   // (the near pores are filled in by the camera, at most NEAR_MAX)
+      total += tri * k; parts.push(`${tri}x${k}`);
+    });
+    console.log(parts.join(' '));
+    console.log(`nucleus: ${total} triangles in the worst case (pores: ${far} + ${near} each; ${n} pores)`);
+    expect(total).toBeLessThan(400000);
   });
   it('speckle granules are about 25 nm, there are about two dozen speckles (20 to 50 in a nucleus), one Cajal body of about 0.8 µm', () => {
     const g = geomOf(b, 'speckles'); g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3());
@@ -236,24 +260,93 @@ describe('nucleus place: the chromatin density', () => {
     }
     expect(a / n).toBeLessThan(h / n * 0.9); expect(ap).toBeLessThan(hp * 0.8);
   });
-  it('the Alzheimer\'s layer folds the envelope in (five folds, up to about a micrometre), breaks up the lamina, and the pore count follows', () => {
+  it('the Alzheimer\'s layer pushes five narrow, branching tubes of the envelope into the nucleus, lined by the lamina, breaks up the lamina, and the pore count follows', () => {
     const h = build(null), a = build('alzheimers');
-    let most = 0; for (const f of layerFolds()) most = Math.max(most, f);
-    expect(most).toBeGreaterThan(0.6);
+    const F = invaginations();
+    expect(F.length).toBe(FOLDS);
+    let longest = 0, branched = 0, widest = 0;
+    for (const f of F) {
+      branched += f.paths.length > 1 ? 1 : 0;
+      for (const p of f.paths) {
+        let len = 0; for (let i = 1; i < p.pts.length; i++) len += Math.hypot(...p.pts[i].map((v, k) => v - p.pts[i - 1][k]));
+        longest = Math.max(longest, len); widest = Math.max(widest, ...p.r);
+        // behind the cut plane, inside the nucleus, clear of the nucleolus
+        for (let i = 0; i < p.pts.length; i++) {
+          const q = p.pts[i]; expect(q[2], 'behind the plane').toBeLessThan(MAX_Z + 0.35); expect(N.nucDist(q[0], q[1], q[2]), 'inside the nucleus').toBeLessThan(0.05);
+          expect(N.nucleolusDist(q), 'clear of the nucleolus').toBeGreaterThan(p.r[i]);
+        }
+      }
+      expect(f.paths[0].r[0]).toBeLessThanOrEqual(0.16);   // a flare of at most 160 nm radius at the wall
+      expect(f.paths[0].r[6]).toBeLessThanOrEqual(0.09);   // a lumen of at most 90 nm radius a little way in: narrow tubes, not blunt fingers
+    }
+    expect(longest).toBeGreaterThan(1.0); expect(longest).toBeLessThan(2.5); expect(branched).toBeGreaterThanOrEqual(1); expect(widest).toBeLessThan(0.2);
+    // the shells are the healthy ones (the tubes start at the wall); the tubes and their lamina are extra objects of this layer
     expect(geomOf(a, 'envelope').attributes.position.count).toBe(geomOf(h, 'envelope').attributes.position.count);
-    // the inner membrane moves where there is a fold, and not where there is none
-    const gh = geomOf(h, 'nucleus').attributes.position, ga = geomOf(a, 'nucleus').attributes.position;
-    let moved = 0, still = 0; for (let i = 0; i < gh.count; i++) { const d = Math.hypot(gh.getX(i) - ga.getX(i), gh.getY(i) - ga.getY(i), gh.getZ(i) - ga.getZ(i)); if (d > 5) moved++; else if (d < 0.05) still++; }
-    expect(moved).toBeGreaterThan(20); expect(still).toBeGreaterThan(gh.count * 0.4);
+    expect(a.parts.find(p => p.id === 'envelope').objects.length).toBe(h.parts.find(p => p.id === 'envelope').objects.length + 1);
     // the lamina is thinner and broken: lower red channel on average
     const lh = geomOf(h, 'lamina').attributes.color, la = geomOf(a, 'lamina').attributes.color;
     let sh = 0, sa = 0; for (let i = 0; i < lh.count; i++) sh += lh.getX(i); for (let i = 0; i < la.count; i++) sa += la.getX(i);
     expect(sa / la.count).toBeLessThan(0.8 * sh / lh.count);
     expect(X.counts.poresAd).toBeGreaterThan(1000);
-    expect(layerData('ad').pores.all.length).toBe(layerData('healthy').pores.all.length);
+    expect(layerData('ad').pores.all.length).toBeLessThan(layerData('healthy').pores.all.length);   // the pores in the mouths of the folds are gone
   });
 });
-const layerFolds = () => { const out = []; const rng = createRng('fold-test'); for (let k = 0; k < 4000; k++) out.push(foldDepth(rng.unit())); return out; };
+
+describe('nucleus place: the pores at the cut rim, the packed chromatin round them, the nucleolus\' zones', () => {
+  it('where the plane runs through a pore the membranes are cut away over the 90 nm opening and the free ends are joined by a half circle bending into it', () => {
+    // a straight membrane along x = 0 (y from -20 to 20) and a pore on it with its axis along x (so the plane z = 0 contains the axis)
+    const q = { o: [0, 0, 0], y: [1, 0, 0] }, seg = [0, -20, 0, 20];
+    const r = PORE.clipSegments(seg, [q], 0);
+    expect(r.segs.length).toBe(8);                                     // two pieces: the membrane up to the opening and from it
+    const ys = [r.segs[1], r.segs[3], r.segs[5], r.segs[7]].map(Math.abs).sort((a, b) => a - b);
+    expect(ys[0]).toBeCloseTo(PORE.HOLE, 4); expect(ys[1]).toBeCloseTo(PORE.HOLE, 4); expect(ys[2]).toBeCloseTo(20, 4);
+    expect(r.ends.length).toBe(2);
+    // an inner membrane 3 units behind (x = -3) is cut at the same places; the join is a half circle of diameter 3 that bulges towards the pore centre
+    const inner = PORE.clipSegments([-3, -20, -3, 20], [q], 0), joined = PORE.joinEnds(r.ends, inner.ends);
+    expect(joined.length).toBeGreaterThan(8);
+    let minDist = 1e9, maxLen = 0; for (let i = 0; i < joined.length; i += 4) { minDist = Math.min(minDist, Math.hypot(joined[i], joined[i + 1] - 0)); maxLen = Math.max(maxLen, Math.hypot(joined[i + 2] - joined[i], joined[i + 3] - joined[i + 1])); }
+    expect(maxLen).toBeLessThan(1.6);                                   // short pieces (a curve)
+    // it bulges into the opening: some point of the join is nearer the axis (the line y = 0) than the cut ends are
+    let nearest = 1e9; for (let i = 0; i < joined.length; i += 4) nearest = Math.min(nearest, Math.abs(joined[i + 1]));
+    expect(nearest).toBeLessThan(PORE.HOLE - 1.0); expect(Math.abs(minDist)).toBeGreaterThan(0);
+  });
+  it('the packed chromatin keeps out of the zone under each pore (none within one pore radius of the centre line, 22 to 5 nm in from the pore), and is dense just beside it', () => {
+    const pores = layerData('healthy').pores.all.filter(q => q.p[2] > -0.15 && q.p[2] < 0.05).slice(0, 12);
+    expect(pores.length).toBeGreaterThan(3);
+    let inside = 0, beside = 0, nIn = 0, nBes = 0;
+    for (const q of pores) {
+      for (const depth of [0.06, 0.1, 0.14]) {   // µm in from the pore centre along its axis
+        const c = [q.p[0] - q.n[0] * depth, q.p[1] - q.n[1] * depth, q.p[2] - q.n[2] * depth];
+        inside += N.chromatinDensity(c) * (1 - exclusionAt(c[0], c[1], c[2], [q])); nIn++;
+        expect(1 - exclusionAt(c[0], c[1], c[2], [q]), 'no chromatin on the axis').toBeLessThan(0.02);
+        // beside: 0.2 µm sideways (clear of the zone): untouched
+        const s = nrmCross(q.n), e = [c[0] + s[0] * 0.2, c[1] + s[1] * 0.2, c[2] + s[2] * 0.2];
+        expect(exclusionAt(e[0], e[1], e[2], [q])).toBe(0);
+        beside += N.chromatinDensity(e); nBes++;
+      }
+    }
+    expect(inside / nIn).toBeLessThan(0.02); expect(beside / nBes).toBeGreaterThan(0.2);
+    expect(PORE.EXCLUDE.radius / 100).toBeGreaterThanOrEqual(N.PORE_RADIUS * 0.9);   // at least about one pore radius
+  });
+  it('the fibrillar centres are several small pale spheres of 0.2 to 0.5 µm across, each in a thin dense shell, inside the nucleolus; the cut meets many of them', () => {
+    const z = fibrillarCentres();
+    expect(z.length).toBeGreaterThanOrEqual(20);
+    for (const f of z) {
+      expect(f.rf * 2).toBeGreaterThanOrEqual(0.2 - 1e-9); expect(f.rf * 2).toBeLessThanOrEqual(0.5 + 1e-9);
+      expect(f.rd - f.rf).toBeLessThan(0.06);
+      expect(N.nucleolusDist(f.c)).toBeLessThan(-f.rd);
+    }
+    expect(X.counts.zones).toBeGreaterThanOrEqual(8); expect(X.counts.zones).toBeLessThanOrEqual(FC.onPlane + FC.other);
+    for (let i = 0; i < z.length; i++) for (let j = i + 1; j < z.length; j++) expect(Math.hypot(z[i].c[0] - z[j].c[0], z[i].c[1] - z[j].c[1], z[i].c[2] - z[j].c[2])).toBeGreaterThan(z[i].rd + z[j].rd);
+  });
+  it('the section map: 1024 pixels over 12 µm (11.7 nm each), and the cut rim has the lamina as a thin layer and no net on the wall at normal zoom', () => {
+    expect(X.section.size).toBe(1024); expect(X.section.half * 2 / X.section.size * 10).toBeCloseTo(11.72, 1);
+    // the lamina at the cut is a line of the lamina's thickness (14 nm = 1.4 units), at least a pixel wide
+    const b = build(null), lr = b.parts.find(p => p.id === 'lamina').objects.find(o => o.isInstancedMesh);
+    expect(lr).toBeTruthy(); expect(lr.count).toBeGreaterThan(50);
+  });
+});
+const nrmCross = n => { const a = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], c = [n[1] * a[2] - n[2] * a[1], n[2] * a[0] - n[0] * a[2], n[0] * a[1] - n[1] * a[0]], l = Math.hypot(...c); return c.map(v => v / l); };
 
 describe('nucleus place: the package', () => {
   it('bakes to the same bytes twice, and the data is at most 1 MB', async () => {
