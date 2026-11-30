@@ -14,6 +14,8 @@
     "pretest": "npm run bake:levels",
     "test": "vitest run",
     "labels:pins": "vite-node scripts/label-pins.mjs",
+    "check:explorer": "node scripts/check-explorer.mjs",
+    "docs:places": "vite-node scripts/explorer-index.mjs",
     "build:engine": "../science/build-wasm.sh",
     "knowledge:results": "node scripts/knowledge-results.mjs",
     "knowledge:parts": "vite-node scripts/build-parts-index.mjs",
