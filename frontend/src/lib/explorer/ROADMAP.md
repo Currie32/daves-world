@@ -65,6 +65,37 @@ Shared generators built along the way (the start of a molecular kit): `kit/nucle
 3. **Side branch: the nuclear pore complex** (`npc`, a child of the nucleus level), and, if sourced, Alzheimer's layers further down the
    chain.
 
+## Body parts to add next (agreed order, 29 November 2026)
+
+Each new part also exercises the kit plan in "Later": cells come from the cell, organelle and molecular kit; organs are built directly;
+the organ toolbox is extracted once the first few exist.
+
+1. **The brain's other cells: glia and the smallest blood vessels.** These are the first users of the cell and organelle kit, and they
+   complete the Alzheimer's story across every level.
+   - **Glia:** astrocytes (wrapped round synapses and vessels), microglia (the brain's immune cells), oligodendrocytes with myelin round
+     the axon and the nodes of Ranvier (linked to the action potential level).
+   - **A brain capillary** with the blood-brain barrier.
+   - **Alzheimer's layers:** amyloid plaques ringed by microglia, tau tangles through the whole neuron, reactive astrocytes, leaky vessels.
+2. **The heart, from the organ to the motor molecule.** This is the first new organ built directly, and the slice the body platform
+   agreed first.
+   - **The chain:** heart (chambers, valves), then the heart wall (muscle layers, fibre directions), then a cardiomyocyte (full of
+     mitochondria), then the sarcomere, then actin and myosin.
+   - **Motion from the physiology engine:** the Rust engine's tested heart cell models (`science/`), the first motion that is not scripted.
+   - **Reuse:** the filament and motor work from the transport level.
+   - **Disease links:** high blood pressure and heart failure on the disease maps.
+3. **Blood vessels and blood, which link the organs.**
+   - **What it shows:** an artery wall (its layers, and atherosclerosis), a capillary, red blood cells and haemoglobin, white blood cells
+     and platelets.
+   - **The organ toolbox:** extracted here from real uses (the heart, the brain capillary): tubes, branching trees, layered walls. It also
+     makes a coarse whole-body vessel tree possible.
+4. **The kidney.** The chain goes kidney, nephron, glomerulus, podocytes. It completes the blood-pressure story with the heart and vessels.
+5. **Later, as the toolbox matures:**
+   - lungs: the airway tree down to the alveoli, reusing branching;
+   - the gut wall: reusing layered walls;
+   - the liver lobule;
+   - skin;
+   - bone.
+
 ## Later (ideas, roughly in order of value)
 
 - **Ask a question:** ask Claude about whatever you are looking at, answered from the current place and the knowledge graph, with sources.
