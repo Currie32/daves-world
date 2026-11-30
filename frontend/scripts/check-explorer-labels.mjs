@@ -133,6 +133,10 @@ for (const [W, H] of sizes) {
   await b.send('Page.navigate', { url: `${base}/science/explore#brain` });
   for (let k = 0; k < 80 && !(await ev('!!window.__explorer')); k++) await sleep(250);
   const ids = await ev(`(async () => { const seen = []; const q = ['brain']; while (q.length) { const p = q.shift(); if (seen.includes(p)) continue; seen.push(p); window.__explorer.goTo(p, { instant: true }); for (let k = 0; k < 300 && window.__explorer.getState().placeId !== p; k++) await new Promise(r => setTimeout(r, 50));   /* a packaged level loads first */ await new Promise(r => setTimeout(r, 50)); for (const c of window.__explorer.getState().children) q.push(c.id); } return seen; })()`);
+  // places with no parent yet (detached, e.g. the DNA level) are not reached by walking down from brain: add every registered place (the dev server serves the page's own registry module)
+  for (const id of (await ev("import('/src/lib/explorer/registry.js').then(m => m.all().map(p => p.id))")) || []) if (!ids.includes(id)) ids.push(id);
+  if (only && !ids.includes(only)) ids.push(only);   // a place named with --only is checked even if the walk from brain did not reach it (detached places)
+  if (process.env.SHOW_IDS) console.log('places:', ids.join(','));
   if (measure) {
     // the engine's view is smaller than the window: the page's header, and a caption / timeline dock when the place has a timeline
     const row = { window: [W, H], timeline: null, noTimeline: null };

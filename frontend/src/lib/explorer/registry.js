@@ -10,7 +10,7 @@ export function register(place) {
 export const get = id => places.get(id);
 export const all = () => [...places.values()];
 export const reset = () => places.clear();
-export const root = () => all().find(p => !p.parent);
+export const root = () => all().find(p => !p.parent && !p.detached);
 
 // [root … id]
 export function path(id) {
@@ -30,9 +30,11 @@ export const children = id => all().filter(p => p.parent === id);
 // Problems with the registered places (an empty list means all is well).
 export function validate() {
   const problems = [];
-  const roots = all().filter(p => !p.parent);
+  // a `detached` place has no parent yet (its parent level is still to come): listed in "All places", reached by its link, not part of the tree
+  const roots = all().filter(p => !p.parent && !p.detached);
   if (roots.length !== 1) problems.push(`expected exactly one root, found ${roots.length}`);
   for (const p of all()) {
+    if (p.detached && p.parent) problems.push(`${p.id}: is detached but has a parent`);
     if (p.parent && !get(p.parent)) problems.push(`${p.id}: parent ${p.parent} is not registered`);
     if (p.parent) {
       if (!p.anchor || !Array.isArray(p.anchor.at) || p.anchor.at.length !== 3) problems.push(`${p.id}: missing anchor.at`);
@@ -43,13 +45,13 @@ export function validate() {
     if (typeof p.build !== 'function' && !p.pkg) problems.push(`${p.id}: missing build`);   // a packaged level (pkg) gets its build() when it is loaded
   }
   if (roots.length === 1) {
-    const reach = new Set([roots[0].id]);
+    const reach = new Set([roots[0].id, ...all().filter(p => p.detached).map(p => p.id)]);   // a detached place starts a tree of its own (its children hang on it)
     let grew = true;
     while (grew) {
       grew = false;
       for (const p of all()) if (!reach.has(p.id) && p.parent && reach.has(p.parent)) { reach.add(p.id); grew = true; }
     }
-    for (const p of all()) if (!reach.has(p.id)) problems.push(`${p.id}: not reachable from ${roots[0].id}`);
+    for (const p of all()) if (!reach.has(p.id) && !p.detached) problems.push(`${p.id}: not reachable from ${roots[0].id}`);
   }
   return problems;
 }

@@ -1,10 +1,411 @@
 {
  "format": 1,
  "levels": {
+  "dna": {
+   "dir": "dna.c665c69276",
+   "hash": "c665c69276",
+   "inputHash": "57a5d8c2a194c2a2",
+   "bytes": {
+    "manifest": 10261,
+    "data": 79594
+   },
+   "place": {
+    "id": "dna",
+    "name": "DNA",
+    "parent": "nucleosome",
+    "anchor": {
+     "at": [
+      -100.08208327099962,
+      -24.57436670785874,
+      44.99479967785806
+     ],
+     "radius": 30.024806240883727
+    },
+    "text": "B-DNA atom by atom at true size: 44 base pairs, 15 nm of double helix. Two antiparallel strands, a turn every 10.5 base pairs, adenine paired with thymine and guanine with cytosine, and the major and minor grooves where proteins read the bases. Hydrogens are left out, and the water and ions round it are only stand-ins.",
+    "what": "a double helix lying across the view, built from space-filling atoms. Two terracotta backbones (sugar and phosphate) wind round each other; between them, the flat rings of the bases (blue adenine, gold thymine, green guanine, rose cytosine) are stacked like coins. A faint haze of pale blue dots (water) and violet dots (sodium ions) surrounds it.",
+    "legend": {
+     "title": "Colours",
+     "items": [
+      [
+       "#9c4a26",
+       "strand 1 backbone (phosphate deeper, sugar paler)"
+      ],
+      [
+       "#7d3830",
+       "strand 2 backbone"
+      ],
+      [
+       "#4a79b3",
+       "adenine (A)"
+      ],
+      [
+       "#c19a48",
+       "thymine (T)"
+      ],
+      [
+       "#4a9560",
+       "guanine (G)"
+      ],
+      [
+       "#b55878",
+       "cytosine (C)"
+      ],
+      [
+       "#f1ece4",
+       "hydrogen bonds (dashes, a stand-in)"
+      ],
+      [
+       "#a9bfd0",
+       "water (oxygen only, a stand-in)"
+      ],
+      [
+       "#8f78b4",
+       "sodium ions (a stand-in)"
+      ]
+     ]
+    },
+    "span": 6.004961248176746e-9,
+    "camera": {
+     "pos": [
+      0,
+      10,
+      94.7
+     ],
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "minDist": 7,
+     "maxDist": 600
+    },
+    "fitWidth": 118,
+    "timeline": {
+     "duration": 38,
+     "title": "DNA",
+     "steps": [
+      {
+       "id": "helix",
+       "t0": 0,
+       "t1": 10,
+       "title": "The double helix",
+       "text": "DNA is two long strands wound round each other into a right-handed spiral, the double helix (Watson & Crick 1953). Each strand has a backbone of sugar (deoxyribose) and phosphate groups, drawn in two shades of terracotta, with a base (a flat ring) hanging off every sugar. The two strands run in opposite directions (antiparallel): one is read from its 5' end to its 3' end from left to right, the other from right to left. The helix is about 2 nm across and turns once every 10.5 base pairs, 3.6 nm. Atoms are drawn at their true size (hydrogens are left out).",
+       "highlight": [
+        "strand1",
+        "strand2",
+        "adenine",
+        "thymine",
+        "guanine",
+        "cytosine"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0,
+          0,
+          0
+         ],
+         "r": 13
+        }
+       ],
+       "viewDir": [
+        0,
+        0.099504,
+        0.995037
+       ],
+       "labels": [
+        {
+         "part": "strand1",
+         "text": "strand 1: sugar-phosphate backbone,\nread 5' to 3' towards the right",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "strand2",
+         "text": "strand 2 runs the other way\n(antiparallel)",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "thymine",
+         "text": "a base (here thymine): the flat ring\nthat carries the code",
+         "side": 1,
+         "up": 1
+        }
+       ],
+       "prev": null,
+       "next": "dna/pairs",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "watson-crick-1953",
+        "franklin-gosling-1953",
+        "arnott-hukins-1972",
+        "wang-1979",
+        "rhodes-klug-1980"
+       ],
+       "sources": [
+        {
+         "id": "watson-crick-1953",
+         "cite": "Watson & Crick 1953",
+         "note": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid"
+        },
+        {
+         "id": "franklin-gosling-1953",
+         "cite": "Franklin & Gosling 1953",
+         "note": "Molecular Configuration in Sodium Thymonucleate"
+        },
+        {
+         "id": "arnott-hukins-1972",
+         "cite": "Arnott & Hukins 1972",
+         "note": "Optimised parameters for A-DNA and B-DNA"
+        },
+        {
+         "id": "wang-1979",
+         "cite": "Wang 1979",
+         "note": "Helical repeat of DNA in solution"
+        },
+        {
+         "id": "rhodes-klug-1980",
+         "cite": "Rhodes & Klug 1980",
+         "note": "Helical periodicity of DNA determined by enzyme digestion"
+        }
+       ]
+      },
+      {
+       "id": "pairs",
+       "t0": 10,
+       "t1": 21,
+       "title": "Base pairs: A with T, G with C",
+       "text": "The rungs of the ladder are pairs of bases, one from each strand. Adenine (A, blue) always pairs with thymine (T, gold) through two hydrogen bonds, and guanine (G, green) with cytosine (C, rose) through three, so each strand carries the same information as the other. Here the backbones are hidden and the atoms shrunk (ball and stick) to show the bonds, and the dashes are stand-ins for the hydrogen bonds (a shared pull of a hydrogen between a nitrogen or oxygen on each base, about 0.29 nm long, not a rod). The middle 12 pairs spell the first B-DNA crystal structure (Drew 1981); the rest of the sequence is made up.",
+       "highlight": [
+        "adenine",
+        "thymine",
+        "guanine",
+        "cytosine",
+        "hbond"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -8.417279,
+          -1.182971,
+          0
+         ],
+         "r": 3.6
+        }
+       ],
+       "viewDir": [
+        0.6079,
+        0.184447,
+        0.772293
+       ],
+       "labels": [
+        {
+         "part": "hbond",
+         "text": "hydrogen bonds (drawn as dashes):\ntwo in A-T, three in G-C",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "adenine",
+         "text": "adenine",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "guanine",
+         "text": "guanine",
+         "side": -1,
+         "up": -1
+        }
+       ],
+       "prev": "dna/helix",
+       "next": "dna/grooves",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "watson-crick-1953",
+        "drew-1981",
+        "olson-2001"
+       ],
+       "sources": [
+        {
+         "id": "watson-crick-1953",
+         "cite": "Watson & Crick 1953",
+         "note": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid"
+        },
+        {
+         "id": "drew-1981",
+         "cite": "Drew et al. 1981",
+         "note": "Structure of a B-DNA dodecamer: conformation and dynamics"
+        },
+        {
+         "id": "olson-2001",
+         "cite": "Olson et al. 2001",
+         "note": "A standard reference frame for the description of nucleic acid base-pair geometry"
+        }
+       ]
+      },
+      {
+       "id": "grooves",
+       "t0": 21,
+       "t1": 30,
+       "title": "Major and minor grooves",
+       "text": "Because the two strands are not exactly opposite each other, the helix has two grooves winding round it: a wide major groove (about 1.2 nm) and a narrow minor groove (about 0.6 nm). The edges of the bases show on the floor of the grooves, and proteins read the DNA by feeling those edges without unwinding it; the major groove tells the four pairs apart best. The faint haze of water is left out here so that the groove floors show.",
+       "highlight": [
+        "strand1",
+        "strand2",
+        "adenine",
+        "thymine",
+        "guanine",
+        "cytosine"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -9.572401,
+          -5.178852,
+          -1.260408
+         ],
+         "r": 7
+        }
+       ],
+       "viewDir": [
+        0.048092,
+        -0.269318,
+        0.96185
+       ],
+       "labels": [
+        {
+         "part": "cytosine",
+         "at": [
+          16.64898,
+          3.686394,
+          1.938072
+         ],
+         "text": "major groove: wide (about 1.2 nm),\nbase edges easy to tell apart",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "thymine",
+         "at": [
+          -0.076312,
+          0.542988,
+          4.030006
+         ],
+         "text": "minor groove: narrow (about 0.6 nm)",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": "dna/pairs",
+       "next": "dna/length",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "seeman-1976",
+        "watson-crick-1953",
+        "arnott-hukins-1972"
+       ],
+       "sources": [
+        {
+         "id": "seeman-1976",
+         "cite": "Seeman et al. 1976",
+         "note": "Sequence-specific recognition of double helical nucleic acids by proteins"
+        },
+        {
+         "id": "watson-crick-1953",
+         "cite": "Watson & Crick 1953",
+         "note": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid"
+        },
+        {
+         "id": "arnott-hukins-1972",
+         "cite": "Arnott & Hukins 1972",
+         "note": "Optimised parameters for A-DNA and B-DNA"
+        }
+       ]
+      },
+      {
+       "id": "length",
+       "t0": 30,
+       "t1": 38,
+       "title": "How much DNA",
+       "text": "This piece is 44 base pairs, 15 nm long, and the DNA goes on in both directions (the faded continuation is a stand-in, drawn as more of the same straight helix with a made-up sequence). One set of human chromosomes holds about 3.05 billion base pairs (Nurk 2022), and a cell has two sets: about 6.3 billion pairs, some 2 m of DNA (Piovesan 2019), in a nucleus about 10 µm across. That is 130 million times longer than this piece, and it fits only because the helix is folded again and again: wound round histone proteins (nucleosomes), strung into chromatin and packed into chromosomes, in the levels above this one, in the cell nucleus of \"Inside a neuron\".",
+       "highlight": [
+        "strand1",
+        "strand2",
+        "adenine",
+        "thymine",
+        "guanine",
+        "cytosine",
+        "continuation"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0,
+          0,
+          0
+         ],
+         "r": 110
+        }
+       ],
+       "viewDir": [
+        0,
+        0.099504,
+        0.995037
+       ],
+       "labels": [
+        {
+         "part": "strand1",
+         "text": "these 44 base pairs: 15 nm",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "continuation",
+         "text": "the DNA goes on in both directions\n(a short piece of a very long molecule;\nfaded: a stand-in)",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": "dna/grooves",
+       "next": null,
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "nurk-2022",
+        "piovesan-2019",
+        "ihgsc-2004"
+       ],
+       "sources": [
+        {
+         "id": "nurk-2022",
+         "cite": "Nurk et al. 2022",
+         "note": "The complete sequence of a human genome"
+        },
+        {
+         "id": "piovesan-2019",
+         "cite": "Piovesan et al. 2019",
+         "note": "On the length, weight and GC content of the human genome"
+        },
+        {
+         "id": "ihgsc-2004",
+         "cite": "International Human Genome Sequencing Consortium 2004",
+         "note": "Finishing the euchromatic sequence of the human genome"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
   "hippocampus": {
    "dir": "hippocampus.77f65721b0",
    "hash": "77f65721b0",
-   "inputHash": "696c29d654cda386",
+   "inputHash": "b8a3c1d99760e852",
    "bytes": {
     "manifest": 43265,
     "data": 2119293
@@ -622,7 +1023,7 @@
   "mitochondrion": {
    "dir": "mitochondrion.01ccd24f60",
    "hash": "01ccd24f60",
-   "inputHash": "5224364d84bc6fe9",
+   "inputHash": "845873d65c04c22c",
    "bytes": {
     "manifest": 27691,
     "data": 811315
@@ -1126,10 +1527,410 @@
     }
    }
   },
+  "nucleosome": {
+   "dir": "nucleosome.e6d3bd2ba7",
+   "hash": "e6d3bd2ba7",
+   "inputHash": "d9951bf1c8745eec",
+   "bytes": {
+    "manifest": 17425,
+    "data": 263416
+   },
+   "place": {
+    "id": "nucleosome",
+    "name": "The nucleosome",
+    "detached": true,
+    "text": "One nucleosome at true size: a core of eight histone proteins with 147 base pairs of DNA wound about 1.65 times round it, linker DNA leaving on both sides, the flexible histone tails with a few chemical marks, and the linker histone H1 on the dyad. Our own geometry, approximately placed; the tails, the arginines, H1 and the marks are stand-ins.",
+    "what": "a flat disc seen at an angle: a core of purple, teal, olive and coral spheres (the histone octamer) with a double helix of DNA winding twice round its rim, two straight lengths of DNA leaving on one side, and thin strings of paler spheres (the histone tails) escaping between the two turns.",
+    "legend": {
+     "title": "Colours",
+     "items": [
+      [
+       "#8a6aa6",
+       "histone H3"
+      ],
+      [
+       "#3f9a9a",
+       "histone H4"
+      ],
+      [
+       "#9aa845",
+       "histone H2A"
+      ],
+      [
+       "#d0705a",
+       "histone H2B"
+      ],
+      [
+       "#aab6c8",
+       "linker histone H1 (approximate)"
+      ],
+      [
+       "#9c4a26",
+       "DNA backbone (strand 1; strand 2 is a little redder)"
+      ],
+      [
+       "#4a79b3",
+       "DNA bases: adenine"
+      ],
+      [
+       "#c19a48",
+       "thymine"
+      ],
+      [
+       "#4a9560",
+       "guanine"
+      ],
+      [
+       "#b55878",
+       "cytosine"
+      ],
+      [
+       "#b3262e",
+       "arginine in the minor groove (stand-in)"
+      ],
+      [
+       "#2f3d8f",
+       "methyl mark (stand-in)"
+      ],
+      [
+       "#eab23c",
+       "acetyl mark (stand-in)"
+      ]
+     ]
+    },
+    "span": 2.142224154859118e-8,
+    "camera": {
+     "pos": [
+      -15.4,
+      10,
+      339
+     ],
+     "target": [
+      -35,
+      0,
+      0
+     ],
+     "minDist": 40,
+     "maxDist": 900
+    },
+    "fitWidth": 250,
+    "timeline": {
+     "duration": 44,
+     "title": "The nucleosome",
+     "steps": [
+      {
+       "id": "octamer",
+       "t0": 0,
+       "t1": 11,
+       "title": "Eight histones: the octamer",
+       "text": "DNA is not left loose in the nucleus: it is wound round a core of eight histone proteins, the histone octamer, two each of H3, H4, H2A and H2B. H3 and H4 pair up and two such pairs make a tetramer in the middle; an H2A-H2B pair sits on each face (Arents 1991). Every histone has the same fold, three alpha-helices (the rods you see) joined by loops, and each partner clasps the other in a \"handshake\" (Arents & Moudrianakis 1995). The octamer is a disc about 6.5 nm across. Each amino acid is drawn as one sphere; the placement is our own and approximate (we did not copy the published structure), and the DNA is faded here.",
+       "highlight": [
+        "h3",
+        "h4",
+        "h2a",
+        "h2b"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0,
+          0,
+          0
+         ],
+         "r": 27
+        }
+       ],
+       "viewDir": [
+        -0.330247,
+        0.447765,
+        0.830929
+       ],
+       "labels": [
+        {
+         "part": "h3",
+         "text": "H3 (two copies)",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "h4",
+         "text": "H4 (two copies)",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "h2a",
+         "text": "H2A (two copies)",
+         "side": -1,
+         "up": -1
+        },
+        {
+         "part": "h2b",
+         "text": "H2B (two copies)",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": null,
+       "next": "nucleosome/wrap",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "arents-1991",
+        "arents-moudrianakis-1995",
+        "uniprot-histones"
+       ],
+       "sources": [
+        {
+         "id": "arents-1991",
+         "cite": "Arents et al. 1991",
+         "note": "The nucleosomal core histone octamer at 3.1 A resolution: a tripartite protein assembly and a left-handed superhelix."
+        },
+        {
+         "id": "arents-moudrianakis-1995",
+         "cite": "Arents & Moudrianakis 1995",
+         "note": "The histone fold: a ubiquitous architectural motif utilized in DNA compaction and protein dimerization."
+        },
+        {
+         "id": "uniprot-histones",
+         "cite": "The UniProt Consortium 2026",
+         "note": "UniProt: the human histone entries P68431 (H3.1, 136 residues with the start methionine), P62805 (H4, 103), P0C0S8 (H2A type 1, 130), P62807 (H2B type 1, 126) and P16401 (H1.5, 226)"
+        }
+       ]
+      },
+      {
+       "id": "wrap",
+       "t0": 11,
+       "t1": 23,
+       "title": "The DNA wraps 1.65 turns",
+       "text": "Here 147 base pairs of DNA, 50 nm if it were straight, wind about 1.65 times round the octamer in a left-handed spiral 4.18 nm in radius, 2.39 nm per turn (Luger 1997). The double helix turns once every 10.2 base pairs on the octamer, so its minor groove faces the histones at 14 places, and at each one an arginine reaches into the groove (small stand-ins, drawn as deep as the atoms allow; Luger 1997, Davey 2002). The DNA leaves at both ends as straight \"linker\" DNA: about 18 nm of it is drawn on each side, but in neurons of the cerebral cortex the repeat is only about 160 base pairs (Thomas & Thompson 1977), so the next nucleosome starts only about 13 base pairs on, closer than drawn. The sequence is made up.",
+       "highlight": [
+        "dna",
+        "arg",
+        "linker"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          0,
+          0,
+          0
+         ],
+         "r": 30
+        }
+       ],
+       "viewDir": [
+        0.218482,
+        -0.071483,
+        0.973219
+       ],
+       "labels": [
+        {
+         "part": "dna",
+         "text": "147 base pairs of DNA, wound\nabout 1.65 turns round the octamer",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "arg",
+         "text": "an arginine reaching into the minor\ngroove (small stand-in), 14 in all",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "linker",
+         "text": "linker DNA: straight DNA\nleaving the nucleosome",
+         "side": -1,
+         "up": -1
+        }
+       ],
+       "prev": "nucleosome/octamer",
+       "next": "nucleosome/tails",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "luger-1997",
+        "vertchik-2025",
+        "davey-2002",
+        "richmond-davey-2003",
+        "thomas-thompson-1977"
+       ],
+       "sources": [
+        {
+         "id": "luger-1997",
+         "cite": "Luger et al. 1997",
+         "note": "Crystal structure of the nucleosome core particle at 2.8 Å resolution"
+        },
+        {
+         "id": "vertchik-2025",
+         "cite": "Vertchik et al. 2025",
+         "note": "Helical correlations in curved DNA condensates"
+        },
+        {
+         "id": "davey-2002",
+         "cite": "Davey et al. 2002",
+         "note": "Solvent Mediated Interactions in the Structure of the Nucleosome Core Particle at 1.9Å Resolution"
+        },
+        {
+         "id": "richmond-davey-2003",
+         "cite": "Richmond & Davey 2003",
+         "note": "The structure of DNA in the nucleosome core"
+        },
+        {
+         "id": "thomas-thompson-1977",
+         "cite": "Thomas & Thompson 1977",
+         "note": "Variation in chromatin structure in two cell types from the same tissue: a short DNA repeat length in cerebral cortex neurons"
+        }
+       ]
+      },
+      {
+       "id": "tails",
+       "t0": 23,
+       "t1": 34,
+       "title": "Tails, marks and the linker histone",
+       "text": "Each histone has a flexible tail that is not folded: the tails of H3 and H2B slip out between the two turns of DNA, the others leave the faces. A tail has no fixed shape, so this is one possible shape, and it sways slowly (far slower than a real tail, which moves in a flash: the sway is only a hint). Chemical marks on tail lysines, small methyl and acetyl groups (drawn as single stand-in spheres), help decide how tightly the DNA is held (Allis & Jenuwein 2016). The linker histone H1 sits on the dyad, the line through the middle of the DNA, between the two linkers, and draws them together (Bednar 2017); its real shape is not drawn, only a blob of 80 amino acids in about the right place.",
+       "highlight": [
+        "tails",
+        "marks",
+        "h1",
+        "linker"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -47.190069,
+          -26.370733,
+          17.433353
+         ],
+         "r": 38
+        }
+       ],
+       "viewDir": [
+        -0.460476,
+        0.185633,
+        0.868045
+       ],
+       "labels": [
+        {
+         "part": "tails",
+         "text": "a histone tail (flexible, no fixed shape;\nthis is one possible shape)",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "marks",
+         "text": "a chemical mark on a lysine\n(methyl or acetyl, stand-in)",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "h1",
+         "text": "linker histone H1 on the dyad\n(approximate blob)",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": "nucleosome/wrap",
+       "next": "nucleosome/breathing",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "luger-richmond-1998",
+        "allis-jenuwein-2016",
+        "bednar-2017"
+       ],
+       "sources": [
+        {
+         "id": "luger-richmond-1998",
+         "cite": "Luger & Richmond 1998",
+         "note": "The histone tails of the nucleosome"
+        },
+        {
+         "id": "allis-jenuwein-2016",
+         "cite": "Allis & Jenuwein 2016",
+         "note": "The molecular hallmarks of epigenetic control"
+        },
+        {
+         "id": "bednar-2017",
+         "cite": "Bednar et al. 2017",
+         "note": "Structure and Dynamics of a 197 bp Nucleosome in Complex with Linker Histone H1"
+        }
+       ]
+      },
+      {
+       "id": "breathing",
+       "t0": 34,
+       "t1": 44,
+       "title": "Breathing: the DNA end unwraps",
+       "text": "The DNA does not stay wrapped: from one end a stretch unpeels from the octamer and then rewraps (Li 2005), which is how proteins reach DNA that would otherwise be buried. In the experiment the DNA stays fully wrapped for about 250 milliseconds, unwrapped DNA rewraps within 10 to 50 milliseconds, and how much comes off varies: here the outer 18 base pairs come off, drawn as an illustration, and the picture is slowed down by roughly 20 to 80 times (the rewrap takes 0.8 s here, 10 to 50 ms in the experiment). The unwrapped DNA is straight DNA again, a double helix like the next level down.",
+       "highlight": [
+        "dna",
+        "linker",
+        "h3",
+        "h4",
+        "h2a",
+        "h2b"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -17.285257,
+          5.732529,
+          -41.634026
+         ],
+         "r": 55
+        }
+       ],
+       "viewDir": [
+        0.057696,
+        0.029437,
+        0.9979
+       ],
+       "goTo": "dna",
+       "goToLabel": "See the DNA double helix ›",
+       "labels": [
+        {
+         "part": "linker",
+         "text": "this end of the DNA peels off the\noctamer and then rewraps",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "dna",
+         "text": "the rest stays wrapped",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": "nucleosome/tails",
+       "next": null,
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "li-2005",
+        "richmond-davey-2003"
+       ],
+       "sources": [
+        {
+         "id": "li-2005",
+         "cite": "Li et al. 2005",
+         "note": "Rapid spontaneous accessibility of nucleosomal DNA"
+        },
+        {
+         "id": "richmond-davey-2003",
+         "cite": "Richmond & Davey 2003",
+         "note": "The structure of DNA in the nucleosome core"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
   "nucleus": {
    "dir": "nucleus.ecbda94c9d",
    "hash": "ecbda94c9d",
-   "inputHash": "cf7215e32aefe65c",
+   "inputHash": "774894fcb6d06a55",
    "bytes": {
     "manifest": 26879,
     "data": 635911
@@ -1650,7 +2451,7 @@
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",
-   "inputHash": "70b84ed2b8f6345d",
+   "inputHash": "8c5578247e510f9d",
    "bytes": {
     "manifest": 21723,
     "data": 476984

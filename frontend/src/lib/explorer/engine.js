@@ -471,6 +471,7 @@ export function createEngine(container, opts = {}) {
     const here = registry.path(current.id), there = registry.path(id);
     // common ancestor
     let k = 0; while (k < here.length && k < there.length && here[k] === there[k]) k++;
+    if (k === 0) return goTo(id, { instant: true });   // no common ancestor (a detached place): jump there
     queue = [...here.slice(k - 1, -1).reverse(), ...there.slice(k)];
     nextInQueue();
   }

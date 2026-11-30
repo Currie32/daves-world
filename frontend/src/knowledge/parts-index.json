@@ -13,6 +13,13 @@
    ]
   },
   {
+   "id": "dna",
+   "name": "DNA",
+   "parent": "nucleosome",
+   "body": null,
+   "xrefs": []
+  },
+  {
    "id": "hippocampus",
    "name": "Hippocampus",
    "parent": "brain",
@@ -29,6 +36,13 @@
    "name": "Inside a mitochondrion",
    "parent": "neuronCell",
    "body": "mitochondrion",
+   "xrefs": []
+  },
+  {
+   "id": "nucleosome",
+   "name": "The nucleosome",
+   "parent": null,
+   "body": null,
    "xrefs": []
   },
   {
@@ -288,6 +302,137 @@
    "name": "Central sulcus",
    "body": null,
    "xrefs": []
+  },
+  {
+   "place": "dna",
+   "id": "strand1",
+   "name": "Strand 1 backbone",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:16991",
+     "deoxyribonucleic acid"
+    ],
+    [
+     "CHEBI:28816",
+     "2-deoxy-D-ribose"
+    ],
+    [
+     "CHEBI:26020",
+     "phosphate"
+    ]
+   ]
+  },
+  {
+   "place": "dna",
+   "id": "strand2",
+   "name": "Strand 2 backbone",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:16991",
+     "deoxyribonucleic acid"
+    ],
+    [
+     "CHEBI:28816",
+     "2-deoxy-D-ribose"
+    ],
+    [
+     "CHEBI:26020",
+     "phosphate"
+    ]
+   ]
+  },
+  {
+   "place": "dna",
+   "id": "adenine",
+   "name": "Adenine (A)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:16708",
+     "adenine"
+    ]
+   ]
+  },
+  {
+   "place": "dna",
+   "id": "thymine",
+   "name": "Thymine (T)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:17821",
+     "thymine"
+    ]
+   ]
+  },
+  {
+   "place": "dna",
+   "id": "guanine",
+   "name": "Guanine (G)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:16235",
+     "guanine"
+    ]
+   ]
+  },
+  {
+   "place": "dna",
+   "id": "cytosine",
+   "name": "Cytosine (C)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:16040",
+     "cytosine"
+    ]
+   ]
+  },
+  {
+   "place": "dna",
+   "id": "hbond",
+   "name": "Hydrogen bonds",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "dna",
+   "id": "continuation",
+   "name": "The DNA goes on",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:16991",
+     "deoxyribonucleic acid"
+    ]
+   ]
+  },
+  {
+   "place": "dna",
+   "id": "water",
+   "name": "Water (stand-in)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:15377",
+     "water"
+    ]
+   ]
+  },
+  {
+   "place": "dna",
+   "id": "ions",
+   "name": "Sodium ions (stand-in)",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:29101",
+     "sodium(1+)"
+    ]
+   ]
   },
   {
    "place": "hippocampus",
@@ -724,6 +869,133 @@
     [
      "GO:0005761",
      "mitochondrial ribosome"
+    ]
+   ]
+  },
+  {
+   "place": "nucleosome",
+   "id": "dna",
+   "name": "Wrapped DNA (147 base pairs)",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0000786",
+     "nucleosome"
+    ],
+    [
+     "GO:0031492",
+     "nucleosomal DNA binding"
+    ],
+    [
+     "CHEBI:16991",
+     "deoxyribonucleic acid"
+    ]
+   ]
+  },
+  {
+   "place": "nucleosome",
+   "id": "linker",
+   "name": "Linker DNA",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:16991",
+     "deoxyribonucleic acid"
+    ]
+   ]
+  },
+  {
+   "place": "nucleosome",
+   "id": "h3",
+   "name": "Histone H3 (two copies)",
+   "body": null,
+   "xrefs": [
+    [
+     "PR:000027594",
+     "histone H3"
+    ]
+   ]
+  },
+  {
+   "place": "nucleosome",
+   "id": "h4",
+   "name": "Histone H4 (two copies)",
+   "body": null,
+   "xrefs": [
+    [
+     "PR:000008603",
+     "histone H4"
+    ]
+   ]
+  },
+  {
+   "place": "nucleosome",
+   "id": "h2a",
+   "name": "Histone H2A (two copies)",
+   "body": null,
+   "xrefs": [
+    [
+     "PR:000027547",
+     "histone H2A"
+    ]
+   ]
+  },
+  {
+   "place": "nucleosome",
+   "id": "h2b",
+   "name": "Histone H2B (two copies)",
+   "body": null,
+   "xrefs": [
+    [
+     "PR:000036509",
+     "histone H2B"
+    ]
+   ]
+  },
+  {
+   "place": "nucleosome",
+   "id": "tails",
+   "name": "Histone tails",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "nucleosome",
+   "id": "arg",
+   "name": "Arginines in the minor groove",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:29952",
+     "L-arginine residue"
+    ]
+   ]
+  },
+  {
+   "place": "nucleosome",
+   "id": "marks",
+   "name": "Histone marks",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:40574",
+     "acetyl group"
+    ],
+    [
+     "CHEBI:32875",
+     "methyl group"
+    ]
+   ]
+  },
+  {
+   "place": "nucleosome",
+   "id": "h1",
+   "name": "Linker histone H1",
+   "body": null,
+   "xrefs": [
+    [
+     "PR:000038372",
+     "histone H1"
     ]
    ]
   },

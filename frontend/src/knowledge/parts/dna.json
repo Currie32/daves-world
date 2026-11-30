@@ -1,0 +1,179 @@
+{
+ "place": "dna",
+ "note": "The parts of the DNA place: names, texts, sources and standard ids. The level package (levels/dna/bake.js) lists which 3D objects each part is; the bake joins the two. Standard ids were looked up in the EBI OLS by exact label on 2026-11-29 (record: checks/research/ols-dna.json); no standard term was found for a hydrogen bond, the double helix or the grooves, so those parts have none. Parts stay draft until a person has checked each claim against its sources.",
+ "parts": [
+  {
+   "id": "strand1",
+   "name": "Strand 1 backbone",
+   "text": "Strand 1 is one of the two chains of the double helix: a repeating backbone of deoxyribose sugar (paler) joined by phosphate groups (deeper), read from its 5' end to its 3' end towards the right here. A base hangs off every sugar. Drawn atom by atom at true size, without hydrogens.",
+   "sources": [
+    "watson-crick-1953",
+    "arnott-hukins-1972"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:16991",
+     "deoxyribonucleic acid"
+    ],
+    [
+     "CHEBI:28816",
+     "2-deoxy-D-ribose"
+    ],
+    [
+     "CHEBI:26020",
+     "phosphate"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "strand2",
+   "name": "Strand 2 backbone",
+   "text": "Strand 2 is the partner chain, its backbone in a slightly rosier terracotta. It runs the opposite way (antiparallel): towards the left here, from its 5' end to its 3' end. Its sequence is the complement of strand 1, base for base.",
+   "sources": [
+    "watson-crick-1953",
+    "arnott-hukins-1972"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:16991",
+     "deoxyribonucleic acid"
+    ],
+    [
+     "CHEBI:28816",
+     "2-deoxy-D-ribose"
+    ],
+    [
+     "CHEBI:26020",
+     "phosphate"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "adenine",
+   "name": "Adenine (A)",
+   "text": "Adenine is a double-ring base (a purine), drawn blue, that pairs with thymine through two hydrogen bonds. The ring atoms come from a planar ideal model in the standard base-pair frame (Olson 2001), checked against typical bond lengths (Clowney 1996).",
+   "sources": [
+    "olson-2001",
+    "clowney-1996",
+    "watson-crick-1953"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:16708",
+     "adenine"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "thymine",
+   "name": "Thymine (T)",
+   "text": "Thymine is a single-ring base (a pyrimidine), drawn gold, that pairs with adenine through two hydrogen bonds. The small group sticking out of its ring is a methyl group.",
+   "sources": [
+    "olson-2001",
+    "clowney-1996",
+    "watson-crick-1953"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:17821",
+     "thymine"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "guanine",
+   "name": "Guanine (G)",
+   "text": "Guanine is a double-ring base (a purine), drawn green, that pairs with cytosine through three hydrogen bonds, which is why G-C rich DNA is held together a little more firmly than A-T rich DNA.",
+   "sources": [
+    "olson-2001",
+    "clowney-1996",
+    "watson-crick-1953"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:16235",
+     "guanine"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "cytosine",
+   "name": "Cytosine (C)",
+   "text": "Cytosine is a single-ring base (a pyrimidine), drawn rose, that pairs with guanine through three hydrogen bonds.",
+   "sources": [
+    "olson-2001",
+    "clowney-1996",
+    "watson-crick-1953"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:16040",
+     "cytosine"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "hbond",
+   "name": "Hydrogen bonds",
+   "text": "The hydrogen bonds that hold a base pair together: two in A-T and three in G-C, each about 0.28 to 0.30 nm from the nitrogen or oxygen that carries the hydrogen to the one that receives it. They are drawn as short dashes, a stand-in: a hydrogen bond is a weak shared pull, not a rod, and the hydrogen atoms themselves are left out.",
+   "sources": [
+    "watson-crick-1953",
+    "olson-2001"
+   ],
+   "xrefs": [],
+   "status": "draft"
+  },
+  {
+   "id": "water",
+   "name": "Water (stand-in)",
+   "text": "A faint shell of water molecules, each only its oxygen atom (van der Waals radius 0.14 nm), placed at random where they do not overlap the DNA. A stand-in so the helix does not float in a void: real water is ordered in the grooves and moves constantly.",
+   "sources": [
+    "drew-1981"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:15377",
+     "water"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "ions",
+   "name": "Sodium ions (stand-in)",
+   "text": "A few sodium ions (radius about 0.1 nm) near the phosphate groups, which carry a negative charge each. They are random stand-ins: real ions are mobile and cloud round the DNA rather than sitting at fixed places.",
+   "sources": [
+    "drew-1981"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:29101",
+     "sodium(1+)"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "continuation",
+   "name": "The DNA goes on",
+   "text": "The faded helix on both sides is a stand-in: more of the same straight B-DNA with a made-up sequence, drawn to show that these 44 base pairs are a short piece of a very long molecule. In a cell the DNA runs on for millions of base pairs, wound into nucleosomes along the way.",
+   "sources": [
+    "piovesan-2019",
+    "nurk-2022"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:16991",
+     "deoxyribonucleic acid"
+    ]
+   ],
+   "status": "draft"
+  }
+ ]
+}

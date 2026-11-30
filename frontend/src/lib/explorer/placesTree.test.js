@@ -51,12 +51,12 @@ describe('placesTree', () => {
     expect(cx(m.get('b'))).toBeCloseTo((cx(m.get('d')) + cx(m.get('e'))) / 2);
     expect(g.edges).toHaveLength(5);
   });
-  it('lists every real place exactly once, brain at the root, and lays them out', () => {
+  it('lists every real place exactly once, brain at the root (and the detached nucleosome place beside it, with DNA below it), and lays them out', () => {
     const t = buildPlacesTree(registry.all());
     const ids = flat(t).map(n => n.id);
     expect([...ids].sort()).toEqual(registry.all().map(p => p.id).sort());
     expect(new Set(ids).size).toBe(ids.length);
-    expect(t.map(n => n.id)).toEqual(['brain']);
+    expect(t.map(n => n.id)).toEqual(['brain', 'nucleosome']);   // the nucleosome place has no parent yet (chromatin, phase 2B): a root of its own; DNA hangs on it
     checkLayout(layoutPlacesGraph(t), ids);
   });
 });

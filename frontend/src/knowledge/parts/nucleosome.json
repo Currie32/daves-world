@@ -1,0 +1,180 @@
+{
+ "place": "nucleosome",
+ "note": "The parts of the nucleosome place: names, texts, sources and standard ids. The level package (levels/nucleosome/bake.js) lists which 3D objects each part is; the bake joins the two. Standard ids were looked up in the EBI OLS by exact label on 2026-11-29 (record: checks/research/ols-nucleosome.json); no exact standard term was found for the histone octamer, the tails, the minor groove or the histone marks, so those parts have none. Parts stay draft until a person has checked each claim against its sources.",
+ "parts": [
+  {
+   "id": "dna",
+   "name": "Wrapped DNA (147 base pairs)",
+   "text": "The DNA wound round the octamer: 147 base pairs in about 1.65 left-handed turns, 4.18 nm in radius and 2.39 nm per turn, with the double helix turning once every 10.2 base pairs. Every atom is drawn (hydrogens left out), coloured as in the DNA level. The sequence is made up.",
+   "sources": [
+    "luger-1997",
+    "vertchik-2025",
+    "davey-2002",
+    "richmond-davey-2003"
+   ],
+   "xrefs": [
+    [
+     "GO:0000786",
+     "nucleosome"
+    ],
+    [
+     "GO:0031492",
+     "nucleosomal DNA binding"
+    ],
+    [
+     "CHEBI:16991",
+     "deoxyribonucleic acid"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "linker",
+   "name": "Linker DNA",
+   "text": "Straight B-DNA leaving the nucleosome on both sides, 52 base pairs (about 18 nm) drawn on each side, continuing the wrapped DNA without a kink. In cerebral cortex neurons the repeat is only about 160 base pairs (rabbit), so the real linker to the next nucleosome is about 13 base pairs. The DNA level shows 44 base pairs of the entry linker atom by atom.",
+   "sources": [
+    "thomas-thompson-1977",
+    "bednar-2017"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:16991",
+     "deoxyribonucleic acid"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "h3",
+   "name": "Histone H3 (two copies)",
+   "text": "H3 is one of the four core histones; two copies sit in the middle of the octamer and meet at the dyad in a four-helix bundle. It has a long tail and a short alpha-helix (alphaN) near the DNA ends. Drawn as spheres, one per amino acid, placed approximately by us.",
+   "sources": [
+    "arents-1991",
+    "arents-moudrianakis-1995",
+    "uniprot-histones"
+   ],
+   "xrefs": [
+    [
+     "PR:000027594",
+     "histone H3"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "h4",
+   "name": "Histone H4 (two copies)",
+   "text": "H4 pairs with H3 in the handshake to make the H3-H4 pair; two pairs form the central tetramer. Each H4 also binds one H2B. Drawn as spheres, one per amino acid, placed approximately by us.",
+   "sources": [
+    "arents-1991",
+    "arents-moudrianakis-1995",
+    "uniprot-histones"
+   ],
+   "xrefs": [
+    [
+     "PR:000008603",
+     "histone H4"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "h2a",
+   "name": "Histone H2A (two copies)",
+   "text": "H2A pairs with H2B to make a dimer; one H2A-H2B dimer sits on each face of the octamer, binding the outer turns of the DNA. Drawn as spheres, one per amino acid, placed approximately by us.",
+   "sources": [
+    "arents-1991",
+    "arents-moudrianakis-1995",
+    "uniprot-histones"
+   ],
+   "xrefs": [
+    [
+     "PR:000027547",
+     "histone H2A"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "h2b",
+   "name": "Histone H2B (two copies)",
+   "text": "H2B is the partner of H2A in the dimers on the two faces; its tail slips out between the two turns of DNA. Drawn as spheres, one per amino acid, placed approximately by us.",
+   "sources": [
+    "arents-1991",
+    "arents-moudrianakis-1995",
+    "uniprot-histones"
+   ],
+   "xrefs": [
+    [
+     "PR:000036509",
+     "histone H2B"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "tails",
+   "name": "Histone tails",
+   "text": "The ends of the histones that are not folded: flexible chains of amino acids that leave the octamer between the two turns of the DNA and over its edge. They have no fixed shape; this is one possible shape (a seeded random walk that keeps clear of the DNA), moving slowly. Their lengths here (H3 44, H4 29, H2A 25, H2B 36 residues) are typical figures and not checked against the paper.",
+   "sources": [
+    "luger-1997",
+    "luger-richmond-1998",
+    "uniprot-histones"
+   ],
+   "xrefs": [],
+   "status": "draft"
+  },
+  {
+   "id": "arg",
+   "name": "Arginines in the minor groove",
+   "text": "At each of the 14 places where the minor groove faces the octamer, one arginine side chain from a histone reaches into the groove. A stand-in: three small beads, as deep into the groove as the DNA atoms allow, drawn in red.",
+   "sources": [
+    "luger-1997",
+    "davey-2002"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:29952",
+     "L-arginine residue"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "marks",
+   "name": "Histone marks",
+   "text": "Small chemical groups added to lysines of the tails: methyl groups on H3 lysines 9 and 27 and acetyl groups on H3 lysine 14 and H4 lysine 16 here. Each is drawn as one small sphere next to a tail bead, a stand-in for a group about as small as one atom. Acetyl marks tend to loosen the DNA and methyl marks tend to label it, depending on which lysine.",
+   "sources": [
+    "allis-jenuwein-2016",
+    "luger-richmond-1998"
+   ],
+   "xrefs": [
+    [
+     "CHEBI:40574",
+     "acetyl group"
+    ],
+    [
+     "CHEBI:32875",
+     "methyl group"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "h1",
+   "name": "Linker histone H1",
+   "text": "H1 binds the nucleosome on the dyad (the line through the middle of the DNA) between the entry and exit linkers and draws them together. Its globular domain has about 80 amino acids; here it is a blob of 80 beads in about the right place, not its real shape.",
+   "sources": [
+    "bednar-2017",
+    "uniprot-histones"
+   ],
+   "xrefs": [
+    [
+     "PR:000038372",
+     "histone H1"
+    ]
+   ],
+   "status": "draft"
+  }
+ ]
+}
