@@ -9,7 +9,7 @@
     "territories/2": {"part":"nucleus","mesh":0,"at":[-21.06561,-7.821581,-476.7106]},
     "chromatin/1": {"part":"chromatin","mesh":0,"at":[-262.5382,-52.0534,-408.1108]},
     "chromatin/2": {"part":"speckles","mesh":0,"at":[0,-5.329071e-15,-2.842171e-14],"instance":1572},
-    "nucleolus/0": {"part":"nucleolus","mesh":0,"at":[-20.14061,38.64259,-303.3856]},
+    "nucleolus/0": {"part":"nucleolus","mesh":0,"at":[-18.71543,51.01159,-299.871]},
     "nucleolus/1": {"part":"fibrillar","mesh":0,"at":[0,-2.220446e-16,0],"instance":6},
     "nucleolus/3": {"part":"cajal","mesh":0,"at":[-143.9039,-148.9123,-221.1923]},
     "pores/0": {"part":"pores","mesh":0,"at":[1.065814e-14,-5.684342e-14,-1.776357e-15],"instance":66},

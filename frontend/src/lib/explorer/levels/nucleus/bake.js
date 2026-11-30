@@ -314,8 +314,8 @@ function build() {
     counts: { pores: healthy.pores.kept, poresAll: healthy.pores.all.length, poresAd: ad.pores.kept, zones: drawn.length, zonesAll: zones.length, speckles: sp.length, granules: gp.n, bridges: bridgeList.length, cutSegments: healthy.segs, territories: T.items.length },
     territories: T.items.map(it => ({ id: it.id, chr: it.chr, bp: it.bp, volume: r6(it.volume), fraction: r6(it.fraction), share: r6(it.share), c: it.c.map(r6) })),
     cajal: { c: cb.c.map(r6), r: cb.r },
-    tint: { in0: 7.8, in1: 9.4, out0: 13.4, out1: 14.8 },   // the territories fade in at the start of the second step (8 to 14 s) and out at its end
-    cutSweep: { start: 22.2, end: 24.2 },          // the nucleolus' own cut sweeps in at the start of the fourth step
+    tint: { in0: 6.8, in1: 7.9, out0: 13.2, out1: 14.0 },   // the territories are in place when the second step starts (8 to 14 s) and fade out at its end
+    cutSweep: { start: 20.4, end: 21.9 },          // the nucleolus' own cut sweeps in during the last seconds of the third step, so that the fourth starts with it open
   };
   return { meshes, arrays, textures, parts, extra, healthy, ad, drawn, sp, cb, T };
 }
@@ -345,6 +345,11 @@ function focusSpots(g) {
   }
   const nuc = toChild(N.NUCLEOLUS.c);
   const cb = toChild(g.cb.c);
+  // points on the nucleolus' section (the plane of its own cut) that are clear of every fibrillar centre and its shell: one in the middle band for the
+  // granular component, one in the upper part for the label of the whole nucleolus (they must not sit under the caption)
+  const Rn = N.NUCLEOLUS.r * UM, clearOf = (x, y) => Math.min(...g.drawn.map(z => { const dz = NUC_CUT_Z - z.c[2], rs = Math.sqrt(Math.max(0, z.rd * z.rd - dz * dz)); return Math.hypot(x - z.c[0], y - z.c[1]) - rs; }));
+  const best = (r, a0, a1) => { let w = null; for (let k = 0; k <= 36; k++) { const a = a0 + (a1 - a0) * k / 36, x = nuc[0] + Math.cos(a) * r, y = nuc[1] + Math.sin(a) * r, m = clearOf(x, y); if (!w || m > w.m) w = { m, p: [x, y, NUC_CUT_Z] }; } return w.p; };
+  const gcAt = best(0.45 * Rn, 0.35, Math.PI - 0.35), nucAt = best(0.8 * Rn, 0.35, Math.PI - 0.35);
   // the lamina and the packed layer at the rim, beside the nucleolus' side: a point of the inner wall in the direction of the nucleus' left rim
   const rimDir = nrm([-1, 0.35, -0.25]), wallP = N.nucOuterPoint(rimDir[0], rimDir[1], rimDir[2]);
   const rim = toChild([wallP[0] - rimDir[0] * (N.GAP + 0.1), wallP[1] - rimDir[1] * (N.GAP + 0.1), wallP[2] - rimDir[2] * (N.GAP + 0.1)]);
@@ -359,7 +364,7 @@ function focusSpots(g) {
     cutPore: cutPore.o.map(r6), cutPoreAxis: cutPore.y.map(r6), bridge: bridge.p.map(r6), rimAt: rimAt.map(r6),
     nucleolusCajal: nuc.map((v, i) => r6(0.62 * v + 0.38 * cb[i])),
     patch: patch.o.map(r6), patchAxis: patch.y.map(r6),
-    nucleolus: nuc.map(r6), cajal: cb.map(r6), rim: rim.map(r6), speckle: toChild(spk.c).map(r6), speckleR: spk.r,
+    nucleolus: nuc.map(r6), gcAt: gcAt.map(r6), nucAt: nucAt.map(r6), cajal: cb.map(r6), rim: rim.map(r6), speckle: toChild(spk.c).map(r6), speckleR: spk.r,
   };
 }
 
@@ -374,7 +379,7 @@ function placeDescriptor(g) {
       { id: 'envelope', t0: 0, t1: 8, title: 'Two membranes, pores and the lamina',
         text: 'The nucleus is wrapped in two membranes, each a lipid bilayer about 5 nm thick, with a gap between them (drawn 30 nm wide). The outer one carries on into the rough ER: the funnels where the two join are the start of the Nissl stacks of the cell. Nuclear pore complexes, about 120 nm across, pierce both membranes; the ring and spoke shapes are our own low-detail stand-ins, and the membranes are drawn unbroken at the pores. Just under the inner membrane lies the nuclear lamina, a meshwork of 3.5 nm lamin filaments in a layer about 14 nm thick (Turgay et al. 2017).',
         ad: 'In tau models and in post-mortem Alzheimer\'s brain the envelope is folded into the nucleus and the lamina is disrupted (Frost et al. 2016: seen in Drosophila neurons and, by super-resolution microscopy, in human brain tissue). This layer folds the envelope inward in five places and breaks up the lamina; how often a single neuron looks like this is uncertain.',
-        highlight: ['envelope', 'pores', 'lamina', 'er'], focusOn: [spot(sp.rimAt, Math.max(420, 2.1 * Math.hypot(sp.bridge[0] - sp.cutPore[0], sp.bridge[1] - sp.cutPore[1])))], focusOnAd: [spot(sp.fold, 700)],
+        highlight: ['envelope', 'pores', 'lamina', 'er'], focusOn: [spot(sp.rimAt, Math.max(420, 2.1 * Math.hypot(sp.bridge[0] - sp.cutPore[0], sp.bridge[1] - sp.cutPore[1])))], focusOnAd: [spot([0, 0, CLIP - 100], 1500)],
         labels: [
           { part: 'envelope', text: 'two membranes (5 nm each)\nwith a 30 nm gap', side: -1, up: 1 },
           { part: 'pores', text: 'nuclear pore complex (about 120 nm)', side: 1, up: 1 },
@@ -404,7 +409,7 @@ function placeDescriptor(g) {
         ] },
       { id: 'nucleolus', t0: 22, t1: 27, title: 'The nucleolus makes the parts of ribosomes',
         text: 'The nucleolus, here about 2.6 µm across, is where ribosome parts are made. It forms round the genes for ribosomal RNA and has three zones (Boisvert et al. 2007): pale fibrillar centres, each wrapped in a dark shell of dense fibrillar component where the RNA is made, in a granular component where the parts are put together. A second cut, through its middle, opens it. Packed chromatin wraps its surface. A Cajal body, a ball of coiled threads, lies beside it (Gall 2000).',
-        ad: 'The nucleolus is drawn as in the healthy nucleus. The packed ring round it is thinner (Frost et al. 2014: the perinucleolar chromocentres are reduced in tauopathy mice); nothing else about it is drawn as changed.',
+        ad: 'Drawn as in the healthy nucleus, but with a thinner packed ring (Frost et al. 2014, tauopathy mice; uncertain for one neuron).',
         highlight: ['nucleolus', 'fibrillar', 'cajal'], focusOn: [spot(sp.nucleolusCajal, 600)],
         labels: [
           { part: 'nucleolus', text: 'nucleolus (about 2.6 µm)', side: -1, up: 1 },

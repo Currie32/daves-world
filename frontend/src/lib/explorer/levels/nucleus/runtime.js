@@ -179,7 +179,7 @@ varying float vDmg;`, `
   if (!gl_FrontFacing) {
     vec3 ro = cameraPosition, rd = normalize(vW - ro);
     vec3 q = ro + rd * ((uNZ - ro.z) / min(rd.z, -1e-4));
-    float g = 0.55 * nn(q * 0.45) + 0.3 * nn(q * 0.16 + 3.0) + 0.15 * nn(q * 0.06 + 8.0);
+    float g = 0.38 * nn(q * 1.1) + 0.3 * nn(q * 0.45 + 3.0) + 0.2 * nn(q * 0.16 + 8.0) + 0.12 * nn(q * 0.06 + 5.0);
     diffuseColor.rgb = vec3(0.0);
     capCol = vec3(${rgb.map(v => v.toFixed(3)).join(',')}) * (${(1 - grainAmount).toFixed(3)} + ${(2 * grainAmount).toFixed(3)} * g);
   }
@@ -188,7 +188,7 @@ varying float vDmg;`, `
     m.onBeforeCompile = sh => { old(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (!gl_FrontFacing) totalEmissiveRadiance = capCol;'); };
     return m;
   };
-  const nucMat = capped(mat(C.nucleolus, { r: 0.85, nucleolus: true }), new THREE.Color(C.nucleolus).multiplyScalar(0.95).toArray(), 0.14, 'nucleolus');
+  const nucMat = capped(mat(C.nucleolus, { r: 0.85, nucleolus: true }), new THREE.Color(C.nucleolus).multiplyScalar(0.95).toArray(), 0.4, 'nucleolus');
   nucMat.vertexColors = true;
   reg('nucleolus', new THREE.Mesh(pkg.geometry('nucleolus'), nucMat));
   // the packed shell round the nucleolus (perinucleolar heterochromatin): patches, thinner in the variant
@@ -202,8 +202,8 @@ varying float vDmg;`, `
   // the fibrillar centres (pale) each in a shell of dense fibrillar component (dark); only those the second cut meets (the rest would stand out of it)
   const zpos = pkg.array('zone:pos'), zr = pkg.array('zone:r'), nz = zpos.length / 3;
   const zoneGeo = pkg.geometry('zone');
-  const fcMat = capped(mat(C.fc, { r: 0.8, nucleolus: true }), new THREE.Color(C.fc).toArray(), 0.16, 'fc');
-  const dfcMat = capped(mat(C.dfc, { r: 0.8, nucleolus: true }), new THREE.Color(C.dfc).toArray(), 0.22, 'dfc');
+  const fcMat = capped(mat(C.fc, { r: 0.8, nucleolus: true }), new THREE.Color(C.fc).toArray(), 0.28, 'fc');
+  const dfcMat = capped(mat(C.dfc, { r: 0.8, nucleolus: true }), new THREE.Color(C.dfc).toArray(), 0.45, 'dfc');
   const fc = instanced(zoneGeo, fcMat, nz), dfc = instanced(zoneGeo, dfcMat, nz);
   for (let i = 0; i < nz; i++) {
     P1.set(zpos[i * 3], zpos[i * 3 + 1], zpos[i * 3 + 2]);
@@ -241,7 +241,7 @@ varying float vDmg;`, `
     innerMat.userData.shader && (innerMat.userData.shader.uniforms.uP.value.y = k);
     uni.uP.value.y = k;
     // the nucleolus' own cut: sweeps from just in front of the nucleolus to its middle at the start of the fourth step, then stays
-    fc.visible = dfc.visible = tp > S.start - 0.3;   // the zones are inside the closed nucleolus until its own cut starts (nothing shows them before)
+    fc.visible = dfc.visible = tp > S.start - 0.2;   // the zones are inside the closed nucleolus until its own cut starts (nothing shows them before)
     const front = E.nucleolusCutZ + 140, z = front + (E.nucleolusCutZ - front) * smooth((tp - S.start) / (S.end - S.start));
     if (Math.abs(z - nz0) > 0.01) { nz0 = z; ncut.constant = z; capUni.uNZ.value = z; }
     // the cut line keeps its width on the screen

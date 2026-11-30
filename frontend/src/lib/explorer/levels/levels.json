@@ -1127,11 +1127,11 @@
    }
   },
   "nucleus": {
-   "dir": "nucleus.4368ddd0e1",
-   "hash": "4368ddd0e1",
-   "inputHash": "16534fbfcc0bf76b",
+   "dir": "nucleus.ecbda94c9d",
+   "hash": "ecbda94c9d",
+   "inputHash": "cf7215e32aefe65c",
    "bytes": {
-    "manifest": 26809,
+    "manifest": 26879,
     "data": 635911
    },
    "place": {
@@ -1235,11 +1235,11 @@
        "focusOnAd": [
         {
          "at": [
-          -118.571632,
-          -52.590165,
-          -333.277612
+          0,
+          0,
+          -60
          ],
-         "r": 76.08695652173914
+         "r": 163.0434782608696
         }
        ],
        "labels": [
@@ -1492,7 +1492,7 @@
        "t1": 27,
        "title": "The nucleolus makes the parts of ribosomes",
        "text": "The nucleolus, here about 2.6 µm across, is where ribosome parts are made. It forms round the genes for ribosomal RNA and has three zones (Boisvert et al. 2007): pale fibrillar centres, each wrapped in a dark shell of dense fibrillar component where the RNA is made, in a granular component where the parts are put together. A second cut, through its middle, opens it. Packed chromatin wraps its surface. A Cajal body, a ball of coiled threads, lies beside it (Gall 2000).",
-       "ad": "The nucleolus is drawn as in the healthy nucleus. The packed ring round it is thinner (Frost et al. 2014: the perinucleolar chromocentres are reduced in tauopathy mice); nothing else about it is drawn as changed.",
+       "ad": "Drawn as in the healthy nucleus, but with a thinner packed ring (Frost et al. 2014, tauopathy mice; uncertain for one neuron).",
        "highlight": [
         "nucleolus",
         "fibrillar",
