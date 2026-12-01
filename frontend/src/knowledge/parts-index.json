@@ -13,6 +13,13 @@
    ]
   },
   {
+   "id": "chromatin",
+   "name": "Chromatin",
+   "parent": "nucleus",
+   "body": null,
+   "xrefs": []
+  },
+  {
    "id": "dna",
    "name": "DNA",
    "parent": "nucleosome",
@@ -41,7 +48,7 @@
   {
    "id": "nucleosome",
    "name": "The nucleosome",
-   "parent": null,
+   "parent": "chromatin",
    "body": null,
    "xrefs": []
   },
@@ -302,6 +309,133 @@
    "name": "Central sulcus",
    "body": null,
    "xrefs": []
+  },
+  {
+   "place": "chromatin",
+   "id": "nucleosomes",
+   "name": "Nucleosomes",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0000786",
+     "nucleosome"
+    ],
+    [
+     "GO:0000785",
+     "chromatin"
+    ]
+   ]
+  },
+  {
+   "place": "chromatin",
+   "id": "linker",
+   "name": "Linker DNA",
+   "body": null,
+   "xrefs": [
+    [
+     "CHEBI:16991",
+     "deoxyribonucleic acid"
+    ]
+   ]
+  },
+  {
+   "place": "chromatin",
+   "id": "ndr",
+   "name": "Nucleosome-depleted region",
+   "body": null,
+   "xrefs": []
+  },
+  {
+   "place": "chromatin",
+   "id": "h1",
+   "name": "Linker histone H1",
+   "body": null,
+   "xrefs": [
+    [
+     "PR:000038372",
+     "histone H1"
+    ]
+   ]
+  },
+  {
+   "place": "chromatin",
+   "id": "cohesin",
+   "name": "Cohesin ring",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0008278",
+     "cohesin complex"
+    ],
+    [
+     "PR:000013667",
+     "double-strand-break repair protein rad21 homolog"
+    ]
+   ]
+  },
+  {
+   "place": "chromatin",
+   "id": "ctcf",
+   "name": "CTCF",
+   "body": null,
+   "xrefs": [
+    [
+     "PR:000005997",
+     "transcriptional repressor CTCF"
+    ]
+   ]
+  },
+  {
+   "place": "chromatin",
+   "id": "pol2",
+   "name": "RNA polymerase II",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005665",
+     "RNA polymerase II, core complex"
+    ],
+    [
+     "GO:0006351",
+     "DNA-templated transcription"
+    ]
+   ]
+  },
+  {
+   "place": "chromatin",
+   "id": "rna",
+   "name": "Nascent RNA",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0006351",
+     "DNA-templated transcription"
+    ]
+   ]
+  },
+  {
+   "place": "chromatin",
+   "id": "envelope",
+   "name": "Nuclear envelope",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005637",
+     "nuclear inner membrane"
+    ]
+   ]
+  },
+  {
+   "place": "chromatin",
+   "id": "lamina",
+   "name": "Nuclear lamina",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0005652",
+     "nuclear lamina"
+    ]
+   ]
   },
   {
    "place": "dna",
@@ -996,6 +1130,18 @@
     [
      "PR:000038372",
      "histone H1"
+    ]
+   ]
+  },
+  {
+   "place": "nucleosome",
+   "id": "chain",
+   "name": "The chromatin chain round it",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0000785",
+     "chromatin"
     ]
    ]
   },

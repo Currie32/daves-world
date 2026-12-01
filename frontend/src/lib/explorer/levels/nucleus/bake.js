@@ -360,9 +360,9 @@ function placeDescriptor(g) {
         ] },
       { id: 'chromatin', t0: 14, t1: 22, title: 'Packed and open chromatin',
         text: 'Inside a territory the DNA is wound with proteins into chromatin. Tightly packed chromatin (heterochromatin, mostly switched off, dark) forms a thin layer under the lamina, broken at the pores (Krull et al. 2010), and clumps round the nucleolus; open chromatin (euchromatin, being read, pale, finely grained) fills most of a neuron\'s nucleus. The grain, about 30 nm, is a stand-in for clumps of nucleosomes. Nuclear speckles, clusters of small granules rich in splicing machinery, sit in the open stretches between chromatin domains (Spector & Lamond 2011).',
-        // TODO(chromatin level): link this step to the `chromatin` level ("See the chromatin fibre ›") when that level is registered.
         ad: 'In tau models and in Alzheimer\'s brain, heterochromatin is lost: the packed layer under the lamina and the rings round the nucleolus thin out (Frost et al. 2014: tau transgenic flies and mice, and human brain). Drawn here as thinner, patchier layers and fewer dense clumps; the amount in a single neuron is uncertain.',
         highlight: ['chromatin', 'speckles'], focusOn: [spot(sp.rim, 560)],
+        goTo: 'chromatin', goToLabel: 'See the chromatin fibre ›',
         labels: [
           { part: 'chromatin', at: sp.rim, text: 'packed chromatin (heterochromatin)\nunder the lamina', side: -1, up: 1 },
           { part: 'chromatin', text: 'open chromatin (euchromatin)', side: -1, up: -1 },

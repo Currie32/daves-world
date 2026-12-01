@@ -64,6 +64,27 @@ export function build(ctx, pkg) {
   const hpos = A('h1:pos'), hcol = A('h1:col');
   placeAll(reg('h1', instanced(sphereHi, mat(), hpos.length / 3, hcol)), hpos, E.beadRadius);
 
+  // the parent's chain round this nucleosome (the chromatin level's own nucleosomes and linkers, a little paler): instances of the chromatin level's shapes,
+  // in nm, scaled by 10 to this scene's units
+  {
+    const pose = A('nb:pose'), n = pose.length / 12, ncol = A('nb:core'), dcol = A('nb:dna');
+    const inst = (name, col) => {
+      const m = new THREE.InstancedMesh(pkg.geometry(name), std(0xffffff, { r: 0.82 }), Math.max(1, n));
+      m.frustumCulled = false; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2000);
+      m.setColorAt(0, new THREE.Color());
+      for (let i = 0; i < n; i++) {
+        const p = i * 12;
+        M4.set(pose[p] * 10, pose[p + 1] * 10, pose[p + 2] * 10, pose[p + 9], pose[p + 3] * 10, pose[p + 4] * 10, pose[p + 5] * 10, pose[p + 10], pose[p + 6] * 10, pose[p + 7] * 10, pose[p + 8] * 10, pose[p + 11], 0, 0, 0, 1);
+        m.setMatrixAt(i, M4); m.setColorAt(i, new THREE.Color().fromArray(col, i * 3));
+      }
+      m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
+      return m;
+    };
+    const nbc = reg('nbcore', inst('nbcore', ncol)); nbc.material.vertexColors = true; reg('nbwrap', inst('nbwrap', dcol));
+    const lm = std(0xffffff, { r: 0.82 }); lm.vertexColors = true;
+    reg('nblinkers', new THREE.Mesh(pkg.geometry('nblinkers'), lm));
+  }
+
   // ----- parts -----
   const parts = [];
   for (const p of pkg.manifest.parts) {

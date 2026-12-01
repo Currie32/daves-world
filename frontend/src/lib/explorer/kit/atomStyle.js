@@ -9,6 +9,8 @@ export const DNA_COLORS = {
   A: 0x4a79b3, T: 0xc19a48, G: 0x4a9560, C: 0xb55878,
   hbond: 0xf1ece4, water: 0xa9bfd0, ion: 0x8f78b4,
 };
+// the histones' hues (shared by the nucleosome level and the chromatin level, whose nucleosomes blend these towards the nucleus' chromatin tone)
+export const HISTONE_COLORS = { H3: 0x8a6aa6, H4: 0x3f9a9a, H2A: 0x9aa845, H2B: 0xd0705a, H1: 0xaab6c8 };
 // element shading within a part (a factor on the part's colour)
 export const ELEM = { C: [1, 1, 1], N: [0.9, 0.95, 1.1], O: [1.1, 0.92, 0.9], P: [1.08, 1.04, 0.82] };
 export const toRgb = c => [(c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255];

@@ -2798,5 +2798,155 @@
     "url": "https://doi.org/10.1038/emboj.2010.54",
     "verified": "2026-11-29",
     "note": "Crossref-verified. The protein Tpr, a part of the nuclear basket, is needed for zones at the nuclear pores that are free of heterochromatin (heterochromatin exclusion zones)."
+  },
+  "ricci-2015": {
+    "id": "ricci-2015",
+    "type": "article",
+    "authors": [
+      "Ricci MA",
+      "Manzo C",
+      "García-Parajo MF",
+      "Lakadamyali M",
+      "Cosma MP"
+    ],
+    "title": "Chromatin Fibers Are Formed by Heterogeneous Groups of Nucleosomes In Vivo",
+    "container": "Cell",
+    "year": 2015,
+    "volume": "160",
+    "pages": "1145-1158",
+    "doi": "10.1016/j.cell.2015.01.054",
+    "url": "https://doi.org/10.1016/j.cell.2015.01.054",
+    "verified": "2026-11-29",
+    "note": "Cited for nucleosomes in vivo sitting in heterogeneous groups of varying size (clutches). Abstract read (partly); the full text was not."
+  },
+  "olins-olins-1974": {
+    "id": "olins-olins-1974",
+    "type": "article",
+    "authors": [
+      "Olins AL",
+      "Olins DE"
+    ],
+    "title": "Spheroid Chromatin Units (ν Bodies)",
+    "container": "Science",
+    "year": 1974,
+    "volume": "183",
+    "pages": "330-332",
+    "doi": "10.1126/science.183.4122.330",
+    "url": "https://doi.org/10.1126/science.183.4122.330",
+    "verified": "2026-11-29",
+    "note": "Cited for the beads-on-a-string look of chromatin in the electron microscope (nu bodies, spheroid units on a thread). Abstract read."
+  },
+  "kornberg-1974": {
+    "id": "kornberg-1974",
+    "type": "article",
+    "authors": [
+      "Kornberg RD"
+    ],
+    "title": "Chromatin Structure: A Repeating Unit of Histones and DNA",
+    "container": "Science",
+    "year": 1974,
+    "volume": "184",
+    "pages": "868-871",
+    "doi": "10.1126/science.184.4139.868",
+    "url": "https://doi.org/10.1126/science.184.4139.868",
+    "verified": "2026-11-29",
+    "note": "Cited for the repeating unit of histones and DNA (the nucleosome). Only the title and record were read."
+  },
+  "jiang-pugh-2009": {
+    "id": "jiang-pugh-2009",
+    "type": "article",
+    "authors": [
+      "Jiang C",
+      "Pugh BF"
+    ],
+    "title": "Nucleosome positioning and gene regulation: advances through genomics",
+    "container": "Nature Reviews Genetics",
+    "year": 2009,
+    "volume": "10",
+    "pages": "161-172",
+    "doi": "10.1038/nrg2522",
+    "url": "https://doi.org/10.1038/nrg2522",
+    "verified": "2026-11-29",
+    "note": "Cited for well-positioned nucleosomes either side of a promoter (the +1 and -1 nucleosomes) and the nucleosome-free stretch between them. Abstract read; the figure of about 150 base pairs is not in the abstract and is drawn as an illustration."
+  },
+  "lai-pugh-2017": {
+    "id": "lai-pugh-2017",
+    "type": "article",
+    "authors": [
+      "Lai WKM",
+      "Pugh BF"
+    ],
+    "title": "Understanding nucleosome dynamics and their links to gene expression and DNA replication",
+    "container": "Nature Reviews Molecular Cell Biology",
+    "year": 2017,
+    "volume": "18",
+    "pages": "548-562",
+    "doi": "10.1038/nrm.2017.47",
+    "url": "https://doi.org/10.1038/nrm.2017.47",
+    "verified": "2026-11-29",
+    "note": "Cited for nucleosome organisation at genes and for the dynamics of nucleosomes with transcription. Abstract read; the full text was not."
+  },
+  "rao-2014": {
+    "id": "rao-2014",
+    "type": "article",
+    "authors": [
+      "Rao SS",
+      "Huntley MH",
+      "Durand NC",
+      "Stamenova EK",
+      "Bochkov ID",
+      "Robinson JT",
+      "Sanborn AL",
+      "Machol I",
+      "Omer AD",
+      "Lander ES",
+      "Aiden EL"
+    ],
+    "title": "A 3D Map of the Human Genome at Kilobase Resolution Reveals Principles of Chromatin Looping",
+    "container": "Cell",
+    "year": 2014,
+    "volume": "159",
+    "pages": "1665-1680",
+    "doi": "10.1016/j.cell.2014.11.021",
+    "url": "https://doi.org/10.1016/j.cell.2014.11.021",
+    "verified": "2026-11-29",
+    "note": "Cited for chromatin loops in human cells whose anchors carry CTCF sites (and cohesin). Only the title and record were read; the CTCF claim is the paper's well known finding, not checked against its text."
+  },
+  "haering-2002": {
+    "id": "haering-2002",
+    "type": "article",
+    "authors": [
+      "Haering CH",
+      "Löwe J",
+      "Hochwagen A",
+      "Nasmyth K"
+    ],
+    "title": "Molecular Architecture of SMC Proteins and the Yeast Cohesin Complex",
+    "container": "Molecular Cell",
+    "year": 2002,
+    "volume": "9",
+    "pages": "773-788",
+    "doi": "10.1016/S1097-2765(02)00515-4",
+    "url": "https://doi.org/10.1016/S1097-2765(02)00515-4",
+    "verified": "2026-11-29",
+    "note": "Cited for cohesin as a ring: SMC rods with a 45 nm long coiled coil, joined into a large loop that can hold DNA. Abstract read. The 40 to 50 nm ring drawn is our own low-detail stand-in."
+  },
+  "cramer-2001": {
+    "id": "cramer-2001",
+    "type": "article",
+    "authors": [
+      "Cramer P",
+      "Bushnell DA",
+      "Kornberg RD"
+    ],
+    "title": "Structural Basis of Transcription: RNA Polymerase II at 2.8 Ångstrom Resolution",
+    "container": "Science",
+    "year": 2001,
+    "volume": "292",
+    "pages": "1863-1876",
+    "doi": "10.1126/science.1059493",
+    "url": "https://doi.org/10.1126/science.1059493",
+    "verified": "2026-11-29",
+    "note": "Cited for the structure of the 10-subunit yeast RNA polymerase II and for RNA leaving near its carboxyl-terminal repeat domain. Abstract read. The size drawn (about 15 nm) is a low-detail stand-in, not taken from the abstract."
   }
 }

@@ -1,13 +1,449 @@
 {
  "format": 1,
  "levels": {
-  "dna": {
-   "dir": "dna.c665c69276",
-   "hash": "c665c69276",
-   "inputHash": "79ac1ff6e2a28db3",
+  "chromatin": {
+   "dir": "chromatin.b61fbccd1a",
+   "hash": "b61fbccd1a",
+   "inputHash": "8cde07cdf0fd48cb",
    "bytes": {
-    "manifest": 10261,
-    "data": 79594
+    "manifest": 18189,
+    "data": 711137
+   },
+   "place": {
+    "id": "chromatin",
+    "name": "Chromatin",
+    "parent": "nucleus",
+    "anchor": {
+     "at": [
+      -473.00000000000006,
+      0,
+      40
+     ],
+     "radius": 13.997684316911979
+    },
+    "text": "A patch of the nucleus 0.5 µm wide at true size, at the edge of a packed domain: the nuclear envelope and the lamina down the left side, a chain of 3,300 nucleosomes (the 10 nm fibre) packed in clutches near it and open further in, one gene with its bare promoter region and RNA polymerase II, and two loop bases held by cohesin rings with CTCF. A seeded chain built with our own geometry; cohesin, CTCF, RNA polymerase II and H1 are low-detail stand-ins.",
+    "what": "a field of small round beads (the nucleosomes, blue-grey and tan) strung on thin brown threads (DNA), crowded in clutches towards the left, where a pale band (the lamina) and a lilac line (the inner membrane) run down the side, and sparser to the right. One long bare thread joins two beads in the middle; further right a plum-coloured blob sits on a thread with a thin teal chain trailing from it; two green rings, each with two threads through it, hang in the field.",
+    "legend": {
+     "title": "Colours",
+     "items": [
+      [
+       "#8a6aa6",
+       "nucleosome core (the histones' colours, blended towards the nucleus' chromatin blue-grey)"
+      ],
+      [
+       "#9c4a26",
+       "DNA (the DNA level's terracotta, blended the same way)"
+      ],
+      [
+       "#aab6c8",
+       "linker histone H1 (approximate)"
+      ],
+      [
+       "#4f8b6b",
+       "cohesin ring (stand-in)"
+      ],
+      [
+       "#d08a2e",
+       "CTCF (stand-in)"
+      ],
+      [
+       "#8b4f7d",
+       "RNA polymerase II (stand-in)"
+      ],
+      [
+       "#3f8f9a",
+       "RNA (stand-in)"
+      ],
+      [
+       "#b9aedc",
+       "inner nuclear membrane"
+      ],
+      [
+       "#8d94bd",
+       "outer nuclear membrane"
+      ],
+      [
+       "#f4f1fa",
+       "lamina filaments"
+      ],
+      [
+       "#d9d3ea",
+       "nucleoplasm (the parent's lilac)"
+      ]
+     ]
+    },
+    "span": 2.7995368633823957e-7,
+    "camera": {
+     "pos": [
+      47.1,
+      19.8,
+      411
+     ],
+     "target": [
+      0,
+      0,
+      -30
+     ],
+     "minDist": 18,
+     "maxDist": 1500
+    },
+    "limits": {
+     "minAzimuth": -1.2,
+     "maxAzimuth": 1.2,
+     "minPolar": 0.55,
+     "maxPolar": 2
+    },
+    "fitWidth": 520,
+    "timeline": {
+     "duration": 36,
+     "title": "Chromatin",
+     "steps": [
+      {
+       "id": "fibre",
+       "t0": 0,
+       "t1": 9,
+       "title": "Beads on a string: the 10 nm fibre",
+       "text": "In the electron microscope, chromatin spilled out of a nucleus looks like beads on a string: the beads are nucleosomes, 11 nm across, joined by thin DNA (Olins & Olins 1974; Kornberg 1974 showed that a nucleosome is a repeating unit of histones and DNA). The string is the linker DNA; in neurons of the cerebral cortex the repeat is only about 160 base pairs (Thomas & Thompson 1977), so the linker is about 13 base pairs, 4 nm, and the beads nearly touch (the scatter of the length, 5 to 24 base pairs, is our illustration). There is no regular, tidy 30 nm fibre in cells: inside the cell this chain is a disordered one, 5 to 24 nm wide (Ou et al. 2017, ChromEMT), and that is what this picture shows: a seeded chain of nucleosomes, each bent and turned at random. Between the two nucleosomes in the middle the DNA is bare for 150 base pairs: that is the next but one step.",
+       "highlight": [
+        "nucleosomes",
+        "linker"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          64.778366,
+          -9.595544,
+          -12.50052
+         ],
+         "r": 60
+        }
+       ],
+       "viewDir": [
+        0.106093,
+        0.0446,
+        0.993355
+       ],
+       "goTo": "nucleosome",
+       "goToLabel": "See one nucleosome ›",
+       "labels": [
+        {
+         "part": "nucleosomes",
+         "text": "a nucleosome: DNA wound round\nhistone proteins (11 nm)",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "linker",
+         "text": "linker DNA, about 13 base pairs (4 nm)",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "ndr",
+         "text": "a stretch of bare DNA, 150 base pairs",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": null,
+       "next": "chromatin/packed",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "olins-olins-1974",
+        "kornberg-1974",
+        "thomas-thompson-1977",
+        "ou-2017"
+       ],
+       "sources": [
+        {
+         "id": "olins-olins-1974",
+         "cite": "Olins & Olins 1974",
+         "note": "Spheroid Chromatin Units (ν Bodies)"
+        },
+        {
+         "id": "kornberg-1974",
+         "cite": "Kornberg 1974",
+         "note": "Chromatin Structure: A Repeating Unit of Histones and DNA"
+        },
+        {
+         "id": "thomas-thompson-1977",
+         "cite": "Thomas & Thompson 1977",
+         "note": "Variation in chromatin structure in two cell types from the same tissue: a short DNA repeat length in cerebral cortex neurons"
+        },
+        {
+         "id": "ou-2017",
+         "cite": "Ou et al. 2017",
+         "note": "ChromEMT: Visualizing 3D chromatin structure and compaction in interphase and mitotic cells"
+        }
+       ]
+      },
+      {
+       "id": "packed",
+       "t0": 9,
+       "t1": 18,
+       "title": "Packed and open",
+       "text": "The chain is not spread evenly. Where the nucleus packs it, under the lamina (left), nucleosomes gather in irregular groups, clutches, with gaps between them (Ricci et al. 2015: nucleosomes in cells sit in groups of varying size); further in it is open, with fewer nucleosomes and room between them. How many nucleosomes each patch holds here follows the packing the nucleus level draws at the same place. The linker histone H1 sits on the nucleosomes (the small blobs), more of them where the chain is packed. The packing reached here, about a fifth of the volume at most, is lower than ChromEMT measured (12 to 52 percent); the chain is built nucleosome by nucleosome and jams there.",
+       "ad": "In tau models and in Alzheimer's brain heterochromatin is lost (Frost et al. 2014); the nucleus level shows its packed layer thinner. This level does not draw a separate relaxed chain: look at the nucleus level for the Alzheimer's picture.",
+       "highlight": [
+        "nucleosomes",
+        "h1"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          -110.124557,
+          25.551229,
+          -42.328646
+         ],
+         "r": 110
+        }
+       ],
+       "viewDir": [
+        0.106093,
+        0.0446,
+        0.993355
+       ],
+       "labels": [
+        {
+         "part": "nucleosomes",
+         "at": [
+          -138.695038,
+          -11.75927,
+          -27.252472
+         ],
+         "text": "packed: nucleosomes in clutches",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "nucleosomes",
+         "at": [
+          205.049462,
+          -3.713595,
+          -13.035302
+         ],
+         "text": "open: fewer nucleosomes,\nroom between them",
+         "side": 1,
+         "up": -1
+        },
+        {
+         "part": "h1",
+         "at": [
+          -172.623624,
+          -25.737202,
+          -61.456
+         ],
+         "text": "linker histone H1 on a nucleosome\n(a blob, approximate)",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "lamina",
+         "text": "the lamina, and the inner membrane",
+         "side": -1,
+         "up": -1
+        }
+       ],
+       "prev": "chromatin/fibre",
+       "next": "chromatin/loops",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "ricci-2015",
+        "ou-2017",
+        "frost-2014",
+        "bednar-2017"
+       ],
+       "sources": [
+        {
+         "id": "ricci-2015",
+         "cite": "Ricci et al. 2015",
+         "note": "Chromatin Fibers Are Formed by Heterogeneous Groups of Nucleosomes In Vivo"
+        },
+        {
+         "id": "ou-2017",
+         "cite": "Ou et al. 2017",
+         "note": "ChromEMT: Visualizing 3D chromatin structure and compaction in interphase and mitotic cells"
+        },
+        {
+         "id": "frost-2014",
+         "cite": "Frost et al. 2014",
+         "note": "Tau promotes neurodegeneration through global chromatin relaxation"
+        },
+        {
+         "id": "bednar-2017",
+         "cite": "Bednar et al. 2017",
+         "note": "Structure and Dynamics of a 197 bp Nucleosome in Complex with Linker Histone H1"
+        }
+       ]
+      },
+      {
+       "id": "loops",
+       "t0": 18,
+       "t1": 27,
+       "title": "Loops: cohesin and CTCF",
+       "text": "The chain folds into loops. At the base of a loop a ring of cohesin holds two stretches of DNA together inside it, and the protein CTCF is bound next to it: the anchors of the loops that Rao et al. (2014) mapped in human cells carry CTCF sites. Cohesin is built from two long rods, each with a coiled coil 45 nm long, that close into a ring about 40 to 50 nm across, big enough to hold DNA inside (Haering et al. 2002). Here the ring is drawn as a ring with three bumps (the hinge and the two heads), CTCF as a blob, our own low-detail stand-ins; the two chains that pass through the ring are two stretches of the same fibre, and the rest of each loop runs out of the picture.",
+       "highlight": [
+        "cohesin",
+        "ctcf",
+        "nucleosomes"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          104.39477,
+          78.872158,
+          -34.662161
+         ],
+         "r": 50
+        }
+       ],
+       "viewDir": [
+        0.106093,
+        0.0446,
+        0.993355
+       ],
+       "labels": [
+        {
+         "part": "cohesin",
+         "text": "cohesin: a ring about 45 nm across\nholding two stretches of DNA",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "ctcf",
+         "at": [
+          111.296343,
+          74.627789,
+          -34.66658
+         ],
+         "text": "CTCF bound beside it\n(a blob: stand-in)",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "nucleosomes",
+         "text": "the two chains are the base of a loop",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": "chromatin/packed",
+       "next": "chromatin/gene",
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "rao-2014",
+        "haering-2002"
+       ],
+       "sources": [
+        {
+         "id": "rao-2014",
+         "cite": "Rao et al. 2014",
+         "note": "A 3D Map of the Human Genome at Kilobase Resolution Reveals Principles of Chromatin Looping"
+        },
+        {
+         "id": "haering-2002",
+         "cite": "Haering et al. 2002",
+         "note": "Molecular Architecture of SMC Proteins and the Yeast Cohesin Complex"
+        }
+       ]
+      },
+      {
+       "id": "gene",
+       "t0": 27,
+       "t1": 36,
+       "title": "Reading a gene",
+       "text": "At the start of an active gene, between two well-positioned nucleosomes, the -1 on one side and the +1 on the other, lies a stretch with no nucleosome at all, the nucleosome-depleted region, where the proteins that switch the gene on can reach the DNA (Jiang & Pugh 2009; Lai & Pugh 2017). It is drawn 150 base pairs long (about 50 nm), straight and bare, an illustration: the reviews give no single figure. Downstream the gene is a row of evenly spaced nucleosomes. On a stretch of bare DNA in it sits RNA polymerase II, the enzyme that reads the gene (Cramer et al. 2001 solved its structure), with the RNA it is making streaming out behind it. The polymerase is drawn as a three-lobed blob about 15 nm across, the RNA as a thin random chain: our own low-detail stand-ins, not the structure. To read on through a nucleosome the real polymerase has to get past it; that is not drawn.",
+       "highlight": [
+        "ndr",
+        "pol2",
+        "rna",
+        "nucleosomes"
+       ],
+       "focusOn": [
+        {
+         "at": [
+          81.980084,
+          -13.491061,
+          -20.308324
+         ],
+         "r": 78
+        }
+       ],
+       "viewDir": [
+        0.106093,
+        0.0446,
+        0.993355
+       ],
+       "labels": [
+        {
+         "part": "ndr",
+         "text": "the nucleosome-depleted region:\n150 base pairs of bare DNA",
+         "side": -1,
+         "up": 1
+        },
+        {
+         "part": "pol2",
+         "text": "RNA polymerase II (stand-in, about 15 nm)",
+         "side": 1,
+         "up": 1
+        },
+        {
+         "part": "rna",
+         "at": [
+          89.237242,
+          -28.261594,
+          -40.502412
+         ],
+         "text": "the RNA it is making\n(a random chain)",
+         "side": 1,
+         "up": -1
+        }
+       ],
+       "prev": "chromatin/loops",
+       "next": null,
+       "models": [],
+       "status": "draft",
+       "sourceIds": [
+        "jiang-pugh-2009",
+        "lai-pugh-2017",
+        "cramer-2001"
+       ],
+       "sources": [
+        {
+         "id": "jiang-pugh-2009",
+         "cite": "Jiang & Pugh 2009",
+         "note": "Nucleosome positioning and gene regulation: advances through genomics"
+        },
+        {
+         "id": "lai-pugh-2017",
+         "cite": "Lai & Pugh 2017",
+         "note": "Understanding nucleosome dynamics and their links to gene expression and DNA replication"
+        },
+        {
+         "id": "cramer-2001",
+         "cite": "Cramer et al. 2001",
+         "note": "Structural Basis of Transcription: RNA Polymerase II at 2.8 Ångstrom Resolution"
+        }
+       ]
+      }
+     ]
+    },
+    "link": {
+     "id": "nucleus",
+     "label": "See the whole nucleus ›"
+    }
+   }
+  },
+  "dna": {
+   "dir": "dna.2a02a6a038",
+   "hash": "2a02a6a038",
+   "inputHash": "699238e3998febcb",
+   "bytes": {
+    "manifest": 10260,
+    "data": 79473
    },
    "place": {
     "id": "dna",
@@ -15,8 +451,8 @@
     "parent": "nucleosome",
     "anchor": {
      "at": [
-      -100.08208327099962,
-      -24.57436670785874,
+      -295.3629464268387,
+      -52.01930221718385,
       44.99479967785806
      ],
      "radius": 30.024806240883727
@@ -264,9 +700,9 @@
        "focusOn": [
         {
          "at": [
-          -9.572401,
-          -5.178852,
-          -1.260408
+          -10.649311,
+          2.483759,
+          0.680531
          ],
          "r": 7
         }
@@ -278,22 +714,22 @@
        ],
        "labels": [
         {
-         "part": "cytosine",
+         "part": "thymine",
          "at": [
-          16.64898,
-          3.686394,
-          1.938072
+          0.730774,
+          -5.199726,
+          -0.169392
          ],
          "text": "major groove: wide (about 1.2 nm),\nbase edges easy to tell apart",
          "side": -1,
          "up": 1
         },
         {
-         "part": "thymine",
+         "part": "guanine",
          "at": [
-          -0.076312,
-          0.542988,
-          4.030006
+          16.942714,
+          1.596368,
+          3.464012
          ],
          "text": "minor groove: narrow (about 0.6 nm)",
          "side": 1,
@@ -405,7 +841,7 @@
   "hippocampus": {
    "dir": "hippocampus.77f65721b0",
    "hash": "77f65721b0",
-   "inputHash": "60045c9335225769",
+   "inputHash": "49db087df2b41e09",
    "bytes": {
     "manifest": 43265,
     "data": 2119293
@@ -1023,7 +1459,7 @@
   "mitochondrion": {
    "dir": "mitochondrion.01ccd24f60",
    "hash": "01ccd24f60",
-   "inputHash": "d0163ce7776d23ae",
+   "inputHash": "2aaef64aab689c2a",
    "bytes": {
     "manifest": 27691,
     "data": 811315
@@ -1528,17 +1964,25 @@
    }
   },
   "nucleosome": {
-   "dir": "nucleosome.e6d3bd2ba7",
-   "hash": "e6d3bd2ba7",
-   "inputHash": "31a0be48daa1a154",
+   "dir": "nucleosome.5804d22449",
+   "hash": "5804d22449",
+   "inputHash": "13cea7842445271b",
    "bytes": {
-    "manifest": 17425,
-    "data": 263416
+    "manifest": 21017,
+    "data": 219999
    },
    "place": {
     "id": "nucleosome",
     "name": "The nucleosome",
-    "detached": true,
+    "parent": "chromatin",
+    "anchor": {
+     "at": [
+      90,
+      -5,
+      -17
+     ],
+     "radius": 10.71112077429559
+    },
     "text": "One nucleosome at true size: a core of eight histone proteins with 147 base pairs of DNA wound about 1.65 times round it, linker DNA leaving on both sides, the flexible histone tails with a few chemical marks, and the linker histone H1 on the dyad. Our own geometry, approximately placed; the tails, the arginines, H1 and the marks are stand-ins.",
     "what": "a flat disc seen at an angle: a core of purple, teal, olive and coral spheres (the histone octamer) with a double helix of DNA winding twice round its rim, two straight lengths of DNA leaving on one side, and thin strings of paler spheres (the histone tails) escaping between the two turns.",
     "legend": {
@@ -1703,7 +2147,7 @@
        "t0": 11,
        "t1": 23,
        "title": "The DNA wraps 1.65 turns",
-       "text": "Here 147 base pairs of DNA, 50 nm if it were straight, wind about 1.65 times round the octamer in a left-handed spiral 4.18 nm in radius, 2.39 nm per turn (Luger 1997). The double helix turns once every 10.2 base pairs on the octamer, so its minor groove faces the histones at 14 places, and at each one an arginine reaches into the groove (small stand-ins, drawn as deep as the atoms allow; Luger 1997, Davey 2002). The DNA leaves at both ends as straight \"linker\" DNA: about 18 nm of it is drawn on each side, but in neurons of the cerebral cortex the repeat is only about 160 base pairs (Thomas & Thompson 1977), so the next nucleosome starts only about 13 base pairs on, closer than drawn. The sequence is made up.",
+       "text": "Here 147 base pairs of DNA, 50 nm if it were straight, wind about 1.65 times round the octamer in a left-handed spiral 4.18 nm in radius, 2.39 nm per turn (Luger 1997). The double helix turns once every 10.2 base pairs on the octamer, so its minor groove faces the histones at 14 places, and at each one an arginine reaches into the groove (small stand-ins, drawn as deep as the atoms allow; Luger 1997, Davey 2002). The DNA leaves at both ends as straight \"linker\" DNA. This is the +1 nucleosome of a gene from the chromatin level: on one side lies the 150 base pairs of bare DNA of the nucleosome-depleted region (51 nm; the faded nucleosome at its far end is the -1), on the other, in neurons of the cerebral cortex where the repeat is only about 160 base pairs (Thomas & Thompson 1977), a linker of about 13 base pairs, 4 nm, to the next nucleosome (faded, as the chromatin level draws it). The sequence is made up.",
        "highlight": [
         "dna",
         "arg",
@@ -1930,7 +2374,7 @@
   "nucleus": {
    "dir": "nucleus.92a918165f",
    "hash": "92a918165f",
-   "inputHash": "b3b43c345e10b840",
+   "inputHash": "faaffb81e8866aa6",
    "bytes": {
     "manifest": 29938,
     "data": 869666
@@ -2220,6 +2664,8 @@
          "r": 60.86956521739131
         }
        ],
+       "goTo": "chromatin",
+       "goToLabel": "See the chromatin fibre ›",
        "labels": [
         {
          "part": "chromatin",
@@ -2456,7 +2902,7 @@
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",
-   "inputHash": "1bf3e7b04ba48189",
+   "inputHash": "93bd279ea8860fd4",
    "bytes": {
     "manifest": 21723,
     "data": 476984

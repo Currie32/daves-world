@@ -1,0 +1,13 @@
+{
+  "place": "chromatin",
+  "pins": {
+    "fibre/0": {"part":"nucleosomes","mesh":0,"at":[0.05224609,-0.02600098,0],"instance":1},
+    "fibre/1": {"part":"linker","mesh":0,"at":[45.18425,-14.75845,-8.385541]},
+    "fibre/2": {"part":"ndr","mesh":0,"at":[64.51659,-9.658192,-13.3667]},
+    "packed/3": {"part":"lamina","mesh":0,"at":[-177.8955,-2.15116,-69.38582]},
+    "loops/0": {"part":"cohesin","mesh":0,"at":[102.9688,85.16797,-51.66797]},
+    "loops/2": {"part":"nucleosomes","mesh":0,"at":[0.05224609,-0.02600098,1.421085e-14],"instance":9},
+    "gene/0": {"part":"ndr","mesh":0,"at":[64.49453,-9.653835,-13.3667]},
+    "gene/1": {"part":"pol2","mesh":0,"at":[99.19957,-17.24436,-34.90998]}
+  }
+}

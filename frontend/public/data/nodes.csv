@@ -29,6 +29,7 @@ source:chen-2000,source,Chen L et al. (2000) Stargazin regulates synaptic target
 source:claiborne-1986,source,Claiborne BJ et al. (1986) A light and electron microscopic analysis of the mossy fibers of the rat dentate gyrus,,10.1002/cne.902460403,https://doi.org/10.1002/cne.902460403
 source:clowney-1996,source,Clowney L et al. (1996) Geometric Parameters in Nucleic Acids: Nitrogenous Bases,,10.1021/ja952883d,https://doi.org/10.1021/ja952883d
 source:cogliati-2013,source,Cogliati S et al. (2013) Mitochondrial Cristae Shape Determines Respiratory Chain Supercomplexes Assembly and Respiratory Efficiency,,10.1016/j.cell.2013.08.032,https://doi.org/10.1016/j.cell.2013.08.032
+source:cramer-2001,source,Cramer P et al. (2001) Structural Basis of Transcription: RNA Polymerase II at 2.8 Ångstrom Resolution,,10.1126/science.1059493,https://doi.org/10.1126/science.1059493
 source:cremer-cremer-2010,source,Cremer T et al. (2010) Chromosome Territories,,10.1101/cshperspect.a003889,https://doi.org/10.1101/cshperspect.a003889
 source:croft-1999,source,Croft JA et al. (1999) Differences in the Localization and Morphology of Chromosomes in the Human Nucleus,,10.1083/jcb.145.6.1119,https://doi.org/10.1083/jcb.145.6.1119
 source:danbolt-2001,source,Danbolt NC (2001) Glutamate uptake,,10.1016/s0301-0082(00)00067-8,https://doi.org/10.1016/s0301-0082(00)00067-8
@@ -60,6 +61,7 @@ source:gorter-grendel-1925,source,Gorter E et al. (1925) On bimolecular layers o
 source:gruenbaum-foisner-2015,source,Gruenbaum Y et al. (2015) Lamins: Nuclear Intermediate Filament Proteins with Fundamental Functions in Nuclear Mechanics and Genome Regulation,,10.1146/annurev-biochem-060614-034115,https://doi.org/10.1146/annurev-biochem-060614-034115
 source:grundke-iqbal-1986,source,Grundke-Iqbal I et al. (1986) Abnormal phosphorylation of the microtubule-associated protein tau (tau) in Alzheimer cytoskeletal pathology.,,10.1073/pnas.83.13.4913,https://doi.org/10.1073/pnas.83.13.4913
 source:gu-2016,source,Gu J et al. (2016) The architecture of the mammalian respirasome,,10.1038/nature19359,https://doi.org/10.1038/nature19359
+source:haering-2002,source,Haering CH et al. (2002) Molecular Architecture of SMC Proteins and the Yeast Cohesin Complex,,10.1016/S1097-2765(02)00515-4,https://doi.org/10.1016/S1097-2765(02)00515-4
 source:hanus-2008,source,Hanus C et al. (2008) Secretory Outposts for the Local Processing of Membrane Cargo in Neuronal Dendrites,,10.1111/j.1600-0854.2008.00775.x,https://doi.org/10.1111/j.1600-0854.2008.00775.x
 source:hetzer-2010,source,Hetzer MW (2010) The Nuclear Envelope,,10.1101/cshperspect.a000539,https://doi.org/10.1101/cshperspect.a000539
 source:hirai-2001,source,Hirai K et al. (2001) Mitochondrial Abnormalities in Alzheimer's Disease,,10.1523/jneurosci.21-09-03017.2001,https://doi.org/10.1523/jneurosci.21-09-03017.2001
@@ -72,14 +74,17 @@ source:hyman-1984,source,Hyman BT et al. (1984) Alzheimer's disease: cell-specif
 source:ihgsc-2004,source,International Human Genome Sequencing Consortium (2004) Finishing the euchromatic sequence of the human genome,,10.1038/nature03001,https://doi.org/10.1038/nature03001
 source:ishizuka-1990,source,Ishizuka N et al. (1990) Organization of intrahippocampal projections originating from CA3 pyramidal cells in the rat,,10.1002/cne.902950407,https://doi.org/10.1002/cne.902950407
 source:ishizuka-1995,source,Ishizuka N et al. (1995) A quantitative analysis of the dendritic organization of pyramidal cells in the rat hippocampus,,10.1002/cne.903620103,https://doi.org/10.1002/cne.903620103
+source:jiang-pugh-2009,source,Jiang C et al. (2009) Nucleosome positioning and gene regulation: advances through genomics,,10.1038/nrg2522,https://doi.org/10.1038/nrg2522
 source:kadar-2009,source,Kádár A et al. (2009) Improved method for combination of immunocytochemistry and Nissl staining,,10.1016/j.jneumeth.2009.07.010,https://doi.org/10.1016/j.jneumeth.2009.07.010
 source:kandel-2021,source,"Kandel ER et al. (2021) Principles of Neural Science, 6th edition",,,
 source:kapitein-2015,source,Kapitein LC et al. (2015) Building the Neuronal Microtubule Cytoskeleton,,10.1016/j.neuron.2015.05.046,https://doi.org/10.1016/j.neuron.2015.05.046
 source:kellogg-2018,source,Kellogg EH et al. (2018) Near-atomic model of microtubule-tau interactions,,10.1126/science.aat1780,https://doi.org/10.1126/science.aat1780
 source:kole-2012,source,Kole MH et al. (2012) Signal Processing in the Axon Initial Segment,,10.1016/j.neuron.2012.01.007,https://doi.org/10.1016/j.neuron.2012.01.007
+source:kornberg-1974,source,Kornberg RD (1974) Chromatin Structure: A Repeating Unit of Histones and DNA,,10.1126/science.184.4139.868,https://doi.org/10.1126/science.184.4139.868
 source:kornberg-mcconnell-1971,source,Kornberg RD et al. (1971) Inside-outside transitions of phospholipids in vesicle membranes,,10.1021/bi00783a003,https://doi.org/10.1021/bi00783a003
 source:krull-2010,source,Krull S et al. (2010) Protein Tpr is required for establishing nuclear pore-associated zones of heterochromatin exclusion,,10.1038/emboj.2010.54,https://doi.org/10.1038/emboj.2010.54
 source:kukat-2011,source,Kukat C et al. (2011) Super-resolution microscopy reveals that mammalian mitochondrial nucleoids have a uniform size and frequently contain a single copy of mtDNA,,10.1073/pnas.1109263108,https://doi.org/10.1073/pnas.1109263108
+source:lai-pugh-2017,source,Lai WKM et al. (2017) Understanding nucleosome dynamics and their links to gene expression and DNA replication,,10.1038/nrm.2017.47,https://doi.org/10.1038/nrm.2017.47
 source:li-2005,source,Li G et al. (2005) Rapid spontaneous accessibility of nucleosomal DNA,,10.1038/nsmb869,https://doi.org/10.1038/nsmb869
 source:lindwall-cole-1984,source,Lindwall G et al. (1984) Phosphorylation affects the ability of tau protein to promote microtubule assembly.,,10.1016/s0021-9258(17)42989-9,https://doi.org/10.1016/s0021-9258(17)42989-9
 source:lisman-2002,source,Lisman J et al. (2002) The molecular basis of CaMKII function in synaptic and behavioural memory,,10.1038/nrn753,https://doi.org/10.1038/nrn753
@@ -96,6 +101,7 @@ source:noji-1997,source,Noji H et al. (1997) Direct observation of the rotation 
 source:nowak-1984,source,Nowak L et al. (1984) Magnesium gates glutamate-activated channels in mouse central neurones,,10.1038/307462a0,https://doi.org/10.1038/307462a0
 source:nurk-2022,source,Nurk S et al. (2022) The complete sequence of a human genome,,10.1126/science.abj6987,https://doi.org/10.1126/science.abj6987
 source:ohvo-rekila-2002,source,Ohvo-Rekilä H (2002) Cholesterol interactions with phospholipids in membranes,,10.1016/s0163-7827(01)00020-0,https://doi.org/10.1016/s0163-7827(01)00020-0
+source:olins-olins-1974,source,Olins AL et al. (1974) Spheroid Chromatin Units (ν Bodies),,10.1126/science.183.4122.330,https://doi.org/10.1126/science.183.4122.330
 source:olson-2001,source,Olson WK et al. (2001) A standard reference frame for the description of nucleic acid base-pair geometry,,10.1006/jmbi.2001.4987,https://doi.org/10.1006/jmbi.2001.4987
 source:ou-2017,source,Ou HD et al. (2017) ChromEMT: Visualizing 3D chromatin structure and compaction in interphase and mitotic cells,,10.1126/science.aag0025,https://doi.org/10.1126/science.aag0025
 source:palade-1952,source,Palade GE (1952) The fine structure of mitochondria,,10.1002/ar.1091140304,https://doi.org/10.1002/ar.1091140304
@@ -104,8 +110,10 @@ source:pasternak-woolsey-1975,source,"Pasternak JF et al. (1975) On the ""select
 source:perkins-1997,source,Perkins G et al. (1997) Electron Tomography of Neuronal Mitochondria: Three-Dimensional Structure and Organization of Cristae and Membrane Contacts,,10.1006/jsbi.1997.3885,https://doi.org/10.1006/jsbi.1997.3885
 source:pfanner-2014,source,Pfanner N et al. (2014) Uniform nomenclature for the mitochondrial contact site and cristae organizing system,,10.1083/jcb.201401006,https://doi.org/10.1083/jcb.201401006
 source:piovesan-2019,source,"Piovesan A et al. (2019) On the length, weight and GC content of the human genome",,10.1186/s13104-019-4137-z,https://doi.org/10.1186/s13104-019-4137-z
+source:rao-2014,source,Rao SS et al. (2014) A 3D Map of the Human Genome at Kilobase Resolution Reveals Principles of Chromatin Looping,,10.1016/j.cell.2014.11.021,https://doi.org/10.1016/j.cell.2014.11.021
 source:reck-peterson-2006,source,Reck-Peterson SL et al. (2006) Single-Molecule Analysis of Dynein Processivity and Stepping Behavior,,10.1016/j.cell.2006.05.046,https://doi.org/10.1016/j.cell.2006.05.046
 source:rhodes-klug-1980,source,Rhodes D et al. (1980) Helical periodicity of DNA determined by enzyme digestion,,10.1038/286573a0,https://doi.org/10.1038/286573a0
+source:ricci-2015,source,Ricci MA et al. (2015) Chromatin Fibers Are Formed by Heterogeneous Groups of Nucleosomes In Vivo,,10.1016/j.cell.2015.01.054,https://doi.org/10.1016/j.cell.2015.01.054
 source:richmond-davey-2003,source,Richmond TJ et al. (2003) The structure of DNA in the nucleosome core,,10.1038/nature01595,https://doi.org/10.1038/nature01595
 source:schneider-2017,source,Schneider VA et al. (2017) Evaluation of GRCh38 and de novo haploid genome assemblies demonstrates the enduring quality of the reference assembly,,10.1101/gr.213611.116,https://doi.org/10.1101/gr.213611.116
 source:schnitzer-block-1997,source,Schnitzer MJ et al. (1997) Kinesin hydrolyses one ATP per 8-nm step,,10.1038/41111,https://doi.org/10.1038/41111
@@ -145,6 +153,7 @@ source:yuan-2017,source,Yuan A et al. (2017) Neurofilaments and Neurofilament Pr
 model:hodgkin-huxley,model,Hodgkin-Huxley model of the action potential,sourced,,
 place:brain,place,Brain,,,
 xref:UBERON:0000955,xref,brain,,,http://purl.obolibrary.org/obo/UBERON_0000955
+place:chromatin,place,Chromatin,,,
 place:dna,place,DNA,,,
 place:hippocampus,place,Hippocampus,,,
 xref:UBERON:0002421,xref,hippocampal formation,,,http://purl.obolibrary.org/obo/UBERON_0002421
@@ -193,8 +202,28 @@ part:brain/entorhinal,part,Entorhinal cortex,,,
 xref:UBERON:0002728,xref,entorhinal cortex,,,http://purl.obolibrary.org/obo/UBERON_0002728
 part:brain/lateral-sulcus,part,Lateral sulcus,,,
 part:brain/central-sulcus,part,Central sulcus,,,
-part:dna/strand1,part,Strand 1 backbone,,,
+part:chromatin/nucleosomes,part,Nucleosomes,,,
+xref:GO:0000786,xref,nucleosome,,,http://purl.obolibrary.org/obo/GO_0000786
+xref:GO:0000785,xref,chromatin,,,http://purl.obolibrary.org/obo/GO_0000785
+part:chromatin/linker,part,Linker DNA,,,
 xref:CHEBI:16991,xref,deoxyribonucleic acid,,,http://purl.obolibrary.org/obo/CHEBI_16991
+part:chromatin/ndr,part,Nucleosome-depleted region,,,
+part:chromatin/h1,part,Linker histone H1,,,
+xref:PR:000038372,xref,histone H1,,,http://purl.obolibrary.org/obo/PR_000038372
+part:chromatin/cohesin,part,Cohesin ring,,,
+xref:GO:0008278,xref,cohesin complex,,,http://purl.obolibrary.org/obo/GO_0008278
+xref:PR:000013667,xref,double-strand-break repair protein rad21 homolog,,,http://purl.obolibrary.org/obo/PR_000013667
+part:chromatin/ctcf,part,CTCF,,,
+xref:PR:000005997,xref,transcriptional repressor CTCF,,,http://purl.obolibrary.org/obo/PR_000005997
+part:chromatin/pol2,part,RNA polymerase II,,,
+xref:GO:0005665,xref,"RNA polymerase II, core complex",,,http://purl.obolibrary.org/obo/GO_0005665
+xref:GO:0006351,xref,DNA-templated transcription,,,http://purl.obolibrary.org/obo/GO_0006351
+part:chromatin/rna,part,Nascent RNA,,,
+part:chromatin/envelope,part,Nuclear envelope,,,
+xref:GO:0005637,xref,nuclear inner membrane,,,http://purl.obolibrary.org/obo/GO_0005637
+part:chromatin/lamina,part,Nuclear lamina,,,
+xref:GO:0005652,xref,nuclear lamina,,,http://purl.obolibrary.org/obo/GO_0005652
+part:dna/strand1,part,Strand 1 backbone,,,
 xref:CHEBI:28816,xref,2-deoxy-D-ribose,,,http://purl.obolibrary.org/obo/CHEBI_28816
 xref:CHEBI:26020,xref,phosphate,,,http://purl.obolibrary.org/obo/CHEBI_26020
 part:dna/strand2,part,Strand 2 backbone,,,
@@ -279,7 +308,6 @@ xref:GO:0000262,xref,mitochondrial chromosome,,,http://purl.obolibrary.org/obo/G
 part:mitochondrion/mitoribosome,part,Mitoribosome,,,
 xref:GO:0005761,xref,mitochondrial ribosome,,,http://purl.obolibrary.org/obo/GO_0005761
 part:nucleosome/dna,part,Wrapped DNA (147 base pairs),,,
-xref:GO:0000786,xref,nucleosome,,,http://purl.obolibrary.org/obo/GO_0000786
 xref:GO:0031492,xref,nucleosomal DNA binding,,,http://purl.obolibrary.org/obo/GO_0031492
 part:nucleosome/linker,part,Linker DNA,,,
 part:nucleosome/h3,part,Histone H3 (two copies),,,
@@ -297,23 +325,20 @@ part:nucleosome/marks,part,Histone marks,,,
 xref:CHEBI:40574,xref,acetyl group,,,http://purl.obolibrary.org/obo/CHEBI_40574
 xref:CHEBI:32875,xref,methyl group,,,http://purl.obolibrary.org/obo/CHEBI_32875
 part:nucleosome/h1,part,Linker histone H1,,,
-xref:PR:000038372,xref,histone H1,,,http://purl.obolibrary.org/obo/PR_000038372
+part:nucleosome/chain,part,The chromatin chain round it,,,
 part:nucleus/nucleus,part,Nucleus,,,
 xref:GO:0005634,xref,nucleus,,,http://purl.obolibrary.org/obo/GO_0005634
 xref:GO:0005654,xref,nucleoplasm,,,http://purl.obolibrary.org/obo/GO_0005654
 part:nucleus/envelope,part,Nuclear envelope (two membranes),,,
 xref:GO:0005635,xref,nuclear envelope,,,http://purl.obolibrary.org/obo/GO_0005635
 xref:GO:0005640,xref,nuclear outer membrane,,,http://purl.obolibrary.org/obo/GO_0005640
-xref:GO:0005637,xref,nuclear inner membrane,,,http://purl.obolibrary.org/obo/GO_0005637
 part:nucleus/lamina,part,Nuclear lamina,,,
-xref:GO:0005652,xref,nuclear lamina,,,http://purl.obolibrary.org/obo/GO_0005652
 xref:GO:0005638,xref,lamin filament,,,http://purl.obolibrary.org/obo/GO_0005638
 part:nucleus/pores,part,Nuclear pore complexes,,,
 xref:GO:0005643,xref,nuclear pore,,,http://purl.obolibrary.org/obo/GO_0005643
 part:nucleus/er,part,Link to the rough ER,,,
 xref:GO:0042175,xref,nuclear outer membrane-endoplasmic reticulum membrane network,,,http://purl.obolibrary.org/obo/GO_0042175
 part:nucleus/chromatin,part,Chromatin: packed and open,,,
-xref:GO:0000785,xref,chromatin,,,http://purl.obolibrary.org/obo/GO_0000785
 xref:GO:0000792,xref,heterochromatin,,,http://purl.obolibrary.org/obo/GO_0000792
 xref:GO:0000791,xref,euchromatin,,,http://purl.obolibrary.org/obo/GO_0000791
 part:nucleus/territories,part,Chromosome territories,,,
@@ -707,6 +732,10 @@ step:actionPotential/rise,step,Na⁺ channels open: the rising phase,sourced,,
 step:actionPotential/fall,step,"Na⁺ channels inactivate, K⁺ channels open",sourced,,
 step:actionPotential/undershoot,step,Undershoot and the refractory period,sourced,,
 step:actionPotential/travel,step,The wave travels on; the pump restores the balance,sourced,,
+step:chromatin/fibre,step,Beads on a string: the 10 nm fibre,draft,,
+step:chromatin/packed,step,Packed and open,draft,,
+step:chromatin/loops,step,Loops: cohesin and CTCF,draft,,
+step:chromatin/gene,step,Reading a gene,draft,,
 step:dna/helix,step,The double helix,draft,,
 step:dna/pairs,step,"Base pairs: A with T, G with C",draft,,
 step:dna/grooves,step,Major and minor grooves,draft,,
