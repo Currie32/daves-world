@@ -32,7 +32,12 @@ src/lib/explorer/
   timeline.js        pure: steps, state at time t, next/prev step, play/pause/speed
   registry.js        place registry: register(place), get(id), path(id) → [root … id], children(id)
   transition.js      pure maths: camera/scale mapping between parent anchor and child scene
-  engine.js          renderer, camera, controls, render loop, transitions (two scenes + render-target cross-fade), picking
+  engine.js          core loop and public API: renderer, render loop, picking, tints, snapshot; shares one context object `c` with engine/
+  engine/camera.js       OrbitControls, poses and limits, guide flights, clip planes, scale bar, approach triggers
+  engine/instances.js    scene cache per place and variant, looks, loading and prefetching packaged levels, shader warm-up
+  engine/transitions.js  startIn, startOut, goTo, transition frames (two scenes + render-target cross-fade)
+  engine/overlay.js      markers, step labels, live marks and region labels
+  engine/util.js         V3, arr
   kit/               reusable parts: membrane (lathe/tube with bilayer rim, cut-away), vesicle, receptor (tetramer),
                      ions/particles (Brownian jitter), neuron grower (soma + branching dendrites),
                      spine (mushroom/thin/stubby), bouton;
