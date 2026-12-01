@@ -609,6 +609,25 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:cramer-2001",
+   "kind": "source",
+   "label": "Cramer P et al. (2001) Structural Basis of Transcription: RNA Polymerase II at 2.8 Ångstrom Resolution",
+   "type": "article",
+   "authors": [
+    "Cramer P",
+    "Bushnell DA",
+    "Kornberg RD"
+   ],
+   "title": "Structural Basis of Transcription: RNA Polymerase II at 2.8 Ångstrom Resolution",
+   "container": "Science",
+   "year": 2001,
+   "volume": "292",
+   "pages": "1863-1876",
+   "doi": "10.1126/science.1059493",
+   "url": "https://doi.org/10.1126/science.1059493",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:cremer-cremer-2010",
    "kind": "source",
    "label": "Cremer T et al. (2010) Chromosome Territories",
@@ -1242,6 +1261,26 @@
    "verified": "2026-11-28"
   },
   {
+   "id": "source:haering-2002",
+   "kind": "source",
+   "label": "Haering CH et al. (2002) Molecular Architecture of SMC Proteins and the Yeast Cohesin Complex",
+   "type": "article",
+   "authors": [
+    "Haering CH",
+    "Löwe J",
+    "Hochwagen A",
+    "Nasmyth K"
+   ],
+   "title": "Molecular Architecture of SMC Proteins and the Yeast Cohesin Complex",
+   "container": "Molecular Cell",
+   "year": 2002,
+   "volume": "9",
+   "pages": "773-788",
+   "doi": "10.1016/S1097-2765(02)00515-4",
+   "url": "https://doi.org/10.1016/S1097-2765(02)00515-4",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:hanus-2008",
    "kind": "source",
    "label": "Hanus C et al. (2008) Secretory Outposts for the Local Processing of Membrane Cargo in Neuronal Dendrites",
@@ -1482,6 +1521,24 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:jiang-pugh-2009",
+   "kind": "source",
+   "label": "Jiang C et al. (2009) Nucleosome positioning and gene regulation: advances through genomics",
+   "type": "article",
+   "authors": [
+    "Jiang C",
+    "Pugh BF"
+   ],
+   "title": "Nucleosome positioning and gene regulation: advances through genomics",
+   "container": "Nature Reviews Genetics",
+   "year": 2009,
+   "volume": "10",
+   "pages": "161-172",
+   "doi": "10.1038/nrg2522",
+   "url": "https://doi.org/10.1038/nrg2522",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:kadar-2009",
    "kind": "source",
    "label": "Kádár A et al. (2009) Improved method for combination of immunocytochemistry and Nissl staining",
@@ -1578,6 +1635,23 @@
    "verified": "2026-11-12"
   },
   {
+   "id": "source:kornberg-1974",
+   "kind": "source",
+   "label": "Kornberg RD (1974) Chromatin Structure: A Repeating Unit of Histones and DNA",
+   "type": "article",
+   "authors": [
+    "Kornberg RD"
+   ],
+   "title": "Chromatin Structure: A Repeating Unit of Histones and DNA",
+   "container": "Science",
+   "year": 1974,
+   "volume": "184",
+   "pages": "868-871",
+   "doi": "10.1126/science.184.4139.868",
+   "url": "https://doi.org/10.1126/science.184.4139.868",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:kornberg-mcconnell-1971",
    "kind": "source",
    "label": "Kornberg RD et al. (1971) Inside-outside transitions of phospholipids in vesicle membranes",
@@ -1616,6 +1690,24 @@
    "doi": "10.1073/pnas.1109263108",
    "url": "https://doi.org/10.1073/pnas.1109263108",
    "verified": "2026-11-28"
+  },
+  {
+   "id": "source:lai-pugh-2017",
+   "kind": "source",
+   "label": "Lai WKM et al. (2017) Understanding nucleosome dynamics and their links to gene expression and DNA replication",
+   "type": "article",
+   "authors": [
+    "Lai WKM",
+    "Pugh BF"
+   ],
+   "title": "Understanding nucleosome dynamics and their links to gene expression and DNA replication",
+   "container": "Nature Reviews Molecular Cell Biology",
+   "year": 2017,
+   "volume": "18",
+   "pages": "548-562",
+   "doi": "10.1038/nrm.2017.47",
+   "url": "https://doi.org/10.1038/nrm.2017.47",
+   "verified": "2026-11-29"
   },
   {
    "id": "source:li-2005",
@@ -1924,6 +2016,24 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:olins-olins-1974",
+   "kind": "source",
+   "label": "Olins AL et al. (1974) Spheroid Chromatin Units (ν Bodies)",
+   "type": "article",
+   "authors": [
+    "Olins AL",
+    "Olins DE"
+   ],
+   "title": "Spheroid Chromatin Units (ν Bodies)",
+   "container": "Science",
+   "year": 1974,
+   "volume": "183",
+   "pages": "330-332",
+   "doi": "10.1126/science.183.4122.330",
+   "url": "https://doi.org/10.1126/science.183.4122.330",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:olson-2001",
    "kind": "source",
    "label": "Olson WK et al. (2001) A standard reference frame for the description of nucleic acid base-pair geometry",
@@ -2119,6 +2229,33 @@
    "verified": "2026-11-29"
   },
   {
+   "id": "source:rao-2014",
+   "kind": "source",
+   "label": "Rao SS et al. (2014) A 3D Map of the Human Genome at Kilobase Resolution Reveals Principles of Chromatin Looping",
+   "type": "article",
+   "authors": [
+    "Rao SS",
+    "Huntley MH",
+    "Durand NC",
+    "Stamenova EK",
+    "Bochkov ID",
+    "Robinson JT",
+    "Sanborn AL",
+    "Machol I",
+    "Omer AD",
+    "Lander ES",
+    "Aiden EL"
+   ],
+   "title": "A 3D Map of the Human Genome at Kilobase Resolution Reveals Principles of Chromatin Looping",
+   "container": "Cell",
+   "year": 2014,
+   "volume": "159",
+   "pages": "1665-1680",
+   "doi": "10.1016/j.cell.2014.11.021",
+   "url": "https://doi.org/10.1016/j.cell.2014.11.021",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:reck-peterson-2006",
    "kind": "source",
    "label": "Reck-Peterson SL et al. (2006) Single-Molecule Analysis of Dynein Processivity and Stepping Behavior",
@@ -2156,6 +2293,27 @@
    "pages": "573-578",
    "doi": "10.1038/286573a0",
    "url": "https://doi.org/10.1038/286573a0",
+   "verified": "2026-11-29"
+  },
+  {
+   "id": "source:ricci-2015",
+   "kind": "source",
+   "label": "Ricci MA et al. (2015) Chromatin Fibers Are Formed by Heterogeneous Groups of Nucleosomes In Vivo",
+   "type": "article",
+   "authors": [
+    "Ricci MA",
+    "Manzo C",
+    "García-Parajo MF",
+    "Lakadamyali M",
+    "Cosma MP"
+   ],
+   "title": "Chromatin Fibers Are Formed by Heterogeneous Groups of Nucleosomes In Vivo",
+   "container": "Cell",
+   "year": 2015,
+   "volume": "160",
+   "pages": "1145-1158",
+   "doi": "10.1016/j.cell.2015.01.054",
+   "url": "https://doi.org/10.1016/j.cell.2015.01.054",
    "verified": "2026-11-29"
   },
   {
@@ -3244,6 +3402,12 @@
    "url": "http://purl.obolibrary.org/obo/UBERON_0000955"
   },
   {
+   "id": "place:chromatin",
+   "kind": "place",
+   "label": "Chromatin",
+   "body": null
+  },
+  {
    "id": "place:dna",
    "kind": "place",
    "label": "DNA",
@@ -3532,9 +3696,27 @@
    "body": null
   },
   {
-   "id": "part:dna/strand1",
+   "id": "part:chromatin/nucleosomes",
    "kind": "part",
-   "label": "Strand 1 backbone",
+   "label": "Nucleosomes",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0000786",
+   "kind": "xref",
+   "label": "nucleosome",
+   "url": "http://purl.obolibrary.org/obo/GO_0000786"
+  },
+  {
+   "id": "xref:GO:0000785",
+   "kind": "xref",
+   "label": "chromatin",
+   "url": "http://purl.obolibrary.org/obo/GO_0000785"
+  },
+  {
+   "id": "part:chromatin/linker",
+   "kind": "part",
+   "label": "Linker DNA",
    "body": null
   },
   {
@@ -3542,6 +3724,108 @@
    "kind": "xref",
    "label": "deoxyribonucleic acid",
    "url": "http://purl.obolibrary.org/obo/CHEBI_16991"
+  },
+  {
+   "id": "part:chromatin/ndr",
+   "kind": "part",
+   "label": "Nucleosome-depleted region",
+   "body": null
+  },
+  {
+   "id": "part:chromatin/h1",
+   "kind": "part",
+   "label": "Linker histone H1",
+   "body": null
+  },
+  {
+   "id": "xref:PR:000038372",
+   "kind": "xref",
+   "label": "histone H1",
+   "url": "http://purl.obolibrary.org/obo/PR_000038372"
+  },
+  {
+   "id": "part:chromatin/cohesin",
+   "kind": "part",
+   "label": "Cohesin ring",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0008278",
+   "kind": "xref",
+   "label": "cohesin complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0008278"
+  },
+  {
+   "id": "xref:PR:000013667",
+   "kind": "xref",
+   "label": "double-strand-break repair protein rad21 homolog",
+   "url": "http://purl.obolibrary.org/obo/PR_000013667"
+  },
+  {
+   "id": "part:chromatin/ctcf",
+   "kind": "part",
+   "label": "CTCF",
+   "body": null
+  },
+  {
+   "id": "xref:PR:000005997",
+   "kind": "xref",
+   "label": "transcriptional repressor CTCF",
+   "url": "http://purl.obolibrary.org/obo/PR_000005997"
+  },
+  {
+   "id": "part:chromatin/pol2",
+   "kind": "part",
+   "label": "RNA polymerase II",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005665",
+   "kind": "xref",
+   "label": "RNA polymerase II, core complex",
+   "url": "http://purl.obolibrary.org/obo/GO_0005665"
+  },
+  {
+   "id": "xref:GO:0006351",
+   "kind": "xref",
+   "label": "DNA-templated transcription",
+   "url": "http://purl.obolibrary.org/obo/GO_0006351"
+  },
+  {
+   "id": "part:chromatin/rna",
+   "kind": "part",
+   "label": "Nascent RNA",
+   "body": null
+  },
+  {
+   "id": "part:chromatin/envelope",
+   "kind": "part",
+   "label": "Nuclear envelope",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005637",
+   "kind": "xref",
+   "label": "nuclear inner membrane",
+   "url": "http://purl.obolibrary.org/obo/GO_0005637"
+  },
+  {
+   "id": "part:chromatin/lamina",
+   "kind": "part",
+   "label": "Nuclear lamina",
+   "body": null
+  },
+  {
+   "id": "xref:GO:0005652",
+   "kind": "xref",
+   "label": "nuclear lamina",
+   "url": "http://purl.obolibrary.org/obo/GO_0005652"
+  },
+  {
+   "id": "part:dna/strand1",
+   "kind": "part",
+   "label": "Strand 1 backbone",
+   "body": null
   },
   {
    "id": "xref:CHEBI:28816",
@@ -4048,12 +4332,6 @@
    "body": null
   },
   {
-   "id": "xref:GO:0000786",
-   "kind": "xref",
-   "label": "nucleosome",
-   "url": "http://purl.obolibrary.org/obo/GO_0000786"
-  },
-  {
    "id": "xref:GO:0031492",
    "kind": "xref",
    "label": "nucleosomal DNA binding",
@@ -4156,10 +4434,10 @@
    "body": null
   },
   {
-   "id": "xref:PR:000038372",
-   "kind": "xref",
-   "label": "histone H1",
-   "url": "http://purl.obolibrary.org/obo/PR_000038372"
+   "id": "part:nucleosome/chain",
+   "kind": "part",
+   "label": "The chromatin chain round it",
+   "body": null
   },
   {
    "id": "part:nucleus/nucleus",
@@ -4198,22 +4476,10 @@
    "url": "http://purl.obolibrary.org/obo/GO_0005640"
   },
   {
-   "id": "xref:GO:0005637",
-   "kind": "xref",
-   "label": "nuclear inner membrane",
-   "url": "http://purl.obolibrary.org/obo/GO_0005637"
-  },
-  {
    "id": "part:nucleus/lamina",
    "kind": "part",
    "label": "Nuclear lamina",
    "body": null
-  },
-  {
-   "id": "xref:GO:0005652",
-   "kind": "xref",
-   "label": "nuclear lamina",
-   "url": "http://purl.obolibrary.org/obo/GO_0005652"
   },
   {
    "id": "xref:GO:0005638",
@@ -4250,12 +4516,6 @@
    "kind": "part",
    "label": "Chromatin: packed and open",
    "body": null
-  },
-  {
-   "id": "xref:GO:0000785",
-   "kind": "xref",
-   "label": "chromatin",
-   "url": "http://purl.obolibrary.org/obo/GO_0000785"
   },
   {
    "id": "xref:GO:0000792",
@@ -6803,6 +7063,30 @@
    "status": "sourced"
   },
   {
+   "id": "step:chromatin/fibre",
+   "kind": "step",
+   "label": "Beads on a string: the 10 nm fibre",
+   "status": "draft"
+  },
+  {
+   "id": "step:chromatin/packed",
+   "kind": "step",
+   "label": "Packed and open",
+   "status": "draft"
+  },
+  {
+   "id": "step:chromatin/loops",
+   "kind": "step",
+   "label": "Loops: cohesin and CTCF",
+   "status": "draft"
+  },
+  {
+   "id": "step:chromatin/gene",
+   "kind": "step",
+   "label": "Reading a gene",
+   "status": "draft"
+  },
+  {
    "id": "step:dna/helix",
    "kind": "step",
    "label": "The double helix",
@@ -7083,6 +7367,11 @@
    "kind": "described-by"
   },
   {
+   "source": "place:chromatin",
+   "target": "place:nucleus",
+   "kind": "part-of"
+  },
+  {
    "source": "place:dna",
    "target": "place:nucleosome",
    "kind": "part-of"
@@ -7111,6 +7400,11 @@
    "source": "place:mitochondrion",
    "target": "body-page:mitochondrion",
    "kind": "described-by"
+  },
+  {
+   "source": "place:nucleosome",
+   "target": "place:chromatin",
+   "kind": "part-of"
   },
   {
    "source": "place:nucleus",
@@ -7381,6 +7675,116 @@
    "source": "part:brain/central-sulcus",
    "target": "place:brain",
    "kind": "located-in"
+  },
+  {
+   "source": "part:chromatin/nucleosomes",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:chromatin/nucleosomes",
+   "target": "xref:GO:0000786",
+   "kind": "xref"
+  },
+  {
+   "source": "part:chromatin/nucleosomes",
+   "target": "xref:GO:0000785",
+   "kind": "xref"
+  },
+  {
+   "source": "part:chromatin/linker",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:chromatin/linker",
+   "target": "xref:CHEBI:16991",
+   "kind": "xref"
+  },
+  {
+   "source": "part:chromatin/ndr",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:chromatin/h1",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:chromatin/h1",
+   "target": "xref:PR:000038372",
+   "kind": "xref"
+  },
+  {
+   "source": "part:chromatin/cohesin",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:chromatin/cohesin",
+   "target": "xref:GO:0008278",
+   "kind": "xref"
+  },
+  {
+   "source": "part:chromatin/cohesin",
+   "target": "xref:PR:000013667",
+   "kind": "xref"
+  },
+  {
+   "source": "part:chromatin/ctcf",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:chromatin/ctcf",
+   "target": "xref:PR:000005997",
+   "kind": "xref"
+  },
+  {
+   "source": "part:chromatin/pol2",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:chromatin/pol2",
+   "target": "xref:GO:0005665",
+   "kind": "xref"
+  },
+  {
+   "source": "part:chromatin/pol2",
+   "target": "xref:GO:0006351",
+   "kind": "xref"
+  },
+  {
+   "source": "part:chromatin/rna",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:chromatin/rna",
+   "target": "xref:GO:0006351",
+   "kind": "xref"
+  },
+  {
+   "source": "part:chromatin/envelope",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:chromatin/envelope",
+   "target": "xref:GO:0005637",
+   "kind": "xref"
+  },
+  {
+   "source": "part:chromatin/lamina",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:chromatin/lamina",
+   "target": "xref:GO:0005652",
+   "kind": "xref"
   },
   {
    "source": "part:dna/strand1",
@@ -8055,6 +8459,16 @@
   {
    "source": "part:nucleosome/h1",
    "target": "xref:PR:000038372",
+   "kind": "xref"
+  },
+  {
+   "source": "part:nucleosome/chain",
+   "target": "place:nucleosome",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:nucleosome/chain",
+   "target": "xref:GO:0000785",
    "kind": "xref"
   },
   {
@@ -10635,6 +11049,106 @@
   {
    "source": "step:actionPotential/travel",
    "target": "source:morth-2007",
+   "kind": "cites"
+  },
+  {
+   "source": "step:chromatin/fibre",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:chromatin/fibre",
+   "target": "step:chromatin/packed",
+   "kind": "next"
+  },
+  {
+   "source": "step:chromatin/fibre",
+   "target": "source:olins-olins-1974",
+   "kind": "cites"
+  },
+  {
+   "source": "step:chromatin/fibre",
+   "target": "source:kornberg-1974",
+   "kind": "cites"
+  },
+  {
+   "source": "step:chromatin/fibre",
+   "target": "source:thomas-thompson-1977",
+   "kind": "cites"
+  },
+  {
+   "source": "step:chromatin/fibre",
+   "target": "source:ou-2017",
+   "kind": "cites"
+  },
+  {
+   "source": "step:chromatin/packed",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:chromatin/packed",
+   "target": "step:chromatin/loops",
+   "kind": "next"
+  },
+  {
+   "source": "step:chromatin/packed",
+   "target": "source:ricci-2015",
+   "kind": "cites"
+  },
+  {
+   "source": "step:chromatin/packed",
+   "target": "source:ou-2017",
+   "kind": "cites"
+  },
+  {
+   "source": "step:chromatin/packed",
+   "target": "source:frost-2014",
+   "kind": "cites"
+  },
+  {
+   "source": "step:chromatin/packed",
+   "target": "source:bednar-2017",
+   "kind": "cites"
+  },
+  {
+   "source": "step:chromatin/loops",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:chromatin/loops",
+   "target": "step:chromatin/gene",
+   "kind": "next"
+  },
+  {
+   "source": "step:chromatin/loops",
+   "target": "source:rao-2014",
+   "kind": "cites"
+  },
+  {
+   "source": "step:chromatin/loops",
+   "target": "source:haering-2002",
+   "kind": "cites"
+  },
+  {
+   "source": "step:chromatin/gene",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "step:chromatin/gene",
+   "target": "source:jiang-pugh-2009",
+   "kind": "cites"
+  },
+  {
+   "source": "step:chromatin/gene",
+   "target": "source:lai-pugh-2017",
+   "kind": "cites"
+  },
+  {
+   "source": "step:chromatin/gene",
+   "target": "source:cramer-2001",
    "kind": "cites"
   },
   {
