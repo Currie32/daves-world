@@ -2775,5 +2775,28 @@
     "url": "https://rest.uniprot.org/uniprotkb/P68431",
     "verified": null,
     "note": "A database, so no DOI. The lengths were read from the REST API on 2026-11-29; the start methionine is not counted in the 135, 102, 129 and 125 used here."
+  },
+  "krull-2010": {
+    "id": "krull-2010",
+    "type": "article",
+    "authors": [
+      "Krull S",
+      "Dörries J",
+      "Boysen B",
+      "Reidenbach S",
+      "Magnius L",
+      "Norder H",
+      "Thyberg J",
+      "Cordes VC"
+    ],
+    "title": "Protein Tpr is required for establishing nuclear pore-associated zones of heterochromatin exclusion",
+    "container": "The EMBO Journal",
+    "year": 2010,
+    "volume": "29",
+    "pages": "1659-1673",
+    "doi": "10.1038/emboj.2010.54",
+    "url": "https://doi.org/10.1038/emboj.2010.54",
+    "verified": "2026-11-29",
+    "note": "Crossref-verified. The protein Tpr, a part of the nuclear basket, is needed for zones at the nuclear pores that are free of heterochromatin (heterochromatin exclusion zones)."
   }
 }

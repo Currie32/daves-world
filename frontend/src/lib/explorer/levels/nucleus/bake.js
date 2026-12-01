@@ -17,7 +17,7 @@
 // (Boisvert 2007); 20 to 50 nuclear speckles (Spector & Lamond 2011); Cajal bodies (Gall 2000).
 // Drawn without a source for the exact figure (said in the text): the 30 nm space, the thickness and patchiness of the packed layers, the grain of
 // the chromatin (a stand-in for clumps of nucleosomes, not molecules at true places), the number and size of the fibrillar centres and speckle
-// granules, the size of the Cajal body, the shape of the pore (rings and spokes; the membranes are drawn unbroken at the pores).
+// granules, the size of the Cajal body, the shape of the pore (rings of beads, filaments and basket; the 90 nm opening of the fused membranes), the size of the packed-chromatin-free zone under a pore (Krull 2010 gives the effect, not the size), the fibrillar centres' sizes, the width and length of the Alzheimer's tubes.
 import * as THREE from 'three';
 import { createRng } from '../../rng.js';
 import { makeNoise3 } from '../../kit/noise.js';
@@ -29,6 +29,10 @@ import { bridgeGeometry } from '../../kit/organelles.js';
 import * as N from '../../kit/nucleus.js';
 import { sourceRefs } from '../refs.js';
 import { NUCLEUS_ANCHOR, CLIP, toChild, UNITS_PER_UM as UM } from './anchor.js';
+import * as PORE from './pores.js';
+import { invaginations, foldProximity, tubeGeometry } from './invagination.js';
+import { fibrillarCentres } from './nucleolus.js';
+import { bakeSection, SECTION_SIZE, SECTION_HALF } from './section.js';
 
 const U = 0.1;                         // scene units per nm
 const DURATION = 30;
@@ -41,7 +45,7 @@ const NUC_CUT_Z = (N.NUCLEOLUS.c[2] - AT[2]) * UM;   // the second cut of the fo
 const COLORS = {
   outer: PARENT.nucOuter, lining: PARENT.nucLining, chromatin: PARENT.chromatin, euchromatin: PARENT.euchromatin, nucleolus: PARENT.nucleolus,
   rim: PARENT.envRim, pore: 0x6f77a6, rer: PARENT.rer,
-  lamina: 0xf4f1fa, fc: 0xb48cb2, dfc: 0x4a2c49, speckle: 0xcdb27c, cajal: 0x5aa08a, channel: 0x2c2d4a,
+  lamina: 0xf4f1fa, laminaCut: 0x57557d, fc: 0xc2a3c0, dfc: 0x3f2540, speckle: 0xcdb27c, cajal: 0x5aa08a, channel: 0x2c2d4a,
 };
 const hex = c => '#' + new THREE.Color(c).getHexString();
 const r6 = x => Math.round(x * 1e6) / 1e6;
@@ -90,24 +94,8 @@ function pack(list) {
 }
 void BM;
 
-// ---------- the molecules (nm in their own frames, scaled to units) ----------
-// A nuclear pore complex, low detail (its own rings and spokes, not a structure): y out of the nucleus, the origin half way between the two membranes.
-// A ring on the cytoplasmic face and one on the nuclear face, eight spokes between them, 120 nm across (Beck & Hurt 2017), a dark channel with a
-// central plug (the transporter that real pores show in electron micrographs, drawn as a plug). The membranes themselves are drawn unbroken.
-function poreGeo() {
-  const parts = [], R = N.PORE_RADIUS * UM, H = (N.GAP / 2) * UM;   // 6.2 units, 1.5 units: the membranes lie at y = +-H
-  const ring = (y, r, t) => { const g = new THREE.TorusGeometry(r, t, 4, 10); g.rotateX(Math.PI / 2); g.translate(0, y, 0); return g; };
-  parts.push(ring(H + 1.9, R - 1.1, 1.1), ring(-H - 1.9, R - 1.1, 1.1));
-  for (let k = 0; k < 8; k++) {
-    const a = (k * Math.PI) / 4, g = new THREE.CylinderGeometry(0.95, 0.95, 2 * (H + 1.9), 4, 1);
-    g.deleteAttribute('uv'); g.rotateY(-a); g.translate(Math.cos(a) * (R - 1.9), 0, Math.sin(a) * (R - 1.9)); parts.push(g);
-  }
-  // the channel: a dark disc a little inside the nuclear membrane, with a plug of paler material in the middle
-  const disc = new THREE.CircleGeometry(2.7, 10); disc.rotateX(-Math.PI / 2); disc.translate(0, -H - 0.5, 0); parts.push(disc);
-  const plug = new THREE.IcosahedronGeometry(1.3, 0); plug.translate(0, -H - 0.9, 0); parts.push(plug);
-  const shades = parts.map((_, i) => (i === parts.length - 2 ? 0.3 : i === parts.length - 1 ? 1.35 : 1));   // the channel disc dark, the plug paler
-  return mergeParts(parts, shades);
-}
+// ---------- the molecules ----------
+// (the nuclear pore complex: levels/nucleus/pores.js)
 function mergeParts(list, shades = null) {
   const pos = [], nor = [], col = [], idx = [];
   for (const [gi, g] of list.entries()) {
@@ -123,9 +111,8 @@ function mergeParts(list, shades = null) {
   out.setIndex(new THREE.BufferAttribute(Uint32Array.from(idx), 1));
   return out;
 }
-function sphereGeo(detail = 1) { const g = new THREE.IcosahedronGeometry(1, detail); g.deleteAttribute('uv'); return g; }
 // a nuclear speckle granule (an interchromatin granule): a small bumpy ball; about 25 nm across (drawn without a source for the size)
-function granuleGeo() { const g = new THREE.IcosahedronGeometry(1, 0); g.deleteAttribute('uv'); return g; }
+function granuleGeo() { const g = new THREE.OctahedronGeometry(1, 0); g.deleteAttribute('uv'); return g; }
 // the Cajal body: coiled threads (coilin and the RNAs it holds) in a ball; a thread is about 3 nm to 30 nm across, drawn 8 nm (a stand-in)
 function cajalGeo(c, r, rng) {
   const parts = [], ctr = toChild(c);
@@ -147,42 +134,10 @@ function cajalGeo(c, r, rng) {
 
 // ---------- the envelope, and its changes in the Alzheimer's layer ----------
 // Frost et al. 2016 (Current Biology) saw invaginations of the nuclear envelope and a disrupted lamina in a tau model of Drosophila and in post-mortem
-// Alzheimer's brain (super-resolution microscopy). The variant pushes a few folds of both membranes into the nucleus (the same outline otherwise).
-let sitesMemo = null;
-function foldSites() {
-  if (sitesMemo) return sitesMemo;
-  const rng = createRng('nucleus-folds'), out = [];
-  for (let tries = 0; tries < 400 && out.length < 5; tries++) {
-    const d = nrm(rng.unit());
-    if (d[2] > -0.15 || d[2] < -0.95) continue;                    // on the far half, not at the very back
-    if (out.some(o => o.d[0] * d[0] + o.d[1] * d[1] + o.d[2] * d[2] > 0.82)) continue;
-    out.push({ d, depth: rng.range(0.8, 1.3), width: rng.range(0.45, 0.7) });
-  }
-  sitesMemo = out;
-  return out;
-}
-// how far (µm) a point of the envelope in direction d (unit, from the centre) is pushed in
-export function foldDepth(d) {
-  let s = 0;
-  for (const f of foldSites()) {
-    const ang = Math.acos(Math.min(1, d[0] * f.d[0] + d[1] * f.d[1] + d[2] * f.d[2])) * 5.1;   // µm along the surface
-    s += f.depth * Math.exp(-Math.pow(ang / f.width, 4));   // a blunt finger, not a cone
-  }
-  return s;
-}
+// Alzheimer's brain (super-resolution microscopy). The variant draws a few narrow, branching tubes of the envelope pushed into the nucleus
+// (levels/nucleus/invagination.js); the two shells themselves stay as they are, the tubes start at their wall.
 const dirOf = p => nrm([p[0] - AT[0], p[1] - AT[1], p[2] - AT[2]]);
-function envelopeShell(inset, ad, widthSegs = 96, heightSegs = 64) {
-  const g = N.shellGeometry(inset, widthSegs, heightSegs);
-  if (ad) {
-    const P = g.attributes.position;
-    for (let i = 0; i < P.count; i++) {
-      const p = [P.getX(i), P.getY(i), P.getZ(i)], d = dirOf(p), k = foldDepth(d);
-      P.setXYZ(i, p[0] - d[0] * k, p[1] - d[1] * k, p[2] - d[2] * k);
-    }
-    g.computeVertexNormals(); g.computeBoundingSphere();
-  }
-  return g;
-}
+const envelopeShell = (inset, widthSegs = 96, heightSegs = 64) => N.shellGeometry(inset, widthSegs, heightSegs);
 
 // ---------- one layer ----------
 function layerData(layer) {
@@ -190,44 +145,45 @@ function layerData(layer) {
   const noise = makeNoise3('neuronCell-surface');
   const meshes = [], arrays = [];
   // the two membranes (the parent's shells, same resolution, same colours), the lamina just under the inner one
-  const outerG = envelopeShell(0, ad), innerG = envelopeShell(N.GAP, ad), lamG = envelopeShell(N.GAP + 0.011, ad);
+  const outerG = envelopeShell(0), innerG = envelopeShell(N.GAP), lamG = envelopeShell(N.GAP + 0.011);
   const innerCut = innerG.clone();
   mottle(innerG, 0xffffff, noise, 0.08, 0.7);                                   // the parent's mottle of the lining, same noise at the same places (µm)
   // the lamina is intact in the healthy nucleus; in the variant it is thin and broken, most near the folds (per-vertex 0..1 in the red channel)
   const L = lamG.attributes.position, col = new Float32Array(L.count * 3), dn = makeNoise3('nucleus-lamina-damage');
   for (let i = 0; i < L.count; i++) {
     let v = 1;
-    if (ad) { const d = dirOf([L.getX(i), L.getY(i), L.getZ(i)]), near = Math.min(1, foldDepth(d) / 0.8); v = 0.62 - 0.4 * near + 0.25 * dn(d[0] * 5, d[1] * 5, d[2] * 5); v = Math.max(0.08, Math.min(1, v)); }
+    if (ad) { const d = dirOf([L.getX(i), L.getY(i), L.getZ(i)]), near = foldProximity(d); v = 0.62 - 0.4 * near + 0.25 * dn(d[0] * 5, d[1] * 5, d[2] * 5); v = Math.max(0.08, Math.min(1, v)); }
     col[i * 3] = v; col[i * 3 + 1] = v; col[i * 3 + 2] = v;
   }
   lamG.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const cutsOf = g => cutSegments(g, CLIP);
   const outerU = toUnits(outerG), innerU = toUnits(innerG), lamU = toUnits(lamG), innerCutU = toUnits(innerCut);
-  const segs = [...cutsOf(outerU), ...cutsOf(innerCutU)];
-  arrays.push({ name: 'cut' + sfx, data: Float32Array.from(segs), itemSize: 4 });
   meshes.push(meshOf('outer' + sfx, cullAbove(outerU)), meshOf('inner' + sfx, cullAbove(innerU)), meshOf('lamina' + sfx, cullAbove(lamU)));
+  if (ad) {
+    // the tubes: the inner membrane (the layer seen from the nucleus) and the lamina on it
+    const fing = (add) => mergeParts(invaginations().flatMap(f => f.paths.map(p => toUnits(tubeGeometry(p.pts, p.r, add)))));
+    meshes.push(meshOf('finger:ad', fing(N.GAP)), meshOf('fingerLam:ad', fing(N.GAP + 0.011)));
+  }
   // the pores: the parent's own (first draws of its stream 'neuronCell-build'), on the shells of this layer
   const pRng = createRng('neuronCell-build');
   const refShell = N.shellGeometry(0);
   const pores = N.nucleusPores(pRng, refShell);
   let list = pores.map(q => ({ p: q.p, n: q.n }));
   if (ad) {
-    // follow the folds: the pore keeps its place on the membrane, which has moved in; its axis is the displaced membrane's normal (nearest vertex)
-    const P = outerG.attributes.position, Nn = outerG.attributes.normal;
-    list = list.map(q => {
-      const d = dirOf(q.p), k = foldDepth(d), p = [q.p[0] - d[0] * k, q.p[1] - d[1] * k, q.p[2] - d[2] * k];
-      if (k < 0.02) return { p: q.p, n: q.n };
-      let best = 0, bd = Infinity;
-      for (let i = 0; i < P.count; i++) { const dd = (P.getX(i) - p[0]) ** 2 + (P.getY(i) - p[1]) ** 2 + (P.getZ(i) - p[2]) ** 2; if (dd < bd) { bd = dd; best = i; } }
-      return { p, n: [Nn.getX(best), Nn.getY(best), Nn.getZ(best)] };
-    });
+    // the pores that lie in the mouth of a fold are gone (the membrane there is the tube's): within about 0.3 µm of its centre along the surface
+    list = list.filter(q => { const d = dirOf(q.p); return !invaginations().some(f => Math.acos(Math.min(1, d[0] * f.d[0] + d[1] * f.d[1] + d[2] * f.d[2])) * 5.1 < 0.3); });
   }
   const rollRng = createRng('nucleus-pore-roll');
   const placed = list.map(q => ({ o: toChild(q.p), y: q.n, roll: rollRng.range(0, Math.PI / 4) }));
   const kept = placed.filter(m => m.o[2] <= CLIP + 8);
+  // the cut rim: where the plane runs through a pore, the membranes do not run on: they bend into each other round the opening
+  const clipO = PORE.clipSegments(cutsOf(outerU), kept, CLIP), clipI = PORE.clipSegments(cutsOf(innerCutU), kept, CLIP);
+  const segs = [...clipO.segs, ...clipI.segs, ...PORE.joinEnds(clipO.ends, clipI.ends)];
+  arrays.push({ name: 'cut' + sfx, data: Float32Array.from(segs), itemSize: 4 });
+  arrays.push({ name: 'cutLam' + sfx, data: Float32Array.from(PORE.clipSegments(cutsOf(lamU), kept, CLIP, PORE.HOLE + 1.5).segs), itemSize: 4 });
   const pp = pack(kept);
   arrays.push({ name: 'pore:pos' + sfx, data: pp.pos, itemSize: 3 }, { name: 'pore:quat' + sfx, data: pp.quat, itemSize: 4 });
-  return { meshes, arrays, segs: segs.length / 4, pores: { all: list, kept: pp.n, placed: kept } };
+  return { meshes, arrays, segs: segs.length / 4, innerCut: cutsOf(innerCutU), pores: { all: list, kept: pp.n, placed: kept } };
 }
 
 // ---------- the whole build ----------
@@ -242,14 +198,13 @@ function build() {
   { const P = peri.attributes.position; for (let i = 0; i < P.count; i++) { const d = nrm([P.getX(i), P.getY(i), P.getZ(i)]); P.setXYZ(i, P.getX(i) + d[0] * 0.1, P.getY(i) + d[1] * 0.1, P.getZ(i) + d[2] * 0.1); } peri.computeVertexNormals(); }
   peri.deleteAttribute('color'); peri.translate(...N.NUCLEOLUS.c);
   meshes.push(meshOf('nucleolusShell', toUnits(peri)));
-  const zones = N.nucleolusZones().map(z => ({ c: toChild(z.c), rf: z.rf * UM, rd: z.rd * UM }));
+  const zones = fibrillarCentres().map(z => ({ c: toChild(z.c), rf: z.rf * UM, rd: z.rd * UM }));
   // only the zones that the second cut meets (or lies behind) are drawn: the ones wholly behind the plane would stand out of it like balls
-  const drawn = zones.filter(z => z.c[2] + z.rd > NUC_CUT_Z + 0.0 && z.c[2] - z.rd < NUC_CUT_Z + 400);
+  const drawn = zones.filter(z => Math.abs(z.c[2] - NUC_CUT_Z) < z.rd * 0.98);   // (only the ones the cut meets: the rest would stand out of it as balls)
   const zonePos = Float32Array.from(drawn.flatMap(z => z.c)), zoneR = Float32Array.from(drawn.flatMap(z => [z.rf, z.rd]));
   arrays.push({ name: 'zone:pos', data: zonePos, itemSize: 3 }, { name: 'zone:r', data: zoneR, itemSize: 2 });
-  meshes.push(meshOf('zone', sphereGeo(2)));
-  // the nuclear pore complex
-  meshes.push(meshOf('pore', poreGeo()));
+  // the nuclear pore complex, in two levels of detail
+  meshes.push(meshOf('pore', PORE.nearPore()), meshOf('poreFar', PORE.farPore()));
   // the ER: the bridges of the parent's Nissl stacks (the very same funnels) that start at the outer membrane
   const snap = p => N.nucOuterPoint(p[0] - AT[0], p[1] - AT[1], p[2] - AT[2]);
   const bgeos = LAYOUT.er2.flatMap(st => (st.bridges || []).map(b => bridgeGeometry({ ...b, snap }).geometry));
@@ -285,13 +240,14 @@ function build() {
       data[o] = vol.healthy[v]; data[o + 1] = vol.ad[v]; data[o + 2] = vol.territory[v]; data[o + 3] = 255;
     }
   }
-  const textures = [{ name: 'volume', width: W, height: W, data, codec: 'image' }];
+  const sec = bakeSection(healthy.pores.all, healthy.innerCut);
+  const textures = [{ name: 'volume', width: W, height: W, data, codec: 'image' }, { name: 'section', width: sec.width, height: sec.height, data: sec.data, codec: 'image' }];
 
   const parts = [
     { id: 'nucleus', objects: ['inner'] },
     { id: 'envelope', objects: ['outer', 'rim'] },
-    { id: 'lamina', objects: ['lamina'] },
-    { id: 'pores', objects: ['pore'] },
+    { id: 'lamina', objects: ['lamina', 'lamRim'] },
+    { id: 'pores', objects: ['pore', 'poreFar'] },
     { id: 'er', objects: ['bridges'] },
     { id: 'chromatin', objects: ['inner'] },
     { id: 'territories', objects: ['inner'] },
@@ -309,7 +265,9 @@ function build() {
     colors: COLORS, clip: r6(CLIP), duration: DURATION, nucleolusCutZ: r6(NUC_CUT_Z),
     anchor: { at: AT.map(r6) },
     volume: { n, tiles, half: r6(vol.half * UM) },
+    section: { size: SECTION_SIZE, half: r6(SECTION_HALF * UM), fadeOut: [20.4, 21.9] },
     palette,
+    pore: { nearMax: PORE.NEAR_MAX, nearPixels: PORE.NEAR_PIXELS, diameter: 2 * PORE.R, hole: PORE.HOLE },
     sizes: { membrane: N.MEMBRANE * 1000, gap: N.GAP * 1000, lamina: N.LAMINA * 1000, laminFilament: N.LAMIN_FILAMENT * 1000, pore: 2 * N.PORE_RADIUS * 1000, nucleolus: 2 * N.NUCLEOLUS.r * 1000 },
     counts: { pores: healthy.pores.kept, poresAll: healthy.pores.all.length, poresAd: ad.pores.kept, zones: drawn.length, zonesAll: zones.length, speckles: sp.length, granules: gp.n, bridges: bridgeList.length, cutSegments: healthy.segs, territories: T.items.length },
     territories: T.items.map(it => ({ id: it.id, chr: it.chr, bp: it.bp, volume: r6(it.volume), fraction: r6(it.fraction), share: r6(it.share), c: it.c.map(r6) })),
@@ -355,12 +313,16 @@ function focusSpots(g) {
   const rim = toChild([wallP[0] - rimDir[0] * (N.GAP + 0.1), wallP[1] - rimDir[1] * (N.GAP + 0.1), wallP[2] - rimDir[2] * (N.GAP + 0.1)]);
   // a speckle in view (nearest the middle among those behind the cut)
   const spk = g.sp.slice().sort((a, b) => Math.hypot(a.c[0] - AT[0], a.c[1] - AT[1]) - Math.hypot(b.c[0] - AT[0], b.c[1] - AT[1]))[0];
-  // the fold nearest the middle of the picture, for the Alzheimer's view of the first step: the point on the pushed-in wall
-  const fs = foldSites().slice().sort((a, c) => Math.hypot(a.d[0], a.d[1]) - Math.hypot(c.d[0], c.d[1]))[0];
-  const fp = N.nucOuterPoint(fs.d[0], fs.d[1], fs.d[2]), fd = foldDepth(fs.d);
-  const fold = toChild([fp[0] - fs.d[0] * (fd + N.GAP), fp[1] - fs.d[1] * (fd + N.GAP), fp[2] - fs.d[2] * (fd + N.GAP)]);
+  // the fold nearest the middle of the picture, for the Alzheimer's view of the first step: the middle of its main tube
+  const fs = invaginations().slice().sort((a, c) => Math.hypot(a.d[0], a.d[1]) - Math.hypot(c.d[0], c.d[1]))[0], mid = fs.paths[0].pts[Math.floor(fs.paths[0].pts.length / 2)];
+  const fold = toChild(mid);
   return {
     fold: fold.map(r6),
+    envelopeAt: (() => {   // a point of the outer membrane just behind the cut plane on the left rim, where its outside faces the camera
+      let lo = -0.2, hi = 0.4, pt;
+      for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; pt = N.nucOuterPoint(...nrm([-1, 0.08, mid])); if (pt[2] > -0.04) hi = mid; else lo = mid; }
+      return toChild(pt).map(r6);
+    })(),
     cutPore: cutPore.o.map(r6), cutPoreAxis: cutPore.y.map(r6), bridge: bridge.p.map(r6), rimAt: rimAt.map(r6),
     nucleolusCajal: nuc.map((v, i) => r6(0.62 * v + 0.38 * cb[i])),
     patch: patch.o.map(r6), patchAxis: patch.y.map(r6),
@@ -377,15 +339,15 @@ function placeDescriptor(g) {
     title: 'Inside the nucleus',
     steps: attachKnowledge('nucleus', [
       { id: 'envelope', t0: 0, t1: 8, title: 'Two membranes, pores and the lamina',
-        text: 'The nucleus is wrapped in two membranes, each a lipid bilayer about 5 nm thick, with a gap between them (drawn 30 nm wide). The outer one carries on into the rough ER: the funnels where the two join are the start of the Nissl stacks of the cell. Nuclear pore complexes, about 120 nm across, pierce both membranes; the ring and spoke shapes are our own low-detail stand-ins, and the membranes are drawn unbroken at the pores. Just under the inner membrane lies the nuclear lamina, a meshwork of 3.5 nm lamin filaments in a layer about 14 nm thick (Turgay et al. 2017).',
-        ad: 'In tau models and in post-mortem Alzheimer\'s brain the envelope is folded into the nucleus and the lamina is disrupted (Frost et al. 2016: seen in Drosophila neurons and, by super-resolution microscopy, in human brain tissue). This layer folds the envelope inward in five places and breaks up the lamina; how often a single neuron looks like this is uncertain.',
+        text: 'The nucleus is wrapped in two membranes, each a lipid bilayer about 5 nm thick, with a gap between them (drawn 30 nm wide). The outer one carries on into the rough ER: the funnels where the two join are the start of the Nissl stacks of the cell. Nuclear pore complexes, about 120 nm across, pierce both membranes, which join round each pore; the pore shapes are our own stand-ins. Under the inner membrane lies the nuclear lamina, a layer about 14 nm thick of lamin filaments 3.5 nm across (Turgay et al. 2017): a thin line at the cut, with single filaments shown only when you zoom in very close.',
+        ad: 'In tau models and in post-mortem Alzheimer\'s brain the envelope is folded into the nucleus and the lamina is disrupted (Frost et al. 2016: seen in Drosophila neurons and, by super-resolution microscopy, in human brain tissue). This layer pushes the envelope inward as five narrow, branching tubes lined by lamina and breaks up the lamina; sizes are drawn and how often a neuron looks like this is uncertain.',
         highlight: ['envelope', 'pores', 'lamina', 'er'], focusOn: [spot(sp.rimAt, Math.max(420, 2.1 * Math.hypot(sp.bridge[0] - sp.cutPore[0], sp.bridge[1] - sp.cutPore[1])))], focusOnAd: [spot([0, 0, CLIP - 100], 1500)],
         labels: [
-          { part: 'envelope', text: 'two membranes (5 nm each)\nwith a 30 nm gap', side: -1, up: 1 },
+          { part: 'envelope', at: sp.envelopeAt, text: 'two membranes (5 nm each)\nwith a 30 nm gap', side: -1, up: 1 },
           { part: 'pores', text: 'nuclear pore complex (about 120 nm)', side: 1, up: 1 },
-          { part: 'lamina', text: 'lamina: a meshwork of filaments, 14 nm thick', side: -1, up: -1 },
+          { part: 'lamina', text: 'lamina: a layer 14 nm thick', side: -1, up: -1 },
           { part: 'er', text: 'the outer membrane carries on\ninto the rough ER', side: 1, up: -1, layer: 'healthy' },
-          { part: 'envelope', text: 'folds of the envelope pushed in,\nlamina broken up (uncertain)', side: 1, up: -1, layer: 'alzheimers' },
+          { part: 'envelope', text: 'tubes of the envelope pushed in,\nlamina broken up (uncertain)', side: 1, up: -1, layer: 'alzheimers' },
         ] },
       { id: 'territories', t0: 8, t1: 14, title: 'Every chromosome has its own territory',
         text: 'The 46 chromosomes do not mix: each fills its own region of the nucleus, a chromosome territory, with a volume in proportion to the length of its chromosome (here the lengths of the human reference genome, from 47 to 249 million base pairs). Gene-rich chromosomes tend to lie nearer the middle and gene-poor ones near the rim (Cremer & Cremer 2010; Bolzer et al. 2005 found that in flat nuclei size matters most). The colours here are for telling territories apart; real chromosomes are not coloured, and the positions are a seeded sample.',
@@ -397,7 +359,7 @@ function placeDescriptor(g) {
           { part: 'nucleus', text: 'about 10 µm across', side: 1, up: 1 },
         ] },
       { id: 'chromatin', t0: 14, t1: 22, title: 'Packed and open chromatin',
-        text: 'Inside a territory the DNA is wound with proteins into chromatin. Tightly packed chromatin (heterochromatin, mostly switched off, darker) lines the nucleus just under the lamina and wraps the nucleolus; open chromatin (euchromatin, being read, paler) fills most of a neuron\'s nucleus. The fine grain is a stand-in for clumps of nucleosomes, not molecules at true places. Nuclear speckles, clusters of small granules rich in splicing machinery, sit in the open stretches between chromatin domains (Spector & Lamond 2011).',
+        text: 'Inside a territory the DNA is wound with proteins into chromatin. Tightly packed chromatin (heterochromatin, mostly switched off, dark) forms a thin layer under the lamina, broken at the pores (Krull et al. 2010), and clumps round the nucleolus; open chromatin (euchromatin, being read, pale, finely grained) fills most of a neuron\'s nucleus. The grain, about 30 nm, is a stand-in for clumps of nucleosomes. Nuclear speckles, clusters of small granules rich in splicing machinery, sit in the open stretches between chromatin domains (Spector & Lamond 2011).',
         // TODO(chromatin level): link this step to the `chromatin` level ("See the chromatin fibre ›") when that level is registered.
         ad: 'In tau models and in Alzheimer\'s brain, heterochromatin is lost: the packed layer under the lamina and the rings round the nucleolus thin out (Frost et al. 2014: tau transgenic flies and mice, and human brain). Drawn here as thinner, patchier layers and fewer dense clumps; the amount in a single neuron is uncertain.',
         highlight: ['chromatin', 'speckles'], focusOn: [spot(sp.rim, 560)],
@@ -408,7 +370,7 @@ function placeDescriptor(g) {
           { part: 'chromatin', text: 'thinner packed layer\n(uncertain how much)', side: 1, up: 1, layer: 'alzheimers' },
         ] },
       { id: 'nucleolus', t0: 22, t1: 27, title: 'The nucleolus makes the parts of ribosomes',
-        text: 'The nucleolus, here about 2.6 µm across, is where ribosome parts are made. It forms round the genes for ribosomal RNA and has three zones (Boisvert et al. 2007): pale fibrillar centres, each wrapped in a dark shell of dense fibrillar component where the RNA is made, in a granular component where the parts are put together. A second cut, through its middle, opens it. Packed chromatin wraps its surface. A Cajal body, a ball of coiled threads, lies beside it (Gall 2000).',
+        text: 'The nucleolus, here about 2.6 µm across, is where ribosome parts are made. It forms round the genes for ribosomal RNA and has three zones (Boisvert et al. 2007): small pale fibrillar centres (drawn 0.2 to 0.5 µm across), each in a thin dark shell of dense fibrillar component where the RNA is made, in a granular component (granules about 15 to 20 nm; sizes drawn) where the parts are put together. A second cut opens it. Packed chromatin wraps its surface. A Cajal body, a ball of coiled threads, lies beside it (Gall 2000).',
         ad: 'Drawn as in the healthy nucleus, but with a thinner packed ring (Frost et al. 2014, tauopathy mice; uncertain for one neuron).',
         highlight: ['nucleolus', 'fibrillar', 'cajal'], focusOn: [spot(sp.nucleolusCajal, 600)],
         labels: [
@@ -430,7 +392,7 @@ function placeDescriptor(g) {
   return {
     id: 'nucleus', name: 'Inside the nucleus', parent: 'neuronCell', layers: true,
     text: 'The nucleus of the neuron from "Inside a neuron", about 10 µm across, cut by the same plane and at true size: the membranes are 5 nm thick, the pores 120 nm wide. It is the same nucleus, with the same pores, the same nucleolus and the same colours, now in detail: the lamina under the envelope, 46 chromosome territories, packed and open chromatin, the three zones of the nucleolus, speckles and a Cajal body. The fine grain of the chromatin is a stand-in for clumps of nucleosomes, not molecules at true positions.',
-    what: 'the nucleus cut open: lilac wall with the envelope at its edge, small rings (the nuclear pores) in it, a grainy blue-grey texture that is darker where chromatin is packed (a thin layer at the rim and a ring round the nucleolus) and paler where it is open, and the dark purple nucleolus. In the second step each chromosome territory takes its own tint.',
+    what: 'the nucleus cut open as one thin section: the envelope at the edge with a thin dark layer of packed chromatin under it that is broken at the pores, dark clumps round the nucleolus, pale finely grained open chromatin between, faint ring dimples (the nuclear pores) on the lilac wall behind, and the purple nucleolus. In the second step each chromosome territory takes its own tint.',
     legend: { title: 'Colours', items: [[hex(COLORS.lining), 'nucleoplasm and inner membrane (the parent\'s lilac)'], [hex(COLORS.chromatin), 'packed chromatin (the parent\'s dark blue-grey)'], [hex(COLORS.euchromatin), 'open chromatin (paler)'], [hex(COLORS.nucleolus), 'nucleolus (the parent\'s purple)'], [hex(COLORS.outer), 'outer membrane'], [hex(COLORS.rim), 'membrane cut edge'], [hex(COLORS.pore), 'nuclear pore complex']] },
     regions: [],
     span: VIEWS.nucleus.span,
@@ -451,4 +413,4 @@ export function generate() {
 }
 
 // (for the tests)
-export { layerData, focusSpots, foldSites, CLIP, NUC_CUT_Z };
+export { layerData, focusSpots, CLIP, NUC_CUT_Z };

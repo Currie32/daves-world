@@ -25,7 +25,7 @@
     {
       "id": "envelope",
       "name": "Nuclear envelope (two membranes)",
-      "text": "The nuclear envelope is two lipid bilayers, each about 5 nm thick, with a gap between them (drawn 30 nm wide; the exact width is drawn without a verified source). The outer membrane is continuous with the endoplasmic reticulum, and its cut edge is drawn as a dark line. In the Alzheimer's layer it is folded into the nucleus in five places.",
+      "text": "The nuclear envelope is two lipid bilayers, each about 5 nm thick, with a gap between them (drawn 30 nm wide; the exact width is drawn without a verified source). The outer membrane is continuous with the endoplasmic reticulum. At the cut edge the two membranes are drawn as dark lines that bend into each other round every pore the cut passes through (the pore membrane). In the Alzheimer's layer the inner membrane is drawn as five narrow, branching tubes pushed into the nucleus.",
       "sources": [
         "hetzer-2010",
         "alberts-2014",
@@ -50,7 +50,7 @@
     {
       "id": "lamina",
       "name": "Nuclear lamina",
-      "text": "The lamina is a meshwork of lamin filaments just under the inner membrane. In cells the filaments are 3.5 nm thick and packed into a layer about 14 nm thick, covering about half of the surface (Turgay 2017); it anchors packed chromatin to the envelope. Here it is drawn as a thin net of pale lines, shown as a faint average where the mesh is finer than a pixel, and in the Alzheimer's layer thinner and broken (Frost 2016).",
+      "text": "The lamina is a meshwork of lamin filaments just under the inner membrane: filaments 3.5 nm thick in a layer about 14 nm thick (Turgay 2017). At the cut it is drawn as a thin line of that thickness; a 3.5 nm filament is far under a pixel at most zooms, so the net of filaments is drawn only when you zoom close enough for one to span a pixel, and the wall otherwise carries only a very faint tone. In the Alzheimer's layer it is thinner and broken, and lines the tubes (Frost 2016).",
       "sources": [
         "turgay-2017",
         "gruenbaum-foisner-2015",
@@ -71,7 +71,7 @@
     {
       "id": "pores",
       "name": "Nuclear pore complexes",
-      "text": "A nuclear pore complex is a ring-shaped channel through both membranes, about 120 nm across, with eight-fold symmetry; this nucleus has thousands, about nine per µm² here. They are the parent's own pores, drawn as our own low-detail rings and spokes with a dark channel and a plug, and the membranes are drawn unbroken at them. They are the only gate for large molecules: messenger RNA out, proteins in.",
+      "text": "A nuclear pore complex is a ring-shaped channel through both membranes, about 120 nm across, with eight-fold symmetry; this nucleus has thousands, about nine per µm² here, the parent's own. From afar each is a faint ring dimple with a dark centre; zoomed in it is our own shape: three rings of eight beads, a central channel with a plug, eight short cytoplasmic filaments and a nuclear basket (their lengths are stand-ins). The membranes join round an opening drawn 90 nm across (without a verified figure), which shows at the cut edge. Pores are the only gate for large molecules: messenger RNA out, proteins in.",
       "sources": [
         "beck-2017",
         "alberts-2014",
@@ -104,12 +104,13 @@
     {
       "id": "chromatin",
       "name": "Chromatin: packed and open",
-      "text": "Chromatin is DNA wound with proteins. Packed chromatin (heterochromatin, darker) forms a layer under the lamina and a ring round the nucleolus, and open chromatin (euchromatin, paler) fills most of a neuron's nucleus; the layers and the share of packed chromatin are drawn without a source for the exact figures. The grain is a stand-in for clumps of nucleosomes, not molecules at true places; it is a view through the nucleus, not a single thin section.",
+      "text": "Chromatin is DNA wound with proteins. Packed chromatin (heterochromatin) is drawn as crisp, irregular dark clumps: a thin layer under the lamina that is interrupted at every pore (packed chromatin is kept out of the zone under a pore: Krull 2010), clumps round the nucleolus and a few chromocentres; open chromatin (euchromatin) is pale, finely grained, with paler channels between domains. The cut face is drawn as one thin section; the layers and the share of packed chromatin are drawn without a source for the exact figures, and the grain (about 30 nm) is a stand-in for clumps of nucleosomes, not molecules at true places.",
       "sources": [
         "bolzer-2005",
         "gruenbaum-foisner-2015",
         "frost-2014",
-        "ou-2017"
+        "ou-2017",
+        "krull-2010"
       ],
       "xrefs": [
         [
@@ -160,7 +161,7 @@
     {
       "id": "fibrillar",
       "name": "Fibrillar centres and dense fibrillar component",
-      "text": "Inside the nucleolus the pale fibrillar centres (where the ribosomal genes sit) are each wrapped in a dark shell of dense fibrillar component (where the RNA is made), set in the granular component (where the ribosome parts are put together). The number and sizes of the zones are drawn without a source for the exact figures.",
+      "text": "Inside the nucleolus the pale fibrillar centres (where the ribosomal genes sit) are each wrapped in a thin dark shell of dense fibrillar component (where the RNA is made), set in the granular component (where the ribosome parts are put together), which is a field of granules about 15 to 20 nm across. Drawn: several centres 0.2 to 0.5 µm across with a shell about 30 nm thick; the number, the sizes and the granule size are drawn without a verified source.",
       "sources": [
         "boisvert-2007"
       ],
