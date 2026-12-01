@@ -444,7 +444,7 @@
   "dna": {
    "dir": "dna.2a02a6a038",
    "hash": "2a02a6a038",
-   "inputHash": "c8df173ef0864ff5",
+   "inputHash": "096a7fbf3333145e",
    "bytes": {
     "manifest": 10260,
     "data": 79473
@@ -1970,7 +1970,7 @@
   "nucleosome": {
    "dir": "nucleosome.7e5535baf4",
    "hash": "7e5535baf4",
-   "inputHash": "45a95349952afd25",
+   "inputHash": "b4b49ecf7c7408cc",
    "bytes": {
     "manifest": 21190,
     "data": 217336

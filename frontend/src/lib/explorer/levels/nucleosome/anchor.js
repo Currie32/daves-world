@@ -17,7 +17,7 @@ import { randomSequence } from '../../kit/dna.js';
 import { NDR_BP, REPEAT_BP as REPEAT } from '../../kit/chromatin.js';
 import { N_PAIRS, CENTRE_PAIR, sequence } from '../dna/piece.js';
 import { rotate, ROTATION, TILT, AXIS, eUpVector as eUp } from './frame.js';
-import { getChain, PLUS1_AT } from '../chromatin/anchor.js';
+import { getBaseChain as getChain, PLUS1_AT } from '../chromatin/anchor.js';
 
 export { rotate, ROTATION, TILT };
 export const UNITS_PER_NM = 10;
