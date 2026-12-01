@@ -1,0 +1,141 @@
+# Workflow: worktrees, ports, commits, merges, deploys
+
+How work on the Body Explorer is organised. Rules marked "owner" are standing instructions from the owner. The command for each check is in [CHECKS.md](CHECKS.md).
+
+## Roles
+
+- **The main session plans and reviews.** It writes the plan (in `plans/`, see [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md)), launches subagents, looks at the screenshots itself, merges and runs the checks.
+- **Sonnet subagents build.** One subagent per git worktree and branch. Run them in parallel only when their pieces do not touch the same files.
+- Every piece is reviewed by looking at its screenshots, then merged into `science-integration`. Subagents report; they do not merge or deploy.
+- The main session never trusts a report alone: it runs the checks and opens the PNGs.
+
+## Where things live
+
+All paths are relative to the repository root (the main checkout).
+
+- **Main checkout** (the repository root). Other sessions keep uncommitted files here. Never touch them. The owner's dev server runs from here on port 5173.
+- **Integration worktree** `.claude/worktrees/integ`, branch `science-integration`. Deploys are built from here. `node_modules` lives here: it is the only place `npm install` runs.
+- **Feature worktrees** `.claude/worktrees/<name>`, one branch each.
+- **`.claude/worktrees/checks`** holds screenshots (`checks/shots/<level>/`), research records (`checks/research/`) and Chrome's temp folder (`checks/chrome-tmp`). It is a scratch area for the explorer work, not a place for code.
+- Other worktrees (`agent-*`, `cell`, `cloud`, `deploy`, `labels`, `pilot`, `places-map`, `realism-base`) belong to earlier or other sessions. Leave them alone.
+
+## Creating a worktree
+
+From `.claude/worktrees/integ`:
+
+```bash
+git worktree add -b <branch> ../<name> science-integration
+cd ../<name>/frontend
+ln -s ../../integ/frontend/node_modules node_modules      # shared dependencies
+ln -s ../../../../frontend/.env.local .env.local          # the main checkout's keys
+npm run bake:levels                                       # level packages are not committed
+```
+
+- **Never run `npm install` outside integ.** The symlink is the only dependency folder.
+- The baked packages (`public/explorer/levels/`) are generated and git-ignored, so every new worktree must bake.
+- Name the branch and the folder after the piece of work (`nucleus-level` in `nucleus`, `dna-kit` in `dna`).
+- Tell the subagent its worktree path, its branch, its port and what it may not touch.
+
+## Ports
+
+| Port | Use |
+|---|---|
+| 5173 | the owner's main dev server; never stop it |
+| 5198 | another project, places-map |
+| 5199, 5201 to 5207 | used by explorer worktrees so far |
+
+**Rule: pick a free port and add it to this table.** Check first (`lsof -i :<port>`). Give each worktree its own port, start it with:
+
+```bash
+cd frontend && npx vite --port <port> --strictPort --host 127.0.0.1
+```
+
+Run it as a background process and stop it when you are done. Stop only servers you started. Headless Chrome runs are separate: `check-explorer-labels.mjs` and the shoot scripts pick their own debugging ports (9900 to 9989) and kill the browsers they start.
+
+Known uses so far (from the plans and handoffs; the table above is the rule): 5201 mitochondrion, 5203 integ for the owner to look at, 5204 nucleus, 5205 dna, 5206 chromatin, 5207 this docs work. 5199 and 5202 are used by explorer worktrees too; which one is unknown.
+
+## Committing
+
+- Use `git -c core.hooksPath=/dev/null commit`. The owner's work hooks block non-interactive commits and pushes.
+- **Stage specific paths only.** Never `git add -A` or `git add .`. Never a bare `git stash`: the stash is shared by every worktree. To set work aside, make a temporary WIP commit.
+- Commit after every part that passes its checks, so no work is lost.
+- Do not commit generated noise: revert the timestamp-only diff in `src/knowledge/models/hodgkin-huxley.results.json`. Do commit generated files that really changed (`levels/levels.json`, `parts-index.json`, `public/data/*`).
+- End the message with the attribution line for the model that wrote it, and with any session line your harness gives you, in this shape (the values are examples):
+
+  ```
+  Co-Authored-By: <model name> <noreply@anthropic.com>
+  Claude-Session: <session link, if your harness provides one>
+  ```
+
+  Subagents use their own model name. Do not put a person's name or email in a commit message or a doc.
+
+## Merging into science-integration
+
+From `.claude/worktrees/integ`. Merge when the branch is committed and its checks have passed.
+
+```bash
+git merge <branch>
+```
+
+Expect conflicts in generated and shared files. Resolve them like this:
+
+| File | How |
+|---|---|
+| `src/lib/explorer/levels/levels.json` | Do not hand-merge. Take either side, then run `npm run bake:levels`. |
+| `public/data/*` and `src/knowledge/parts-index.json` | Do not hand-merge. Run `npm run knowledge` (after `bake:levels`). |
+| `src/knowledge/sources.json` | Merge as the **union of keys**. A small script that loads both versions and keeps every key worked last time. If the same key differs, keep the one with the later `verified` date and look at it. |
+| `src/lib/explorer/places/layout.js` (`VIEWS`) | Keep both sides' entries. |
+| `src/lib/explorer/SPEC.md` | Keep both sides' paragraphs. |
+| `src/lib/explorer/places.test.js` and other tests | Hand-merge: keep both sides' places and expectations (the list of ids and the child lists change when a level is added). |
+
+After the merge, in integ:
+
+1. `npm run bake:levels` twice, then `npm run knowledge`; revert the `hodgkin-huxley.results.json` timestamp diff.
+2. Run `npm run check:explorer` (with `--browser` and `--only` for every place the merge touched).
+3. Commit the merge and the regenerated files.
+4. Look at the merged result in a browser, not only at the branch's screenshots.
+
+## Deploying
+
+The owner's standing rule: **deploy explorer work once it is complete and every check passes** ([DECISIONS.md](DECISIONS.md)). Never deploy half-done work, and never deploy non-explorer parts of the site without asking.
+
+1. Everything is merged in integ and `npm run check:explorer` passes, including the browser label checker at 1440x900 and 1100x820 for every place touched, with the zoom frames looked at.
+2. From integ, build and deploy:
+
+   ```bash
+   cd frontend && npm run build && cd ..
+   firebase deploy --only hosting:daves-world-32
+   ```
+
+3. Verify it live:
+   - the live `index.html` references the new `index-<hash>.js` asset, and that file returns 200;
+   - each new package's `manifest.json` returns 200 (`/explorer/levels/<dir>/manifest.json`, `<dir>` from `levels/levels.json`), and its `data.bin` too.
+   A stale cache or the host's `/index.html` fallback shows up here: the loader refuses a package whose `hash` does not match, with a clear error.
+4. Fast-forward the `running` branch in the main checkout and bake there, so the owner's server on 5173 serves the new packages:
+
+   ```bash
+   cd <repo root>
+   git merge --ff-only science-integration
+   cd frontend && npm run bake:levels
+   ```
+
+   Do this only if the main checkout has no uncommitted changes to files the merge would touch. Never touch other sessions' uncommitted files there.
+5. Update ROADMAP.md (what is live) and, if needed, `docs/PLACES.md` (`npm run docs:places`).
+
+## Headless runs, in one place
+
+- The shoot and label scripts need Node 22: run them as `npx -y node@22 scripts/...`.
+- Wrap them in `gtimeout` (`gtimeout 1500 ...`, label checker `gtimeout 2400 ...`): runs have hung for hours.
+- Software rendering only. Kill stale headless Chrome by its profile path, and only runs you started.
+- Set `TMPDIR` to `.claude/worktrees/checks/chrome-tmp` for Chrome. Nothing goes in `/tmp`.
+
+Details and the other gotchas are in [CHECKS.md](CHECKS.md).
+
+## Rules for subagent briefs (copy into every brief)
+
+- Read first: `SPEC.md` (Principles, "Consistent across levels", "Level packages", "How to migrate a level", Labels), the most recent plan, the model level's package, `KNOWLEDGE.md`, `sources.json`, and the docs in this folder.
+- Work only in your worktree; use only your port; do not touch the main checkout, other worktrees or other ports; do not deploy; do not merge.
+- Never `npm install`. Nothing in `/tmp`.
+- Never invent a source or an id. Own geometry only.
+- Commit after each working part, staging your own paths only.
+- Run the checks and report in the format of [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md) ("Report format").
