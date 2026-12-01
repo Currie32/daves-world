@@ -110,6 +110,7 @@ class Hash {
   constructor(cs) { this.cs = cs; this.m = new Map(); }
   key(i, j, k) { return i + ',' + j + ',' + k; }
   add(it) { const c = this.cs, k = this.key(Math.floor(it.p[0] / c), Math.floor(it.p[1] / c), Math.floor(it.p[2] / c)); (this.m.get(k) || this.m.set(k, []).get(k)).push(it); }
+  remove(p, match) { const c = this.cs, l = this.m.get(this.key(Math.floor(p[0] / c), Math.floor(p[1] / c), Math.floor(p[2] / c))); if (l) { const i = l.findIndex(match); if (i >= 0) l.splice(i, 1); } }
   near(p, r, cb) {
     const c = this.cs, a = Math.floor((p[0] - r) / c), b = Math.floor((p[0] + r) / c), d = Math.floor((p[1] - r) / c), e = Math.floor((p[1] + r) / c), f = Math.floor((p[2] - r) / c), g = Math.floor((p[2] + r) / c);
     for (let i = a; i <= b; i++) for (let j = d; j <= e; j++) for (let k = f; k <= g; k++) { const l = this.m.get(this.key(i, j, k)); if (l) for (const it of l) if (cb(it) === true) return true; }
@@ -128,19 +129,20 @@ export function chain(opts) {
   const seed = opts.seed ?? 'chromatin', PACK = opts.packed ?? 0.22, OPEN = opts.open ?? 0.04, maxNuc = opts.maxNuc ?? 6000;
   const rng = createRng(seed), clutch = makeNoise3('chromatin-clutch-' + seed), sgn = twistSign();
   const stats = {};
+  const base = opts.base || null;   // an earlier chain to add to: its nucleosomes stay exactly where they are (see "adding to a chain" below)
   const nucs = [], strands = [], H = new Hash(14), PH = new Hash(4), blocks = [];
   const lengthOf = () => Math.max(LINKER_MIN, Math.min(LINKER_MAX, Math.round(rng.gaussian(LINKER_MEAN, LINKER_SD))));
   const inBox = p => p[0] > box.min[0] && p[0] < box.max[0] && p[1] > box.min[1] && p[1] < box.max[1] && p[2] > box.min[2] && p[2] < box.max[2];
   const field = p => {
     const d = densityAt(p), cl = 0.2 + 1.7 * (0.5 + 0.5 * Math.max(-1, Math.min(1, 1.6 * clutch.fbm(p[0] / 55 + 3, p[1] / 55, p[2] / 55 - 2, 2))));
     // target volume fraction: the field's value, with clutches (a noise of about 50 nm) that matter most where chromatin is packed
-    return Math.max(0.012, (OPEN + (PACK - OPEN) * d) * (1 + (cl - 1) * (0.25 + 0.75 * d)));
+    return Math.max(0.012, (OPEN + (PACK - OPEN) * d) * (1 + (cl - 1) * (0.25 + 0.75 * d)) * (opts.taper ? opts.taper(p) : 1));
   };
   // the target number of nucleosomes within OCC_R of p. A global scale keeps the whole box's total within `maxNuc`, so that the packing field's shape (not the
   // order in which strands happen to fill the box) decides where the nucleosomes are when the count runs out
   let scale = 1;
   const nTarget = p => scale * field(p) * (4 / 3 * Math.PI * OCC_R ** 3) / NUC_VOLUME;
-  {
+  if (!base) {
     const srng = createRng(seed + '-total'); let sum = 0, k = 0;
     for (let i = 0; i < 6000; i++) { const p = [srng.range(box.min[0], box.max[0]), srng.range(box.min[1], box.max[1]), srng.range(box.min[2], box.max[2])]; if (!inside(p)) continue; sum += field(p); k++; }
     const vol = (box.max[0] - box.min[0]) * (box.max[1] - box.min[1]) * (box.max[2] - box.min[2]) * (k / 6000);
@@ -227,7 +229,7 @@ export function chain(opts) {
       if (o.accept && !o.accept(cand)) continue;
       const why = bad(cand, new Set([cur.id])); if (why) { stats[why] = (stats[why] || 0) + 1; continue; }
       const target = nTarget(cand.t), near = countNear(cand.t) + 1;
-      if (!o.free && near > target * 1.3 + 1.5) { stats.crowded = (stats.crowded || 0) + 1; continue; }   // already as many nucleosomes here as the packing asks for
+      if (!o.free && near > target * 1.3 + (opts.slack ?? 1.5)) { stats.crowded = (stats.crowded || 0) + 1; continue; }   // already as many nucleosomes here as the packing asks for
       const score = (o.free ? 0 : -Math.abs(near - target) / (target + 3)) + rng.gaussian(0, 0.12) - (o.straight ? bend * 3 : 0);
       valid++;
       if (score > bestScore) { bestScore = score; best = cand; }
@@ -239,13 +241,26 @@ export function chain(opts) {
   };
   const growTo = (ids, forward, max) => { let n = 0; while (n < max && nucs.length < maxNuc && step(ids, forward)) n++; return n; };
 
+  let p1, m1, s0, geneStart, geneEnd, polII = null, rna = null;
+  const rings = [], ctcf = [];
+  if (base) {
+    // ----- adding to a chain: the base chain's nucleosomes, strands and obstacles are taken over untouched (same objects, same ids, same positions) and only
+    // new strands are grown among them, so nothing a test or a child level depends on moves -----
+    for (const n of base.nucleosomes) { nucs.push(n); H.add({ p: n.t, t: n.t, axis: n.axis, samples: n.samples, id: n.id }); for (const p of n.dna) PH.add({ p, owner: n.id }); }
+    for (const st of base.strands) strands.push(st);
+    for (const L of base.links) if (L.from === null || L.to === null) for (const p of L.pts) PH.add({ p, owner: L.from === null ? L.to : L.from });   // the free ends are obstacles too
+    for (const b of base.blocks) blocks.push(b);
+    p1 = nucs[base.ndr.plus1]; m1 = nucs[base.ndr.minus1]; s0 = strands[0]; geneStart = base.gene.from; geneEnd = base.gene.to; polII = base.polII; rna = base.rna;
+    rings.push(...base.rings); ctcf.push(...base.ctcf);
+    for (const b of opts.blocks || []) blocks.push(b);   // extra clear zones (a clear column above a feature that must stay readable)
+  }
+  if (!base) {
   // ----- 1. the +1 and -1 nucleosomes and the NDR between them: 150 base pairs of straight, free DNA -----
-  const p1 = insert(make(template(NDR_BP, 13), plus1.R, plus1.t), 0); p1.role = 'plus1';
-  const m1c = before(p1, template(0, 0), 0, 0, 0), m1 = insert(make(m1c.tpl, m1c.R, m1c.t), 0); m1.role = 'minus1';
-  const s0 = [m1.id, p1.id]; strands.push(s0);
-  const geneStart = nucs.length;
+  p1 = insert(make(template(NDR_BP, 13), plus1.R, plus1.t), 0); p1.role = 'plus1';
+  const m1c = before(p1, template(0, 0), 0, 0, 0); m1 = insert(make(m1c.tpl, m1c.R, m1c.t), 0); m1.role = 'minus1';
+  s0 = [m1.id, p1.id]; strands.push(s0);
+  geneStart = nucs.length;
   // ----- 2. the gene's body: nucleosomes evenly spaced (a small bend, little roll), the +3 one with a long linker where RNA polymerase II sits -----
-  let polII = null;
   for (let j = 2; j <= GENE_ARRAY; j++) {
     const nX = j === 3 ? 90 : 14 + (j % 3) - 1;
     let nuc = null; const reasons = new Set();
@@ -266,8 +281,7 @@ export function chain(opts) {
     if (!nuc) throw new Error('chromatin: the gene body does not fit at nucleosome +' + j + ' (' + [...reasons].join(',') + ')');
     s0.push(nuc.id);
   }
-  const geneEnd = nucs.length;
-  let rna = null;
+  geneEnd = nucs.length;
   {
     const host = nucs[polII.host], f = fr(host, polII.pair), up = unit(perp(f.z, 1.1)), side = cross(f.z, up);
     polII.up = up; polII.side = side;
@@ -296,7 +310,6 @@ export function chain(opts) {
   }
 
   // ----- 3. cohesin rings at the base of loops, each holding two stretches of DNA, with CTCF beside it -----
-  const rings = [], ctcf = [];
   const seedLoop = near => {
     for (let tries = 0; tries < 60; tries++) {
       const C = add(near, [rng.range(-25, 25), rng.range(-25, 25), rng.range(-25, 25)]);
@@ -335,6 +348,8 @@ export function chain(opts) {
   // ----- 4. the strands grow: the gene's two ends, the loop strands, then new ones where the packing wants more nucleosomes -----
   growTo(s0, false, 40); growTo(s0, true, 40);
   for (let i = 1; i < strands.length; i++) { growTo(strands[i], false, 60); growTo(strands[i], true, 60); }
+  }   // (end of the part that only a first chain has)
+  const firstNew = base ? nucs.length : 0, firstStrand = base ? strands.length : 0;
   let fails = 0;
   while (fails < (opts.fails ?? 500) && nucs.length < maxNuc) {
     const p = [rng.range(box.min[0], box.max[0]), rng.range(box.min[1], box.max[1]), rng.range(box.min[2], box.max[2])];
@@ -345,24 +360,30 @@ export function chain(opts) {
     if (bad(seedNuc, new Set())) { fails++; continue; }
     const first = insert(seedNuc, strands.length), ids = [first.id]; strands.push(ids);
     growTo(ids, true, 90); growTo(ids, false, 90);
+    if (opts.minStrand && ids.length < opts.minStrand) {   // a lone nucleosome or a pair is not a chain: take it away again (they are the last ones inserted)
+      for (const id of [...ids].sort((a, b) => b - a)) { const q = nucs[id]; if (nucs[nucs.length - 1] !== q) throw new Error('chromatin: strand undo out of order'); H.remove(q.t, o => o.id === q.id); for (const pp of q.dna) PH.remove(pp, o => o.owner === q.id && o.p === pp); nucs.pop(); }
+      strands.pop(); fails++; continue;
+    }
     fails = 0;
   }
 
   // ----- 5. the DNA between wrapped parts, and the free ends -----
-  const links = [], ends = { left: 0, stuck: 0 };
+  const links = base ? [...base.links] : [], ends = base ? { ...base.ends } : { left: 0, stuck: 0 };
+  const TAIL = opts.tailPairs ?? 75;   // base pairs of free DNA left at the end of a strand
   const tail = (nuc, forward) => {
     const pts = [], f0 = fr(nuc, forward ? nuc.tpl.n - 1 : 0);
-    for (let k = 1; k <= 75; k++) {
+    for (let k = 1; k <= TAIL; k++) {
       const p = add(f0.o, scl(f0.z, (forward ? k : -k) * LINKER_RISE_NM));
       if (!inside(p)) break;
       if (inBox(p) && (H.near(p, 8, o => len(sub(o.t, p)) < 8 && inDisc(p, o.t, o.axis, 1.0)) || PH.near(p, 2.3, q => len(sub(q.p, p)) < 2.1 && q.owner !== nuc.id))) { ends.stuck++; break; }
       pts.push(p);
     }
-    if (pts.length === 75) ends.left++;
+    if (pts.length === TAIL) ends.left++;
     return forward ? pts : pts.reverse();
   };
   const wrapO = (nuc, i) => add(mv(nuc.R, nuc.tpl.o[nuc.nE + i]), nuc.t);
   strands.forEach((ids, si) => {
+    if (si < firstStrand) return;
     const first = nucs[ids[0]], last = nucs[ids[ids.length - 1]];
     links.push({ strand: si, from: null, to: first.id, pts: [...tail(first, false), ...first.tpl.o.slice(0, first.nE).map(o => add(mv(first.R, o), first.t)), wrapO(first, 0)] });
     for (let i = 0; i + 1 < ids.length; i++) {
@@ -378,7 +399,7 @@ export function chain(opts) {
 
   // ----- 6. H1, the RNA polymerase II lobes and its RNA -----
   const hrng = createRng(seed + '-h1');
-  for (const n of nucs) { const d = densityAt(n.t); n.h1 = hrng.next() < 0.05 + 0.6 * smooth(0.45, 0.85, d); n.density = d; }
+  for (let i = firstNew; i < nucs.length; i++) { const n = nucs[i], d = densityAt(n.t); n.h1 = hrng.next() < 0.05 + 0.6 * smooth(0.45, 0.85, d); n.density = d; }
   p1.h1 = false;
   return { nucleosomes: nucs, strands, links, ndr: { strand: 0, minus1: m1.id, plus1: p1.id, bp: NDR_BP }, rings, ctcf, polII, rna, blocks, ends, stats, scale, gene: { from: geneStart, to: geneEnd }, box, fr, field, nTarget, countNear, inDiscAt: inDisc };
 }

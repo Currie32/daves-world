@@ -2,12 +2,12 @@
  "format": 1,
  "levels": {
   "chromatin": {
-   "dir": "chromatin.b61fbccd1a",
-   "hash": "b61fbccd1a",
-   "inputHash": "8cde07cdf0fd48cb",
+   "dir": "chromatin.88ab140761",
+   "hash": "88ab140761",
+   "inputHash": "34a8f67e8db2605f",
    "bytes": {
-    "manifest": 18189,
-    "data": 711137
+    "manifest": 20555,
+    "data": 824728
    },
    "place": {
     "id": "chromatin",
@@ -21,7 +21,7 @@
      ],
      "radius": 13.997684316911979
     },
-    "text": "A patch of the nucleus 0.5 µm wide at true size, at the edge of a packed domain: the nuclear envelope and the lamina down the left side, a chain of 3,300 nucleosomes (the 10 nm fibre) packed in clutches near it and open further in, one gene with its bare promoter region and RNA polymerase II, and two loop bases held by cohesin rings with CTCF. A seeded chain built with our own geometry; cohesin, CTCF, RNA polymerase II and H1 are low-detail stand-ins.",
+    "text": "A patch of the nucleus 0.5 µm wide at true size, at the edge of a packed domain: the nuclear envelope and the lamina down the left side, a chain of 13,188 nucleosomes (the 10 nm fibre) packed in clutches near it and open further in, one gene with its bare promoter region and RNA polymerase II, and two loop bases held by cohesin rings with CTCF. A seeded chain built with our own geometry; cohesin, CTCF, RNA polymerase II and H1 are low-detail stand-ins.",
     "what": "a field of small round beads (the nucleosomes, blue-grey and tan) strung on thin brown threads (DNA), crowded in clutches towards the left, where a pale band (the lamina) and a lilac line (the inner membrane) run down the side, and sparser to the right. One long bare thread joins two beads in the middle; further right a plum-coloured blob sits on a thread with a thin teal chain trailing from it; two green rings, each with two threads through it, hang in the field.",
     "legend": {
      "title": "Colours",
@@ -106,7 +106,9 @@
        "text": "In the electron microscope, chromatin spilled out of a nucleus looks like beads on a string: the beads are nucleosomes, 11 nm across, joined by thin DNA (Olins & Olins 1974; Kornberg 1974 showed that a nucleosome is a repeating unit of histones and DNA). The string is the linker DNA; in neurons of the cerebral cortex the repeat is only about 160 base pairs (Thomas & Thompson 1977), so the linker is about 13 base pairs, 4 nm, and the beads nearly touch (the scatter of the length, 5 to 24 base pairs, is our illustration). There is no regular, tidy 30 nm fibre in cells: inside the cell this chain is a disordered one, 5 to 24 nm wide (Ou et al. 2017, ChromEMT), and that is what this picture shows: a seeded chain of nucleosomes, each bent and turned at random. Between the two nucleosomes in the middle the DNA is bare for 150 base pairs: that is the next but one step.",
        "highlight": [
         "nucleosomes",
-        "linker"
+        "linker",
+        "genedna",
+        "loopdna"
        ],
        "focusOn": [
         {
@@ -115,7 +117,7 @@
           -9.595544,
           -12.50052
          ],
-         "r": 60
+         "r": 40
         }
        ],
        "viewDir": [
@@ -187,16 +189,18 @@
        "ad": "In tau models and in Alzheimer's brain heterochromatin is lost (Frost et al. 2014); the nucleus level shows its packed layer thinner. This level does not draw a separate relaxed chain: look at the nucleus level for the Alzheimer's picture.",
        "highlight": [
         "nucleosomes",
-        "h1"
+        "h1",
+        "genedna",
+        "loopdna"
        ],
        "focusOn": [
         {
          "at": [
-          -110.124557,
-          25.551229,
-          -42.328646
+          -119.441465,
+          -19.73823,
+          -8.425882
          ],
-         "r": 110
+         "r": 100
         }
        ],
        "viewDir": [
@@ -208,9 +212,9 @@
         {
          "part": "nucleosomes",
          "at": [
-          -138.695038,
-          -11.75927,
-          -27.252472
+          -152.928562,
+          6.57509,
+          -64.490434
          ],
          "text": "packed: nucleosomes in clutches",
          "side": -1,
@@ -219,9 +223,9 @@
         {
          "part": "nucleosomes",
          "at": [
-          205.049462,
-          -3.713595,
-          -13.035302
+          295.137814,
+          17.317094,
+          -51.148362
          ],
          "text": "open: fewer nucleosomes,\nroom between them",
          "side": 1,
@@ -287,7 +291,7 @@
        "highlight": [
         "cohesin",
         "ctcf",
-        "nucleosomes"
+        "loopdna"
        ],
        "focusOn": [
         {
@@ -296,7 +300,7 @@
           78.872158,
           -34.662161
          ],
-         "r": 50
+         "r": 24
         }
        ],
        "viewDir": [
@@ -323,7 +327,7 @@
          "up": 1
         },
         {
-         "part": "nucleosomes",
+         "part": "loopdna",
          "text": "the two chains are the base of a loop",
          "side": 1,
          "up": -1
@@ -360,16 +364,16 @@
         "ndr",
         "pol2",
         "rna",
-        "nucleosomes"
+        "genedna"
        ],
        "focusOn": [
         {
          "at": [
-          81.980084,
-          -13.491061,
-          -20.308324
+          84.399137,
+          -18.414572,
+          -27.039686
          ],
-         "r": 78
+         "r": 28
         }
        ],
        "viewDir": [
@@ -440,7 +444,7 @@
   "dna": {
    "dir": "dna.2a02a6a038",
    "hash": "2a02a6a038",
-   "inputHash": "699238e3998febcb",
+   "inputHash": "b5e2b8d1121e6a8e",
    "bytes": {
     "manifest": 10260,
     "data": 79473
@@ -1964,12 +1968,12 @@
    }
   },
   "nucleosome": {
-   "dir": "nucleosome.5804d22449",
-   "hash": "5804d22449",
-   "inputHash": "13cea7842445271b",
+   "dir": "nucleosome.b19fd5ead4",
+   "hash": "b19fd5ead4",
+   "inputHash": "2166457ca8c222eb",
    "bytes": {
-    "manifest": 21017,
-    "data": 219999
+    "manifest": 21190,
+    "data": 217338
    },
    "place": {
     "id": "nucleosome",

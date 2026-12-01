@@ -120,27 +120,30 @@ export function build() {
     { name: 'h1:pos', data: hpos, itemSize: 3 }, { name: 'h1:col', data: hcol, itemSize: 3 },
     { name: 'breath:ref', data: bref, itemSize: 2 }, { name: 'breath:pos', data: bpos, itemSize: 3 },
   ];
-  // ----- the parent's chain round this nucleosome: the same nucleosomes and linkers as the chromatin level, in this scene's units (the instances are scaled
-  // by 10 by the runtime: the shapes are the chromatin level's, in nm), a little paler than there so that this nucleosome stands out -----
-  const chain = getChain(), near = neighbours(NEIGHBOUR_REACH), ids = new Set(near.map(q => q.id)), plus1 = chain.nucleosomes[chain.ndr.plus1];
-  const FADE = 0.3, lining = new THREE.Color(CHROM_COLORS.lining), fade = c => [c[0] + (lining.r - c[0]) * FADE, c[1] + (lining.g - c[1]) * FADE, c[2] + (lining.b - c[2]) * FADE];
+  // ----- the parent's chain round this nucleosome: only the two nucleosomes it is joined to by DNA (the -1 nucleosome at the far end of the entry linker, the NDR, and the
+  // next one of the gene past the exit linker), the chromatin level's own nucleosomes in smooth, finer shapes (the instances are scaled by 10 by the runtime: the shapes are
+  // in nm), their colours drawn towards the nucleoplasm's lilac (context, not shapes: `FADE`), never faded to see-through grey -----
+  const chain = getChain(), plus1 = chain.nucleosomes[chain.ndr.plus1];
+  const strand = chain.strands.find(st => st.includes(plus1.id)), nextNuc = chain.nucleosomes[strand[strand.indexOf(plus1.id) + 1]];
+  const near = [chain.nucleosomes[chain.ndr.minus1], nextNuc], ids = new Set(near.map(q => q.id));
+  const FADE = 0.5, lining = new THREE.Color(CHROM_COLORS.lining), fade = c => [c[0] + (lining.r - c[0]) * FADE, c[1] + (lining.g - c[1]) * FADE, c[2] + (lining.b - c[2]) * FADE];
   const nbPose = new Float32Array(near.length * 12), nbCore = new Float32Array(near.length * 3), nbDna = new Float32Array(near.length * 3);
   near.forEach((q, i) => {
     nbPose.set(q.R, i * 12); nbPose.set(fromChromatin(q.t), i * 12 + 9);
-    nbCore.set(fade(toneOf(OWN_CORE, BLEND.core, q.density, q.t[2])), i * 3); nbDna.set(fade(toneOf(OWN_DNA, BLEND.dna, q.density, q.t[2])), i * 3);
+    nbCore.set(fade(toneOf(OWN_CORE, BLEND.core, q.density, 0)), i * 3); nbDna.set(fade(toneOf(OWN_DNA, BLEND.dna, q.density, 0)), i * 3);
   });
+  // a short stub of the DNA that leaves each of them on the side away from this nucleosome (4 nm), so that neither ends in nothing
   const nbLinks = new MeshBuilder();
   for (const L of chain.links) {
     if (L.from === plus1.id || L.to === plus1.id) continue;
     if (!((L.from !== null && ids.has(L.from)) || (L.to !== null && ids.has(L.to)))) continue;
-    const pts = [], step = 2; for (let i = 0; i < L.pts.length; i += step) pts.push(fromChromatin(L.pts[i]));
-    if ((L.pts.length - 1) % step) pts.push(fromChromatin(L.pts[L.pts.length - 1]));
-    if (pts.length > 1) nbLinks.tube(pts, 10, 6, k => fade(toneOf(OWN_DNA, BLEND.dna, densityAt(L.pts[Math.min(L.pts.length - 1, k * step)]), L.pts[0][2])), { caps: true });
+    const toward = L.from !== null && ids.has(L.from), pts = toward ? L.pts.slice(0, 12) : L.pts.slice(-12);
+    const sc = pts.filter((_, i) => i % 3 === 0).map(fromChromatin);
+    if (sc.length > 1) nbLinks.tube(sc, 10, 8, () => fade(toneOf(OWN_DNA, BLEND.dna, 0.5, 0)), { caps: true });
   }
-  const strand = chain.strands.find(st => st.includes(plus1.id)), nextNuc = chain.nucleosomes[strand[strand.indexOf(plus1.id) + 1]];
   const nextAt = fromChromatin(nextNuc.t);
   arrays.push({ name: 'nb:pose', data: nbPose, itemSize: 12 }, { name: 'nb:core', data: nbCore, itemSize: 3 }, { name: 'nb:dna', data: nbDna, itemSize: 3 });
-  const nbMeshes = [coreMesh(), wrapMesh()].map(m => ({ ...m, name: 'nb' + m.name })).concat([nbLinks.mesh('nblinkers')]);
+  const nbMeshes = [coreMesh(24, true), wrapMesh(3, 10)].map(m => ({ ...m, name: 'nb' + m.name })).concat([nbLinks.mesh('nblinkers')]);
   const sites = NUC.sites.map(s => ({ pair: s.pair, shl: s.shl, side: s.side, at: toScene(s.o).map(r6) }));
   const frame = k => NUC.dna.frames[k];
   const extra = {
@@ -248,7 +251,7 @@ export function generate() {
     { id: 'arg', objects: ['arg'] },
     { id: 'marks', objects: ['marks'] },
     { id: 'h1', objects: ['h1'] },
-    { id: 'chain', objects: ['nbcore', 'nbwrap', 'nblinkers'] },
+    { id: 'chain', objects: ['nbcore', 'nbwrap', 'nblinkers'], noFade: true },
   ];
   return { place, meshes: g.nbMeshes, textures: [], arrays: g.arrays, parts, extra: g.extra };
 }

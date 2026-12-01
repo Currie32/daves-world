@@ -42,6 +42,38 @@
    "status": "draft"
   },
   {
+   "id": "genedna",
+   "name": "The gene's nucleosomes",
+   "text": "The nucleosomes and linker DNA of the gene drawn in the last step: the -1 and +1 nucleosomes on either side of the bare DNA and the evenly spaced array downstream (Jiang & Pugh 2009). The very same discs and DNA as the other nucleosomes, drawn as a group of their own so that a step can keep them solid while the rest of the chain fades.",
+   "sources": [
+    "jiang-pugh-2009",
+    "lai-pugh-2017"
+   ],
+   "xrefs": [
+    [
+     "GO:0000786",
+     "nucleosome"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "loopdna",
+   "name": "DNA at the base of a loop",
+   "text": "The two stretches of DNA that pass through a cohesin ring, each with the two nucleosomes it joins: the base of a loop. The same discs and DNA as the other nucleosomes, drawn as a group of their own so that a step can keep them solid while the rest of the chain fades.",
+   "sources": [
+    "haering-2002",
+    "rao-2014"
+   ],
+   "xrefs": [
+    [
+     "GO:0000786",
+     "nucleosome"
+    ]
+   ],
+   "status": "draft"
+  },
+  {
    "id": "ndr",
    "name": "Nucleosome-depleted region",
    "text": "A stretch of bare DNA at a gene's promoter, between the -1 and the +1 nucleosomes, where the proteins that switch the gene on can reach the DNA. Drawn 150 base pairs (about 50 nm) long and straight; the figure is an illustration, since the reviews cited give none in their abstracts.",

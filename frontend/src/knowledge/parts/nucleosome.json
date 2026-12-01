@@ -180,7 +180,7 @@
   {
    "id": "chain",
    "name": "The chromatin chain round it",
-   "text": "The nucleosomes and linker DNA of the chromatin level within 40 nm of this one: the very same chain, drawn at the chromatin level's low detail (a disc and a 2 nm DNA tube) and a little paler, so that this nucleosome stands out. The -1 nucleosome lies at the far end of the bare DNA, the next nucleosome of the gene 13 base pairs past the exit.",
+   "text": "The two nucleosomes this one is joined to by DNA, taken from the chromatin level's chain: the next nucleosome of the gene, 13 base pairs past the exit, and the -1 nucleosome at the far end of the bare DNA (51 nm away, in view only when you pull back). They are drawn at the chromatin level's low detail (a disc and a 2 nm DNA tube, in smoother shapes) and paler, towards the colour of the nucleoplasm, so that they read as context and this nucleosome stands out. The rest of the chain is not drawn here.",
    "sources": [
     "thomas-thompson-1977",
     "ou-2017"
