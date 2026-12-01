@@ -4,7 +4,7 @@ The big picture for `/science/explore`: what is live, what is being built, what 
 built lives in `SPEC.md`; detailed plans for each piece of work live in `plans/`. Keep this file short and current: update it when a piece
 ships, starts or changes priority.
 
-Last updated: 30 November 2026.
+Last updated: 1 December 2026.
 
 Developer docs (adding a level, checks, workflow, scales, realism, decisions) are indexed in `docs/README.md`.
 
@@ -56,20 +56,17 @@ Disease layers are paused: the existing Alzheimer's layers stay, but new work ad
 | Inside a neuron | `neuronCell` | cut-open cell body; Nissl sheets, fenestrated Golgi, crowded cytoplasm, mitochondria with cristae |
 | Transport on a microtubule | `transport` | kinesin and dynein at true size; tau in the Alzheimer's layer |
 | Inside a mitochondrion | `mitochondrion` | cristae, respiratory chain, ATP synthase, mtDNA; Alzheimer's layer |
+| Inside the nucleus | `nucleus` | envelope and pores, lamina, chromosome territories, thin-section chromatin, nucleolus; Alzheimer's layer |
+| Chromatin | `chromatin` | the 10 nm fibre filling the view, clutches, cohesin loops with CTCF, a promoter with RNA polymerase II |
+| The nucleosome | `nucleosome` | histone octamer, 147 bp wrapped 1.65 turns, tails and marks, breathing; the +1 nucleosome beside the promoter |
+| DNA | `dna` | atom-by-atom B-DNA from the nucleosome's free DNA |
 
-## In progress: from the nucleus down to DNA
+## Recently finished
 
-Plan: `plans/PLAN-nucleus-to-dna.md`. The chain goes live once it is connected end to end and passes review.
-
-| Level | Place id | Scale | State |
-|---|---|---|---|
-| Inside the nucleus | `nucleus` | 1 unit = 10 nm | built and merged, not live; realism pass running (micrograph-like chromatin, pores, lamina, nucleolus) |
-| Chromatin | `chromatin` | 1 unit = 1 nm | being built: nucleosome chain, clutches, cohesin loops, a promoter with RNA polymerase II |
-| The nucleosome | `nucleosome` | 1 unit = 0.1 nm | built and merged, not live; needs a cleanup pass (fuzzy core, glow artefact, squeezed DNA backbone) |
-| DNA | `dna` | 1 unit = 0.1 nm | built and merged, not live; atom-by-atom B-DNA |
-
-Shared generators built along the way (the start of a molecular kit): `kit/nucleus.js`, `kit/dna.js`, `kit/nucleosome.js`,
-`kit/chromatin.js`, `kit/atomStyle.js`.
+The nucleus → DNA chain went live on 1 December 2026 (plan: `plans/PLAN-nucleus-to-dna.md`). Known gaps: the chromatin chain takes 25 to 35 s
+to generate (too slow for tests under load and for on-demand generation; speed it up or cache it); nucleosome neighbours' discs can block the
+default view; the wrapped DNA backbone is squeezed (path 0.298 nm per base pair against 0.34, stated in SPEC); zoom flights checked only at
+start and end frames.
 
 ## Next
 
