@@ -4,6 +4,21 @@ Short dated entries, newest first within each group. Each has the decision, why,
 
 ## How we build
 
+### 2026-11-30: child levels may be generated at run time in a Web Worker from the pure kits
+- **Decision.** A child level (for example one chosen mitochondrion of "Inside a neuron") may be generated in the browser at run time, in a Web Worker, from the same pure kits the bake uses. The main-thread runtime chunk still never imports a generator (SPEC.md, "How to migrate a level", step 8); only the worker chunk may. The baked package stays as the cache for the default instance and for deep links, tours and tests.
+- **Why.** Letting the reader zoom into any instance (any of the ~50 mitochondria, any nucleosome) cannot be baked: the download and bake time would grow with the number of instances. One generator for both paths means a test can prove they agree. Measured generation times are in `plans/PLAN-free-exploration.md` ("Phase 0 results").
+- **Where.** `plans/PLAN-free-exploration.md` (A3, A4), `scripts/explorer-gen-times.mjs`, future `levels/genWorker.js`.
+
+### 2026-11-30: instance ids in links are append-only and never renumbered
+- **Decision.** The id of an instance in a link or address (`#mitochondrion@mito-23`, a nucleosome number, a neuron number) is append-only: an id is never reused for a different object and never renumbered, even when the layout changes. New instances take new ids. This is a hard rule, next to "do not change the parent's random streams or indexes".
+- **Why.** Deep links, label pins and tours name instances by id; renumbering would silently point them at other objects, and would change the random streams that the parent and its other children depend on.
+- **Where.** [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md) (hard rules), `plans/PLAN-free-exploration.md` (A1, A5).
+
+### 2026-11-30: explore is the default mode and the guided steps become tours (proposed, owner to confirm)
+- **Decision (proposed).** Opening a place shows it alive and freely explorable (live motion, free camera); the guided steps become optional tours ("Take the tour") that reproduce today's steps exactly. Not yet approved by the owner: do not build on it past the plan until the owner confirms.
+- **Why.** The owner's priority is freely exploring the healthy body at every level; the step-by-step guide is the current default and gets in the way of that.
+- **Where.** `plans/PLAN-free-exploration.md` (C, E phase 3).
+
 ### 2026-11-29: deploy explorer work when it is complete and every check passes
 - **Decision.** A standing approval from the owner ("deploy as things are improved/completed") for explorer work only. Deploy once the work is complete and all checks pass. Never deploy half-done work, and never deploy non-explorer parts of the site without asking.
 - **Why.** Small finished pieces reach the owner sooner and are easier to verify live.

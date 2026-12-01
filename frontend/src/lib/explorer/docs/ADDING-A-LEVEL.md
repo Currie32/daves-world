@@ -11,7 +11,7 @@ File: `plans/PLAN-<name>.md`. Commit it before the code starts. The existing pla
 1. **Title and date**, and the owner's request in a short quote.
 2. **Worktree**: path `.claude/worktrees/<name>`, branch, the branch it starts from, `node_modules` and `.env.local` as symlinks (never `npm install`), the dev-server port, and that paths below are relative to `src/lib/explorer/`.
 3. **Read first**: SPEC.md (Principles, "Consistent across levels", "Level packages" with "How to migrate a level", Labels, the parent's and the model level's paragraphs), the parent's place file and layout, the model level's package and tests, `registry.js`, `labels.js`, `pins.js`, `levels/{format,bake,loader,index}.js`, `levels/levels.json`, `knowledge/KNOWLEDGE.md`, `knowledge/sources.json`, and the scripts.
-4. **Hard rules**: consistency, own geometry only, true size, picture first, plain words, never invent sources, do not change the parent's random streams or indexes, commit rules, headless-script rules.
+4. **Hard rules**: consistency, own geometry only, true size, picture first, plain words, never invent sources, do not change the parent's random streams or indexes, **instance ids in links are append-only and never renumbered** (an id is never reused for another object; new instances get new ids), commit rules, headless-script rules.
 5. **Candidate sources**: each with journal, volume, pages, and what it is used for. Every one is verified or dropped (step 9).
 6. **Parts**: Part 1 the shared pure generator in `kit/`; Part 2 the parent uses it; Part 3 the level package (anchor, scale, what is drawn, steps, layers, knowledge, registration, tests).
 7. **Checks** (copy [CHECKS.md](CHECKS.md) and name the places and ports).
@@ -56,6 +56,7 @@ The permanent rule: a child shows **the same object** as its parent, made by **o
 2. If the parent already draws the object, **extract** the generator without changing the parent's picture: call it with the same seeds in the same order. Prove it with `shoot-steps.mjs` before and after (`diff` should show well under 1 percent of pixels; the nucleus extraction stayed under 0.15 percent) and with unchanged pins.
 3. `levels/<id>/anchor.js` reads the parent's layout and the generator, picks the object (for example the mitochondrion across the cut plane that is nearest the spot the parent's step frames), and exports `at` (and any frame). No randomness there.
 4. Do not change the parent's random stream, positions, part order, mesh indexes or instance indexes (label pins and sibling children depend on them). New random choices use new seed names.
+   Instance ids that appear in links (`#place@id`) are append-only too: never renumber one and never reuse one for a different object, even if the layout is regenerated. A new instance gets a new id.
 5. `anchorFor(parentId, childId, at)` in `places/layout.js` gives the registered `anchor` (`at` and `radius`); use it in `generate()`'s place descriptor.
 
 ## 5. Colours shared with the parent
