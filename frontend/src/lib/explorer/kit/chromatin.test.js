@@ -65,4 +65,30 @@ describe('kit/chromatin.js', () => {
     const t = template(0, 13);
     expect(t.n).toBe(147 + 13); expect(t.wrap).toEqual([0, 146]);
   });
+
+  it('adds to a chain without moving it: the base chain\'s nucleosomes, strands and links are kept as they are, the new strands are long enough and lie clear of everything', () => {
+    const wide = { min: [-110, -140, -90], max: [150, 140, -8] };
+    const e = chain({ ...opts, base: c, box: wide, seed: 'small-more', maxNuc: c.nucleosomes.length + 160, packed: 0.4, open: 0.1, slack: 0.3, minStrand: 4, tailPairs: 12 });
+    c.nucleosomes.forEach((n, i) => expect(e.nucleosomes[i]).toBe(n));
+    expect(e.nucleosomes.length).toBeGreaterThan(c.nucleosomes.length + 20);
+    expect(e.strands.slice(0, c.strands.length)).toEqual(c.strands);
+    expect(e.links.slice(0, c.links.length)).toEqual(c.links);
+    for (const st of e.strands.slice(c.strands.length)) { expect(st.length).toBeGreaterThanOrEqual(4); expect(st.every(i => i >= c.nucleosomes.length)).toBe(true); }
+    expect(e.ndr).toEqual(c.ndr); expect(e.rings.length).toBe(c.rings.length); expect(e.polII).toBe(c.polII);
+    // nothing overlaps (a disc is 11 x 5.5 nm), new with old or new with new
+    const N = e.nucleosomes, adj = new Set(); for (const ids of e.strands) for (let k = 0; k + 1 < ids.length; k++) adj.add(Math.min(ids[k], ids[k + 1]) + ',' + Math.max(ids[k], ids[k + 1]));
+    let overlaps = 0;
+    for (let i = c.nucleosomes.length; i < N.length; i++) for (let j = 0; j < i; j++) {
+      if (dist(N[i].t, N[j].t) > 12.5) continue;
+      const m = (adj.has(j + ',' + i) ? -1.3 : CLEAR) + 1e-6;
+      if (N[i].samples.some(q => inDisc(q, N[j].t, N[j].axis, m)) || N[j].samples.some(q => inDisc(q, N[i].t, N[i].axis, m))) overlaps++;
+    }
+    expect(overlaps).toBe(0);
+    // the new strands have short free ends
+    const fresh = e.links.slice(c.links.length).filter(l => l.from === null || l.to === null);
+    for (const l of fresh) expect(l.pts.length).toBeLessThanOrEqual(12 + 24 + 2);
+    // and the same call again gives the same chain
+    const f = chain({ ...opts, base: c, box: wide, seed: 'small-more', maxNuc: c.nucleosomes.length + 160, packed: 0.4, open: 0.1, slack: 0.3, minStrand: 4, tailPairs: 12 });
+    expect(f.nucleosomes.length).toBe(N.length); f.nucleosomes.forEach((n, i) => expect(n.t).toEqual(N[i].t));
+  });
 });

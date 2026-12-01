@@ -70,6 +70,10 @@ part:chromatin/nucleosomes,xref:GO:0000786,xref
 part:chromatin/nucleosomes,xref:GO:0000785,xref
 part:chromatin/linker,place:chromatin,located-in
 part:chromatin/linker,xref:CHEBI:16991,xref
+part:chromatin/genedna,place:chromatin,located-in
+part:chromatin/genedna,xref:GO:0000786,xref
+part:chromatin/loopdna,place:chromatin,located-in
+part:chromatin/loopdna,xref:GO:0000786,xref
 part:chromatin/ndr,place:chromatin,located-in
 part:chromatin/h1,place:chromatin,located-in
 part:chromatin/h1,xref:PR:000038372,xref

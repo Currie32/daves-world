@@ -3750,6 +3750,18 @@
    "url": "http://purl.obolibrary.org/obo/CHEBI_16991"
   },
   {
+   "id": "part:chromatin/genedna",
+   "kind": "part",
+   "label": "The gene's nucleosomes",
+   "body": null
+  },
+  {
+   "id": "part:chromatin/loopdna",
+   "kind": "part",
+   "label": "DNA at the base of a loop",
+   "body": null
+  },
+  {
    "id": "part:chromatin/ndr",
    "kind": "part",
    "label": "Nucleosome-depleted region",
@@ -7723,6 +7735,26 @@
   {
    "source": "part:chromatin/linker",
    "target": "xref:CHEBI:16991",
+   "kind": "xref"
+  },
+  {
+   "source": "part:chromatin/genedna",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:chromatin/genedna",
+   "target": "xref:GO:0000786",
+   "kind": "xref"
+  },
+  {
+   "source": "part:chromatin/loopdna",
+   "target": "place:chromatin",
+   "kind": "located-in"
+  },
+  {
+   "source": "part:chromatin/loopdna",
+   "target": "xref:GO:0000786",
    "kind": "xref"
   },
   {

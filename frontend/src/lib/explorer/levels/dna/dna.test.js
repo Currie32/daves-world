@@ -206,5 +206,5 @@ describe('dna place: the package', () => {
     const s = bakeScene();
     expect(s.atoms.length).toBe(X.counts.atoms);
     expect(mean(s.hbonds.map(h => h.length))).toBeGreaterThan(0.27); expect(mean(s.hbonds.map(h => h.length))).toBeLessThan(0.30);
-  });
+  }, 120000);   // (the first call builds the chromatin level's chain, about 40 s, which the DNA level's anchor needs)
 });

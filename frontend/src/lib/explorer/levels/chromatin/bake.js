@@ -31,9 +31,10 @@ import { lumpGeometry } from '../../kit/organelles.js';
 import { GEOM } from '../../kit/nucleosome.js';
 import { wrapPoints, mv, DISC, RING, POL, CTCF_R, NDR_BP, REPEAT_BP, LINKER_MEAN, pairPoint } from '../../kit/chromatin.js';
 import { nucDist, GAP, LAMINA, MEMBRANE, LAMIN_FILAMENT } from '../../kit/nucleus.js';
-import { getChain, isVisible, BOX, REACH, AT_UM, toUm, toNucleusUnits, CLIP, PLUS1_AT, densityAt } from './anchor.js';
+import { getChain, getBaseChain, isVisible, BOX, FIELD, PACKING, REACH, AT_UM, toUm, toNucleusUnits, CLIP, PLUS1_AT, densityAt } from './anchor.js';
 
 const DURATION = 36;
+const TAIL_DRAWN = 12;   // base pairs of a free end that are drawn
 const STEPS = { fibre: [0, 9], packed: [9, 18], loops: [18, 27], gene: [27, 36] };
 const hex = c => '#' + new THREE.Color(c).getHexString();
 const r6 = x => Math.round(x * 1e6) / 1e6;
@@ -63,6 +64,9 @@ const parentTone = d => mix(rgb(COLORS.euchromatin), rgb(COLORS.chromatin), smoo
 // the colour of a nucleosome part at packing d and depth z (nm, negative behind the cut): its own colour, blended with the parent's tone, then with the
 // nucleoplasm with depth (a haze: far chromatin is paler, as in a thick section)
 export const BLEND = { core: 0.58, dna: 0.4, depth: 0.5 };
+// the depth haze: the runtime mixes every pixel towards the nucleoplasm's lilac by how far below the cut plane it lies (levels/chromatin/runtime.js), from nothing at
+// the cut face (z = HAZE.z0) to all of it at HAZE.z1, and sideways towards the edges of FIELD; so the baked colours here carry no depth (z = 0)
+export const HAZE = { z0: -8, z1: -105, x0: 300, x1: 400, y0: 170, y1: 230 };
 export function toneOf(own, w, d, z) {
   const t = mix(own, parentTone(d), w);
   return mix(t, rgb(COLORS.lining), BLEND.depth * smooth(0, 125, -z));
@@ -115,8 +119,10 @@ export class MeshBuilder {
 }
 
 // natural-frame meshes of one nucleosome (the instanced ones): the octamer as a rounded cylinder, the wrapped DNA as a 2 nm tube, H1 as a small blob
-export function coreMesh() {
-  const noise = makeNoise3('chromatin-core'), b = new MeshBuilder(), prof = [[0, -2.5], [2.4, -2.5], [3.25, -1.2], [3.45, 0], [3.25, 1.2], [2.4, 2.5], [0, 2.5]], seg = 9;
+export function coreMesh(seg = 9, fine = false, lo = false) {
+  const noise = makeNoise3('chromatin-core'), b = new MeshBuilder(), prof = lo ? [[0, -2.5], [3.4, -2.5], [3.4, 2.5], [0, 2.5]] : fine
+    ? [[0, -2.5], [1.2, -2.5], [2.4, -2.5], [2.95, -1.9], [3.25, -1.2], [3.42, -0.6], [3.45, 0], [3.42, 0.6], [3.25, 1.2], [2.95, 1.9], [2.4, 2.5], [1.2, 2.5], [0, 2.5]]
+    : [[0, -2.5], [2.4, -2.5], [3.25, -1.2], [3.45, 0], [3.25, 1.2], [2.4, 2.5], [0, 2.5]];
   const P = [], I = [];
   for (const [r, z] of prof) for (let j = 0; j < seg; j++) { const a = j / seg * Math.PI * 2, k = 1 + 0.07 * noise(Math.cos(a) * 1.2 + 4, Math.sin(a) * 1.2, z * 0.4); P.push([r * k * Math.cos(a), r * k * Math.sin(a), z]); }
   const rows = prof.length;
@@ -130,15 +136,15 @@ export function coreMesh() {
     const h = face ? ((j + (z > 0 ? 0 : 1)) % 2 ? 'H2A' : 'H2B') : (Math.cos(a) > 0.2 ? 'H3' : 'H4'), t = mix([1, 1, 1], hue(h), 0.22), m = 0.9 + 0.2 * noise(Math.cos(a) * 1.7 + 8, Math.sin(a) * 1.7, z * 0.6);
     col.push(t[0] * m, t[1] * m, t[2] * m);
   }
-  const out = { name: 'core', position: g.attributes.position.array, normal: g.attributes.normal.array, color: new Float32Array(col), index: new Uint32Array(g.index.array) };
+  const out = { name: lo ? 'corelo' : 'core', position: g.attributes.position.array, normal: g.attributes.normal.array, color: new Float32Array(col), index: new Uint32Array(g.index.array) };
   void b; return out;
 }
-export function wrapMesh() {
+export function wrapMesh(every = 10, radial = 5, name = 'wrap') {
   const pts = wrapPoints(), pick = [];
-  for (let i = 0; i < pts.length; i += 10) pick.push(pts[i]);
-  if ((pts.length - 1) % 10) pick.push(pts[pts.length - 1]);
-  const b = new MeshBuilder(); b.tube(pick, 1.0, 5, [1, 1, 1], { caps: true });
-  return { name: 'wrap', position: new Float32Array(b.P), normal: new Float32Array(b.N), index: new Uint32Array(b.I) };
+  for (let i = 0; i < pts.length; i += every) pick.push(pts[i]);
+  if ((pts.length - 1) % every) pick.push(pts[pts.length - 1]);
+  const b = new MeshBuilder(); b.tube(pick, 1.0, radial, [1, 1, 1], { caps: true });
+  return { name, position: new Float32Array(b.P), normal: new Float32Array(b.N), index: new Uint32Array(b.I) };
 }
 function h1Mesh() {
   const b = new MeshBuilder(), noise = makeNoise3('chromatin-h1');
@@ -194,11 +200,12 @@ function laminaMesh() {
   }
   return b.mesh('lamina');
 }
-// the nucleoplasm behind the chromatin: a plain wall in the parent's lilac, from the lamina to the right
+// the nucleoplasm behind the chromatin: one flat wall far below the field, in the parent's lilac, from the lamina to the right and far past every edge; the runtime
+// draws it unlit and mixes everything above it towards the same colour with depth (HAZE), so it is never seen as a wall
 function backdropMesh() {
-  const b = new MeshBuilder(), col = rgb(COLORS.lining), z = BOX.min[2] - 12;
-  const ys = []; for (let y = -1400; y <= 1400.1; y += y > -260 && y < 260 ? 12 : 140) ys.push(y);
-  for (const y of ys) { const x0 = wallX(Math.max(-215, Math.min(215, y)), z, -(GAP + MEMBRANE + LAMINA)); b.P.push(x0, y, z, 2600, y, z); b.N.push(0, 0, 1, 0, 0, 1); b.C.push(...col, ...col); }
+  const b = new MeshBuilder(), col = rgb(COLORS.lining), z = BOX.min[2] - 30;
+  const ys = []; for (let y = -3000; y <= 3000.1; y += y > -260 && y < 260 ? 12 : 140) ys.push(y);
+  for (const y of ys) { const x0 = wallX(Math.max(-215, Math.min(215, y)), z, -(GAP + MEMBRANE + LAMINA)); b.P.push(x0, y, z, 6000, y, z); b.N.push(0, 0, 1, 0, 0, 1); b.C.push(...col, ...col); }
   for (let i = 0; i < ys.length - 1; i++) { const a = i * 2; b.I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   return b.mesh('backdrop');
 }
@@ -230,6 +237,18 @@ function polMeshes(pol, rna) {
   return { pol: b.mesh('pol'), rna: r.mesh('rna') };
 }
 
+// the corner points of a polyline that is made of straight pieces (a kink above 0.6 degrees is a corner)
+function corners(pts) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const d1 = sub(pts[i], pts[i - 1]), d2 = sub(pts[i + 1], pts[i]), l1 = len(d1), l2 = len(d2);
+    if (l1 < 1e-6 || l2 < 1e-6) continue;
+    if (dot(d1, d2) / (l1 * l2) < 0.99995) out.push(pts[i]);
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
 // ---------- the scene ----------
 export function build() {
   const chain = getChain(), nucs = chain.nucleosomes.filter(isVisible);
@@ -243,28 +262,43 @@ export function build() {
   nucs.forEach((nuc, i) => {
     pose.set(nuc.R, i * 12); pose.set(nuc.t, i * 12 + 9);
     const ao = 1 - 0.38 * smooth(2, 12, crowd(nuc)), jit = (0.92 + 0.16 * ((i * 2654435761 >>> 0) / 4294967296)) * ao;
-    cCol.set(toneOf(OWN_CORE, BLEND.core, nuc.density, nuc.t[2]).map(v => v * jit), i * 3);
-    dCol.set(toneOf(OWN_DNA, BLEND.dna, nuc.density, nuc.t[2]).map(v => v * (0.96 + 0.08 * ((i * 40503 >>> 0) % 97) / 97) * (0.5 + 0.5 * ao)), i * 3);
+    cCol.set(toneOf(OWN_CORE, BLEND.core, nuc.density, 0).map(v => v * jit), i * 3);
+    dCol.set(toneOf(OWN_DNA, BLEND.dna, nuc.density, 0).map(v => v * (0.96 + 0.08 * ((i * 40503 >>> 0) % 97) / 97) * (0.5 + 0.5 * ao)), i * 3);
     if (nuc.h1) h1ids.push(i);
   });
   const idOf = new Map(nucs.map((q, i) => [q.id, i]));
-  // the DNA between wrapped parts: every link with a visible end; the NDR separately (a part of its own)
-  const linkers = new MeshBuilder(), ndrB = new MeshBuilder();
+  // the DNA between wrapped parts: every link with a visible end, as straight pieces (every link is straight pieces: the stretch after one nucleosome's wrapped DNA
+  // and the one before the next are straight in their own frames); the NDR separately (a part of its own) as a tube
+  // three groups of nucleosomes and DNA, each its own meshes and so its own part: the gene's nucleosomes (-1 to +8) and the loop bases' (the two strands through each cohesin
+  // ring), which a step can keep solid while the rest of the chain fades, and everything else
+  const geneIds = new Set([chain.ndr.minus1, chain.ndr.plus1]); for (let i = chain.gene.from; i < chain.gene.to; i++) geneIds.add(i);
+  const loopIds = new Set(); for (const R of chain.rings) for (const st of R.strands) st.forEach(i => loopIds.add(i));
+    const G = { main: { segs: [], col: [] }, gene: { segs: [], col: [] }, loop: { segs: [], col: [] } };
+  const ndrB = new MeshBuilder();
   const shown = new Set(nucs.map(q => q.id));
   let linkCount = 0, ndrPts = null;
   for (const L of chain.links) {
     if (!((L.from !== null && shown.has(L.from)) || (L.to !== null && shown.has(L.to)))) continue;
     const isNdr = L.from === chain.ndr.minus1 && L.to === chain.ndr.plus1;
-    // every third base pair is a ring of the tube
-    const pts = [], step = isNdr ? 3 : 3;
-    for (let i = 0; i < L.pts.length; i += step) pts.push(L.pts[i]);
-    if ((L.pts.length - 1) % step) pts.push(L.pts[L.pts.length - 1]);
-    if (pts.length < 2) continue;
-    const col = k => toneOf(OWN_DNA, BLEND.dna, densityAt(pts[k]), pts[k][2]);
-    if (isNdr) { ndrPts = L.pts; ndrB.tube(pts, 1.0, 6, col, { caps: true }); } else linkers.tube(pts, 1.0, 5, col, { caps: true });
+    if (isNdr) {
+      const pts = []; for (let i = 0; i < L.pts.length; i += 3) pts.push(L.pts[i]);
+      if ((L.pts.length - 1) % 3) pts.push(L.pts[L.pts.length - 1]);
+      ndrPts = L.pts; ndrB.tube(pts, 1.0, 6, k => toneOf(OWN_DNA, BLEND.dna, densityAt(pts[k]), 0), { caps: true });
+    } else {
+      // a free end of a strand: only the first TAIL_DRAWN base pairs of the free DNA past the last nucleosome are drawn (the chain's own free ends are longer: the strand goes on out of the
+      // picture, and a long straight stick would only show where the model ends)
+      let pts = L.pts;
+      if (L.from === null) { const t = pts.length - 1 - chain.nucleosomes[L.to].nE - TAIL_DRAWN; if (t > 0) pts = pts.slice(t); }
+      else if (L.to === null) { const t = pts.length - 1 - chain.nucleosomes[L.from].nX - TAIL_DRAWN; if (t > 0) pts = pts.slice(0, pts.length - t); }
+      const cs = corners(pts), ends = [L.from, L.to].filter(i => i !== null), g = ends.some(i => geneIds.has(i)) ? G.gene : ends.some(i => loopIds.has(i)) ? G.loop : G.main;
+      for (let k = 0; k + 1 < cs.length; k++) {
+        const mid = scl(add(cs[k], cs[k + 1]), 0.5), jit = 0.96 + 0.08 * (((g.segs.length / 6 + 1) * 40503 >>> 0) % 97) / 97;
+        g.segs.push(...cs[k], ...cs[k + 1]); g.col.push(...toneOf(OWN_DNA, BLEND.dna, densityAt(mid), 0).map(v => v * jit));
+      }
+    }
     linkCount++;
   }
-  const meshes = [coreMesh(), wrapMesh(), h1Mesh(), linkers.mesh('linkers'), ndrB.mesh('ndr'), ringMeshes(chain.rings), ctcfMesh(chain.ctcf)];
+  const meshes = [coreMesh(), wrapMesh(), coreMesh(6, false, true), wrapMesh(30, 3, 'wraplo'), h1Mesh(), ndrB.mesh('ndr'), ringMeshes(chain.rings), ctcfMesh(chain.ctcf)];
   const pm = polMeshes(chain.polII, chain.rna);
   meshes.push(pm.pol, pm.rna);
   const inm = new MeshBuilder(), onm = new MeshBuilder();
@@ -273,6 +307,9 @@ export function build() {
   const arrays = [
     { name: 'nuc:pose', data: pose, itemSize: 12 }, { name: 'nuc:core', data: cCol, itemSize: 3 }, { name: 'nuc:dna', data: dCol, itemSize: 3 },
     { name: 'nuc:h1', data: Float32Array.from(h1ids), itemSize: 1 },
+    ...['main', 'gene', 'loop'].flatMap(k => [{ name: `link:${k}:seg`, data: Float32Array.from(G[k].segs), itemSize: 6 }, { name: `link:${k}:col`, data: Float32Array.from(G[k].col), itemSize: 3 }]),
+    { name: 'grp:gene', data: Float32Array.from([...geneIds].sort((a, b) => a - b).map(i => idOf.get(i))), itemSize: 1 },
+    { name: 'grp:loop', data: Float32Array.from([...loopIds].sort((a, b) => a - b).map(i => idOf.get(i))), itemSize: 1 },
   ];
   return { chain, nucs, idOf, meshes, arrays, linkCount, ndrPts, h1ids };
 }
@@ -285,7 +322,9 @@ function spots(g) {
   // the packed side and the open side: the visible nucleosomes of the highest and lowest packing near the picture's middle row
   const rows = nucs.filter(q => Math.abs(q.t[1]) < 60 && q.t[2] > -80);
   const packed = rows.filter(q => q.density > 0.75).sort((a, b) => a.t[0] - b.t[0]), open = rows.filter(q => q.density < 0.2).sort((a, b) => b.t[0] - a.t[0]);
-  const h1n = nucs.filter(q => q.h1 && q.density > 0.7 && q.t[2] > -70 && Math.abs(q.t[1]) < 100).sort((a, b) => a.t[0] - b.t[0])[0];
+  // an H1 near the middle of the 'packed' step's view and close under the cut plane (nothing in front of it)
+  const pk = (packed[Math.floor(packed.length * 0.5)] || packed[0]).t, d2 = q => (q.t[0] - pk[0]) ** 2 + (q.t[1] - pk[1]) ** 2;
+  const h1n = nucs.filter(q => q.h1 && q.density > 0.6 && q.t[2] > -18).sort((a, b) => d2(a) - d2(b))[0];
   return {
     ndr: ndrMid.map(r6), plus1: p1.t.map(r6), minus1: m1.t.map(r6),
     ring: ring.c.map(r6), ringR: RING.radius, ctcf: chain.ctcf[0].p.map(r6),
@@ -294,7 +333,7 @@ function spots(g) {
     h1: h1n ? add(h1n.t, mv(h1n.R, [GEOM.radius + 2.6, 0, 0])).map(r6) : [0, 0, 0],
     wall: [wallX(0, -30, -GAP) + 0, 0, -30].map(r6),
     clutchA: packed.length ? packed[Math.floor(packed.length * 0.2)].t.map(r6) : [0, 0, 0],
-    gene: scl(add(ndrMid, pol.c), 0.5).map(r6),
+    gene: scl(add(add(ndrMid, pol.c), chain.rna.pts[Math.floor(chain.rna.pts.length / 3)]), 1 / 3).map(r6),
   };
 }
 
@@ -310,7 +349,7 @@ function placeDescriptor(g, sp) {
     steps: attachKnowledge('chromatin', [
       { id: 'fibre', t0: S.fibre[0], t1: S.fibre[1], title: 'Beads on a string: the 10 nm fibre',
         text: 'In the electron microscope, chromatin spilled out of a nucleus looks like beads on a string: the beads are nucleosomes, 11 nm across, joined by thin DNA (Olins & Olins 1974; Kornberg 1974 showed that a nucleosome is a repeating unit of histones and DNA). The string is the linker DNA; in neurons of the cerebral cortex the repeat is only about 160 base pairs (Thomas & Thompson 1977), so the linker is about 13 base pairs, 4 nm, and the beads nearly touch (the scatter of the length, 5 to 24 base pairs, is our illustration). There is no regular, tidy 30 nm fibre in cells: inside the cell this chain is a disordered one, 5 to 24 nm wide (Ou et al. 2017, ChromEMT), and that is what this picture shows: a seeded chain of nucleosomes, each bent and turned at random. Between the two nucleosomes in the middle the DNA is bare for 150 base pairs: that is the next but one step.',
-        highlight: ['nucleosomes', 'linker'], focusOn: [spot(sp.ndr, 60)], viewDir: DIR,
+        highlight: ['nucleosomes', 'linker', 'genedna', 'loopdna'], focusOn: [spot(sp.ndr, 40)], viewDir: DIR,
         goTo: 'nucleosome', goToLabel: 'See one nucleosome ›',
         labels: [
           { part: 'nucleosomes', text: 'a nucleosome: DNA wound round\nhistone proteins (11 nm)', side: -1, up: 1 },
@@ -318,9 +357,9 @@ function placeDescriptor(g, sp) {
           { part: 'ndr', text: 'a stretch of bare DNA, 150 base pairs', side: 1, up: -1 },
         ] },
       { id: 'packed', t0: S.packed[0], t1: S.packed[1], title: 'Packed and open',
-        text: 'The chain is not spread evenly. Where the nucleus packs it, under the lamina (left), nucleosomes gather in irregular groups, clutches, with gaps between them (Ricci et al. 2015: nucleosomes in cells sit in groups of varying size); further in it is open, with fewer nucleosomes and room between them. How many nucleosomes each patch holds here follows the packing the nucleus level draws at the same place. The linker histone H1 sits on the nucleosomes (the small blobs), more of them where the chain is packed. The packing reached here, about a fifth of the volume at most, is lower than ChromEMT measured (12 to 52 percent); the chain is built nucleosome by nucleosome and jams there.',
+        text: 'The chain is not spread evenly. Where the nucleus packs it, under the lamina (left), nucleosomes gather in irregular groups, clutches, with gaps between them (Ricci et al. 2015: nucleosomes in cells sit in groups of varying size); further in it is open, with fewer nucleosomes and room between them. How many nucleosomes each patch holds here follows the packing the nucleus level draws at the same place. The linker histone H1 sits on the nucleosomes (the small blobs), more of them where the chain is packed. Counted in the top 45 nm under the cut, the nucleosomes fill about a quarter of the volume where the chain is packed and about a tenth where it is open: inside the range ChromEMT measured (12 to 52 percent, Ou et al. 2017), at its low end for the packed side, because the chain is built nucleosome by nucleosome and jams there. Deeper in the chain is thinned and fades into the nucleoplasm, as in a thick section.',
         ad: 'In tau models and in Alzheimer\'s brain heterochromatin is lost (Frost et al. 2014); the nucleus level shows its packed layer thinner. This level does not draw a separate relaxed chain: look at the nucleus level for the Alzheimer\'s picture.',
-        highlight: ['nucleosomes', 'h1'], focusOn: [spot(sp.packed, 110)], viewDir: DIR,
+        highlight: ['nucleosomes', 'h1', 'genedna', 'loopdna'], focusOn: [spot(sp.packed, 100)], viewDir: DIR,
         labels: [
           { part: 'nucleosomes', at: sp.clutchA, text: 'packed: nucleosomes in clutches', side: -1, up: 1 },
           { part: 'nucleosomes', at: sp.open, text: 'open: fewer nucleosomes,\nroom between them', side: 1, up: -1 },
@@ -329,15 +368,15 @@ function placeDescriptor(g, sp) {
         ] },
       { id: 'loops', t0: S.loops[0], t1: S.loops[1], title: 'Loops: cohesin and CTCF',
         text: 'The chain folds into loops. At the base of a loop a ring of cohesin holds two stretches of DNA together inside it, and the protein CTCF is bound next to it: the anchors of the loops that Rao et al. (2014) mapped in human cells carry CTCF sites. Cohesin is built from two long rods, each with a coiled coil 45 nm long, that close into a ring about 40 to 50 nm across, big enough to hold DNA inside (Haering et al. 2002). Here the ring is drawn as a ring with three bumps (the hinge and the two heads), CTCF as a blob, our own low-detail stand-ins; the two chains that pass through the ring are two stretches of the same fibre, and the rest of each loop runs out of the picture.',
-        highlight: ['cohesin', 'ctcf', 'nucleosomes'], focusOn: [spot(sp.ring, 50)], viewDir: DIR,
+        highlight: ['cohesin', 'ctcf', 'loopdna'], focusOn: [spot(sp.ring, 24)], viewDir: DIR,
         labels: [
           { part: 'cohesin', text: 'cohesin: a ring about 45 nm across\nholding two stretches of DNA', side: -1, up: 1 },
           { part: 'ctcf', at: sp.ctcf, text: 'CTCF bound beside it\n(a blob: stand-in)', side: 1, up: 1 },
-          { part: 'nucleosomes', text: 'the two chains are the base of a loop', side: 1, up: -1 },
+          { part: 'loopdna', text: 'the two chains are the base of a loop', side: 1, up: -1 },
         ] },
       { id: 'gene', t0: S.gene[0], t1: S.gene[1], title: 'Reading a gene',
         text: 'At the start of an active gene, between two well-positioned nucleosomes, the -1 on one side and the +1 on the other, lies a stretch with no nucleosome at all, the nucleosome-depleted region, where the proteins that switch the gene on can reach the DNA (Jiang & Pugh 2009; Lai & Pugh 2017). It is drawn 150 base pairs long (about 50 nm), straight and bare, an illustration: the reviews give no single figure. Downstream the gene is a row of evenly spaced nucleosomes. On a stretch of bare DNA in it sits RNA polymerase II, the enzyme that reads the gene (Cramer et al. 2001 solved its structure), with the RNA it is making streaming out behind it. The polymerase is drawn as a three-lobed blob about 15 nm across, the RNA as a thin random chain: our own low-detail stand-ins, not the structure. To read on through a nucleosome the real polymerase has to get past it; that is not drawn.',
-        highlight: ['ndr', 'pol2', 'rna', 'nucleosomes'], focusOn: [spot(sp.gene, 78)], viewDir: DIR,
+        highlight: ['ndr', 'pol2', 'rna', 'genedna'], focusOn: [spot(sp.gene, 28)], viewDir: DIR,
         labels: [
           { part: 'ndr', text: 'the nucleosome-depleted region:\n150 base pairs of bare DNA', side: -1, up: 1 },
           { part: 'pol2', text: 'RNA polymerase II (stand-in, about 15 nm)', side: 1, up: 1 },
@@ -366,20 +405,22 @@ export function generate() {
   const chain = g.chain, N = chain.nucleosomes, vis = g.nucs;
   const density = vis.map(q => q.density);
   const extra = {
-    colors: Object.fromEntries(Object.entries(COLORS)), clip: CLIP, spots: sp, steps: STEPS, duration: DURATION, scale: 1,
+    colors: Object.fromEntries(Object.entries(COLORS)), haze: { ...HAZE, nearZ: -40 }, clip: CLIP, spots: sp, steps: STEPS, duration: DURATION, scale: 1,
     discDiameter: DISC.r * 2, discHeight: DISC.h, blend: BLEND,
     counts: {
       nucleosomes: N.length, drawn: vis.length, strands: chain.strands.length, links: g.linkCount, h1: g.h1ids.length, rings: chain.rings.length, ctcf: chain.ctcf.length,
       ndrBp: NDR_BP, repeat: REPEAT_BP, linkerMean: LINKER_MEAN, rnaNt: chain.rna.nt, freeEnds: chain.ends,
     },
     meanDensity: r6(density.reduce((s, x) => s + x, 0) / density.length),
-    anchor: { atUm: AT_UM, atNucleusUnits: toNucleusUnits([0, 0, 0]).map(r6), plus1: PLUS1_AT, box: BOX, reach: REACH },
+    anchor: { atUm: AT_UM, atNucleusUnits: toNucleusUnits([0, 0, 0]).map(r6), plus1: PLUS1_AT, box: BOX, field: FIELD, reach: REACH, packing: PACKING, firstChain: getBaseChain().nucleosomes.length },
     ring: { radius: RING.radius, tube: RING.tube }, polRadius: POL.radius, ctcfRadius: CTCF_R,
     ndr: { bp: chain.ndr.bp, lengthNm: r6(g.ndrPts ? g.ndrPts.length * 0.34 : 0) },
   };
   const parts = [
     { id: 'nucleosomes', objects: ['cores', 'wrap'] },
     { id: 'linker', objects: ['linkers'] },
+    { id: 'genedna', objects: ['gcores', 'gwrap', 'glinkers'] },
+    { id: 'loopdna', objects: ['lcores', 'lwrap', 'llinkers'] },
     { id: 'ndr', objects: ['ndr'] },
     { id: 'h1', objects: ['h1'] },
     { id: 'cohesin', objects: ['ring'] },
