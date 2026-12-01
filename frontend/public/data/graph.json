@@ -1596,6 +1596,30 @@
    "verified": "2026-11-10"
   },
   {
+   "id": "source:krull-2010",
+   "kind": "source",
+   "label": "Krull S et al. (2010) Protein Tpr is required for establishing nuclear pore-associated zones of heterochromatin exclusion",
+   "type": "article",
+   "authors": [
+    "Krull S",
+    "Dörries J",
+    "Boysen B",
+    "Reidenbach S",
+    "Magnius L",
+    "Norder H",
+    "Thyberg J",
+    "Cordes VC"
+   ],
+   "title": "Protein Tpr is required for establishing nuclear pore-associated zones of heterochromatin exclusion",
+   "container": "The EMBO Journal",
+   "year": 2010,
+   "volume": "29",
+   "pages": "1659-1673",
+   "doi": "10.1038/emboj.2010.54",
+   "url": "https://doi.org/10.1038/emboj.2010.54",
+   "verified": "2026-11-29"
+  },
+  {
    "id": "source:kukat-2011",
    "kind": "source",
    "label": "Kukat C et al. (2011) Super-resolution microscopy reveals that mammalian mitochondrial nucleoids have a uniform size and frequently contain a single copy of mtDNA",
