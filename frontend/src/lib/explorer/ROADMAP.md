@@ -6,6 +6,8 @@ ships, starts or changes priority.
 
 Last updated: 29 November 2026.
 
+Developer docs (adding a level, checks, workflow, scales, realism, decisions) are indexed in `docs/README.md`.
+
 ## Goal
 
 A zoomable 3D "Google Maps for the body": fly from the whole brain down to single molecules, and see how disease changes each level.
