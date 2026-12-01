@@ -20,7 +20,7 @@ export const REACH = { x: 265, y: 160 };              // the part of the picture
 export const BOX = { min: [-190, -205, -125], max: [300, 205, -8] };   // where the FIRST chain's nucleosomes are (nm); the top face lies 8 nm under the cut plane. Its positions never change (the +1 nucleosome, the nucleosome level and the tests rest on them)
 // where the whole chain is (nm): the first chain's box and a wider, deeper one grown round and among it (`getChain`), so the field runs past every edge of the default
 // view and of the steps' close-ups, and fades into the nucleoplasm with depth instead of ending at a face
-export const FIELD = { min: [-190, -300, -105], max: [430, 300, -8] };
+export const FIELD = { min: [-190, -230, -105], max: [400, 230, -8] };
 export const PLUS1_AT = [90, -5, -17];                // the +1 nucleosome's middle (nm)
 export const MARGIN = GAP + LAMINA + 0.006;           // chromatin stays this far (µm) inside the outer membrane: under the inner one and the lamina
 
@@ -29,7 +29,7 @@ export const densityAt = (p, relax = 0) => chromatinDensity(toUm(p), { relax });
 export const inside = p => { const q = toUm(p); return nucDist(q[0], q[1], q[2]) < -MARGIN; };
 
 // the volume share of nucleosomes asked of the packing field in the second growth: where it is 1 and where it is 0 (ChromEMT measured 12 to 52 percent, Ou 2017)
-export const PACKING = { packed: 0.5, open: 0.06 };
+export const PACKING = { packed: 0.5, open: 0.01 };
 // deeper than 45 nm under the cut plane the growth asks for fewer nucleosomes (down to 0.4 at the bottom of the box): the depth haze hides most of what lies there, and every nucleosome costs package bytes
 export const taper = p => 1 - 0.6 * Math.min(1, Math.max(0, (-45 - p[2]) / 60));
 export const EXTRA_NUC = 14000;                       // the most nucleosomes the second growth may add
@@ -51,6 +51,6 @@ function corridors(base) {
 export function getChain() {
   if (memo) return memo;
   const base = getBaseChain();
-  return memo = chain({ densityAt: p => densityAt(p), inside, box: FIELD, plus1: { R: ROTATION, t: PLUS1_AT }, seed: 'chromatin-chain-outer', base, blocks: corridors(base), taper, slack: 0.3, minStrand: 4, tailPairs: 12, maxNuc: base.nucleosomes.length + EXTRA_NUC, ...PACKING });
+  return memo = chain({ densityAt: p => densityAt(p), inside, box: FIELD, plus1: { R: ROTATION, t: PLUS1_AT }, seed: 'chromatin-chain-outer', base, blocks: corridors(base), taper, slack: 0, minStrand: 4, tailPairs: 12, maxNuc: base.nucleosomes.length + EXTRA_NUC, ...PACKING });
 }
 export const isVisible = () => true;                   // the whole chain is drawn (the package is built to hold it)

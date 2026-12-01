@@ -126,7 +126,7 @@ export function build() {
   const chain = getChain(), plus1 = chain.nucleosomes[chain.ndr.plus1];
   const strand = chain.strands.find(st => st.includes(plus1.id)), nextNuc = chain.nucleosomes[strand[strand.indexOf(plus1.id) + 1]];
   const near = [chain.nucleosomes[chain.ndr.minus1], nextNuc], ids = new Set(near.map(q => q.id));
-  const FADE = 0.5, lining = new THREE.Color(CHROM_COLORS.lining), fade = c => [c[0] + (lining.r - c[0]) * FADE, c[1] + (lining.g - c[1]) * FADE, c[2] + (lining.b - c[2]) * FADE];
+  const FADE = 0.7, lining = new THREE.Color(CHROM_COLORS.lining), fade = c => [c[0] + (lining.r - c[0]) * FADE, c[1] + (lining.g - c[1]) * FADE, c[2] + (lining.b - c[2]) * FADE];
   const nbPose = new Float32Array(near.length * 12), nbCore = new Float32Array(near.length * 3), nbDna = new Float32Array(near.length * 3);
   near.forEach((q, i) => {
     nbPose.set(q.R, i * 12); nbPose.set(fromChromatin(q.t), i * 12 + 9);

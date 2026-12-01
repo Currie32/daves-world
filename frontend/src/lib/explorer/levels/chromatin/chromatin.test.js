@@ -106,20 +106,20 @@ describe('chromatin place: units and the nucleus\' packing field', () => {
     const packedN = N.filter(n => n.density > 0.7).length, openN = N.filter(n => n.density < 0.2).length;
     expect(packedN).toBeGreaterThan(0); expect(openN).toBeGreaterThan(0);
   });
-  it('is dense, as ChromEMT measured (12 to 52 percent of the volume, Ou 2017): the packed region well above 20 percent and the open region about 10 percent, in the top 45 nm below the cut plane', () => {
+  it('is dense, as ChromEMT measured (12 to 52 percent of the volume, Ou 2017): the packed region above 20 percent and the open region about 10 percent, in the top 45 nm below the cut plane', () => {
     const cell = 45;
     // the volume share of nucleosome discs per column of 45 nm x 45 nm x 45 nm (z from -53 to -8) under cells of the packed and the open kind
     const share = pred => { let n = 0, v = 0; const seen = new Set(); for (let i = Math.ceil(FIELD.min[0] / cell); i < FIELD.max[0] / cell; i++) for (let j = Math.ceil(FIELD.min[1] / cell); j < FIELD.max[1] / cell; j++) { const c = [(i + 0.5) * cell, (j + 0.5) * cell, -30]; if (!inside(c) || !pred(chromatinDensity(toUm(c)))) continue; seen.add(i + ',' + j); v += cell * cell * 45; }
       for (const q of N) if (q.t[2] > -53 && seen.has(Math.floor(q.t[0] / cell) + ',' + Math.floor(q.t[1] / cell))) n++; return n * DISC.r * DISC.r * Math.PI * DISC.h / v; };
     const packed = share(d => d > 0.7), open = share(d => d < 0.2);
-    expect(packed).toBeGreaterThan(0.2); expect(packed).toBeLessThan(0.52); expect(open).toBeGreaterThan(0.08); expect(open).toBeLessThan(0.25); expect(packed).toBeGreaterThan(1.4 * open);
+    expect(packed).toBeGreaterThan(0.2); expect(packed).toBeLessThan(0.52); expect(open).toBeGreaterThan(0.07); expect(open).toBeLessThan(0.16); expect(packed).toBeGreaterThan(1.8 * open);
   });
   it('keeps the first chain exactly (3,300 nucleosomes, same objects, same ids, same places: the +1 nucleosome, the nucleosome level and the pins rest on them) and adds the rest only as new strands', () => {
     const base = getBaseChain();
     expect(base.nucleosomes.length).toBe(3300);
     base.nucleosomes.forEach((n, i) => { if (N[i] !== n) throw new Error('nucleosome ' + i + ' of the first chain changed'); });
     expect(N[chain.ndr.plus1].t).toEqual(PLUS1_AT);
-    expect(N.length).toBeGreaterThan(10000); expect(N.length).toBeLessThan(16000);
+    expect(N.length).toBeGreaterThan(7000); expect(N.length).toBeLessThan(12000);
     expect(chain.strands.slice(0, base.strands.length)).toEqual(base.strands);
     for (const st of chain.strands.slice(base.strands.length)) { expect(st.length).toBeGreaterThanOrEqual(4); expect(st.every(i => i >= 3300)).toBe(true); }
     // the whole field is filled out to its edges: nucleosomes within 25 nm of every face but the lamina side
@@ -267,8 +267,8 @@ describe('chromatin place: colours', () => {
 });
 
 describe('chromatin place: the package', () => {
-  it('has a plausible size: about 14,000 nucleosomes drawn (the first chain\'s 3,300 and the strands grown round and among them), the DNA between them as short cylinders, data.bin <= 1.5 MB', async () => {
-    expect(X.counts.drawn).toBeGreaterThan(10000); expect(X.counts.drawn).toBeLessThan(16000);
+  it('has a plausible size: about 8,000 nucleosomes drawn (the first chain\'s 3,300 and the strands grown round and among them), the DNA between them as short cylinders, data.bin <= 1.5 MB', async () => {
+    expect(X.counts.drawn).toBeGreaterThan(7000); expect(X.counts.drawn).toBeLessThan(12000);
     const { manifestText, data } = await levelFiles('chromatin'), man = JSON.parse(manifestText);
     expect(data.length).toBeLessThan(1.5e6);
     expect(man.extra.counts.rings).toBe(2); expect(man.extra.ndr.bp).toBe(150);

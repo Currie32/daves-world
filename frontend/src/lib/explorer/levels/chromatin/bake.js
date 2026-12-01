@@ -66,7 +66,7 @@ const parentTone = d => mix(rgb(COLORS.euchromatin), rgb(COLORS.chromatin), smoo
 export const BLEND = { core: 0.58, dna: 0.4, depth: 0.5 };
 // the depth haze: the runtime mixes every pixel towards the nucleoplasm's lilac by how far below the cut plane it lies (levels/chromatin/runtime.js), from nothing at
 // the cut face (z = HAZE.z0) to all of it at HAZE.z1, and sideways towards the edges of FIELD; so the baked colours here carry no depth (z = 0)
-export const HAZE = { z0: -8, z1: -105, x0: 330, x1: 430, y0: 235, y1: 300 };
+export const HAZE = { z0: -8, z1: -105, x0: 300, x1: 400, y0: 170, y1: 230 };
 export function toneOf(own, w, d, z) {
   const t = mix(own, parentTone(d), w);
   return mix(t, rgb(COLORS.lining), BLEND.depth * smooth(0, 125, -z));
@@ -119,8 +119,8 @@ export class MeshBuilder {
 }
 
 // natural-frame meshes of one nucleosome (the instanced ones): the octamer as a rounded cylinder, the wrapped DNA as a 2 nm tube, H1 as a small blob
-export function coreMesh(seg = 9, fine = false) {
-  const noise = makeNoise3('chromatin-core'), b = new MeshBuilder(), prof = fine
+export function coreMesh(seg = 9, fine = false, lo = false) {
+  const noise = makeNoise3('chromatin-core'), b = new MeshBuilder(), prof = lo ? [[0, -2.5], [3.4, -2.5], [3.4, 2.5], [0, 2.5]] : fine
     ? [[0, -2.5], [1.2, -2.5], [2.4, -2.5], [2.95, -1.9], [3.25, -1.2], [3.42, -0.6], [3.45, 0], [3.42, 0.6], [3.25, 1.2], [2.95, 1.9], [2.4, 2.5], [1.2, 2.5], [0, 2.5]]
     : [[0, -2.5], [2.4, -2.5], [3.25, -1.2], [3.45, 0], [3.25, 1.2], [2.4, 2.5], [0, 2.5]];
   const P = [], I = [];
@@ -136,15 +136,15 @@ export function coreMesh(seg = 9, fine = false) {
     const h = face ? ((j + (z > 0 ? 0 : 1)) % 2 ? 'H2A' : 'H2B') : (Math.cos(a) > 0.2 ? 'H3' : 'H4'), t = mix([1, 1, 1], hue(h), 0.22), m = 0.9 + 0.2 * noise(Math.cos(a) * 1.7 + 8, Math.sin(a) * 1.7, z * 0.6);
     col.push(t[0] * m, t[1] * m, t[2] * m);
   }
-  const out = { name: 'core', position: g.attributes.position.array, normal: g.attributes.normal.array, color: new Float32Array(col), index: new Uint32Array(g.index.array) };
+  const out = { name: lo ? 'corelo' : 'core', position: g.attributes.position.array, normal: g.attributes.normal.array, color: new Float32Array(col), index: new Uint32Array(g.index.array) };
   void b; return out;
 }
-export function wrapMesh(every = 10, radial = 5) {
+export function wrapMesh(every = 10, radial = 5, name = 'wrap') {
   const pts = wrapPoints(), pick = [];
   for (let i = 0; i < pts.length; i += every) pick.push(pts[i]);
   if ((pts.length - 1) % every) pick.push(pts[pts.length - 1]);
   const b = new MeshBuilder(); b.tube(pick, 1.0, radial, [1, 1, 1], { caps: true });
-  return { name: 'wrap', position: new Float32Array(b.P), normal: new Float32Array(b.N), index: new Uint32Array(b.I) };
+  return { name, position: new Float32Array(b.P), normal: new Float32Array(b.N), index: new Uint32Array(b.I) };
 }
 function h1Mesh() {
   const b = new MeshBuilder(), noise = makeNoise3('chromatin-h1');
@@ -298,7 +298,7 @@ export function build() {
     }
     linkCount++;
   }
-  const meshes = [coreMesh(), wrapMesh(), h1Mesh(), ndrB.mesh('ndr'), ringMeshes(chain.rings), ctcfMesh(chain.ctcf)];
+  const meshes = [coreMesh(), wrapMesh(), coreMesh(6, false, true), wrapMesh(30, 3, 'wraplo'), h1Mesh(), ndrB.mesh('ndr'), ringMeshes(chain.rings), ctcfMesh(chain.ctcf)];
   const pm = polMeshes(chain.polII, chain.rna);
   meshes.push(pm.pol, pm.rna);
   const inm = new MeshBuilder(), onm = new MeshBuilder();
@@ -355,7 +355,7 @@ function placeDescriptor(g, sp) {
           { part: 'ndr', text: 'a stretch of bare DNA, 150 base pairs', side: 1, up: -1 },
         ] },
       { id: 'packed', t0: S.packed[0], t1: S.packed[1], title: 'Packed and open',
-        text: 'The chain is not spread evenly. Where the nucleus packs it, under the lamina (left), nucleosomes gather in irregular groups, clutches, with gaps between them (Ricci et al. 2015: nucleosomes in cells sit in groups of varying size); further in it is open, with fewer nucleosomes and room between them. How many nucleosomes each patch holds here follows the packing the nucleus level draws at the same place. The linker histone H1 sits on the nucleosomes (the small blobs), more of them where the chain is packed. The packing reached here, about a fifth of the volume at most, is lower than ChromEMT measured (12 to 52 percent); the chain is built nucleosome by nucleosome and jams there.',
+        text: 'The chain is not spread evenly. Where the nucleus packs it, under the lamina (left), nucleosomes gather in irregular groups, clutches, with gaps between them (Ricci et al. 2015: nucleosomes in cells sit in groups of varying size); further in it is open, with fewer nucleosomes and room between them. How many nucleosomes each patch holds here follows the packing the nucleus level draws at the same place. The linker histone H1 sits on the nucleosomes (the small blobs), more of them where the chain is packed. Counted in the top 45 nm under the cut, the nucleosomes fill about a quarter of the volume where the chain is packed and about a tenth where it is open: inside the range ChromEMT measured (12 to 52 percent, Ou et al. 2017), at its low end for the packed side, because the chain is built nucleosome by nucleosome and jams there. Deeper in the chain is thinned and fades into the nucleoplasm, as in a thick section.',
         ad: 'In tau models and in Alzheimer\'s brain heterochromatin is lost (Frost et al. 2014); the nucleus level shows its packed layer thinner. This level does not draw a separate relaxed chain: look at the nucleus level for the Alzheimer\'s picture.',
         highlight: ['nucleosomes', 'h1', 'genedna', 'loopdna'], focusOn: [spot(sp.packed, 100)], viewDir: DIR,
         labels: [
@@ -403,7 +403,7 @@ export function generate() {
   const chain = g.chain, N = chain.nucleosomes, vis = g.nucs;
   const density = vis.map(q => q.density);
   const extra = {
-    colors: Object.fromEntries(Object.entries(COLORS)), haze: { ...HAZE, nearZ: -55 }, clip: CLIP, spots: sp, steps: STEPS, duration: DURATION, scale: 1,
+    colors: Object.fromEntries(Object.entries(COLORS)), haze: { ...HAZE, nearZ: -40 }, clip: CLIP, spots: sp, steps: STEPS, duration: DURATION, scale: 1,
     discDiameter: DISC.r * 2, discHeight: DISC.h, blend: BLEND,
     counts: {
       nucleosomes: N.length, drawn: vis.length, strands: chain.strands.length, links: g.linkCount, h1: g.h1ids.length, rings: chain.rings.length, ctcf: chain.ctcf.length,

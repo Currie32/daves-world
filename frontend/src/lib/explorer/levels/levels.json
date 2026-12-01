@@ -2,12 +2,12 @@
  "format": 1,
  "levels": {
   "chromatin": {
-   "dir": "chromatin.88ab140761",
-   "hash": "88ab140761",
-   "inputHash": "34a8f67e8db2605f",
+   "dir": "chromatin.a900950cfd",
+   "hash": "a900950cfd",
+   "inputHash": "2067b9ed313083b5",
    "bytes": {
-    "manifest": 20555,
-    "data": 824728
+    "manifest": 21729,
+    "data": 549095
    },
    "place": {
     "id": "chromatin",
@@ -21,7 +21,7 @@
      ],
      "radius": 13.997684316911979
     },
-    "text": "A patch of the nucleus 0.5 µm wide at true size, at the edge of a packed domain: the nuclear envelope and the lamina down the left side, a chain of 13,188 nucleosomes (the 10 nm fibre) packed in clutches near it and open further in, one gene with its bare promoter region and RNA polymerase II, and two loop bases held by cohesin rings with CTCF. A seeded chain built with our own geometry; cohesin, CTCF, RNA polymerase II and H1 are low-detail stand-ins.",
+    "text": "A patch of the nucleus 0.5 µm wide at true size, at the edge of a packed domain: the nuclear envelope and the lamina down the left side, a chain of 8,291 nucleosomes (the 10 nm fibre) packed in clutches near it and open further in, one gene with its bare promoter region and RNA polymerase II, and two loop bases held by cohesin rings with CTCF. A seeded chain built with our own geometry; cohesin, CTCF, RNA polymerase II and H1 are low-detail stand-ins.",
     "what": "a field of small round beads (the nucleosomes, blue-grey and tan) strung on thin brown threads (DNA), crowded in clutches towards the left, where a pale band (the lamina) and a lilac line (the inner membrane) run down the side, and sparser to the right. One long bare thread joins two beads in the middle; further right a plum-coloured blob sits on a thread with a thin teal chain trailing from it; two green rings, each with two threads through it, hang in the field.",
     "legend": {
      "title": "Colours",
@@ -185,7 +185,7 @@
        "t0": 9,
        "t1": 18,
        "title": "Packed and open",
-       "text": "The chain is not spread evenly. Where the nucleus packs it, under the lamina (left), nucleosomes gather in irregular groups, clutches, with gaps between them (Ricci et al. 2015: nucleosomes in cells sit in groups of varying size); further in it is open, with fewer nucleosomes and room between them. How many nucleosomes each patch holds here follows the packing the nucleus level draws at the same place. The linker histone H1 sits on the nucleosomes (the small blobs), more of them where the chain is packed. The packing reached here, about a fifth of the volume at most, is lower than ChromEMT measured (12 to 52 percent); the chain is built nucleosome by nucleosome and jams there.",
+       "text": "The chain is not spread evenly. Where the nucleus packs it, under the lamina (left), nucleosomes gather in irregular groups, clutches, with gaps between them (Ricci et al. 2015: nucleosomes in cells sit in groups of varying size); further in it is open, with fewer nucleosomes and room between them. How many nucleosomes each patch holds here follows the packing the nucleus level draws at the same place. The linker histone H1 sits on the nucleosomes (the small blobs), more of them where the chain is packed. Counted in the top 45 nm under the cut, the nucleosomes fill about a quarter of the volume where the chain is packed and about a tenth where it is open: inside the range ChromEMT measured (12 to 52 percent, Ou et al. 2017), at its low end for the packed side, because the chain is built nucleosome by nucleosome and jams there. Deeper in the chain is thinned and fades into the nucleoplasm, as in a thick section.",
        "ad": "In tau models and in Alzheimer's brain heterochromatin is lost (Frost et al. 2014); the nucleus level shows its packed layer thinner. This level does not draw a separate relaxed chain: look at the nucleus level for the Alzheimer's picture.",
        "highlight": [
         "nucleosomes",
@@ -196,9 +196,9 @@
        "focusOn": [
         {
          "at": [
-          -119.441465,
-          -19.73823,
-          -8.425882
+          -118.762487,
+          -58.992975,
+          -61.204621
          ],
          "r": 100
         }
@@ -212,9 +212,9 @@
         {
          "part": "nucleosomes",
          "at": [
-          -152.928562,
-          6.57509,
-          -64.490434
+          -151.334792,
+          1.835852,
+          -26.474476
          ],
          "text": "packed: nucleosomes in clutches",
          "side": -1,
@@ -223,9 +223,9 @@
         {
          "part": "nucleosomes",
          "at": [
-          295.137814,
-          17.317094,
-          -51.148362
+          279.192909,
+          -5.819361,
+          -49.708215
          ],
          "text": "open: fewer nucleosomes,\nroom between them",
          "side": 1,
@@ -234,9 +234,9 @@
         {
          "part": "h1",
          "at": [
-          -172.623624,
-          -25.737202,
-          -61.456
+          -175.254222,
+          51.154995,
+          -47.208343
          ],
          "text": "linker histone H1 on a nucleosome\n(a blob, approximate)",
          "side": 1,
@@ -444,7 +444,7 @@
   "dna": {
    "dir": "dna.2a02a6a038",
    "hash": "2a02a6a038",
-   "inputHash": "b5e2b8d1121e6a8e",
+   "inputHash": "c8df173ef0864ff5",
    "bytes": {
     "manifest": 10260,
     "data": 79473
@@ -1968,12 +1968,12 @@
    }
   },
   "nucleosome": {
-   "dir": "nucleosome.b19fd5ead4",
-   "hash": "b19fd5ead4",
-   "inputHash": "2166457ca8c222eb",
+   "dir": "nucleosome.7e5535baf4",
+   "hash": "7e5535baf4",
+   "inputHash": "41e233172b43f638",
    "bytes": {
     "manifest": 21190,
-    "data": 217338
+    "data": 217336
    },
    "place": {
     "id": "nucleosome",

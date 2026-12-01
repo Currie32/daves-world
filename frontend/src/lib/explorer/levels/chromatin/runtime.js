@@ -4,7 +4,11 @@
 // rings, CTCF, RNA polymerase II, the RNA, the two membranes and the lamina are baked meshes. Everything is cut by the parent's plane (z = 0): what
 // lies above it is gone, so the picture continues the nucleus level's cut face.
 import * as THREE from 'three';
-import { std } from '../../kit/materials.js';
+import { std, CUT_PLANES } from '../../kit/materials.js';
+
+// The thousands of nucleosomes and the DNA between them use a Lambert (matte, no specular and no image-based lighting) material: it is the right look for a matte surface and it is
+// several times cheaper per pixel when the dense field overlaps itself ten deep (software rendering made the standard material take seconds a frame)
+const lam = (color = 0xffffff) => new THREE.MeshLambertMaterial({ color, clippingPlanes: CUT_PLANES });
 
 const M4 = new THREE.Matrix4(), V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3();
 
@@ -32,7 +36,7 @@ float gh(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x *
 float gn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(gh(i), gh(i + vec3(1,0,0)), f.x), mix(gh(i + vec3(0,1,0)), gh(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(gh(i + vec3(0,0,1)), gh(i + vec3(1,0,1)), f.x), mix(gh(i + vec3(0,1,1)), gh(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + uGr.y * 2.0 * (gn(vWp * uGr.x) + 0.5 * gn(vWp * uGr.x * 2.7) - 0.75);')
+      .replace('#include <color_fragment>', grain > 0 ? '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + uGr.y * 2.0 * (gn(vWp * uGr.x) + 0.5 * gn(vWp * uGr.x * 2.7) - 0.75);' : '#include <color_fragment>')
       .replace('#include <tonemapping_fragment>', `float hz = max(1.0 - smoothstep(uZ.y, uZ.x, vWp.z), max(smoothstep(uXY.x, uXY.y, vWp.x), smoothstep(uXY.z, uXY.w, abs(vWp.y))));
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, hz);
   #include <tonemapping_fragment>`);
@@ -70,38 +74,61 @@ export function build(ctx, pkg) {
   const mainIds = all.filter(i => !special.has(i));
   const ccol = pkg.array('nuc:core'), dcol = pkg.array('nuc:dna');
   const pick = (arr, ids) => { const o = new Float32Array(ids.length * 3); ids.forEach((i, k) => o.set(arr.subarray(i * 3, i * 3 + 3), k * 3)); return o; };
+  // The meshes are cut into tiles of TILE nm (x, y), each its own instanced mesh with its own bounds, so that the engine's frustum culling skips the tiles out of view (the
+  // field has 14,000 nucleosomes; a close-up shows a few dozen). A material is shared by all the tiles of a group, so a step's fade still treats them as one. Which tile an instance
+  // is in is only a drawing detail: a part's objects are all its tiles.
+  const TILE = 110, tileOf = (x, y) => Math.floor(x / TILE) + ',' + Math.floor(y / TILE);
+  const tiles = ids => { const m = new Map(); ids.forEach(i => { const k = tileOf(pose[i * 12 + 9], pose[i * 12 + 10]); (m.get(k) || m.set(k, []).get(k)).push(i); }); return [...m.entries()]; };
+  const bound = (m, centres, pad) => {
+    const c = new THREE.Vector3(); centres.forEach(p => c.add(V1.set(p[0], p[1], p[2]))); c.divideScalar(Math.max(1, centres.length));
+    let r = 0; centres.forEach(p => { r = Math.max(r, c.distanceTo(V1.set(p[0], p[1], p[2]))); });
+    m.boundingSphere = new THREE.Sphere(c, r + pad); m.frustumCulled = true;
+  };
+  const lod = [];   // [mesh, high, low]
   // one group of nucleosomes: the octamers for all of them, the DNA wrapped round each only for the ones that are not deep under the cut (below H.nearZ the haze hides it, and each costs
   // triangles); the groups differ only in being separate meshes, so that a step can fade one and not another
   const group = (ids, pre) => {
-    const c = reg(pre + 'cores', instanced(geo('core'), ids.length, pick(ccol, ids), { r: 0.9 }));
-    c.material.vertexColors = true; hazy(c.material, H, lilac, 0.12); place(c, ids);
+    const cm = lam(); cm.vertexColors = true; hazy(cm, H, lilac, 0.12);
+    const wm = hazy(lam(), H, lilac, 0.1);
     const nearIds = ids.filter(i => pose[i * 12 + 11] > H.nearZ);
-    const w = reg(pre + 'wrap', instanced(geo('wrap'), nearIds.length, pick(dcol, nearIds), { r: 0.9 })); hazy(w.material, H, lilac, 0.1); place(w, nearIds);
-    return c;
+    for (const [name, list, mat, hi, lo, col] of [[pre + 'cores', ids, cm, 'core', 'corelo', ccol], [pre + 'wrap', nearIds, wm, 'wrap', 'wraplo', dcol]]) {
+      const parts = pre ? [['', list]] : tiles(list);
+      for (const [k, l] of parts) {
+        const m = reg(k ? `${name}:${k}` : name, new THREE.InstancedMesh(geo(hi), mat, Math.max(1, l.length)));
+        m.setColorAt(0, new THREE.Color()); l.forEach((i, j) => m.setColorAt(j, new THREE.Color().fromArray(col, i * 3))); m.instanceColor.needsUpdate = true;
+        place(m, l); bound(m, l.map(i => [pose[i * 12 + 9], pose[i * 12 + 10], pose[i * 12 + 11]]), 9);
+        lod.push([m, geo(hi), geo(lo)]);
+      }
+    }
   };
   group(mainIds, ''); group(geneIds, 'g'); group(loopIds, 'l');
-  // (the names of the main group are 'cores' and 'wrap')
-  const near = new Set(all.filter(i => pose[i * 12 + 11] > H.nearZ)), h1ids = Array.from(pkg.array('nuc:h1')).filter(i => near.has(i)), h1 = reg('h1', instanced(geo('h1'), h1ids.length, null, { r: 0.8 }));
-  h1.material.color.set(pkg.manifest.extra.colors.H1); hazy(h1.material, H, lilac, 0.1);
-  place(h1, h1ids);
+  // (the names of the main group are 'cores' and 'wrap', one mesh per tile)
+  const near = new Set(all.filter(i => pose[i * 12 + 11] > H.nearZ)), h1ids = Array.from(pkg.array('nuc:h1')).filter(i => near.has(i));
+  const h1m = hazy(lam(pkg.manifest.extra.colors.H1), H, lilac, 0.1);
+  for (const [k, l] of tiles(h1ids)) { const m = reg(`h1:${k}`, new THREE.InstancedMesh(geo('h1'), h1m, l.length)); place(m, l); bound(m, l.map(i => [pose[i * 12 + 9], pose[i * 12 + 10], pose[i * 12 + 11]]), 9); }
 
   // ----- the DNA between them (straight pieces: one short cylinder each, 2 nm across), and the molecules that are not nucleosomes -----
-  const cyl = new THREE.CylinderGeometry(1, 1, 1, 6, 1, false); cyl.rotateX(Math.PI / 2); cyl.translate(0, 0, 0.5);   // axis +z, from 0 to 1
+  const cyl = new THREE.CylinderGeometry(1, 1, 1, 5, 1, true); cyl.rotateX(Math.PI / 2); cyl.translate(0, 0, 0.5);   // axis +z, from 0 to 1, open ended (the ends sit in a core or a wrapped turn)
   const segs = (name, grp) => {
-    const sa = pkg.array(`link:${grp}:seg`), sc = pkg.array(`link:${grp}:col`), ns = sa.length / 6;
-    const m = new THREE.InstancedMesh(cyl, hazy(std(0xffffff, { r: 0.9, clip: true }), H, lilac, 0.1), Math.max(1, ns));
-    m.frustumCulled = false; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 800);
-    m.setColorAt(0, new THREE.Color());
-    for (let i = 0; i < ns; i++) {
-      V1.set(sa[i * 6], sa[i * 6 + 1], sa[i * 6 + 2]); V2.set(sa[i * 6 + 3], sa[i * 6 + 4], sa[i * 6 + 5]).sub(V1);
-      const L = V2.length(); V2.divideScalar(L || 1);
-      V3.set(0, Math.abs(V2.y) < 0.9 ? 1 : 0, Math.abs(V2.y) < 0.9 ? 0 : 1).cross(V2).normalize();
-      const y = V2.clone().cross(V3);
-      M4.makeBasis(V3, y, V2.multiplyScalar(L)).setPosition(V1);
-      m.setMatrixAt(i, M4); m.setColorAt(i, new THREE.Color().fromArray(sc, i * 3));
+    const sa = pkg.array(`link:${grp}:seg`), sc = pkg.array(`link:${grp}:col`), ns = sa.length / 6, mat = hazy(lam(), H, lilac, 0.1);
+    const byTile = new Map();
+    for (let i = 0; i < ns; i++) { const k = grp === 'main' ? tileOf((sa[i * 6] + sa[i * 6 + 3]) / 2, (sa[i * 6 + 1] + sa[i * 6 + 4]) / 2) : ''; (byTile.get(k) || byTile.set(k, []).get(k)).push(i); }
+    for (const [k, l] of byTile) {
+      const m = reg(k ? `${name}:${k}` : name, new THREE.InstancedMesh(cyl, mat, Math.max(1, l.length)));
+      m.setColorAt(0, new THREE.Color());
+      const cs = [];
+      l.forEach((i, j) => {
+        V1.set(sa[i * 6], sa[i * 6 + 1], sa[i * 6 + 2]); V2.set(sa[i * 6 + 3], sa[i * 6 + 4], sa[i * 6 + 5]).sub(V1);
+        const L = V2.length(); V2.divideScalar(L || 1);
+        V3.set(0, Math.abs(V2.y) < 0.9 ? 1 : 0, Math.abs(V2.y) < 0.9 ? 0 : 1).cross(V2).normalize();
+        const y = V2.clone().cross(V3);
+        cs.push([sa[i * 6], sa[i * 6 + 1], sa[i * 6 + 2]]);
+        M4.makeBasis(V3, y, V2.multiplyScalar(L)).setPosition(sa[i * 6], sa[i * 6 + 1], sa[i * 6 + 2]);
+        m.setMatrixAt(j, M4); m.setColorAt(j, new THREE.Color().fromArray(sc, i * 3));
+      });
+      m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
+      bound(m, cs, 40);
     }
-    m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
-    reg(name, m);
   };
   segs('linkers', 'main'); segs('glinkers', 'gene'); segs('llinkers', 'loop');
   reg('ndr', new THREE.Mesh(geo('ndr'), surf({ r: 0.8 })));
@@ -124,9 +151,13 @@ export function build(ctx, pkg) {
     const part = { id: p.id, name: p.name };
     if (p.body) part.body = p.body;
     part.sources = p.sources; part.text = p.text;
-    part.objects = p.objects.map(nm => { const o = byName.get(nm); if (!o) throw new Error(`level ${pkg.manifest.id}: part ${p.id} names an object ${nm} that is not built`); return o; });
+    // an object name stands for the mesh of that name and for all its tiles (`name:i,j`)
+    part.objects = p.objects.flatMap(nm => { const os = [...byName].filter(([k]) => k === nm || k.startsWith(nm + ':')).map(([, o]) => o); if (!os.length) throw new Error(`level ${pkg.manifest.id}: part ${p.id} names an object ${nm} that is not built`); return os; });
     if (p.noFade) part.noFade = true;
     parts.push(part);
   }
-  return { root, parts, update() {}, setLayer() {}, info: { manifest: pkg.manifest } };
+  // level of detail: seen from far (the camera more than 550 nm above the cut plane: only when pulled well back) the cheaper octamers and DNA turns; closer, the full ones
+  let lo = null;
+  const view = cam => { const far = cam.position.z > 550; if (far === lo) return; lo = far; for (const [m, hi, low] of lod) m.geometry = far ? low : hi; };
+  return { root, parts, update() {}, setLayer() {}, view, info: { manifest: pkg.manifest } };
 }
