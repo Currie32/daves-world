@@ -4,7 +4,7 @@ The big picture for `/science/explore`: what is live, what is being built, what 
 built lives in `SPEC.md`; detailed plans for each piece of work live in `plans/`. Keep this file short and current: update it when a piece
 ships, starts or changes priority.
 
-Last updated: 29 November 2026.
+Last updated: 30 November 2026.
 
 Developer docs (adding a level, checks, workflow, scales, realism, decisions) are indexed in `docs/README.md`.
 
@@ -25,6 +25,20 @@ Education first, research later. In the long run it becomes its own open project
 - **Sourced.** Every fact and number cites a Crossref-verified source; standard ids (GO, UBERON, CL, ChEBI, PR) come from an EBI OLS
   lookup. Uncertainty is stated, never hidden.
 - **Plain words.** Every technical term explained the first time it appears.
+
+## Current focus (30 November 2026): free exploration of the healthy body
+
+The owner: "I really like the ability to freely explore the body and see how things work at all levels. I want to focus on this for now,
+then later, add in the disease states." All four of these matter:
+
+1. **Zoom into anything:** every structure you see can be zoomed into (any neuron, any mitochondrion, any nucleus, any nucleosome), not
+   just one chosen spot per level.
+2. **Fly around freely:** move the camera anywhere inside a level (through the cell, along the axon), not only orbit a fixed centre.
+3. **See it working, always:** healthy processes run live wherever you are; the guided steps become optional tours.
+4. **Cover more of the body:** a whole-body top level and more organs and cells to wander to.
+
+Disease layers are paused: the existing Alzheimer's layers stay, but new work adds none until the owner asks. Plan:
+`plans/PLAN-free-exploration.md`.
 
 ## Live
 
@@ -67,7 +81,7 @@ Shared generators built along the way (the start of a molecular kit): `kit/nucle
 3. **Side branch: the nuclear pore complex** (`npc`, a child of the nucleus level), and, if sourced, Alzheimer's layers further down the
    chain.
 
-## Body parts to add next (agreed order, 29 November 2026)
+## Body parts to add next (agreed order, 29 November 2026; healthy function first, disease layers later)
 
 Each new part also exercises the kit plan in "Later": cells come from the cell, organelle and molecular kit; organs are built directly;
 the organ toolbox is extracted once the first few exist.
