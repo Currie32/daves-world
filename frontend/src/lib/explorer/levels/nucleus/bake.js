@@ -318,6 +318,11 @@ function focusSpots(g) {
   const fold = toChild(mid);
   return {
     fold: fold.map(r6),
+    envelopeAt: (() => {   // a point of the outer membrane just behind the cut plane on the left rim, where its outside faces the camera
+      let lo = -0.2, hi = 0.4, pt;
+      for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; pt = N.nucOuterPoint(...nrm([-1, 0.08, mid])); if (pt[2] > -0.04) hi = mid; else lo = mid; }
+      return toChild(pt).map(r6);
+    })(),
     cutPore: cutPore.o.map(r6), cutPoreAxis: cutPore.y.map(r6), bridge: bridge.p.map(r6), rimAt: rimAt.map(r6),
     nucleolusCajal: nuc.map((v, i) => r6(0.62 * v + 0.38 * cb[i])),
     patch: patch.o.map(r6), patchAxis: patch.y.map(r6),
@@ -334,11 +339,11 @@ function placeDescriptor(g) {
     title: 'Inside the nucleus',
     steps: attachKnowledge('nucleus', [
       { id: 'envelope', t0: 0, t1: 8, title: 'Two membranes, pores and the lamina',
-        text: 'The nucleus is wrapped in two membranes, each a lipid bilayer about 5 nm thick, with a gap between them (drawn 30 nm wide). The outer one carries on into the rough ER: the funnels where the two join are the start of the Nissl stacks of the cell. Nuclear pore complexes, about 120 nm across, pierce both membranes: the two membranes join round each pore (where the cut passes through one, you see them bend into each other), and the pore shapes are our own stand-ins. Just under the inner membrane lies the nuclear lamina, a layer about 14 nm thick of lamin filaments 3.5 nm across (Turgay et al. 2017). At the cut it is the thin line under the membrane; single filaments are far smaller than a pixel here, so they show only when you zoom in very close.',
-        ad: 'In tau models and in post-mortem Alzheimer\'s brain the envelope is folded into the nucleus and the lamina is disrupted (Frost et al. 2016: seen in Drosophila neurons and, by super-resolution microscopy, in human brain tissue). This layer pushes the envelope inward as five narrow, branching tubes lined by lamina, and breaks up the lamina; the widths and lengths are drawn, and how often a single neuron looks like this is uncertain.',
+        text: 'The nucleus is wrapped in two membranes, each a lipid bilayer about 5 nm thick, with a gap between them (drawn 30 nm wide). The outer one carries on into the rough ER: the funnels where the two join are the start of the Nissl stacks of the cell. Nuclear pore complexes, about 120 nm across, pierce both membranes, which join round each pore; the pore shapes are our own stand-ins. Under the inner membrane lies the nuclear lamina, a layer about 14 nm thick of lamin filaments 3.5 nm across (Turgay et al. 2017): a thin line at the cut, with single filaments shown only when you zoom in very close.',
+        ad: 'In tau models and in post-mortem Alzheimer\'s brain the envelope is folded into the nucleus and the lamina is disrupted (Frost et al. 2016: seen in Drosophila neurons and, by super-resolution microscopy, in human brain tissue). This layer pushes the envelope inward as five narrow, branching tubes lined by lamina and breaks up the lamina; sizes are drawn and how often a neuron looks like this is uncertain.',
         highlight: ['envelope', 'pores', 'lamina', 'er'], focusOn: [spot(sp.rimAt, Math.max(420, 2.1 * Math.hypot(sp.bridge[0] - sp.cutPore[0], sp.bridge[1] - sp.cutPore[1])))], focusOnAd: [spot([0, 0, CLIP - 100], 1500)],
         labels: [
-          { part: 'envelope', text: 'two membranes (5 nm each)\nwith a 30 nm gap', side: -1, up: 1 },
+          { part: 'envelope', at: sp.envelopeAt, text: 'two membranes (5 nm each)\nwith a 30 nm gap', side: -1, up: 1 },
           { part: 'pores', text: 'nuclear pore complex (about 120 nm)', side: 1, up: 1 },
           { part: 'lamina', text: 'lamina: a layer 14 nm thick', side: -1, up: -1 },
           { part: 'er', text: 'the outer membrane carries on\ninto the rough ER', side: 1, up: -1, layer: 'healthy' },
@@ -354,7 +359,7 @@ function placeDescriptor(g) {
           { part: 'nucleus', text: 'about 10 µm across', side: 1, up: 1 },
         ] },
       { id: 'chromatin', t0: 14, t1: 22, title: 'Packed and open chromatin',
-        text: 'Inside a territory the DNA is wound with proteins into chromatin. Tightly packed chromatin (heterochromatin, mostly switched off, dark) forms a thin layer under the lamina, broken at every pore where packed chromatin is kept out (Krull et al. 2010), and clumps round the nucleolus; open chromatin (euchromatin, being read, pale and finely grained) fills most of a neuron\'s nucleus. The cut face is drawn as one thin section. The grain, about 30 nm, is a stand-in for clumps of nucleosomes, not molecules at true places. Nuclear speckles, clusters of small granules rich in splicing machinery, sit in the open stretches between chromatin domains (Spector & Lamond 2011).',
+        text: 'Inside a territory the DNA is wound with proteins into chromatin. Tightly packed chromatin (heterochromatin, mostly switched off, dark) forms a thin layer under the lamina, broken at the pores (Krull et al. 2010), and clumps round the nucleolus; open chromatin (euchromatin, being read, pale, finely grained) fills most of a neuron\'s nucleus. The grain, about 30 nm, is a stand-in for clumps of nucleosomes. Nuclear speckles, clusters of small granules rich in splicing machinery, sit in the open stretches between chromatin domains (Spector & Lamond 2011).',
         // TODO(chromatin level): link this step to the `chromatin` level ("See the chromatin fibre ›") when that level is registered.
         ad: 'In tau models and in Alzheimer\'s brain, heterochromatin is lost: the packed layer under the lamina and the rings round the nucleolus thin out (Frost et al. 2014: tau transgenic flies and mice, and human brain). Drawn here as thinner, patchier layers and fewer dense clumps; the amount in a single neuron is uncertain.',
         highlight: ['chromatin', 'speckles'], focusOn: [spot(sp.rim, 560)],
@@ -365,7 +370,7 @@ function placeDescriptor(g) {
           { part: 'chromatin', text: 'thinner packed layer\n(uncertain how much)', side: 1, up: 1, layer: 'alzheimers' },
         ] },
       { id: 'nucleolus', t0: 22, t1: 27, title: 'The nucleolus makes the parts of ribosomes',
-        text: 'The nucleolus, here about 2.6 µm across, is where ribosome parts are made. It forms round the genes for ribosomal RNA and has three zones (Boisvert et al. 2007): several small pale fibrillar centres (drawn 0.2 to 0.5 µm across), each wrapped in a thin dark shell of dense fibrillar component where the RNA is made, in a granular component of granules about 15 to 20 nm across where the parts are put together (sizes drawn without a verified source). A second cut, through its middle, opens it. Packed chromatin wraps its surface. A Cajal body, a ball of coiled threads, lies beside it (Gall 2000).',
+        text: 'The nucleolus, here about 2.6 µm across, is where ribosome parts are made. It forms round the genes for ribosomal RNA and has three zones (Boisvert et al. 2007): small pale fibrillar centres (drawn 0.2 to 0.5 µm across), each in a thin dark shell of dense fibrillar component where the RNA is made, in a granular component (granules about 15 to 20 nm; sizes drawn) where the parts are put together. A second cut opens it. Packed chromatin wraps its surface. A Cajal body, a ball of coiled threads, lies beside it (Gall 2000).',
         ad: 'Drawn as in the healthy nucleus, but with a thinner packed ring (Frost et al. 2014, tauopathy mice; uncertain for one neuron).',
         highlight: ['nucleolus', 'fibrillar', 'cajal'], focusOn: [spot(sp.nucleolusCajal, 600)],
         labels: [
