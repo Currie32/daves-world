@@ -49,11 +49,20 @@ function run(cmd, cmdArgs, { timeoutS = 0, env = {} } = {}) {
   return new Promise(res => {
     const t0 = Date.now();
     const child = spawn(cmd, cmdArgs, { cwd: FRONTEND, env: { ...process.env, ...env, FORCE_COLOR: '0', NO_COLOR: '1' }, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
-    let out = '', timedOut = false;
+    let out = '', timedOut = false, done = false;
+    const finish = code => { if (done) return; done = true; if (timer) clearTimeout(timer); res({ code: timedOut ? 124 : code, out, timedOut, s: (Date.now() - t0) / 1000 }); };
     child.stdout.on('data', d => { out += d; });
     child.stderr.on('data', d => { out += d; });
-    const timer = timeoutS ? setTimeout(() => { timedOut = true; try { process.kill(-child.pid, 'SIGKILL'); } catch { /* gone */ } }, timeoutS * 1000) : null;
-    child.on('close', code => { if (timer) clearTimeout(timer); res({ code: timedOut ? 124 : code, out, timedOut, s: (Date.now() - t0) / 1000 }); });
+    // On timeout: kill the whole process group, then every headless Chrome whose profile is under our TMPDIR, and report at once. We do not
+    // wait for 'close': an orphaned Chrome that keeps the output pipes open would stop it from ever firing.
+    const timer = timeoutS ? setTimeout(() => {
+      timedOut = true;
+      try { process.kill(-child.pid, 'SIGKILL'); } catch { /* gone */ }
+      if (env.TMPDIR) spawnSync('pkill', ['-9', '-f', `user-data-dir=${env.TMPDIR}`]);
+      child.stdout.destroy(); child.stderr.destroy();
+      finish(124);
+    }, timeoutS * 1000) : null;
+    child.on('close', finish);
   });
 }
 const strip = s => s.replace(/\u001b\[[0-9;]*m/g, '');
