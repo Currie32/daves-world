@@ -421,3 +421,15 @@ Alternatives:
 - levels/mitochondrion/bake.js (to split into instance.js plus bake.js; with runtime.js and anchor.js)
 - places/neuronCell.js (LAYOUT.mitos, MITO_MODELS, the mitochondria proxies; export the instance set)
 - levels/loader.js (with new levels/genWorker.js and levels/instances.js), and .claude/worktrees/integ/frontend/src/pages/BodyExplorer.jsx (hash and tour UI)
+## Owner decisions (30 November 2026)
+
+- **Start view:** the brain for now. Switch the default to the whole body once it has organs beyond the nervous system.
+- **Tissue neurons:** grow them at true size from the same generator as "A whole neuron" (`kit/pyramidal.js`). A wider, more crowded tissue view is acceptable.
+- **Tours on a non-featured instance:** tours always run on the featured (default) instance and offer to fly there. Tours that run anywhere may come later.
+- **Free flying:** on by default. Home, Up a level, Reset view and soft bounds keep people oriented, and `?nav=orbit` remains as a fallback.
+- **Settled by the main session under the plan's recommendations** (the owner may revisit):
+  - Alzheimer's layers stay baked for the default instance only; elsewhere the layer toggle shows a note (disease work is paused).
+  - Ambient-only frames are capped at 30 fps while the camera is still, with a "Pause motion" control.
+  - Labels hide when the engine is unsure.
+  - Instance ids are append-only.
+  - Splitting the hippocampus package (2.07 MB) is deferred until it blocks something.
