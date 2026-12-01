@@ -18,8 +18,8 @@ import { VIEWS, anchorFor } from '../../places/layout.js';
 import { sourceRefs } from '../refs.js';
 import { DNA_COLORS, HISTONE_COLORS, occlusion, shade } from '../../kit/atomStyle.js';
 import { GEOM, BEAD_R, TAIL_R, PEEL_PAIRS, SH_RISE, BREATH, breathingAt, TAIL_AMP, HISTONES, MARKS, H1_RESIDUES } from '../../kit/nucleosome.js';
-import { NUC, AT, toScene, rotate, DISC_AXIS, DYAD_AXIS, REPEAT_BP, LINKER_BP, N_ENTRY, N_EXIT, A0, UNITS_PER_NM, neighbours, fromChromatin } from './anchor.js';
-import { getChain, densityAt, PLUS1_AT } from '../chromatin/anchor.js';
+import { NUC, AT, toScene, rotate, DISC_AXIS, DYAD_AXIS, REPEAT_BP, LINKER_BP, N_ENTRY, N_EXIT, A0, UNITS_PER_NM, fromChromatin } from './anchor.js';
+import { getChain, PLUS1_AT } from '../chromatin/anchor.js';
 import { MeshBuilder, coreMesh, wrapMesh, toneOf, OWN_CORE, OWN_DNA, BLEND, COLORS as CHROM_COLORS } from '../chromatin/bake.js';
 import { N_PAIRS } from '../dna/piece.js';
 

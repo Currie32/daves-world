@@ -2,11 +2,11 @@
  "format": 1,
  "levels": {
   "chromatin": {
-   "dir": "chromatin.a900950cfd",
-   "hash": "a900950cfd",
-   "inputHash": "2067b9ed313083b5",
+   "dir": "chromatin.a98a55e0c0",
+   "hash": "a98a55e0c0",
+   "inputHash": "7ceb8e38f3c2482d",
    "bytes": {
-    "manifest": 21729,
+    "manifest": 21730,
     "data": 549095
    },
    "place": {
@@ -234,9 +234,9 @@
         {
          "part": "h1",
          "at": [
-          -175.254222,
-          51.154995,
-          -47.208343
+          -124.380917,
+          -55.037879,
+          -21.068673
          ],
          "text": "linker histone H1 on a nucleosome\n(a blob, approximate)",
          "side": 1,
@@ -1970,7 +1970,7 @@
   "nucleosome": {
    "dir": "nucleosome.7e5535baf4",
    "hash": "7e5535baf4",
-   "inputHash": "41e233172b43f638",
+   "inputHash": "45a95349952afd25",
    "bytes": {
     "manifest": 21190,
     "data": 217336

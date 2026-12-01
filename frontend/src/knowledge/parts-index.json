@@ -340,6 +340,30 @@
   },
   {
    "place": "chromatin",
+   "id": "genedna",
+   "name": "The gene's nucleosomes",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0000786",
+     "nucleosome"
+    ]
+   ]
+  },
+  {
+   "place": "chromatin",
+   "id": "loopdna",
+   "name": "DNA at the base of a loop",
+   "body": null,
+   "xrefs": [
+    [
+     "GO:0000786",
+     "nucleosome"
+    ]
+   ]
+  },
+  {
+   "place": "chromatin",
    "id": "ndr",
    "name": "Nucleosome-depleted region",
    "body": null,

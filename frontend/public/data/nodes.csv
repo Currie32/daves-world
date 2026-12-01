@@ -207,6 +207,8 @@ xref:GO:0000786,xref,nucleosome,,,http://purl.obolibrary.org/obo/GO_0000786
 xref:GO:0000785,xref,chromatin,,,http://purl.obolibrary.org/obo/GO_0000785
 part:chromatin/linker,part,Linker DNA,,,
 xref:CHEBI:16991,xref,deoxyribonucleic acid,,,http://purl.obolibrary.org/obo/CHEBI_16991
+part:chromatin/genedna,part,The gene's nucleosomes,,,
+part:chromatin/loopdna,part,DNA at the base of a loop,,,
 part:chromatin/ndr,part,Nucleosome-depleted region,,,
 part:chromatin/h1,part,Linker histone H1,,,
 xref:PR:000038372,xref,histone H1,,,http://purl.obolibrary.org/obo/PR_000038372

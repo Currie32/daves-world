@@ -55,12 +55,6 @@ export function build(ctx, pkg) {
 
   // ----- the nucleosomes: three shapes, one instance each per nucleosome -----
   const pose = pkg.array('nuc:pose'), n = pose.length / 12;
-  const instanced = (g, count, colors, o = {}) => {
-    const m = new THREE.InstancedMesh(g, std(0xffffff, { r: 0.9, clip: true, ...o }), Math.max(1, count));
-    m.frustumCulled = false; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 800);
-    if (colors) { m.setColorAt(0, new THREE.Color()); for (let i = 0; i < count; i++) m.setColorAt(i, new THREE.Color().fromArray(colors, i * 3)); m.instanceColor.needsUpdate = true; }
-    return m;
-  };
   const place = (m, ids) => {
     ids.forEach((i, k) => {
       const p = i * 12;
@@ -73,7 +67,6 @@ export function build(ctx, pkg) {
   const geneIds = Array.from(pkg.array('grp:gene')), loopIds = Array.from(pkg.array('grp:loop')), special = new Set([...geneIds, ...loopIds]);
   const mainIds = all.filter(i => !special.has(i));
   const ccol = pkg.array('nuc:core'), dcol = pkg.array('nuc:dna');
-  const pick = (arr, ids) => { const o = new Float32Array(ids.length * 3); ids.forEach((i, k) => o.set(arr.subarray(i * 3, i * 3 + 3), k * 3)); return o; };
   // The meshes are cut into tiles of TILE nm (x, y), each its own instanced mesh with its own bounds, so that the engine's frustum culling skips the tiles out of view (the
   // field has 14,000 nucleosomes; a close-up shows a few dozen). A material is shared by all the tiles of a group, so a step's fade still treats them as one. Which tile an instance
   // is in is only a drawing detail: a part's objects are all its tiles.

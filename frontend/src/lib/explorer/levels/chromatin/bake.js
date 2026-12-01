@@ -322,7 +322,9 @@ function spots(g) {
   // the packed side and the open side: the visible nucleosomes of the highest and lowest packing near the picture's middle row
   const rows = nucs.filter(q => Math.abs(q.t[1]) < 60 && q.t[2] > -80);
   const packed = rows.filter(q => q.density > 0.75).sort((a, b) => a.t[0] - b.t[0]), open = rows.filter(q => q.density < 0.2).sort((a, b) => b.t[0] - a.t[0]);
-  const h1n = nucs.filter(q => q.h1 && q.density > 0.7 && q.t[2] > -70 && Math.abs(q.t[1]) < 100).sort((a, b) => a.t[0] - b.t[0])[0];
+  // an H1 near the middle of the 'packed' step's view and close under the cut plane (nothing in front of it)
+  const pk = (packed[Math.floor(packed.length * 0.5)] || packed[0]).t, d2 = q => (q.t[0] - pk[0]) ** 2 + (q.t[1] - pk[1]) ** 2;
+  const h1n = nucs.filter(q => q.h1 && q.density > 0.6 && q.t[2] > -18).sort((a, b) => d2(a) - d2(b))[0];
   return {
     ndr: ndrMid.map(r6), plus1: p1.t.map(r6), minus1: m1.t.map(r6),
     ring: ring.c.map(r6), ringR: RING.radius, ctcf: chain.ctcf[0].p.map(r6),
