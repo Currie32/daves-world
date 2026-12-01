@@ -1,0 +1,104 @@
+# Checks
+
+Every check for the Body Explorer, with the exact command and what passing looks like. Run them from `frontend/` in your own worktree (see [WORKFLOW.md](WORKFLOW.md)).
+
+**One command runs the automatic ones:**
+
+```bash
+npm run check:explorer                                              # bake, vitest, eslint, knowledge, build
+npm run check:explorer -- --browser http://127.0.0.1:5207 --only=dna,nucleus   # and the browser label checker for those places
+```
+
+`scripts/check-explorer.mjs` prints a summary table (step, pass or FAIL, seconds, key numbers) and exits non-zero if any step fails. It never deploys or commits, and changes no tracked file except reverting the timestamp-only diff described below. If a vitest file fails, it reruns the failed files once, alone, and says so in the table.
+
+The screenshots (steps and zoom frames) are not part of that command: you look at them yourself.
+
+Read [Gotchas](#gotchas) before you run anything headless.
+
+## The checks
+
+| # | Check | Command | Passing looks like |
+|---|---|---|---|
+| 1 | Bake the level packages | `npm run bake:levels` | `levels: N baked, M up to date (x s)`. **Run it twice**: the second run says `levels: 0 baked, <all> up to date`. At this commit that is `0 baked, 6 up to date` (6 packages: dna, hippocampus, mitochondrion, nucleosome, nucleus, transport). |
+| 2 | Unit tests | `npm test` (runs the bake first through `pretest`) or `npx vitest run` | `Test Files N passed`, `Tests N passed`, no failed. At commit 0062ef7: 41 files, 541 tests. |
+| 3 | Lint | `npx eslint src/lib src/knowledge scripts` | No output, exit 0. (`.jsx` files are linted with the React compiler rules.) |
+| 4 | Knowledge graph | `npm run knowledge` | Exit 0. Then `git status` shows no generated file changed except the timestamp in `src/knowledge/models/hodgkin-huxley.results.json`, which you revert (see Gotchas). `parts-index.json` and `public/data/*` change only when you changed a part or step file. |
+| 5 | Production build | `npm run build` | Exit 0 (`prebuild` runs `export-graph` and `bake:levels`). Report the `BodyExplorer-*.js` gzip size (about 529 kB at 0062ef7). No generator may be in a browser chunk: `grep -l <a name only the generator uses> dist/assets/*.js` finds nothing (SPEC.md, "How to migrate a level", step 8). |
+| 6 | Label pins | `npm run labels:pins <placeId...>` (no `--force`) | Last line `every label has a pin`. No line says `FAILED`. Existing pins print as `kept`; report any pin that moved (`git diff src/lib/explorer/pins/`). |
+| 7 | Browser label checker | see below | One line per size and place: `1440x900 <place>: N views, 0 problem(s)`, the same for `1100x820`, then `No overlay problems.`, exit 0. |
+| 8 | Step screenshots | see below | You looked at every PNG, in every layer and look, and fixed what reads badly. |
+| 9 | Zoom frames | see below | The parent's close-up and the child's arrival show the same object; no pop at the switch. |
+
+Do 1 to 6 before each commit that touches code or data; 7 to 9 before you report a level or place as done. Run 7 for **every place you touched**, and for the parent that gained a link.
+
+The fast label check is part of `npm test` (`labels.test.js`, about 15 s for all places, no browser). It fails with one line per problem, for example `synapse/mg-out label 0 "Mg²⁺ plug pushed out": hidden behind nmda at t=7.10 (1100x820)`. Labels not yet pinned are listed in `UNPINNED` in that file.
+
+## 7. The browser label checker
+
+Start your own dev server first (own port, background; see [WORKFLOW.md](WORKFLOW.md)):
+
+```bash
+npx vite --port 5207 --strictPort --host 127.0.0.1
+```
+
+Then, one place at a time:
+
+```bash
+export TMPDIR=.claude/worktrees/checks/chrome-tmp      # path from the repo root; use the absolute path of that folder
+gtimeout 2400 npx -y node@22 scripts/check-explorer-labels.mjs http://127.0.0.1:5207 --only=<place> --sizes=1440x900,1100x820
+```
+
+- It walks every step (and layer) of the place in headless Chrome and checks what depends on fonts and the page: text boxes that overlap each other or the page's controls, boxes outside the view, labels whose target is not drawn, boxes that move while a step plays.
+- It exits 1 if it finds a problem and saves screenshots of the failures in `frontend/label-check/` (git-ignored).
+- `--measure-sizes` checks nothing: it measures the engine's real view size and writes `labelSizes.json`, which the pin tool and the fast check use. Only run it if the page layout changed.
+
+## 8. Step screenshots
+
+```bash
+LAYERS=healthy,alzheimers,side gtimeout 1500 npx -y node@22 scripts/shoot-steps.mjs shoot http://127.0.0.1:5207 <place> <outDir> [1440x900]
+```
+
+- Output: `<place>-<W>x<H>[-<layer>]-step<N>[-<look>].png`, one per step, per layer, per look. Leave `LAYERS` out for a place without layers.
+- Put `outDir` under `.claude/worktrees/checks/shots/<name>/`.
+- Look at every PNG yourself (the Read tool opens images). Hide the caption in your head: does the picture explain the step? Use the checklist in [REALISM.md](REALISM.md).
+- `CLOSE="x,y,z,dist;..."` also shoots close-ups at points in the place's own units.
+- Compare two sets (before and after a refactor that must not change the picture):
+
+  ```bash
+  npx -y node@22 scripts/shoot-steps.mjs diff <dirA> <dirB> [diffOutDir]
+  ```
+
+  It prints, per picture, the share of pixels that differ (a pixel counts when a colour channel differs by more than 24 of 255). A shared-generator change should differ by well under 1 percent (the nucleus extraction stayed under 0.15 percent).
+
+## 9. Zoom frames
+
+Mid-flight frames are hard to get (see Gotchas), so the usual test is: the parent's close-up on the anchor next to the child's arrival.
+
+```bash
+# continuous frames through the zoom, in virtual time (a frame every 150 ms), then a few seconds after arrival
+gtimeout 1500 npx -y node@22 scripts/shoot-zoom.mjs <baseUrl> <fromPlace> <stepIndex> <toPlace> <outDir> [WxH] [afterMs] [everyMs] [look]
+
+# the same in real time, first close up on the anchor in the parent (the parent is hard-coded to neuronCell)
+STEP=3 TO=mitochondrion ANCHOR=mitochondrion/anchor.js:MITO_ANCHOR DIR=24.3,10.2,228.5 WIDE=1.2 \
+  gtimeout 1500 npx -y node@22 scripts/shoot-anchor-zoom.mjs <baseUrl> <outDir> [WxH] [parentDist] [look]
+```
+
+- `STEP` is the zero-based step of the parent that holds the link, `TO` the child, `ANCHOR` is `<module under levels/>:<export>`, `DIR` the child's default camera position, `WIDE` the factor for the last picture. The defaults are the transport level's.
+- Look at the frames: same size, place, shape and colours before and after the switch? Is the cut shown happening, not appearing?
+
+## Gotchas
+
+- **Node 22.** The headless scripts need Node 22 (global `WebSocket`). The shell's Node may be older (20 here). Run them as `npx -y node@22 scripts/<name>.mjs`. `vite-node`, vitest, eslint, bake and build run on the default Node.
+- **Always wrap headless runs in `gtimeout`** (for example `gtimeout 1500 ...`, label checker `gtimeout 2400 ...`). Runs have hung for hours. `check:explorer` does this for you with a per-place limit (`--timeout=SECONDS`, default 2400).
+- **Software rendering only** (`--headless=new --use-angle=swiftshader --enable-unsafe-swiftshader`; the scripts already do this). Never use the GPU the owner's browser is using.
+- **Kill stale headless Chrome by its profile path.** The scripts kill the browsers they start, even on a crash, but a killed parent can leave one behind. Find them with `ps -eo pid,etime,command | grep -E 'user-data-dir=.*bx'` (profile folders start with `bx`), and kill only runs you started, or ones that have run for hours.
+- **Chrome's temp folder.** Set `TMPDIR` to `.claude/worktrees/checks/chrome-tmp` (the absolute path of that folder) so profiles do not land in the system temp folder. `check:explorer` sets it if the `checks` worktree exists.
+- **Bake before testing.** The packages are generated and not committed. `npm test`, `npm run dev` and `npm run build` bake first (`pretest`, `predev`, `prebuild`). `npx vitest run` does not, so run `npm run bake:levels` first. A test fails if `levels.json` is not what a fresh bake gives.
+- **Revert the timestamp-only diff** in `src/knowledge/models/hodgkin-huxley.results.json` after `npm run knowledge` (`git checkout -- src/knowledge/models/hodgkin-huxley.results.json`). Only the `"ranAt"` line changes. If anything else in the file changed, look at it.
+- **Vitest noise under load.** `Timeout calling onTaskUpdate` lines under CPU load are not failures. A single test near 5 s can time out while headless Chrome or another agent is running: rerun that file alone (`npx vitest run <file> --no-file-parallelism`). `check:explorer` does this once automatically.
+- **Software rendering usually misses mid-flight zoom frames.** Compare the parent's close-up on the anchor with the child's arrival instead, and ask the owner to check the flight by eye.
+- **Shoot after the focus fade settles.** After a step jump wait about 2 s before a screenshot (the scripts wait and then poll until nothing moves, but a hand-written script must).
+- **`shoot-steps` side-by-side output is healthy-only.** Its pictures of the side-by-side layer show only the healthy view (known from earlier runs; not investigated). Shoot `healthy` and `alzheimers` separately and look at both.
+- **`shoot-anchor-zoom` hard-codes `neuronCell` as the parent.** For another parent use `shoot-zoom.mjs`.
+- **Ports.** Use only your own port ([WORKFLOW.md](WORKFLOW.md)). Never stop 5173.
+- **Nothing in `/tmp`.** Screenshots go under `.claude/worktrees/checks/shots/<name>/`.
