@@ -433,3 +433,41 @@ Alternatives:
   - Labels hide when the engine is unsure.
   - Instance ids are append-only.
   - Splitting the hippocampus package (2.07 MB) is deferred until it blocks something.
+
+
+## Phase 0 results (measured)
+
+Measured on 2026-12-01 with `npx vite-node scripts/explorer-gen-times.mjs` (read-only; Node, Apple silicon laptop, one process, machine shared with other agents so expect about 20 % noise; load average 3 to 12). "cold" is the first call in the process, "warm" the median of three later calls (one for anything over 4 s). Module evaluation is not counted.
+
+| Package | generate() cold / warm | whole bake (generate + join + encode, nothing written) |
+|---|---|---|
+| hippocampus | 1.37 s / 1.21 s | 3.78 s |
+| transport | 181 ms / 116 ms | 151 ms |
+| mitochondrion | 521 ms / 458 ms | 503 ms |
+| nucleus | 8.14 s / 7.80 s | 10.4 to 12.1 s |
+| chromatin | 285 ms / 272 ms (chain already built) | 412 ms |
+| nucleosome | 6.90 s / 7.54 s | 6.83 s |
+| dna | 1.61 s / 1.72 s | 1.71 s |
+
+Isolated per-instance parts (healthy layer only, no shared molecules, no encoding):
+
+| Level | Part | cold / warm | Plan estimate |
+|---|---|---|---|
+| mitochondrion | `mitoModelOf(i)` (outline and cristae) | 3 ms / 2 ms | |
+| mitochondrion | `layerData('healthy')` | 224 ms / 179 ms | 0.3 to 0.6 s: **better than estimated** |
+| nucleus | `layerData('healthy')` (no section texture) | 234 ms / 145 ms | 3 to 6 s: the rest of the 8 s is the section texture and pores, which stay baked |
+| chromatin | `getChain()` (3300 nucleosomes, memoised) | **11.3 s**, once | 2 to 5 s: **worse** |
+| chromatin | `build()` (visible window, meshes, no chain) | 301 ms / 262 ms | |
+| chromatin / nucleosome | `coreMesh()` + `wrapMesh()` (shared) | about 2 ms | |
+| nucleosome | `build()` | **8.6 s / 6.6 s** | 0.2 to 0.5 s: **about 15 times worse** |
+| dna | `model()` | under 1 ms | |
+| dna | `build()` | **1.7 s** | under 0.1 s: **about 17 times worse** |
+| transport | not separable (only `generate()` is exported): whole generate 116 to 181 ms is an upper bound | | under 0.1 s: plausible |
+
+What this changes:
+
+- **Mitochondrion pilot (phase 4) is safe**: about 0.2 s per instance in Node (0.5 to 1 s in a worker on a slow laptop), well under the 800 ms budget.
+- **Transport is cheap** (under 0.2 s whole).
+- **Nucleosome and DNA are not cheap**: 6.6 s and 1.7 s per instance, because their cost is the atom-level meshes and ambient occlusion, not the shared core. They need either a profile and a faster path (instancing the identical core, which the 2 ms core time suggests is possible) or baked featured instances before phase 5a. The A3 table's "0.2 to 0.5 s" for the nucleosome and "under 0.1 s" for DNA must not be relied on.
+- **The chromatin chain costs 11 s once.** A browser cannot regrow it per visit. It should stay baked (the chain table in the package) or be made incremental; "2 to 5 s" in A3 was optimistic.
+- **The nucleus stays baked** (8 s whole), as planned.
