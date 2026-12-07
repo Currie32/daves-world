@@ -53,7 +53,8 @@ export default function Breadcrumb({ path, onGo, nav, api }) {
         </span>
       ))}
     </nav>
-    {nav && api && (
+    {nav && api && nav.mode === 'free' && (   // ?nav=orbit keeps the page exactly as it was
+      
       <div className="bx-card bx-navbtns" role="group" aria-label="Navigation">
         <style>{NAV_CSS}</style>
         <button type="button" className="bx-navbtn" disabled={!nav.canUp} onClick={() => api.up()} title="Up a level (U)" aria-label="Up a level"><span aria-hidden="true">&uarr;</span><span className="bx-lbl"> Up a level</span></button>
