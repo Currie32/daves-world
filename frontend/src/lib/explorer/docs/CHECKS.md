@@ -48,6 +48,7 @@ export TMPDIR=.claude/worktrees/checks/chrome-tmp      # path from the repo root
 gtimeout 2400 npx -y node@22 scripts/check-explorer-labels.mjs http://127.0.0.1:5207 --only=<place> --sizes=1440x900,1100x820
 ```
 
+- Places open in explore mode; the script starts the place's tour (`startTour(0, { play: false })`) and then walks the steps. Its results are the same as the old guided mode's.
 - It walks every step (and layer) of the place in headless Chrome and checks what depends on fonts and the page: text boxes that overlap each other or the page's controls, boxes outside the view, labels whose target is not drawn, boxes that move while a step plays.
 - It exits 1 if it finds a problem and saves screenshots of the failures in `frontend/label-check/` (git-ignored).
 - `--measure-sizes` checks nothing: it measures the engine's real view size and writes `labelSizes.json`, which the pin tool and the fast check use. Only run it if the page layout changed.
@@ -61,6 +62,7 @@ LAYERS=healthy,alzheimers,side gtimeout 1500 npx -y node@22 scripts/shoot-steps.
 - Output: `<place>-<W>x<H>[-<layer>]-step<N>[-<look>].png`, one per step, per layer, per look. Leave `LAYERS` out for a place without layers.
 - Put `outDir` under `.claude/worktrees/checks/shots/<name>/`.
 - Look at every PNG yourself (the Read tool opens images). Hide the caption in your head: does the picture explain the step? Use the checklist in [REALISM.md](REALISM.md).
+- Steps are shot as a tour (the script calls `startTour`). `EXPLORE=3,9` shoots the place in explore mode instead (no dock, motion running), with the ambient clock paused at each of those seconds: `<place>-<W>x<H>-explore<N>.png`.
 - `CLOSE="x,y,z,dist;..."` also shoots close-ups at points in the place's own units.
 - Compare two sets (before and after a refactor that must not change the picture):
 

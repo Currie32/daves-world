@@ -67,6 +67,9 @@ async function checkPlace(b, W, H, pid) {
   await b.send('Page.navigate', { url: `${base}/science/explore#${pid}` });
   for (let k = 0; k < 240 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${pid}' && !window.__explorer.isTransitioning()`)); k++) await sleep(250);   // a packaged level loads first
   await sleep(400);
+  // the steps are a tour now (a place opens in explore mode): open it, paused at its first stop, as the old guided mode was
+  await ev('window.__explorer.getState().tourStops > 0 && window.__explorer.startTour(0, { play: false })');
+  await sleep(300);
   // wait until the camera stops moving (guided flights are slow under software rendering)
   const settle = async () => { for (let k = 0; k < 400; k++) { await sleep(150); const why = (await ev('window.__explorer.info().why')) || ''; if (!/flight|transition|fades|want/.test(why) && !(await ev('window.__explorer.isTransitioning()'))) return; } };   // wait until the engine is idle: no camera flight, no fade, no pending frames
   const st = await ev('window.__explorer.getState()');

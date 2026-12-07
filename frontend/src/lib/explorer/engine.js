@@ -491,6 +491,7 @@ export function createEngine(container, opts = {}) {
     // lays the overlay out afresh for the current view, then reports it (used by scripts/check-explorer-labels.mjs)
     labelReport: () => { if (!c.tr) { camera.updateMatrixWorld(); const tl = c.timeline ? c.timeline.t : 0; for (const [v] of variants()) { const inst = c.getInstance(c.current.id, v); if (c.touring()) inst.built.update(tl, 0, c.timeline.state(), camera); else c.runAmbient(inst, 0, camera); } for (const [v] of variants()) c.getInstance(c.current.id, v).scene.updateMatrixWorld(true); c.updateStepLabels(c.focus || !c.touring(), true); } return c.layoutReport().map(r => ({ ...r })); },
     info() { const i = renderer.info; return { view: [c.size.w, c.size.h], why: activeWhy, guideStep: c.guideStep, fps: Math.round(lastFps), pixelRatio: +pr.toFixed(2), mode: c.mode, clock: +c.clock.toFixed(2), paused: c.paused, drawFps: Math.round(drawFps), busyMs: +(busyFrames ? busyMs / busyFrames : 0).toFixed(2), calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, scenes: c.cache.size }; },
+    resetStats() { busyMs = 0; busyFrames = 0; framesDrawn = 0; framesAt = performance.now(); drawFps = 0; },   // restarts the info() frame statistics
     isTransitioning: () => !!c.tr,
     partIds: () => [...mainInstance().parts.keys()],
     // live panel data for the page: [{ ...description, cursor }] (cursor from the timeline now)

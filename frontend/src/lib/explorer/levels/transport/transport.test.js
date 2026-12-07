@@ -284,7 +284,7 @@ describe('the motors in the scene move as the model says', () => {
   it('the bundle holds no generator: the runtime imports only three, materials, instances and the pure model', () => {
     const src = readFileSync(new URL('./runtime.js', import.meta.url), 'utf8');
     const imports = [...src.matchAll(/from '([^']+)'/g)].map(m => m[1]);
-    expect(imports.sort()).toEqual(['../../kit/materials.js', '../../models/kinesin.js', 'three'].sort());
+    expect(imports.sort()).toEqual(['../../kit/materials.js', '../../models/kinesin.js', '../../timeline.js', 'three'].sort());
   });
 });
 

@@ -87,7 +87,6 @@ export function createTour(c) {
     if (!c.current || c.tr || !c.timeline || !c.place().timeline) return false;
     const steps = c.place().timeline.steps, n = steps.length;
     c.mode = 'tour'; c.focus = true;
-    c.timeline.stopAtSteps = true;
     c.timeline.setTime(steps[((Math.floor(i) % n) + n) % n].t0);
     if (o.play === false) c.timeline.pause(); else c.timeline.play();
     c.fly = null; c.guideStep = -1; c.enteredAt = 0;   // the guide flies to the step at once
@@ -98,7 +97,7 @@ export function createTour(c) {
   function endTour() {
     if (c.mode !== 'tour') return;
     c.mode = 'explore';
-    c.fly = null; c.guideStep = -1;
+    c.fly = null; c.guideStep = -1; c.userMoved = true;   // the camera stays where the tour left it (a resize must not snap it back)
     if (c.timeline) c.timeline.pause();
     c.invalidate(3); c.emit(true);
   }
