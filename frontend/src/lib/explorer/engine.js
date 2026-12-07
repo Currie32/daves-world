@@ -9,6 +9,7 @@
 //   engine/instances.js    the scene cache, looks, loading and prefetching packaged levels, shader warm-up
 //   engine/transitions.js  startIn, startOut, goTo, the transition frame and the cross-fade
 //   engine/overlay.js      markers, step labels, live marks and region labels
+//   engine/tour.js         explore mode (the default), the ambient clock, and tours (the guided steps)
 //   engine/util.js         V3 and arr
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -22,6 +23,7 @@ import { createCamera } from './engine/camera.js';
 import { createInstances } from './engine/instances.js';
 import { createTransitions } from './engine/transitions.js';
 import { createOverlay } from './engine/overlay.js';
+import { createTour, hasMotion, ambientT, windowOf, AMBIENT_FPS } from './engine/tour.js';
 import { V3, arr } from './engine/util.js';
 
 installFastRaycast();
@@ -114,6 +116,7 @@ export function createEngine(container, opts = {}) {
   Object.assign(c, { bgTex, envTex, glowTex });
   createInstances(c);
   createTransitions(c);
+  createTour(c);
 
   // ---------- state only the core uses ----------
   let stopAtSteps = opts.stopAtSteps ?? true;   // pause after each step (guided reading)
@@ -153,9 +156,10 @@ export function createEngine(container, opts = {}) {
       place: { id: p.id, name: p.name, text: p.text || '', body: p.body || null, span: p.span, sources: p.sources || [], what: p.what || null, legend: p.legend || null, link: p.link || null },
       children: registry.children(p.id).map(ch => ({ id: ch.id, name: ch.name })),
       layer: c.layer, hasLayers: !!p.layers, focus: c.focus, stopAtSteps,
+      mode: c.touring() ? 'tour' : 'explore', paused: c.paused, tourStops: c.stops(),   // tourStops: how many stops the place's tour has (0: no tour)
       looks: p.looks ? p.looks.map(l => ({ id: l.id, label: l.label, note: l.note || null, sources: l.sources || [] })) : null, look: p.looks ? (c.lookById.get(p.id) || p.looks[0].id) : null,
       // a place can limit its looks to some steps (place.looksSteps), e.g. a stain only changes the cut face, not the whole organ
-      looksHere: !!p.looks && (!p.looksSteps || !tls || p.looksSteps.includes(p.timeline.steps[tls.stepIndex].id)),
+      looksHere: !!p.looks && (!p.looksSteps || !tls || !c.touring() || p.looksSteps.includes(p.timeline.steps[tls.stepIndex].id)),
       selected: c.selectedId ? partInfo(c.selectedId) : null,
       timeline: c.timeline ? {
         t: c.timeline.t, duration: c.timeline.duration, playing: c.timeline.playing, speed: c.timeline.speed,
@@ -183,6 +187,7 @@ export function createEngine(container, opts = {}) {
     c.current = { id, place: registry.get(id) };
     const p = place();
     c.selectedId = null; c.hoverId = null; tip.style.opacity = 0;
+    c.resetMode();   // every place opens in explore mode; a tour starts when asked (startTour)
     c.inheritLook(id);
     variants().forEach(([v]) => c.getInstance(id, v));
     c.timeline = p.timeline ? new Timeline(p.timeline) : null;
@@ -266,7 +271,7 @@ export function createEngine(container, opts = {}) {
 
   // ---------- tints (hover, selection, step highlight) ----------
   function applyTints(inst, t) {
-    const step = c.timeline && inst.place.timeline ? stateAt(inst.place.timeline, c.timeline.t).step : null;
+    const step = c.touring() && inst.place.timeline ? stateAt(inst.place.timeline, c.timeline.t).step : null;   // explore mode: no step, so no focus fade for a step
     const stepIds = new Set();
     if (step) { (step.highlight || []).forEach(i => stepIds.add(i)); (step.labels || []).forEach(L => stepIds.add(L.part)); }
     const pulse = c.timeline && c.timeline.playing ? 0.2 + 0.1 * Math.sin(t * 5) : 0.25;
@@ -320,12 +325,12 @@ export function createEngine(container, opts = {}) {
       c.updateMarkers(inst, camera);
       drawScene(inst.scene, camera, Math.round(vx * c.size.w), 0, Math.round(vw * c.size.w), c.size.h);
     }
-    c.updateLabels(!(c.focus && c.timeline));   // while a step is guided its labels own the scene; the caption carries the "Zoom in" link
-    c.updateStepLabels(c.focus || !c.timeline, true);
+    c.updateLabels(!(c.focus && c.touring()));   // while a step is guided its labels own the scene; the caption carries the "Zoom in" link
+    c.updateStepLabels(c.focus || !c.touring(), true);
   }
 
   // ---------- main loop ----------
-  let raf = 0, last = performance.now(), running = true;
+  let raf = 0, last = performance.now(), lastCd = last, running = true;
   controls.addEventListener('change', () => invalidate());
   canvas.addEventListener('pointermove', () => invalidate(), { passive: true });
   canvas.addEventListener('pointerdown', () => invalidate(), { passive: true });
@@ -351,46 +356,66 @@ export function createEngine(container, opts = {}) {
     pr = next; renderer.setPixelRatio(pr); renderer.setSize(c.size.w, c.size.h, false);
     qHoldUntil = now + 3000;
   }
-  let lastFps = 0, activeWhy = '';
+  let lastFps = 0, activeWhy = '', busyMs = 0, busyFrames = 0, lastRendered = 0, framesDrawn = 0, framesAt = performance.now(), drawFps = 0;
   function loop(now) {
     raf = requestAnimationFrame(loop);
     if (!running) { last = now; return; }
+    const dtRaw = Math.max(0, Math.min((now - lastCd) / 1000, 0.1)); lastCd = now;
+    c.cooldown = Math.max(0, c.cooldown - dtRaw);
+    if (c.hold > 0) { c.hold -= dtRaw; if (c.hold <= 0 && !c.tr) c.nextInQueue(); }
+    const touring = c.touring();
+    const playing = touring && !!c.timeline.playing;
+    if (!c.tr) { if (touring) c.guide(); if (controls.update()) invalidate(); }
+    const alive = !touring && !c.tr && hasMotion(c.mainInstance());   // explore mode: the place moves on its own
+    const ticking = alive && !c.paused;
+    // a place that sets `animated` is mid-way through something that follows the real clock (the cut opening, the signals along fibres);
+    // "Pause motion" stops the signals (`pausable`), not a cut that is opening
+    const animatedOn = place().animated && !(c.paused && !touring && place().pausable);
+    const busy = want > 0 || c.tr || c.fly || playing || fadesMoving || c.hold > 0;   // the reader or a flight needs full rate
+    const active = busy || animatedOn || ticking;
+    activeWhy = active ? [want > 0 && 'want', c.tr && 'transition', c.fly && 'flight', playing && 'playing', fadesMoving && 'fades', animatedOn && 'animated', ticking && 'ambient'].filter(Boolean).join(',') : 'idle';
+    if (!active) { qLast = 0; last = now; if (c.dirty) emit(false); return; }
+    // only ambient motion is moving things: draw at most AMBIENT_FPS frames a second (the time since the last drawn frame is kept, so nothing slows down)
+    if (!busy && now - lastRendered < 1000 / AMBIENT_FPS - 2) return;
     const dt = Math.max(0, Math.min((now - last) / 1000, 0.1)); last = now;
-    c.cooldown = Math.max(0, c.cooldown - dt);
-    if (c.hold > 0) { c.hold -= dt; if (c.hold <= 0 && !c.tr) c.nextInQueue(); }
-    const playing = !!(c.timeline && c.timeline.playing);
-    if (!c.tr) { c.guide(); if (controls.update()) invalidate(); }
-    const active = want > 0 || c.tr || c.fly || playing || fadesMoving || c.hold > 0 || place().animated;
-    activeWhy = active ? [want > 0 && 'want', c.tr && 'transition', c.fly && 'flight', playing && 'playing', fadesMoving && 'fades', place().animated && 'animated'].filter(Boolean).join(',') : 'idle';
-    if (!active) { qLast = 0; if (c.dirty) emit(false); return; }
+    lastRendered = now;
+    const t0 = performance.now();
     want = Math.max(0, want - 1);
     if (!c.tr) {
       c.stepFly(dt);
-      if (c.timeline) { const before = c.timeline.t; c.timeline.advance(dt); if (c.timeline.t !== before) c.dirty = true; }
+      if (touring && c.timeline) { const before = c.timeline.t; c.timeline.advance(dt); if (c.timeline.t !== before) c.dirty = true; }
+      c.tick(dt);
       processHover();
       const tl = c.timeline ? c.timeline.t : 0;
       fadesMoving = false;
       for (const [v] of variants()) {
         const inst = c.getInstance(c.current.id, v);
-        inst.built.update(tl, dt, c.timeline ? c.timeline.state() : null, camera);   // the camera lets a place switch to detailed geometry when you are close
+        if (touring) {
+          inst.built.update(tl, dt, c.timeline.state(), camera);   // the camera lets a place switch to detailed geometry when you are close
+          if (inst.built.tourState) { const s = c.timeline.state(); inst.built.tourState(s.step, s.u, s.t); }
+        } else c.runAmbient(inst, dt, camera);
         applyTints(inst, now / 1000);
       }
-      c.checkTriggers();
+      if (!touring) c.checkTriggers();   // a tour changes level only through its own links
       c.scaleFor(place(), camera);
     }
     renderFrame(now);
-    tuneQuality(now);
+    if (busy) tuneQuality(now); else qLast = 0;   // frames limited to AMBIENT_FPS must not read as a slow machine
     if (c.dirty) emit(false);
+    busyMs += performance.now() - t0; busyFrames++; framesDrawn++;
+    if (now - framesAt > 1000) { drawFps = framesDrawn * 1000 / (now - framesAt); framesDrawn = 0; framesAt = now; }
   }
 
   // ---------- keyboard ----------
   function onKey(e) {
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.code === 'Space') { if (c.timeline) { c.timeline.toggle(); emit(true); } e.preventDefault(); }
-    else if (e.key === 'ArrowRight') { if (c.timeline) { c.timeline.next(); emit(true); e.preventDefault(); } }
-    else if (e.key === 'ArrowLeft') { if (c.timeline) { c.timeline.prev(); emit(true); e.preventDefault(); } }
-    else if (e.key === 'Escape') { if (c.selectedId) select(null); else c.up(); }
+    // keys split by mode: in a tour Space plays or pauses the steps and the arrows move between them; in explore mode Space pauses
+    // the motion and the arrows are left to the camera
+    if (e.code === 'Space') { if (c.touring()) c.timeline.toggle(); else api.togglePaused(); emit(true); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { if (c.touring()) { c.timeline.next(); emit(true); e.preventDefault(); } }
+    else if (e.key === 'ArrowLeft') { if (c.touring()) { c.timeline.prev(); emit(true); e.preventDefault(); } }
+    else if (e.key === 'Escape') { if (c.selectedId) select(null); else if (c.touring()) c.endTour(); else c.up(); }
   }
   window.addEventListener('keydown', onKey);
 
@@ -428,6 +453,13 @@ export function createEngine(container, opts = {}) {
     setSpeed(s) { if (c.timeline) { c.timeline.setSpeed(s); emit(true); } },
     step(dir) { if (c.timeline) { dir > 0 ? c.timeline.next() : c.timeline.prev(); emit(true); } },
     goToStep(i) { if (c.timeline) { c.timeline.goToStep(i); emit(true); } },
+    // explore mode and tours (engine/tour.js). startTour(i) opens the tour at stop i (0-based) and flies there; endTour() returns to explore mode
+    startTour: (i, o) => c.startTour(i, o), endTour: () => c.endTour(),
+    // "Pause motion": the ambient clock stands still (explore mode); the camera stays free
+    setPaused(on) { c.paused = !!on; invalidate(3); emit(true); },
+    togglePaused() { api.setPaused(!c.paused); },
+    // set the ambient clock (seconds) and draw that moment: deterministic pictures for screenshots and the label rig
+    setClock(t) { c.clock = Math.max(0, +t || 0); invalidate(3); },
     // show an ancestor place for a moment, then fly back down through every level to here
     flyFrom(ancestorId) {
       const target = c.current.id;
@@ -457,12 +489,12 @@ export function createEngine(container, opts = {}) {
     resize: () => resize(true), setCamera: c.setCamera,
     // test hooks
     // lays the overlay out afresh for the current view, then reports it (used by scripts/check-explorer-labels.mjs)
-    labelReport: () => { if (!c.tr) { camera.updateMatrixWorld(); const tl = c.timeline ? c.timeline.t : 0; for (const [v] of variants()) c.getInstance(c.current.id, v).built.update(tl, 0, c.timeline ? c.timeline.state() : null, camera); for (const [v] of variants()) c.getInstance(c.current.id, v).scene.updateMatrixWorld(true); c.updateStepLabels(c.focus || !c.timeline, true); } return c.layoutReport().map(r => ({ ...r })); },
-    info() { const i = renderer.info; return { view: [c.size.w, c.size.h], why: activeWhy, guideStep: c.guideStep, fps: Math.round(lastFps), pixelRatio: +pr.toFixed(2), calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, scenes: c.cache.size }; },
+    labelReport: () => { if (!c.tr) { camera.updateMatrixWorld(); const tl = c.timeline ? c.timeline.t : 0; for (const [v] of variants()) { const inst = c.getInstance(c.current.id, v); if (c.touring()) inst.built.update(tl, 0, c.timeline.state(), camera); else c.runAmbient(inst, 0, camera); } for (const [v] of variants()) c.getInstance(c.current.id, v).scene.updateMatrixWorld(true); c.updateStepLabels(c.focus || !c.touring(), true); } return c.layoutReport().map(r => ({ ...r })); },
+    info() { const i = renderer.info; return { view: [c.size.w, c.size.h], why: activeWhy, guideStep: c.guideStep, fps: Math.round(lastFps), pixelRatio: +pr.toFixed(2), mode: c.mode, clock: +c.clock.toFixed(2), paused: c.paused, drawFps: Math.round(drawFps), busyMs: +(busyFrames ? busyMs / busyFrames : 0).toFixed(2), calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, scenes: c.cache.size }; },
     isTransitioning: () => !!c.tr,
     partIds: () => [...mainInstance().parts.keys()],
     // live panel data for the page: [{ ...description, cursor }] (cursor from the timeline now)
-    getPanels() { const tl = c.timeline ? c.timeline.t : 0; return panelList().map(p => ({ ...p, cursor: p.cursorAt ? p.cursorAt(tl) : null })); },
+    getPanels() { const tl = c.touring() ? c.timeline.t : ambientT(windowOf(place()), c.clock); return panelList().map(p => ({ ...p, cursor: p.cursorAt ? p.cursorAt(tl) : null })); },
     cameraPose: () => ({ pos: arr(camera.position), target: arr(controls.target) }),
     dispose() {
       c.disposed = true;

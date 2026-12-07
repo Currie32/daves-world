@@ -11,6 +11,7 @@ import Timeline from '../components/explorer/Timeline';
 import LayerToggle from '../components/explorer/LayerToggle';
 import LookToggle from '../components/explorer/LookToggle';
 import StepCaption from '../components/explorer/StepCaption';
+import TourBar from '../components/explorer/TourBar';
 import ContextMap from '../components/explorer/ContextMap';
 import TracePanel from '../components/explorer/TracePanel';
 import HowItWorks from '../components/explorer/HowItWorks';
@@ -36,6 +37,8 @@ const CSS = `
 .bx-layers{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:0.3rem 0.45rem;display:flex;align-items:center;gap:4px;z-index:3;}
 .bx-seg{border:1px solid var(--color-border);background:#fff;border-radius:999px;padding:0.2rem 0.65rem;font:600 0.76rem var(--font-body);cursor:pointer;color:var(--color-text);}
 .bx-seg.on{background:var(--color-accent);border-color:var(--color-accent);color:#fff;}
+.bx-tourbar{position:absolute;right:calc(min(364px,calc(38vw + 24px)) + 12px);bottom:12px;z-index:3;display:flex;gap:6px;align-items:center;}
+.bx-tourbar .bx-seg{padding:0.35rem 0.8rem;font-size:0.82rem;box-shadow:0 2px 10px rgba(0,0,0,0.12);}
 .bx-panel{position:absolute;right:12px;top:12px;bottom:12px;width:min(340px,38vw);overflow:auto;z-index:3;display:flex;flex-direction:column;gap:10px;}
 .bx-block{padding:0.8rem 0.9rem;}
 .bx-panel .bx-block{background:rgba(255,255,255,0.94);border:1px solid var(--color-border);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.08);}
@@ -80,6 +83,7 @@ const CSS = `
   .bx-timeline{flex-wrap:wrap;gap:4px;padding:0.35rem 0.45rem;}
   .bx-scrub{order:5;flex-basis:100%;}
   .bx-scale,.bx-scale.up{top:52px;bottom:auto;left:auto;right:12px;}
+  .bx-tourbar{right:8px;bottom:calc(46px + 8px);}
   .bx-caption{display:none;}
   .bx-dup{display:block;}
   .bx-btn{width:30px;height:28px;}
@@ -96,7 +100,8 @@ export default function BodyExplorer() {
   const [how, setHow] = useState(false);   // the "How the model works" panel
   const pendingStep = useRef(null);   // a step in another place to open once we have flown there
   // the 3D view ends where the caption and timeline begin, so text never covers the scene
-  const hasTimeline = !!(st && st.timeline);
+  const touring = !!(st && st.mode === 'tour' && st.timeline);   // explore mode (the default) has no dock; a tour shows it
+  const hasTimeline = touring;
   useEffect(() => {
     const el = dock.current, r = root.current;
     if (!r) return undefined;
@@ -111,12 +116,14 @@ export default function BodyExplorer() {
   const [loadError, setLoadError] = useState(null);
   const [startName, setStartName] = useState(null);   // the first level is a package that is still being fetched
   useEffect(() => {
-    const hashStart = (window.location.hash || '').replace('#', '');
+    // #place opens the place in explore mode; #place&tour=2 opens its tour at the second stop (1-based)
+    const [hashStart, ...hashRest] = (window.location.hash || '').replace('#', '').split('&');
+    const hashTour = Number((hashRest.find(x => x.startsWith('tour=')) || '').slice(5)) || 0;
     const start = registry.get(hashStart) ? hashStart : 'brain';
     let eng = null, off = null, onHash = null, cancelled = false, retry = null;
     const launch = () => {
       try {
-        eng = createEngine(holder.current, { start });
+        eng = createEngine(holder.current, { start, paused: new URLSearchParams(window.location.search).has('still') });   // ?still: the ambient clock stands still (deterministic pictures)
       } catch (e) {
         // The browser refused a 3D context (too many open, or the GPU was reset). Retry on our own a few
         // times, a little later each time, before asking the reader to do anything.
@@ -127,9 +134,10 @@ export default function BodyExplorer() {
       setError(null);
       setStartName(null);
       window.__explorer = eng;
+      if (hashTour > 0) eng.startTour(hashTour - 1, { play: false });
       setApi(eng);
       off = eng.onState(s => setSt(s));
-      onHash = () => { const h = window.location.hash.replace('#', ''); if (h && h !== eng.getState().placeId) eng.goTo(h); };
+      onHash = () => { const h = window.location.hash.replace('#', '').split('&')[0]; if (h && h !== eng.getState().placeId) eng.goTo(h); };
       window.addEventListener('hashchange', onHash);
     };
     if (isReady(start)) launch();
@@ -151,16 +159,17 @@ export default function BodyExplorer() {
   }, [attempt]);
 
   // keep the URL hash in step with the level
+  const wantHash = st ? `#${st.placeId}${touring ? `&tour=${st.timeline.stepIndex + 1}` : ''}` : null;
   useEffect(() => {
-    if (st && !st.transitioning && window.location.hash.replace('#', '') !== st.placeId) {
-      window.history.replaceState(null, '', `#${st.placeId}`);
+    if (st && !st.transitioning && window.location.hash !== wantHash) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${wantHash}`);
     }
-  }, [st && st.placeId, st && st.transitioning]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [wantHash, st && st.transitioning]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Before / Next links: open a step in this place, or fly to another place and open it there
   const openStep = (e, sid) => {
     const [pl, sp] = splitStepId(sid), i = e.getState().timeline ? e.getState().timeline.steps.findIndex(x => x.id === sp) : -1;
-    if (pl === e.getState().placeId && i >= 0) { e.goToStep(i); return true; }
+    if (pl === e.getState().placeId && i >= 0) { if (e.getState().mode === 'tour') e.goToStep(i); else e.startTour(i, { play: false }); return true; }
     return false;
   };
   const goStep = sid => {
@@ -179,7 +188,7 @@ export default function BodyExplorer() {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { if (st && st.selected) setSheet(true); }, [st && st.selected && st.selected.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const curStep = st && st.timeline ? st.timeline.steps[st.timeline.stepIndex] : null;
+  const curStep = touring ? st.timeline.steps[st.timeline.stepIndex] : null;
   const howOpen = how && !!curStep && modelsForStep(curStep).length > 0;
   // the 3D view narrows when the panel opens or closes: re-frame the current step for the new width
   useEffect(() => { if (!api) return undefined; const id = setTimeout(() => api.setFocus(api.getState().focus), 450); return () => clearTimeout(id); }, [howOpen, api]);
@@ -223,28 +232,29 @@ export default function BodyExplorer() {
         <>
           <Breadcrumb path={st.path} onGo={id => api.goTo(id)} />
           <PlacesMap places={registry.all()} placeId={st.placeId} onGo={id => api.goTo(id)} />
-          <ScaleBar scale={st.scale} up={!!st.timeline} />
+          <ScaleBar scale={st.scale} up={touring} />
 
-          {st.looks && !st.hasLayers && <LookToggle looks={st.looks} here={st.looksHere} look={st.look} onChange={l => api.setLook(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
-          {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={st.timeline ? f => api.setFocus(f) : null} />}
-          {st.timeline && (
+          {st.looks && !st.hasLayers && <LookToggle looks={st.looks} here={st.looksHere} look={st.look} onChange={l => api.setLook(l)} focus={st.focus} onFocus={touring ? f => api.setFocus(f) : null} />}
+          {st.hasLayers && <LayerToggle layer={st.layer} onChange={l => api.setLayer(l)} focus={st.focus} onFocus={touring ? f => api.setFocus(f) : null} />}
+          {touring && (
             <div className={`bx-dock${sheet ? ' sheetopen' : ''}`} ref={dock}>
               <StepCaption timeline={st.timeline} layer={st.layer} stopAtSteps={st.stopAtSteps} onGoTo={id => api.goTo(id)} onStepLink={goStep} onHow={() => setHow(true)} />
-              <Timeline timeline={st.timeline} api={api} sheetOpen={sheet} stopAtSteps={st.stopAtSteps} />
+              <Timeline timeline={st.timeline} api={api} sheetOpen={sheet} stopAtSteps={st.stopAtSteps} onEnd={() => api.endTour()} />
             </div>
           )}
+          {!touring && <TourBar stops={st.tourStops} paused={st.paused} onTour={() => api.startTour(0)} onPause={() => api.togglePaused()} />}
           <aside className={`bx-panel${sheet ? '' : ' collapsed'}`} aria-label="Details">
             <button type="button" className="bx-handle" onClick={() => setSheet(v => !v)} aria-expanded={sheet}>
               <span>{st.selected ? st.selected.name : st.place.name}</span><span aria-hidden="true">{sheet ? '▾' : '▴'}</span>
             </button>
-            <PartCard selected={st.selected} place={st.place} onClear={() => api.select(null)} compact={!!st.timeline} placeId={st.placeId} onGoPlace={id => api.goTo(id)} onGoTo={id => api.goTo(id)} />
+            <PartCard selected={st.selected} place={st.place} onClear={() => api.select(null)} compact={touring} placeId={st.placeId} onGoPlace={id => api.goTo(id)} onGoTo={id => api.goTo(id)} />
             <ContextMap placeId={st.placeId} onGo={id => api.goTo(id)} onFlyIn={() => api.flyFrom('neuron')} />
             {st.panels && st.panels.length > 0 && (
               <section className="bx-block bx-traces" aria-label="Live measurements">
                 {st.panels.filter(p => p.kind === 'trace').map(p => <TracePanel key={`${st.placeId}:${p.id}`} api={api} desc={p} />)}
               </section>
             )}
-            <StepList timeline={st.timeline} layer={st.layer} onStep={i => api.goToStep(i)} onGoTo={id => api.goTo(id)} onStepLink={goStep} />
+            <StepList timeline={touring ? st.timeline : null} layer={st.layer} onStep={i => api.goToStep(i)} onGoTo={id => api.goTo(id)} onStepLink={goStep} />
             {curStep && modelsForStep(curStep).length > 0 && <section className="bx-block"><HowButton step={curStep} onOpen={() => setHow(true)} /></section>}
           </aside>
           <HowItWorks open={howOpen} onClose={() => setHow(false)} st={st} api={api} step={curStep} />

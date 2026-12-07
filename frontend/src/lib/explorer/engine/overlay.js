@@ -15,7 +15,7 @@ export function createOverlay(c) {
   tip.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;padding:3px 9px;border-radius:6px;background:rgba(26,26,26,0.88);color:#fff;font:500 12px/1.4 var(--font-body,sans-serif);white-space:nowrap;opacity:0;transition:opacity 0.1s;z-index:5;';
   overlay.appendChild(tip);
 
-  const guided = () => !!(c.focus && c.timeline && c.place().timeline);
+  const guided = () => !!(c.focus && c.touring());   // a tour is showing a step
   function updateMarkers(inst, cam) {
     const dist = cam.position.distanceTo(controls.target);
     for (const m of inst.markers) {
@@ -81,7 +81,7 @@ export function createOverlay(c) {
   function uiRects() {
     const cr = canvas.getBoundingClientRect(), out = [];
     const root = container.closest('.bx-root') || document;
-    for (const el of root.querySelectorAll('.bx-crumbs, .bx-layers, .bx-scale, .bx-card.bx-sidehead')) {
+    for (const el of root.querySelectorAll('.bx-crumbs, .bx-layers, .bx-scale, .bx-tourbar, .bx-card.bx-sidehead')) {
       const r = el.getBoundingClientRect(); if (!r.width) continue;
       out.push({ x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height, kind: 'ui' });
     }
@@ -164,7 +164,7 @@ export function createOverlay(c) {
   }
   let laidKey = null, laidCam = null, laidOk = null, laidSize = '', laidUi = '';
   function layoutOverlays(show, showLabels = show) {
-    const hasTl = !!(c.timeline && c.place().timeline);
+    const hasTl = c.touring();   // explore mode has no steps: only the place's own labels (place.labels) show
     const key = showLabels && hasTl ? `${c.current.id}:${c.timeline.state().stepIndex}:${c.layer}` : showLabels && c.place().labels ? `${c.current.id}:place:${c.layer}` : null;
     if (key !== stepLabelKey) {
       clearStepLabels(); stepLabelKey = key; laidKey = null;

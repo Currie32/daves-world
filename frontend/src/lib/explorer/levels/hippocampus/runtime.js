@@ -213,8 +213,8 @@ export function build(ctx, pkg, place) {
     });
     beads.flush();
     // keep drawing while something moves or is about to
-    const moving = Math.abs(po - (whole ? 1 : 0)) > 0.004 || Math.abs(fibreOp - fGoal) > 0.004 || running || (!manualLook && Math.abs(stain - stainGoal) > 0.004) || (si === 0 && !live) || (si === 1 && wall - stepAt < 2.4 && !manualLook);
-    if (place) place.animated = moving;
+    const settling = Math.abs(po - (whole ? 1 : 0)) > 0.004 || Math.abs(fibreOp - fGoal) > 0.004 || (!manualLook && Math.abs(stain - stainGoal) > 0.004) || (si === 0 && !live) || (si === 1 && wall - stepAt < 2.4 && !manualLook);
+    if (place) { place.animated = settling || running; place.pausable = running && !settling; }   // pausable: only the signals along the fibres move, and "Pause motion" may stop them
   }
   const api = { root, parts, update, setLook, get look() { return stain > 0.5 ? 'nissl' : 'natural'; }, info: { manifest: pkg.manifest } };
   if (typeof window !== 'undefined' && import.meta.env && import.meta.env.DEV) window.__hippocampus = api;   // a hook for the browser checks

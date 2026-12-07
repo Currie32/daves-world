@@ -90,7 +90,9 @@ function build(ctx) {
     { id: 'capillary', name: 'Capillary', body: 'bbb', text: 'A capillary, the smallest kind of blood vessel. It is about 6 µm wide, so red blood cells pass through nearly in single file. Its wall forms the blood-brain barrier.', objects: [cap, nucs.mesh] },
     { id: 'rbc', name: 'Red blood cells', text: 'Red blood cells carry oxygen to the neurons. Each is a biconcave disc about 7.5 µm across, drawn at life size, and they flow along the capillary.', objects: [rbc.mesh] },
   );
-  return { root, parts, update(t, dt) { flow = (flow + Math.max(0, dt || 0) * 0.03) % 1; placeRbc(); }, setLayer() {} };
+  const advance = dt => { flow = (flow + Math.max(0, dt || 0) * 0.03) % 1; placeRbc(); };
+  // explore mode: the red blood cells keep flowing along the capillary
+  return { root, parts, update(t, dt) { advance(dt); }, ambient(clock, dt) { advance(dt); }, setLayer() {} };
 }
 
 register({

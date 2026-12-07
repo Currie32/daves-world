@@ -1,6 +1,6 @@
 const SPEEDS = [0.25, 0.5, 1];
 
-export default function Timeline({ timeline, api, sheetOpen, stopAtSteps }) {
+export default function Timeline({ timeline, api, sheetOpen, stopAtSteps, onEnd }) {
   if (!timeline) return null;
   const { t, duration, playing, speed, steps } = timeline;
   return (
@@ -24,6 +24,7 @@ export default function Timeline({ timeline, api, sheetOpen, stopAtSteps }) {
           <button key={s} type="button" className={`bx-seg${speed === s ? ' on' : ''}`} aria-pressed={speed === s} onClick={() => api.setSpeed(s)}>{s}&times;</button>
         ))}
       </div>
+      {onEnd && <button type="button" className="bx-seg" onClick={onEnd} title="Back to free exploring (Esc)">End tour</button>}
     </div>
   );
 }
