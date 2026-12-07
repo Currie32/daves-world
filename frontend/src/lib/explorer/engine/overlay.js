@@ -47,7 +47,7 @@ export function createOverlay(c) {
     const placed = [];   // marker labels that would overlap are stacked downwards
     for (const [cid, el] of labelEls) {
       const mk = inst.markers.find(m => m.child.id === cid);
-      if (!mk || !show) { el.style.opacity = 0; el.style.pointerEvents = 'none'; continue; }
+      if (!mk || !show || c.approachedId === cid) { el.style.opacity = 0; el.style.pointerEvents = 'none'; continue; }   // the free camera's chip takes over the child it is approaching
       const v = mk.sprite.position.clone().project(camera);
       const vis = v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02;
       const x = (v.x * 0.5 + 0.5) * c.size.w;

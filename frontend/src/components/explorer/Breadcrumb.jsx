@@ -11,6 +11,10 @@ const NAV_CSS = `
 .bx-navpop table{border-collapse:collapse;margin-top:0.4rem;width:100%;}
 .bx-navpop td{padding:1px 6px 1px 0;vertical-align:top;}
 .bx-navpop td:first-child{white-space:nowrap;font-weight:600;}
+@media (max-width:1250px){
+  .bx-navbtn .bx-lbl{display:none;}
+  .bx-navbtn{padding:0.2rem 0.5rem;}
+}
 @media (max-width:700px){
   .bx-navbtns{right:8px;top:12px;gap:2px;padding:0.2rem 0.3rem;}
   .bx-navbtn{padding:0.2rem 0.45rem;}

@@ -169,8 +169,8 @@ export function createCamera(c) {
   function drawChip(cand, id) {
     ensureChip();
     if (!ring) return;
-    if (!cand) { ring.style.opacity = 0; chip.style.opacity = 0; chip.style.pointerEvents = 'none'; chipFor = null; return; }
-    chipFor = id;
+    if (!cand) { ring.style.opacity = 0; chip.style.opacity = 0; chip.style.pointerEvents = 'none'; chipFor = null; c.approachedId = null; return; }
+    chipFor = id; c.approachedId = id;
     const child = registry.get(id), tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     const v = atV.set(cand.at[0], cand.at[1], cand.at[2]).clone().project(camera);
     const d = Math.max(camera.position.distanceTo(atV), 1e-12);

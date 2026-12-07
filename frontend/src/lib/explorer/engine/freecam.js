@@ -86,8 +86,8 @@ export function createFreeCam(c, camera) {
   }
   function castFirst(ray) {
     raycaster.ray.copy(ray); raycaster.near = 0; raycaster.far = Infinity;
-    const inst = c.getInstance(c.current.id, 'h');
-    c.mainInstance().scene.updateMatrixWorld();
+    const inst = c.mainInstance();
+    inst.scene.updateMatrixWorld();
     return visibleHit(raycaster.intersectObjects(inst.pickables, false));
   }
   // the world point under a client position: the surface if there is one, else a point at the focus depth along the ray

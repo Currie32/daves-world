@@ -304,6 +304,16 @@ describe('approach: zooming out', () => {
     R.rampRatio(1.1, 1.8, 600);
     expect(R.log.filter(a => a.kind === 'out').length).toBe(2);
   });
+  it('works at 3 frames a second too (the trend compares with the previous frame)', () => {
+    const R = runner();
+    for (let k = 0; k < 6; k++) R.frame(0.1, 1.0 + 0.1 * k, { dt: 330 });           // out to 1.5
+    for (let k = 1; k <= 6; k++) R.frame(0.1, 1.5 + 0.08 * k, { dt: 330 });         // on past 1.6
+    expect(R.log.map(a => a.kind)).toEqual(['out']);
+    const I = runner();
+    for (let k = 0; k < 8; k++) I.frame(0.1 + 0.06 * k, 1, { dt: 330 });            // armed (small), growing to 0.52
+    for (let k = 1; k <= 8; k++) I.frame(0.52 + 0.06 * k, 1, { dt: 330 });          // up through 0.9
+    expect(I.log.map(a => a.kind)).toEqual(['in']);
+  });
   it('is off for a place without a parent', () => {
     const R = runner({ canOut: false });
     R.rampRatio(1, 2.5, 800);

@@ -99,7 +99,7 @@ export function createTransitions(c) {
       kind: 'out', from, to, anchor, s, speed, start: performance.now() / 1000,
       camFrom: clone({ pos: camera.position, target: controls.target }),
       camMapped: { pos: V3(mapped.pos), target: V3(mapped.target) },
-      camEnd: { pos: V3(land.pos), target: V3(land.target) }, toId: parent.id,
+      camEnd: { pos: V3(land.pos), target: V3(land.target) }, toId: parent.id, here: !!o.here,
     };
     c.warmUp(to);
     controls.enabled = false; c.selectedId = null; c.hoverId = null; tip.style.opacity = 0;
@@ -116,6 +116,7 @@ export function createTransitions(c) {
     } else {
       c.enter(id, { pose: { pos: t.camEnd.pos, target: t.camEnd.target } });
     }
+    if (t.here) c.userMoved = true;   // the page's layout may change on arrival (a timeline dock appears): keep this pose instead of re-framing the default
     c.cooldown = 1.0;
     // flying out and then down another branch (e.g. membrane -> the whole cell): show the level in between for a moment
     if (t.kind === 'out' && c.queue.length && registry.get(c.queue[0]).parent === c.current.id) { c.hold = 0.8; c.invalidate(3); }

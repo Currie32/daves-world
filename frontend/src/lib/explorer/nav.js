@@ -164,7 +164,9 @@ export function createApproach(bands = BANDS) {
     if ((best ? best.id : null) !== s.target) { s.target = best ? best.id : null; s.since = now; }
     const held = s.target ? now - s.since : 0;
     // direction of travel over the last `trend` ms (the oldest sample inside the window)
-    const old = s.hist.find(h => h.t >= now - B.trend - 60) || s.hist[0];
+    // (on a slow machine the previous frame can be older than the window: compare with it then, never with this frame itself)
+    const prev = s.hist.slice(0, -1);
+    const old = prev.find(h => h.t >= now - B.trend - 60) || prev[prev.length - 1] || s.hist[0];
     const inward = !!best && old.ap[best.id] !== undefined && best.apparent > old.ap[best.id] * 1.01;
     const outward = i.ratio > old.ratio * 1.005;
     if (i.ratio > B.zoomOutK && outward) { if (!s.outSince) s.outSince = now; } else if (i.ratio <= B.zoomOutK) s.outSince = 0;
