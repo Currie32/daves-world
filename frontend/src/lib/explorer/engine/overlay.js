@@ -81,7 +81,7 @@ export function createOverlay(c) {
   function uiRects() {
     const cr = canvas.getBoundingClientRect(), out = [];
     const root = container.closest('.bx-root') || document;
-    for (const el of root.querySelectorAll('.bx-crumbs, .bx-layers, .bx-scale, .bx-card.bx-sidehead')) {
+    for (const el of root.querySelectorAll('.bx-crumbs, .bx-navbtns, .bx-layers, .bx-scale, .bx-card.bx-sidehead')) {
       const r = el.getBoundingClientRect(); if (!r.width) continue;
       out.push({ x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height, kind: 'ui' });
     }
@@ -189,7 +189,9 @@ export function createOverlay(c) {
     const report = [];
     const taken = show ? uiRects() : [];
     report.push(...taken.map(t => ({ kind: 'ui', box: t })));
-    const settled = showLabels && !c.fly;   // while the guide flies the camera the labels wait; they are placed once, when it has settled
+    // while the guide flies the camera the labels wait; they are placed once, when it has settled. In free flying a place's own labels
+    // (no timeline) also wait until the camera has been still for 300 ms and are hidden while it moves; a step's labels do not
+    const settled = showLabels && !c.fly && (hasTl || !c.freeNav || c.controls.stillMs() >= 300);
     // 1. resolve every step label's target first, so boxes can keep clear of all of them
     const targets = [], used = new Map();
     for (const l of stepLabels) {   // copies already ringed, so a second label of the same part rings another copy

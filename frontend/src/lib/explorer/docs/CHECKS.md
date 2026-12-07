@@ -48,6 +48,7 @@ export TMPDIR=.claude/worktrees/checks/chrome-tmp      # path from the repo root
 gtimeout 2400 npx -y node@22 scripts/check-explorer-labels.mjs http://127.0.0.1:5207 --only=<place> --sizes=1440x900,1100x820
 ```
 
+- The checker runs the free camera (the default), so it also covers the page's navigation buttons (`.bx-navbtns`) as page controls and the free-mode label rules (a place's own labels wait for 300 ms of stillness).
 - It walks every step (and layer) of the place in headless Chrome and checks what depends on fonts and the page: text boxes that overlap each other or the page's controls, boxes outside the view, labels whose target is not drawn, boxes that move while a step plays.
 - It exits 1 if it finds a problem and saves screenshots of the failures in `frontend/label-check/` (git-ignored).
 - `--measure-sizes` checks nothing: it measures the engine's real view size and writes `labelSizes.json`, which the pin tool and the fast check use. Only run it if the page layout changed.
@@ -62,6 +63,7 @@ LAYERS=healthy,alzheimers,side gtimeout 1500 npx -y node@22 scripts/shoot-steps.
 - Put `outDir` under `.claude/worktrees/checks/shots/<name>/`.
 - Look at every PNG yourself (the Read tool opens images). Hide the caption in your head: does the picture explain the step? Use the checklist in [REALISM.md](REALISM.md).
 - `CLOSE="x,y,z,dist;..."` also shoots close-ups at points in the place's own units.
+- `NAV=orbit` in the environment loads the page with `?nav=orbit` (the old OrbitControls and fixed-anchor triggers instead of the free camera, which is the default). Use it to show that the old behaviour is unchanged: shoot a baseline from a server running the older code, shoot the same places with `NAV=orbit` against the new code, and diff.
 - Compare two sets (before and after a refactor that must not change the picture):
 
   ```bash
