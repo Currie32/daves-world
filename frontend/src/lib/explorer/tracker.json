@@ -62,21 +62,12 @@
   ],
   "now": [
     {
-      "id": "cd-3d",
-      "title": "AMPA receptor: detail per molecule (3d)",
-      "plan": "plans/complete-detail/3d-ampa-lod.md",
-      "summary": "Every receptor and protein near the camera chooses its own detail by the pixel rule; the flight-limit tests switch on.",
-      "step": "building",
-      "activity": "A Sonnet agent is writing the code and Node tests in its own worktree.",
-      "updated": "8 Dec 2026"
-    },
-    {
       "id": "cd-2b2",
       "title": "Nucleosome: atoms on the neighbours near the camera (2b2)",
       "plan": "plans/complete-detail/2b2-near-copy-atoms.md",
       "summary": "Every neighbour you fly close to shows its DNA and protein atoms, not a smooth tube.",
-      "step": "building",
-      "activity": "A Sonnet agent is measuring the triangle budget, then writing the code and Node tests in its own worktree.",
+      "step": "screenshots",
+      "activity": "Code and tests done (all 67 neighbours as atoms is about 1M triangles); now taking screenshots and running the label checker.",
       "updated": "8 Dec 2026"
     }
   ],
@@ -319,6 +310,11 @@
     }
   ],
   "done": [
+    {
+      "when": "8 Dec",
+      "title": "AMPA receptor: detail per protein (3d, live)",
+      "d": "Each part of the receptor chooses its own detail by the pixel rule, wherever you fly; the picture is unchanged because every part you can reach is already close enough for full detail. Flight limits now have automatic tests in every level."
+    },
     {
       "when": "8 Dec",
       "title": "Action potential: detail per channel (3c, live)",
