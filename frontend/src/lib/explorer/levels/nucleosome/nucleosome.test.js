@@ -299,3 +299,36 @@ describe('nucleosome place: the package', () => {
     console.log(`nucleosome package: data ${(a.data.length / 1024).toFixed(0)} KB, manifest ${(a.manifestText.length / 1024).toFixed(1)} KB, ${X.counts.atoms} atoms (${X.counts.moving} move), ${X.counts.beads} histone spheres, ${X.counts.tailBeads} tail spheres`);
   });
 });
+
+describe('nucleosome place: the featured nucleosome is drawn as sphere impostors (step 2b1)', () => {
+  const b = build();
+  it('every atom and bead of the baked arrays is one impostor with the same centre, radius and colour; two triangles each', async () => {
+    const get = await arrays();
+    const names = ['entry', 'core', 'exit'].map(n => ['dna:' + n, `dna:${n}:pos`, `dna:${n}:r`, `dna:${n}:col`])
+      .concat(X.histones.map(h => ['hist:' + h, `hist:${h}:pos`, X.beadRadius, `hist:${h}:col`]))
+      .concat([['arg', 'arg:pos', 'arg:r', 'arg:col'], ['h1', 'h1:pos', X.beadRadius, 'h1:col']]);
+    const m = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), col = new THREE.Color();
+    let total = 0;
+    for (const [id, pk, rk, ck] of names) {
+      const pos = get(pk), n = pos.length / 3, o = b.root.getObjectByName(id);
+      expect(o, id).toBeTruthy();
+      expect(o.count).toBe(n); total += n;
+      for (const i of [0, Math.floor(n / 2), n - 1]) {
+        o.getMatrixAt(i, m); m.decompose(v, q, sc);
+        expect(v.distanceTo(new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]))).toBeLessThan(1e-4);
+        expect(sc.x).toBeCloseTo(typeof rk === 'number' ? rk : get(rk)[i], 4);
+        o.getColorAt(i, col); const cc = get(ck);
+        expect(col.r).toBeCloseTo(cc[i * 3], 5); expect(col.g).toBeCloseTo(cc[i * 3 + 1], 5); expect(col.b).toBeCloseTo(cc[i * 3 + 2], 5);
+      }
+      expect(o.geometry.index.count / 3).toBe(2);   // one quad
+      expect(typeof o.raycast).toBe('function'); expect(o.raycast).not.toBe(THREE.InstancedMesh.prototype.raycast);
+    }
+    expect(total).toBeGreaterThan(X.counts.atoms);
+  });
+  it('the tails and marks keep moving through the impostor update path', () => {
+    const t = b.root.getObjectByName('tails'), mk = b.root.getObjectByName('marks');
+    const at = (mesh, i) => { const m = new THREE.Matrix4(); mesh.getMatrixAt(i, m); return new THREE.Vector3().setFromMatrixPosition(m); };
+    b.update(2, 0.016, {}); const a0 = at(t, 100).clone(), k0 = at(mk, 0).clone();
+    b.update(5, 0.016, {}); expect(at(t, 100).distanceTo(a0)).toBeGreaterThan(0); expect(at(mk, 0).distanceTo(k0)).toBeGreaterThan(0);
+  });
+});
