@@ -232,7 +232,7 @@
       "area": "detail",
       "title": "Atom spheres that look exact at any size (1a)",
       "summary": "A cheap way to draw every atom and bead at full detail.",
-      "plan": "plans/PLAN-complete-detail.md",
+      "plan": "plans/complete-detail/1a-impostors.md",
       "parent": "detail-fix"
     },
     {
@@ -240,7 +240,7 @@
       "area": "detail",
       "title": "Copies with natural variation (1b)",
       "summary": "Every repeated molecule is a real copy that differs slightly (tails, shading).",
-      "plan": "plans/PLAN-complete-detail.md",
+      "plan": "plans/complete-detail/1b-templates.md",
       "parent": "detail-fix"
     },
     {
