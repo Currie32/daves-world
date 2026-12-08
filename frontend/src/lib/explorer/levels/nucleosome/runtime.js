@@ -13,6 +13,7 @@
 //    interpolated. The schedule is E.breath, key times since the start of that step, so jumping to the step shows its first picture at once.
 import * as THREE from 'three';
 import { std } from '../../kit/materials.js';
+import { createImpostorSpheres } from '../../kit/impostor.js';
 
 const ROUGH = 0.88;   // matte (kit/atomStyle.js ROUGHNESS)
 const smooth = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
@@ -64,25 +65,41 @@ export function build(ctx, pkg) {
   const hpos = A('h1:pos'), hcol = A('h1:col');
   placeAll(reg('h1', instanced(sphereHi, mat(), hpos.length / 3, hcol)), hpos, E.beadRadius);
 
-  // the parent's chain round this nucleosome (the chromatin level's own nucleosomes and linkers, a little paler): instances of the chromatin level's shapes,
-  // in nm, scaled by 10 to this scene's units
+  // the parent's chain round this nucleosome (step 2a): every chain nucleosome inside the bounds is a copy of this nucleosome's octamer beads (the +1's own beads,
+  // turned by the copy's pose) drawn as ray-cast sphere impostors, with its wrapped DNA as an instanced 2 nm tube and the chain's linkers as tubes. The beads of a copy are
+  // not stored, only its pose (nb:rot 9, nb:t 3) and its crowding shade (nb:shade). HOOK for step 2b: a copy near the camera can be swapped for atoms (the +1's own).
+  let neighbourInfo = null;
+  const tint = E.chain.dnaTint, nbRot = A('nb:rot'), nbT = A('nb:t'), nbShade = A('nb:shade'), nbCol = A('nb:col'), nCopy = nbShade.length;
   {
-    const pose = A('nb:pose'), n = pose.length / 12, ncol = A('nb:core'), dcol = A('nb:dna');
-    const inst = (name, col) => {
-      const m = new THREE.InstancedMesh(pkg.geometry(name), std(0xffffff, { r: 0.82 }), Math.max(1, n));
-      m.frustumCulled = false; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2000);
-      m.setColorAt(0, new THREE.Color());
-      for (let i = 0; i < n; i++) {
-        const p = i * 12;
-        M4.set(pose[p] * 10, pose[p + 1] * 10, pose[p + 2] * 10, pose[p + 9], pose[p + 3] * 10, pose[p + 4] * 10, pose[p + 5] * 10, pose[p + 10], pose[p + 6] * 10, pose[p + 7] * 10, pose[p + 8] * 10, pose[p + 11], 0, 0, 0, 1);
-        m.setMatrixAt(i, M4); m.setColorAt(i, new THREE.Color().fromArray(col, i * 3));
+    const hp = E.histones.map(h => A(`hist:${h}:pos`)), nA = hp.reduce((s, p) => s + p.length / 3, 0);
+    const tpl = new Float32Array(nA * 3); let o = 0;
+    for (const p of hp) { tpl.set(p, o); o += p.length; }
+    const pos = new Float32Array(nCopy * nA * 3), cols = [], c = new THREE.Color();
+    for (let k = 0; k < nCopy; k++) {
+      const R = k * 9, T = k * 3, s = nbShade[k];
+      for (let a = 0; a < nA; a++) {
+        const x = tpl[a * 3], y = tpl[a * 3 + 1], z = tpl[a * 3 + 2], d = (k * nA + a) * 3;
+        pos[d] = nbRot[R] * x + nbRot[R + 1] * y + nbRot[R + 2] * z + nbT[T];
+        pos[d + 1] = nbRot[R + 3] * x + nbRot[R + 4] * y + nbRot[R + 5] * z + nbT[T + 1];
+        pos[d + 2] = nbRot[R + 6] * x + nbRot[R + 7] * y + nbRot[R + 8] * z + nbT[T + 2];
+        cols.push(c.fromArray(nbCol, a * 3).multiplyScalar(s).clone());
       }
-      m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
-      return m;
-    };
-    const nbc = reg('nbcore', inst('nbcore', ncol)); nbc.material.vertexColors = true; reg('nbwrap', inst('nbwrap', dcol));
+    }
+    const beads = createImpostorSpheres({ count: nCopy * nA, positions: pos, radii: E.beadRadius, colors: cols, roughness: ROUGH });
+    reg('nbbeads', beads.mesh);
+    // the wrapped DNA: one tube mesh (already in this scene's axes), a copy per nucleosome
+    const wm = new THREE.InstancedMesh(pkg.geometry('nbwrap'), std(0xffffff, { r: 0.82 }), Math.max(1, nCopy));
+    wm.frustumCulled = false; wm.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2000);
+    for (let k = 0; k < nCopy; k++) {
+      const R = k * 9, T = k * 3;
+      M4.set(nbRot[R], nbRot[R + 1], nbRot[R + 2], nbT[T], nbRot[R + 3], nbRot[R + 4], nbRot[R + 5], nbT[T + 1], nbRot[R + 6], nbRot[R + 7], nbRot[R + 8], nbT[T + 2], 0, 0, 0, 1);
+      wm.setMatrixAt(k, M4); wm.setColorAt(k, c.setRGB(tint[0] * nbShade[k], tint[1] * nbShade[k], tint[2] * nbShade[k]));
+    }
+    wm.instanceMatrix.needsUpdate = true; if (wm.instanceColor) wm.instanceColor.needsUpdate = true;
+    reg('nbwrap', wm);
     const lm = std(0xffffff, { r: 0.82 }); lm.vertexColors = true;
     reg('nblinkers', new THREE.Mesh(pkg.geometry('nblinkers'), lm));
+    neighbourInfo = { copies: nCopy, beadsPerCopy: nA, spheres: nCopy * nA, impostorTriangles: beads.triangles };
   }
 
   // ----- parts -----
@@ -135,5 +152,5 @@ export function build(ctx, pkg) {
     }
   }
   update(0);
-  return { root, parts, update, setLayer() {}, info: { manifest: pkg.manifest } };
+  return { root, parts, update, setLayer() {}, info: { manifest: pkg.manifest, neighbours: neighbourInfo } };
 }

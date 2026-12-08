@@ -23,6 +23,10 @@ import { COLORS as DNA_COLORS_, model as dnaModel, sequence as dnaSequence } fro
 import { N_PAIRS, CENTRE_PAIR } from '../dna/piece.js';
 import { DNA_ANCHOR } from '../dna/anchor.js';
 import { GEOM, HISTONES, BEAD_R } from '../../kit/nucleosome.js';
+import { getBaseChain } from '../chromatin/anchor.js';
+import { wrapPoints } from '../../kit/chromatin.js';
+import { fromChromatin, ROTATION } from './anchor.js';
+import { makeTemplate, buildInstances } from '../../kit/template.js';
 
 await loadLevelsForNode();
 const place = registry.get('nucleosome'), dnaPlace = registry.get('dna');
@@ -222,6 +226,66 @@ describe('nucleosome place: motion', () => {
     }
     expect(worst).toBeLessThan(0.05);
     b.update(T4.t0 - 3, 0.016, {});
+  });
+});
+
+describe('nucleosome place: real neighbour nucleosomes (step 2a)', () => {
+  const chain = getBaseChain(), plus1 = chain.nucleosomes[chain.ndr.plus1];
+  const inside = chain.nucleosomes.filter(q => q.id !== plus1.id && Math.hypot(...fromChromatin(q.t)) <= place.nav.bounds.radius);
+  it('draws every chain nucleosome inside nav.bounds once (and not the +1), as copies of one template', () => {
+    expect(inside.length).toBeGreaterThan(40);
+    expect(X.chain.neighbours).toBe(inside.length);
+    expect(X.chain.ids).toEqual(inside.map(q => q.id));
+    expect(new Set(X.chain.ids).size).toBe(X.chain.ids.length);
+    expect(X.chain.ids).not.toContain(plus1.id);
+    expect(X.chain.templateParts).toBe(X.counts.beads);
+  });
+  it('copy k\'s histone beads are the +1 nucleosome\'s beads turned by its pose: the kit template at the chain pose (with its variation), within 0.01 nm', async () => {
+    const get = await arrays(), rot = get('nb:rot'), tr = get('nb:t'), shade = get('nb:shade'), col = get('nb:col');
+    const parts = ['H3', 'H4', 'H2A', 'H2B'].map(h => get(`hist:${h}:pos`));
+    const n = X.counts.beads; expect(parts.reduce((s, p) => s + p.length / 3, 0)).toBe(n);
+    // the kit side: the template in the natural frame at each chain pose, with the same per-copy variation
+    const oct = NUC.octamer(), order = ['H3', 'H4', 'H2A', 'H2B'].flatMap(h => oct.beads.filter(b => b.h === h));
+    const tm = makeTemplate({ id: 'nucleosome', parts: order.map(b => ({ p: b.p, r: BEAD_R, color: [1, 1, 1] })), tails: 8, marks: 4 });
+    const inst = buildInstances(tm, inside.map(q => ({ id: q.id, pose: [...q.R, ...q.t] })), { spacing: 25 });
+    expect(rot.length / 9).toBe(inside.length); expect(shade.length).toBe(inside.length); expect(col.length / 3).toBe(n);
+    const tpl = parts.flatMap(p => Array.from({ length: p.length / 3 }, (_, i) => [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]));
+    let worst = 0;
+    for (let k = 0; k < inside.length; k++) for (const a of [0, 57, 200, 301, 444, n - 1]) {
+      const p = tpl[a], R = k * 9;
+      const got = [0, 1, 2].map(r => rot[R + r * 3] * p[0] + rot[R + r * 3 + 1] * p[1] + rot[R + r * 3 + 2] * p[2] + tr[k * 3 + r]);   // scene units
+      const want = [0, 1, 2].map(c => (inst.positions[(k * n + a) * 3 + c] - 90 * (c === 0) + 5 * (c === 1) + 17 * (c === 2)) * 10);   // chromatin nm -> units relative to the +1
+      worst = Math.max(worst, dist(got, want) / 10);
+    }
+    expect(worst).toBeLessThan(0.01 + 0.005);   // the package's 16-bit float quantisation of the +1 beads is 0.005 nm
+    // the +1 nucleosome's own beads are the template at its pose: the template's frame is the +1's natural frame (the rotation is the chain's)
+    expect(ROTATION.length).toBe(9); expect(chain.ndr.plus1).toBeDefined();
+  });
+  it('the shades are the kit\'s crowding shades, and the copies differ (wobble)', async () => {
+    const get = await arrays(), shade = get('nb:shade');
+    expect(Math.min(...shade)).toBeGreaterThanOrEqual(0.77); expect(Math.max(...shade)).toBeLessThanOrEqual(1.001);
+    expect(new Set(Array.from(shade, v => v.toFixed(3))).size).toBeGreaterThan(3);
+  });
+  it('builds the copies in the runtime: one impostor sphere per bead of every copy, a wrap tube and a linker mesh', async () => {
+    const b = build(), info = b.info.neighbours;
+    expect(info.copies).toBe(inside.length); expect(info.spheres).toBe(inside.length * X.counts.beads);
+    expect(info.impostorTriangles).toBe(info.spheres * 2);
+    const names = b.parts.find(p => p.id === 'chain').objects;
+    expect(names.length).toBe(3);
+    expect(names[1].count).toBe(inside.length);
+  });
+  it('the linkers join the copies: both ends of every copy\'s wrapped DNA meet a chain link end (within 0.5 nm, the wobble)', async () => {
+    const get = await arrays(), rot = get('nb:rot'), tr = get('nb:t');
+    const ends = [];
+    for (const L of chain.links) { if (!L.pts.length) continue; ends.push(fromChromatin(L.pts[0]), fromChromatin(L.pts.at(-1))); }
+    const W = wrapPoints(), t0 = W[0], t1 = W.at(-1);   // the wrapped DNA's two ends, natural frame (nm): where the chromatin level's links start and end
+    let worst = 0;
+    for (let k = 0; k < inside.length; k++) for (const q of [t0, t1]) {
+      const p = toScene(q), R = k * 9;
+      const w = [0, 1, 2].map(r => rot[R + r * 3] * p[0] + rot[R + r * 3 + 1] * p[1] + rot[R + r * 3 + 2] * p[2] + tr[k * 3 + r]);
+      worst = Math.max(worst, Math.min(...ends.map(e => dist(e, w))));
+    }
+    expect(worst).toBeLessThan(5);   // units: the wobble moves a copy by up to 0.15 nm a axis and turns it 4 degrees
   });
 });
 
