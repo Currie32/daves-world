@@ -65,8 +65,8 @@
       "title": "Explore mode and tours",
       "plan": "plans/PLAN-free-exploration.md",
       "summary": "Every level opens with its healthy processes running all the time; the guided steps become an optional \"Take the tour\".",
-      "step": "review",
-      "activity": "Built and checked; a subagent is merging it with the free camera (both sets of keys and buttons kept).",
+      "step": "full",
+      "activity": "Merged with the free camera (navigation buttons moved clear of the Layer toggle); final check with labels, then deploy.",
       "updated": "8 Dec 2026"
     },
     {
@@ -74,15 +74,15 @@
       "plan": "plans/PLAN-complete-detail.md",
       "summary": "Every level gets limits matching what is built, so you can never fly into empty space. Written by Gemini 4 Hydrogen as a trial of a second code writer.",
       "step": "full",
-      "activity": "Browser check passed for synapse, neuron cell, mitochondrion, nucleosome, DNA and brain; neuron cell limit widened slightly. Rerunning label checks, then deploy.",
+      "activity": "Browser check passed; final check with labels, then deploy.",
       "updated": "8 Dec 2026"
     },
     {
       "title": "Synapse: detail chosen per protein (3b)",
       "plan": "plans/complete-detail/3b-synapse-lod.md",
       "summary": "Every protein near the camera at full detail, instead of one switch for the whole scene.",
-      "step": "own-checks",
-      "activity": "Built; finishing screenshots and label checks (paused overnight by a usage limit).",
+      "step": "full",
+      "activity": "Merged: screenshots match the old ones, nearby proteins at full detail one by one; final check, then deploy.",
       "updated": "8 Dec 2026"
     },
     {
@@ -90,8 +90,8 @@
       "plan": "plans/complete-detail/2a-nucleosome-neighbours.md",
       "summary": "The ~1,700 nucleosomes around the featured one, replacing the ghosts.",
       "parent": "detail-fix",
-      "step": "building",
-      "activity": "A subagent is building real neighbour nucleosomes in place of the faint ghosts.",
+      "step": "full",
+      "activity": "Merged: 68 real neighbours, package 232 KB; final check with labels, then deploy.",
       "updated": "8 Dec 2026"
     }
   ],
