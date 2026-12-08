@@ -37,6 +37,8 @@ then later, add in the disease states." All four of these matter:
 3. **See it working, always:** healthy processes run live wherever you are; the guided steps become optional tours.
 4. **Cover more of the body:** a whole-body top level and more organs and cells to wander to.
 
+Progress: item 3 is in the `explore-tours` branch (explore mode is the default, "Take the tour" opens the guided steps; see `SPEC.md`, "Explore mode and tours"); items 1, 2 and 4 are not yet merged.
+
 Disease layers are paused: the existing Alzheimer's layers stay, but new work adds none until the owner asks. Plan:
 `plans/PLAN-free-exploration.md`.
 

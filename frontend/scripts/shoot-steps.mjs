@@ -37,7 +37,7 @@ async function openChrome(W, H) {
 // wait until nothing moves except endless animations (e.g. signals running along fibres): no flight, transition or fade
 async function settle(ev, ms = 1500) {
   let calm = 0;
-  for (let k = 0; k < 400 && calm < ms; k += 1) {
+  for (let k = 0; k < (Number(process.env.SETTLE_MAX) || 400) && calm < ms; k += 1) {   // SETTLE_MAX: iterations to wait (raise it when the machine is busy and frames are slow)
     await sleep(100);
     const why = (await ev('window.__explorer.isTransitioning() ? "transition" : window.__explorer.info().why')) || '';
     calm = /transition|flight|fades|want/.test(why) ? 0 : calm + 100;

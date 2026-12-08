@@ -71,7 +71,8 @@ async function checkPlace(b, W, H, pid) {
   await ev('window.__explorer.getState().tourStops > 0 && window.__explorer.startTour(0, { play: false })');
   await sleep(300);
   // wait until the camera stops moving (guided flights are slow under software rendering)
-  const settle = async () => { for (let k = 0; k < 400; k++) { await sleep(150); const why = (await ev('window.__explorer.info().why')) || ''; if (!/flight|transition|fades|want/.test(why) && !(await ev('window.__explorer.isTransitioning()'))) return; } };   // wait until the engine is idle: no camera flight, no fade, no pending frames
+  const SETTLE_MAX = Number(process.env.SETTLE_MAX) || 400;   // raise it when the machine is busy and frames are slow
+  const settle = async () => { for (let k = 0; k < SETTLE_MAX; k++) { await sleep(150); const why = (await ev('window.__explorer.info().why')) || ''; if (!/flight|transition|fades|want/.test(why) && !(await ev('window.__explorer.isTransitioning()'))) return; } };   // wait until the engine is idle: no camera flight, no fade, no pending frames
   const st = await ev('window.__explorer.getState()');
   const cases = st.timeline ? st.timeline.steps.flatMap((s, i) => [[i, s.t0 + (s.t1 - s.t0) * 0.5, s.title], [i, s.t0 + (s.t1 - s.t0) * 0.8, s.title]]) : [[null, null, 'default view']];
   // a place with layers (Healthy / Alzheimer's) is checked in each layer: labels, parts and the scene differ between them
@@ -80,7 +81,7 @@ async function checkPlace(b, W, H, pid) {
   for (const layerName of layers) for (const [si, t, title] of cases) {
     if (layerName && layerName !== curLayer) { await ev(`window.__explorer.setLayer('${layerName}')`); curLayer = layerName; await sleep(800); await settle(); }
     // the guide flies the camera to the step once it has started (it waits a moment after a place is entered)
-    if (si !== null) { await ev(`window.__explorer.goToStep(${si})`); for (let k = 0; k < 400 && (await ev('window.__explorer.info().guideStep')) !== si; k++) await sleep(150); await settle(); await ev(`window.__explorer.setTime(${t})`); }
+    if (si !== null) { await ev(`window.__explorer.goToStep(${si})`); for (let k = 0; k < SETTLE_MAX && (await ev('window.__explorer.info().guideStep')) !== si; k++) await sleep(150); await settle(); await ev(`window.__explorer.setTime(${t})`); }
     await settle();
     // the overlay is laid out on the next drawn frame; wait until the report stops changing
     let rep = null, prev = '';
