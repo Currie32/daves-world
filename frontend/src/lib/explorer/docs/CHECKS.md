@@ -29,6 +29,9 @@ Read [Gotchas](#gotchas) before you run anything headless.
 | 7 | Browser label checker | see below | One line per size and place: `1440x900 <place>: N views, 0 problem(s)`, the same for `1100x820`, then `No overlay problems.`, exit 0. |
 | 8 | Step screenshots | see below | You looked at every PNG, in every layer and look, and fixed what reads badly. |
 | 9 | Zoom frames | see below | The parent's close-up and the child's arrival show the same object; no pop at the switch. |
+| 10 | Detail audit | `npx vite-node scripts/explorer-detail-audit.mjs [--only=id,id] [--view=1440x900] [--json]` | Read-only. Two tables: per place the triangles drawn at the default pose by level of detail, instances, draw calls, and the nearest simplified thing (distance and apparent pixels); and the free camera's reach against the built extent. About 10 s, no browser. Compare with the budgets in `plans/PLAN-complete-detail.md` section 6 (3 M triangles laptop, 400 k software) and with the reach rule (ADDING-A-LEVEL.md, "Complete-detail rules"). |
+
+The complete-detail pieces have their own unit tests, part of check 2: `kit/lod.test.js` (pixel rule, hysteresis, dither), `engine/detail.test.js` (per-instance levels, budget, owner; two `todo`s for the bounds contract that Task 3 turns on), `tiles.test.js` (tiles round the camera, bounds over completed tiles) and `levels/instances.test.js` (worker messages, tile store, eviction, bounds following readiness). In the browser `window.__explorer.detail()` shows the registered groups, triangles, `overBudget` and tile counts.
 
 Do 1 to 6 before each commit that touches code or data; 7 to 9 before you report a level or place as done. Run 7 for **every place you touched**, and for the parent that gained a link.
 

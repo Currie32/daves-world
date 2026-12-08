@@ -23,6 +23,7 @@ import { createInstances } from './engine/instances.js';
 import { createTransitions } from './engine/transitions.js';
 import { createOverlay } from './engine/overlay.js';
 import { V3, arr } from './engine/util.js';
+import { detail } from './engine/detail.js';
 
 installFastRaycast();
 
@@ -299,6 +300,7 @@ export function createEngine(container, opts = {}) {
 
   function drawScene(scene, cam, x = 0, y = 0, w = c.size.w, h = c.size.h, target = null) {
     const b = scene.userData.built; if (b && b.view) b.view(cam);   // camera-dependent state (level of detail, minimum line width)
+    detail.view(cam, { fov: cam.fov, viewPx: target ? target.height : h * pr, owner: b });   // the pixel-rule level of detail of the groups a level registered (engine/detail.js; none yet)
     renderer.setRenderTarget(target);
     if (!target) { renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); }
     renderer.render(scene, cam);
@@ -420,6 +422,7 @@ export function createEngine(container, opts = {}) {
   const api = {
     goTo: c.goTo, up: c.up, select,
     home: c.home, resetView: c.resetView, setAutoLevel: c.setAutoLevel, navInfo: c.navInfo,   // free camera (engine/camera.js)
+    detail: () => detail.stats(),   // level-of-detail groups, triangles and budget (engine/detail.js)
     // tint a part as if the pointer were over it (used by the model panel's equation terms); null clears it
     highlight(id) { setHover(id && mainInstance().parts.has(id) ? id : null); emit(true); },
     setTime(t) { if (c.timeline) { c.timeline.setTime(t); emit(true); } },

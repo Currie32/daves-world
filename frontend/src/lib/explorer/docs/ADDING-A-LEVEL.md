@@ -4,6 +4,20 @@ A checklist. Follow it in order. The model to copy is the mitochondrion level (`
 
 Rules that apply to every step: SPEC.md "Principles" and "Consistent across levels"; [REALISM.md](REALISM.md); [CHECKS.md](CHECKS.md); [WORKFLOW.md](WORKFLOW.md). Numbers and frames of the existing places: [SCALES.md](SCALES.md).
 
+## Complete-detail rules (hard rules for every new level)
+
+The reader can fly anywhere in a level, so the whole reachable level must be finished, not only the featured spot. A level is not done until it meets all seven (the rule and the reasons are in `plans/PLAN-complete-detail.md` section 1; the tools are `kit/lod.js`, `engine/detail.js`, `tiles.js`):
+
+1. **Same detail everywhere.** Any place of the level, seen from the same distance as the featured spot, is drawn by the same generator, colours and shading as the featured spot, with seeded natural variation (no visibly repeating copies).
+2. **The pixel rule.** A simplified form may be used only where its largest difference from the full form is under 1 pixel on screen (4 px for atoms: owner decision). Use `switchDistance` from `kit/lod.js` with the real render height; switch over the last 20 percent with the dither. Only two exceptions, both named in the part card: a medium (bulk water, cytosol grain, haze) and a stand-in the text already admits to.
+3. **Per instance, from the real camera.** Choose the level of detail of each instance from its own distance to the camera (`engine/detail.js` groups), never from one centre point.
+4. **LODs coincide.** At the switch distance the two forms have the same place, size and colour (one generator at two resolutions); a test proves it.
+5. **Bounds match what is built.** Declare `nav.bounds` (a box or sphere in the place's units, with a comment where the built extent ends). It is never larger than the region where full detail exists, or will exist before the camera arrives (tiles built ahead, `levels/instances.js` `followBounds`). The default sphere (1.2 x `effMax`) is not enough.
+6. **The surroundings are part of the level.** A child inside a parent draws what the parent has round the anchor, at the child's detail, out to the bounds, not a lone object in a void.
+7. **The standing rules stay.** Our own geometry, true size, children coincide with parents, very realistic, every number sourced (an illustrative density is marked as such in the part card).
+
+Report with the level: run the audit (`scripts/explorer-detail-audit.mjs`, [CHECKS.md](CHECKS.md) check 10) for the triangles at the default pose, the nearest simplified distance and the reach against the built extent, and say how each rule is met.
+
 ## 1. Write the plan in `plans/`
 
 File: `plans/PLAN-<name>.md`. Commit it before the code starts. The existing plans (`PLAN-mitochondrion-level.md`, `PLAN-nucleus-to-dna.md`) use these sections; copy their shape:
