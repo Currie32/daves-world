@@ -60,17 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "title": "Action potential: detail per channel (3c)",
-      "plan": "plans/complete-detail/3c-actionpotential-lod.md",
-      "summary": "Every channel near the camera at full detail, wherever you fly along the membrane patch.",
-      "parent": "detail-fix",
-      "step": "own-checks",
-      "activity": "Code and tests done; screenshots and label check next.",
-      "updated": "8 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "detail-fix",
@@ -326,6 +316,11 @@
     }
   ],
   "done": [
+    {
+      "when": "8 Dec",
+      "title": "Action potential: detail per channel (3c, live)",
+      "d": "Every ion channel and pump near the camera chooses its own detail by the pixel rule, wherever you fly along the axon membrane."
+    },
     {
       "when": "8 Dec",
       "title": "Nucleosome drawn ten times lighter (2b1, live)",
