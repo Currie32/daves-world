@@ -104,6 +104,12 @@ Short dated entries, newest first within each group. Each has the decision, why,
 - **Why.** Anyone should be able to take one piece without the rest.
 - **Where.** SPEC.md ("Reuse and open source"), `src/knowledge/KNOWLEDGE.md`.
 
+### 2026-12-07: atoms and beads at full detail are ray-cast impostors (`kit/impostor.js`)
+- **Decision.** Many spheres are drawn as one quad each (2 triangles) whose shader ray-casts the exact sphere and writes its true depth. The material is a `MeshStandardMaterial` with only the vertex placement, the normal, the view position and the depth replaced, so lights, environment, fog and colour handling are three.js's own and match `std`.
+- **Why.** A sphere that is exact at any size is full detail at 1/54 of the triangles of the low sphere. Browser check `scripts/check-impostor.mjs`: under 0.1 % of pixels differ visibly from real spheres.
+- **Limits.** Perspective cameras only; no cut-away clipping planes; opaque only. Picking is an exact ray-sphere test in `mesh.raycast`.
+- **Where.** `kit/impostor.js`, `plans/PLAN-complete-detail.md` (S3).
+
 ## How we work
 
 ### 2026-11-29: the main session plans and reviews; Sonnet subagents build, one per worktree
