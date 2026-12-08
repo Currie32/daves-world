@@ -62,36 +62,21 @@
   ],
   "now": [
     {
-      "title": "Explore mode and tours",
-      "plan": "plans/PLAN-free-exploration.md",
-      "summary": "Every level opens with its healthy processes running all the time; the guided steps become an optional \"Take the tour\".",
-      "step": "full",
-      "activity": "Merged with the free camera (navigation buttons moved clear of the Layer toggle); final check with labels, then deploy.",
-      "updated": "8 Dec 2026"
-    },
-    {
-      "title": "Flight limits for every level (Gemini trial)",
-      "plan": "plans/PLAN-complete-detail.md",
-      "summary": "Every level gets limits matching what is built, so you can never fly into empty space. Written by Gemini 4 Hydrogen as a trial of a second code writer.",
-      "step": "full",
-      "activity": "Browser check passed; final check with labels, then deploy.",
-      "updated": "8 Dec 2026"
-    },
-    {
-      "title": "Synapse: detail chosen per protein (3b)",
-      "plan": "plans/complete-detail/3b-synapse-lod.md",
-      "summary": "Every protein near the camera at full detail, instead of one switch for the whole scene.",
-      "step": "full",
-      "activity": "Merged: screenshots match the old ones, nearby proteins at full detail one by one; final check, then deploy.",
-      "updated": "8 Dec 2026"
-    },
-    {
-      "title": "Nucleosome: real neighbours (2a)",
-      "plan": "plans/complete-detail/2a-nucleosome-neighbours.md",
-      "summary": "The ~1,700 nucleosomes around the featured one, replacing the ghosts.",
+      "title": "Nucleosome: the featured nucleosome's atoms as impostors (2b1)",
+      "plan": "plans/complete-detail/2b1-nucleosome-impostors.md",
+      "summary": "The same picture drawn with about a tenth of the triangles, which makes room for atoms on the neighbours.",
       "parent": "detail-fix",
-      "step": "full",
-      "activity": "Merged: 68 real neighbours, package 232 KB; final check with labels, then deploy.",
+      "step": "screenshots",
+      "activity": "Code and tests done; taking before/after screenshots and the label check.",
+      "updated": "8 Dec 2026"
+    },
+    {
+      "title": "Action potential: detail per channel (3c)",
+      "plan": "plans/complete-detail/3c-actionpotential-lod.md",
+      "summary": "Every channel near the camera at full detail, wherever you fly along the membrane patch.",
+      "parent": "detail-fix",
+      "step": "own-checks",
+      "activity": "Code and tests done; screenshots and label check next.",
       "updated": "8 Dec 2026"
     }
   ],
@@ -245,27 +230,11 @@
       "paused": true
     },
     {
-      "id": "cd-3c",
-      "area": "detail",
-      "title": "Action potential: detail per channel (3c)",
-      "summary": "",
-      "plan": "plans/complete-detail/3c-actionpotential-lod.md",
-      "parent": "detail-fix"
-    },
-    {
       "id": "cd-3d",
       "area": "detail",
       "title": "AMPA receptor: detail per molecule (3d)",
       "summary": "",
       "plan": "plans/complete-detail/3d-ampa-lod.md",
-      "parent": "detail-fix"
-    },
-    {
-      "id": "cd-2b1",
-      "area": "detail",
-      "title": "Nucleosome: the featured nucleosome's atoms as impostors (2b1)",
-      "summary": "The same picture drawn with about a tenth of the triangles, which makes room for atoms on the neighbours.",
-      "plan": "plans/complete-detail/2b1-nucleosome-impostors.md",
       "parent": "detail-fix"
     },
     {
@@ -366,6 +335,26 @@
     }
   ],
   "done": [
+    {
+      "when": "8 Dec",
+      "title": "Explore mode and optional tours (live)",
+      "d": "Every level opens with its healthy processes running; the guided steps are now an optional \"Take the tour\". Works with the free camera; navigation buttons moved clear of the Layer toggle."
+    },
+    {
+      "when": "8 Dec",
+      "title": "Flight limits for every level (live; written by Gemini)",
+      "d": "You can no longer fly into empty space: every level stops the camera gently at the edge of what is built, and zooming out still reaches the parent."
+    },
+    {
+      "when": "8 Dec",
+      "title": "Synapse: detail chosen per protein (3b, live)",
+      "d": "Every protein near the camera is drawn at full detail, one by one, instead of one switch for the whole scene."
+    },
+    {
+      "when": "8 Dec",
+      "title": "Nucleosome: real neighbours (2a, live)",
+      "d": "68 real neighbour nucleosomes, each with its histone core and wrapped DNA, replace the faint ghosts round the featured one."
+    },
     {
       "when": "7 Dec",
       "title": "Atom spheres that look exact at any size (step 1a)",
