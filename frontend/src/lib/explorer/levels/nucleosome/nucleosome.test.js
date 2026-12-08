@@ -96,6 +96,7 @@ describe('nucleosome place: the drawn atoms and beads are the kit\'s', () => {
     });
     expect(n).toBe(D.atoms.length);
     expect(worst).toBeLessThan(0.05);   // the package's 16-bit float quantisation, in units (0.005 nm at 40 nm from the origin)
+    // (the lazy import('../../kit/dna.js') in runtime.js is deliberate: it keeps kit/dna off the level's first load, and this regex does not see it)
     const src = readFileSync(fileURLToPath(new URL('./runtime.js', import.meta.url)), 'utf8');
     expect(src).not.toMatch(/from\s+['"][^'"]*(kit\/dna|dnaModel|kit\/nucleosome|blobs|tube|rng)/);
   });
