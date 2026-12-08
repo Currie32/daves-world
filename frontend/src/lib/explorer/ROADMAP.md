@@ -22,6 +22,9 @@ Education first, research later. In the long run it becomes its own open project
 - **True size**, always. Time may be slowed if the text says so. Things far below a pixel are drawn only as stand-ins that say so.
 - **Consistent zooms.** A child level shows the same object as its parent (same place, size, shape and colours), made by one shared
   generator, with tests that they coincide.
+- **Complete detail.** Every part of a level is fully detailed when the camera is near it, not one detailed spot with simplified
+  surroundings (owner, 7 December 2026: "All levels should have complete detail"). Simplified versions only where they are too far away
+  to tell, switching to full detail before the difference shows; the camera never reaches unbuilt space. Plan: `plans/PLAN-complete-detail.md`.
 - **Sourced.** Every fact and number cites a Crossref-verified source; standard ids (GO, UBERON, CL, ChEBI, PR) come from an EBI OLS
   lookup. Uncertainty is stated, never hidden.
 - **Plain words.** Every technical term explained the first time it appears.
