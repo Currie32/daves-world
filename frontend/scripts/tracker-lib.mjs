@@ -39,7 +39,11 @@ export function firstHeading(md, fallback) {
 
 // files: { 'plans/PLAN-x.md': '<markdown>' } for every file present. listed: tracker.json docs ([{path,title?,blurb?}]) in the owner's order.
 // Listed entries come first (in order); files not listed follow, ROADMAP.md first, then docs/ and plans/ alphabetically.
+// Top-level plans/*.md must be listed; step plans (plans/<topic>/<step>.md, any depth) need no entry: they are added right after
+// their big plan (plans/PLAN-<topic>.md, or the entry whose file name contains the topic), else at the end of the plans, titled from their first heading.
 // Returns { docs, problems }.
+export function isStepPlan(path) { return /^plans\/.+\/.+\.md$/.test(path); }
+
 export function buildDocs(files, listed = []) {
   const problems = [];
   const docs = [];
@@ -49,10 +53,19 @@ export function buildDocs(files, listed = []) {
     seen.add(d.path);
     docs.push({ path: d.path, title: d.title || firstHeading(files[d.path], d.path), blurb: d.blurb || '' });
   }
+  const steps = [];
   for (const path of Object.keys(files).sort()) {
     if (seen.has(path)) continue;
+    if (isStepPlan(path)) { steps.push({ path, title: firstHeading(files[path], path), blurb: '' }); continue; }
     if (path.startsWith('plans/')) { problems.push(`${path} has no entry in tracker.json "docs" (add a title and a one-line blurb)`); continue; }
     docs.push({ path, title: firstHeading(files[path], path), blurb: '' });
+  }
+  for (const s of steps) {
+    const topic = s.path.split('/')[1];
+    let at = -1;
+    docs.forEach((d, i) => { if (d.path.startsWith('plans/') && !isStepPlan(d.path) && d.path.includes(topic) || (isStepPlan(d.path) && d.path.split('/')[1] === topic)) at = i; });
+    if (at < 0) docs.forEach((d, i) => { if (d.path.startsWith('plans/')) at = i; });
+    docs.splice(at < 0 ? docs.length : at + 1, 0, s);
   }
   return { docs, problems };
 }
@@ -66,4 +79,17 @@ export function missingPlans(items, files) {
 export function badSteps(items, pipeline) {
   const ids = new Set((pipeline || []).map(p => p.id));
   return items.filter(i => !ids.has(i.step)).map(i => `"${i.title}" has step "${i.step}", which is not in tracker.json "pipeline"`);
+}
+
+// Queue structure: every `parent` must be the id of another queue item, and a parent may not itself have a parent (one level only).
+export function badParents(queue) {
+  const byId = new Map((queue || []).map(q => [q.id, q]));
+  const out = [];
+  for (const q of queue || []) {
+    if (!q.parent) continue;
+    const p = byId.get(q.parent);
+    if (!p) out.push(`"${q.title}" has parent "${q.parent}", which is not a queue item`);
+    else if (p.parent) out.push(`"${q.title}" has parent "${q.parent}", which itself has a parent (only one level is supported)`);
+  }
+  return out;
 }

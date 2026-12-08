@@ -124,9 +124,9 @@ The owner's standing rule: **deploy explorer work once it is complete and every 
 
 ## Tracker
 
-The published roadmap page reads `src/lib/explorer/tracker.json` (the page is `tracker/index.html`). Update `tracker.json` **in the same commit as the work**: starting a piece puts it in `now` (the page's "In progress"), with `step` (an id from `pipeline`), optional `substeps`, `activity` (one plain sentence), `updated`, and `blocked` when stuck; move `step` along as it passes each stage; merging it moves it to `done` (and out of `queue`); a new plan file gets an entry in `docs` (title and one-line blurb). Live places are derived from the place registry, so they need no edit.
+The published roadmap page reads `src/lib/explorer/tracker.json` (the page is `tracker/index.html`). Update `tracker.json` **in the same commit as the work**: starting a piece puts it in `now` (the page's "In progress"), with `step` (an id from `pipeline`), optional `substeps`, `activity` (one plain sentence), `updated`, and `blocked` when stuck; move `step` along as it passes each stage; merging it moves it to `done` (and out of `queue`); a new top-level plan file gets an entry in `docs` (title and one-line blurb); a queue item may have `parent` (the id of another queue item, one level only) to show as a step under it. Live places are derived from the place registry, so they need no edit.
 
-Before each deploy, from `frontend/`: `npm run tracker:sync` (it fails when the tracker is behind a merge, a plan link is broken, or a plan has no `docs` entry), then publish the folder it prints with the Artifact tool. `npm run check:explorer` runs the same checks (step `tracker`).
+Before each deploy, from `frontend/`: `npm run tracker:sync` (it fails when the tracker is behind a merge, a plan link is broken, a `parent` is missing or has a parent itself, or a top-level plan has no `docs` entry), then publish the folder it prints with the Artifact tool. `npm run check:explorer` runs the same checks (step `tracker`).
 
 ## Headless runs, in one place
 
@@ -149,3 +149,5 @@ Details and the other gotchas are in [CHECKS.md](CHECKS.md).
 ## Small steps
 
 Owner, 7 December 2026: plan steps and subagents should be small, so work is easy to review, progress is visible, and sessions stay short enough to hand over. Each plan is a numbered list of steps. Each step is one subagent on one branch, about an hour of work and a few hundred lines of diff, with its own acceptance check. Review, merge, check and (if visible) deploy each step, and give it its own tracker item. Split a step that grows; don't extend the agent. Late in a long session, don't start long agents: let running ones finish, then hand off with nothing running.
+
+Where step plans live: the big plan stays in `plans/PLAN-<topic>.md` (it keeps its entry in `tracker.json` "docs"). Each subagent turn gets its own small step plan in `plans/<topic>/<step>.md` (for example `plans/complete-detail/1a-impostors.md`) with four parts: the goal, the files it may touch, the acceptance check, and the rules (or a link to the brief rules above). The step's tracker item links it with `plan`, and sets `parent` to the big item so the tracker page shows the steps nested under it. Step plans need no `docs` entry; `npm run tracker:sync` copies them to the page and lists them after their big plan.

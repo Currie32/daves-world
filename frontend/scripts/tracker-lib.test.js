@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseGitLog, staleMerges, buildDocs, firstHeading, missingPlans, unitText, badSteps } from './tracker-lib.mjs';
+import { parseGitLog, staleMerges, buildDocs, firstHeading, missingPlans, unitText, badSteps, badParents } from './tracker-lib.mjs';
 
 const E = 'frontend/src/lib/explorer/', J = E + 'tracker.json', T = E + 'tracker/';
 const log = [
@@ -43,5 +43,31 @@ describe('docs list', () => {
     expect(badSteps([{ title: 'A', step: 'x' }, { title: 'B', step: 'y' }], [{ id: 'y' }])).toHaveLength(1);
     expect(unitText(1e-6)).toBe('1 µm');
     expect(unitText(0.1)).toBe('10 cm');
+  });
+});
+
+describe('step plans and parents', () => {
+  const files = { 'plans/PLAN-big.md': '# Big\n', 'plans/PLAN-other.md': '# Other\n', 'plans/big/1a-x.md': '# Step 1a\n', 'plans/big/sub/2.md': '# Step 2\n', 'ROADMAP.md': '# R\n' };
+  const listed = [{ path: 'plans/PLAN-big.md', title: 'Big' }, { path: 'plans/PLAN-other.md', title: 'Other' }];
+  it('step plans need no docs entry and follow their big plan', () => {
+    const { docs, problems } = buildDocs(files, listed);
+    expect(problems).toEqual([]);
+    expect(docs.map(d => d.path)).toEqual(['plans/PLAN-big.md', 'plans/big/1a-x.md', 'plans/big/sub/2.md', 'plans/PLAN-other.md', 'ROADMAP.md']);
+    expect(docs[1].title).toBe('Step 1a');
+  });
+  it('a top-level plan without an entry still fails', () => {
+    expect(buildDocs(files, [listed[0]]).problems).toHaveLength(1);
+  });
+  it('a linked step plan (any depth) must exist', () => {
+    const items = [{ title: 'A', plan: 'plans/big/sub/2.md' }, { title: 'B', plan: 'plans/big/nope.md' }];
+    expect(missingPlans(items, files)).toHaveLength(1);
+  });
+  it('parent must exist and be top-level', () => {
+    const q = [{ id: 'p', title: 'P' }, { id: 'c', title: 'C', parent: 'p' }, { id: 'x', title: 'X', parent: 'gone' }, { id: 'g', title: 'G', parent: 'c' }];
+    const out = badParents(q);
+    expect(out).toHaveLength(2);
+    expect(out[0]).toMatch(/gone/);
+    expect(out[1]).toMatch(/one level/);
+    expect(badParents(q.slice(0, 2))).toEqual([]);
   });
 });
