@@ -3,7 +3,7 @@
 // along its length (the front half, z > 0, is removed). The membrane is a lipid bilayer drawn as
 // five bands (5 nm), with voltage-gated Na+ and K+ channels and a few Na+/K+ pumps embedded. The
 // proteins are organic blobs (kit/proteins.js) in a low and a high detail version, switched by
-// the camera distance.
+// the pixel rule, per protein instance (InstancedLod, engine/detail.js).
 //
 // What is real and what is not:
 //  - The voltage, m, h and n at every position and time come from the Hodgkin-Huxley cable in
@@ -21,7 +21,8 @@ import * as THREE from 'three';
 import { register } from '../registry.js';
 import { phys, std } from '../kit/materials.js';
 import { InstSet } from '../kit/instances.js';
-import { moleculeLods, LodSwitch } from '../kit/proteins.js';
+import { moleculeLods, moleculeFeature, InstancedLod } from '../kit/proteins.js';
+import { detail } from '../engine/detail.js';
 import { pastelMaterial } from '../kit/blobs.js';
 import { VIEWS, anchorFor } from './layout.js';
 import { cachedCable, crossingTime, HH } from '../models/hh.js';
@@ -34,7 +35,7 @@ const XE = 0;                            // where the electrode is (scene x)
 const HALF = Math.PI / 2;
 const CS = 1;                            // true size
 const NMU = 0.01;                        // scene units per nanometre
-const LOD_NEAR = 10;                     // camera closer than this (to the middle of the patch): detailed shapes
+let built_n = 0;                         // makes each built scene's detail group names unique
 
 // ---------- the model: one precomputed cable, shared by every build ----------
 const CABLE = { length: 1500, N: 150, diameter: 0.6, dt: 0.0005, tEnd: 12, T: 6.3, sampleDt: 0.05, stimulus: { amp: 400, start: 0.3, dur: 0.5, nodes: 4 } };
@@ -301,7 +302,7 @@ function build(ctx) {
   const lodSet = (name, count, mat = pastelMaterial(0xffffff, { vertexColors: true })) => {
     const geos = moleculeLods(name, { scale: GS });
     const set = new InstSet(geos.lo, mat, count, 14);
-    lods.push(new LodSwitch(set.mesh, geos, LOD_NEAR));
+    lods.push({ name, il: new InstancedLod(set, geos, moleculeFeature(name) * GS) });
     return set;
   };
   const gateMat = () => pastelMaterial(0x6a6f7a, { vertexColors: true });
@@ -409,7 +410,6 @@ function build(ctx) {
     const px = c.P.y + c.u.y * d + c.u.z * tt, pz = c.P.z + c.u.z * d - c.u.y * tt;
     set.set(i, x, px, pz, e);
   };
-  const lodCentre = new THREE.Vector3(0, RM - 0.5, -0.8);
   // live labels that ride on the wave, so the colour explains itself
   const marks = [];
   function updateMarks(T) {
@@ -423,8 +423,7 @@ function build(ctx) {
     if (vp > -40) marks.push({ steps: ['threshold'], at: [xp, RO + 0.4, -0.2], text: vp < 0 ? `Threshold passed here (${Math.round(vp)} mV): more Na⁺ channels open, the voltage runs away upwards` : `Action potential here (${Math.round(vp)} mV): Na⁺ rushes in, inside turns positive`, strong: true });
     if (vu < -69 && xu !== null && (xp === null || Math.abs(xu - xp) > 2.5)) marks.push({ steps: ['undershoot'], at: [xu, RO + 0.4, -0.2], text: `Undershoot (${Math.round(vu)} mV): K⁺ flowing out, below rest` });
   }
-  function update(tl, dt, state, camera) {
-    if (camera) { const d = camera.position.distanceTo(lodCentre); for (const l of lods) l.update(d); }
+  function update(tl) {
     const ms = M.msAt(tl), T = M.tloc(ms);
     if (Math.abs(ms - lastMs) > 1e-5) { lastMs = ms; recolour(T); updateMarks(T); }
     const k = Math.floor(tl / BLOCK), f = smoothstep(tl / BLOCK - k);
@@ -505,7 +504,11 @@ function build(ctx) {
       yTicks: Array.from({ length: Math.floor(Math.ceil(Math.max(...tr.gNa, ...tr.gK) / 5) * 5 / 10) + 1 }, (_, i) => i * 10),
       series: [{ label: 'g Na', color: '#19a58c', x: tr.t, y: tr.gNa }, { label: 'g K', color: '#a02fc0', x: tr.t, y: tr.gK }], cursorAt: tl => M.msAt(tl), height: 112 },
   ];
-  return { root, parts, update, setLayer() {}, panel, marks };
+  for (const { il } of lods) il.attach(parts);
+  const built = { root, parts, update, setLayer() {}, panel, marks, lodGroups: [], dispose() { for (const n of groupNames) detail.unregister(n); } };
+  // every protein set is a detail group of this scene: the engine calls detail.view each frame, which sets each instance's level
+  const groupNames = lods.map(({ name, il }, k) => { const n = `actionPotential:${++built_n}:${k}:${name}`; const g = il.group(n); built.lodGroups.push(g); detail.register(g, built); return n; });
+  return built;
 }
 
 register({

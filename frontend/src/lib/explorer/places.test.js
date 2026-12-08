@@ -330,10 +330,10 @@ describe('protein detail follows the camera', () => {
       const pl = registry.get(id), b = pl.build({ THREE, rng: createRng(pl.id), kit, layer: null });
       const meshes = []; b.root.traverse(o => { if (o.isInstancedMesh && o.userData.altGeometries) meshes.push(o); });
       expect(meshes.length).toBeGreaterThan(2);
-      // the synapse chooses per instance through the detail owner (engine/detail.js); the action potential still switches by update()
-      const tris = () => meshes.reduce((n, m) => n + kit.triangleCount(m.geometry), 0) + (id === 'synapse' ? meshes.reduce((n, m) => n + m.parent.children.filter(c => c.isInstancedMesh && c !== m && c.geometry === m.userData.altGeometries[1]).reduce((k, c) => k + kit.triangleCount(c.geometry) * c.instanceMatrix.array.reduce((z, v, j) => z + (j % 16 === 0 && v !== 0 ? 1 : 0), 0), 0), 0) : 0);
+      // both places choose per instance through the detail owner (engine/detail.js)
+      const tris = () => meshes.reduce((n, m) => n + kit.triangleCount(m.geometry), 0) + meshes.reduce((n, m) => n + m.parent.children.filter(c => c.isInstancedMesh && c !== m && c.geometry === m.userData.altGeometries[1]).reduce((k, c) => k + kit.triangleCount(c.geometry) * c.instanceMatrix.array.reduce((z, v, j) => z + (j % 16 === 0 && v !== 0 ? 1 : 0), 0), 0), 0);
       const far = { position: new THREE.Vector3(0, 0, 400) }, near = { position: new THREE.Vector3(0, 2, 1) };
-      const drive = cam => { b.update(3, 0.016, null, cam); if (id === 'synapse') detail.view(cam, { fov: 35, viewPx: 820, owner: b }); };
+      const drive = cam => { b.update(3, 0.016, null, cam); detail.view(cam, { fov: 35, viewPx: 820, owner: b }); };
       drive(far); const lo = tris();
       drive(near); const hi = tris();
       expect(hi).toBeGreaterThan(lo * 2);
