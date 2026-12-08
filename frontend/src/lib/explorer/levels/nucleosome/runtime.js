@@ -20,7 +20,7 @@ import { variation, tailPhases } from '../../kit/template.js';
 import { shade as atomShade } from '../../kit/atomStyle.js';
 
 const ATOM_FEATURE = 3.4;   // units: a DNA atom is 0.34 nm across; it is the feature that decides the switch (4 px, kit/lod.js ERROR_PX_ATOMS, an owner decision)
-const LINK_OCC = 0.2;      // ambient occlusion assumed for linker atoms made at run time (the +1's own atoms have it computed at bake time)
+const LINK_OCC = 0.45;     // occlusion assumed for linker atoms made at run time: chosen so their mean luminance matches the +1 nucleosome's own entry linker atoms (0.18 with the occlusion computed at bake time; 0.2 gave 0.31, too light)
 const LINK_ATOMS_PER_BP = 43;   // upper estimate of atoms per base pair, for the capacity of the linker atom set (the DNA level has 41)
 let builtCount = 0;        // makes the detail group names of each built scene unique
 const ROUGH = 0.88;   // matte (kit/atomStyle.js ROUGHNESS)

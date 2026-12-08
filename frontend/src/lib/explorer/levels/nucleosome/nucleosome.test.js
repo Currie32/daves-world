@@ -438,6 +438,13 @@ describe('nucleosome place: atoms on the neighbours near the camera (step 2b2)',
     console.log('2b2 budget\n' + rows.join('\n'));
     detail.setBudget({ triangles: 3e6 });
   });
+  it('linker atoms (assumed occlusion) are as bright as the +1 nucleosome\'s own entry linker atoms, within 10 percent', () => {
+    detail.setBudget({ triangles: 3e6 });
+    const st = frame(0, 0, 300), lum = (name, n) => { const a = b.root.getObjectByName(name).instanceColor.array; let q = 0; for (let i = 0; i < n; i++) q += 0.2126 * a[i * 3] + 0.7152 * a[i * 3 + 1] + 0.0722 * a[i * 3 + 2]; return q / n; };
+    expect(st.linkAtoms).toBeGreaterThan(1000);
+    const ratio = lum('nblatoms', st.linkAtoms) / lum('dna:entry', X.counts.entry);
+    expect(ratio).toBeGreaterThan(0.9); expect(ratio).toBeLessThan(1.1);
+  });
   it('each atom copy has its own tail phases, and its tails move', () => {
     detail.setBudget({ triangles: 3e6 });
     const st = frame(0, 0, 300); expect(st.atomCopies.length).toBeGreaterThan(3);
