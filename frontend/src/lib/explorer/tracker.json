@@ -80,129 +80,10 @@
   ],
   "queue": [
     {
-      "id": "cd-1a",
+      "id": "detail-fix",
       "area": "detail",
-      "title": "Atom spheres that look exact at any size (1a)",
-      "summary": "A cheap way to draw every atom and bead at full detail.",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-1b",
-      "area": "detail",
-      "title": "Copies with natural variation (1b)",
-      "summary": "Every repeated molecule is a real copy that differs slightly (tails, shading).",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-3b",
-      "area": "detail",
-      "title": "Synapse: detail chosen per protein (3b)",
-      "summary": "Proteins near you always at full detail, not one switch for the whole scene.",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-3c",
-      "area": "detail",
-      "title": "Action potential: detail per channel (3c)",
-      "summary": "",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-3d",
-      "area": "detail",
-      "title": "AMPA receptor: detail per molecule (3d)",
-      "summary": "",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-2a",
-      "area": "detail",
-      "title": "Nucleosome: real neighbours (2a)",
-      "summary": "The ~1,700 nucleosomes around the featured one, replacing the ghosts.",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-2b",
-      "area": "detail",
-      "title": "Nucleosome: atoms near you (2b)",
-      "summary": "Neighbours turn atom-by-atom as you approach.",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-2c",
-      "area": "detail",
-      "title": "Nucleosome: the chain continues as you fly (2c)",
-      "summary": "",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-2d",
-      "area": "detail",
-      "title": "DNA: the strand continues past 44 base pairs (2d)",
-      "summary": "",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-2e",
-      "area": "detail",
-      "title": "Mitochondrion and DNA: lighter far away (2e)",
-      "summary": "Both draw more than a laptop budget allows.",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-4",
-      "area": "detail",
-      "title": "Chromatin: atoms near, field everywhere, real cohesin and Pol II (4a-4c)",
-      "summary": "",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-5",
-      "area": "detail",
-      "title": "Membranes that continue: lipid lattice (5a-5c)",
-      "summary": "",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-6",
-      "area": "detail",
-      "title": "Inside a neuron: organelles through the whole cell and branches (6a-6c)",
-      "summary": "",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-7",
-      "area": "detail",
-      "title": "Mitochondrion and transport: cytoplasm around them (7a-7c)",
-      "summary": "",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-8",
-      "area": "detail",
-      "title": "Nucleus: real chromatin close up (8a-8c)",
-      "summary": "",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-9",
-      "area": "detail",
-      "title": "Dendrite and synapse: shared spines, longer shaft, neighbours (9a-9c)",
-      "summary": "",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-10",
-      "area": "detail",
-      "title": "Neuron interior and tissue at true size (10a-10b)",
-      "summary": "",
-      "plan": "plans/PLAN-complete-detail.md"
-    },
-    {
-      "id": "cd-11",
-      "area": "detail",
-      "title": "Hippocampus cells and brain (11)",
-      "summary": "",
+      "title": "Complete detail in every level",
+      "summary": "Every part of every level fully detailed wherever you can fly. Overall plan in PLAN-complete-detail.md; done in small steps, each with its own short plan and one subagent run. Done so far: shared pieces (step 0), flight limits (3a).",
       "plan": "plans/PLAN-complete-detail.md"
     },
     {
@@ -345,6 +226,150 @@
       "summary": "Paused on 30 November. Existing Alzheimer’s layers stay; new ones wait until you ask.",
       "plan": null,
       "paused": true
+    },
+    {
+      "id": "cd-1a",
+      "area": "detail",
+      "title": "Atom spheres that look exact at any size (1a)",
+      "summary": "A cheap way to draw every atom and bead at full detail.",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-1b",
+      "area": "detail",
+      "title": "Copies with natural variation (1b)",
+      "summary": "Every repeated molecule is a real copy that differs slightly (tails, shading).",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-3b",
+      "area": "detail",
+      "title": "Synapse: detail chosen per protein (3b)",
+      "summary": "Proteins near you always at full detail, not one switch for the whole scene.",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-3c",
+      "area": "detail",
+      "title": "Action potential: detail per channel (3c)",
+      "summary": "",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-3d",
+      "area": "detail",
+      "title": "AMPA receptor: detail per molecule (3d)",
+      "summary": "",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-2a",
+      "area": "detail",
+      "title": "Nucleosome: real neighbours (2a)",
+      "summary": "The ~1,700 nucleosomes around the featured one, replacing the ghosts.",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-2b",
+      "area": "detail",
+      "title": "Nucleosome: atoms near you (2b)",
+      "summary": "Neighbours turn atom-by-atom as you approach.",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-2c",
+      "area": "detail",
+      "title": "Nucleosome: the chain continues as you fly (2c)",
+      "summary": "",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-2d",
+      "area": "detail",
+      "title": "DNA: the strand continues past 44 base pairs (2d)",
+      "summary": "",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-2e",
+      "area": "detail",
+      "title": "Mitochondrion and DNA: lighter far away (2e)",
+      "summary": "Both draw more than a laptop budget allows.",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-4",
+      "area": "detail",
+      "title": "Chromatin: atoms near, field everywhere, real cohesin and Pol II (4a-4c)",
+      "summary": "",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-5",
+      "area": "detail",
+      "title": "Membranes that continue: lipid lattice (5a-5c)",
+      "summary": "",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-6",
+      "area": "detail",
+      "title": "Inside a neuron: organelles through the whole cell and branches (6a-6c)",
+      "summary": "",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-7",
+      "area": "detail",
+      "title": "Mitochondrion and transport: cytoplasm around them (7a-7c)",
+      "summary": "",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-8",
+      "area": "detail",
+      "title": "Nucleus: real chromatin close up (8a-8c)",
+      "summary": "",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-9",
+      "area": "detail",
+      "title": "Dendrite and synapse: shared spines, longer shaft, neighbours (9a-9c)",
+      "summary": "",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-10",
+      "area": "detail",
+      "title": "Neuron interior and tissue at true size (10a-10b)",
+      "summary": "",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-11",
+      "area": "detail",
+      "title": "Hippocampus cells and brain (11)",
+      "summary": "",
+      "plan": "plans/PLAN-complete-detail.md",
+      "parent": "detail-fix"
     }
   ],
   "done": [
