@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { phys } from '../../kit/materials.js';
 import { kinesinAt, dyneinAt, SLOW } from '../../models/kinesin.js';
+import { AMB_SPEED } from '../../timeline.js';
 
 const U = 0.1;                                  // scene units per nm
 const PI2 = Math.PI * 2;
@@ -201,14 +202,16 @@ export function build(ctx, pkg) {
 
   // ----- the motors, placed for one time -----
   const kinOpts = ad ? { stall: true, startSite: E.kinOpts.startSite } : E.kinOpts;
+  // explore mode: the kinesin never meets the tau patch of the tour (it is not let go), it just keeps walking; both motors loop over the timeline's length
+  const kinAmb = ad ? kinOpts : { startSite: E.kinOpts.startSite };
   const dynOpts = ad ? { stall: true, startSite: E.dynOpts.startSite } : E.dynOpts;
   const eX = V3(1, 0, 0), eZ = V3(0, 0, 1);
   const hq = new THREE.Quaternion(), tilt = new THREE.Quaternion();
   const J = V3(), Cv = V3(), A = V3(), Sd = V3(), Ta = V3(), N0 = V3(), N1 = V3();
   const headPos = [V3(), V3()], headUp = [V3(), V3()];
 
-  function placeKinesin(tp) {
-    const s = kinesinAt(tp / SLOW, kinOpts);
+  function placeKinesin(tp, opts = kinOpts) {
+    const s = kinesinAt(tp / SLOW, opts);
     const det = s.detached ? s.detached.u : 0;
     // after letting go the whole motor with its vesicle drifts off the microtubule, sideways and a little back
     const dr = V3(det * 30, det * 4, det * 10);
@@ -291,6 +294,12 @@ export function build(ctx, pkg) {
     const tp = t || 0;
     placeKinesin(tp); placeDynein(tp); placeTau(tp); placePtau(tp);
   }
+  const LOOP = 30;   // the timeline's length (picture seconds): the motors start again after this
+  // explore mode: the motors on the free-running clock (the walk is in picture time, slowed SLOW times, at the tour's default pace)
+  function ambient(clock) {
+    const tp = (clock * AMB_SPEED) % LOOP;
+    placeKinesin(tp, kinAmb); placeDynein(tp); placeTau(tp); placePtau(tp);
+  }
   update(0);
-  return { root, parts, update, setLayer() {}, info: { manifest: pkg.manifest } };
+  return { root, parts, update, ambient, setLayer() {}, info: { manifest: pkg.manifest } };
 }

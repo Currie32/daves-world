@@ -37,7 +37,7 @@ async function openChrome(W, H) {
 // wait until nothing moves except endless animations (e.g. signals running along fibres): no flight, transition or fade
 async function settle(ev, ms = 1500) {
   let calm = 0;
-  for (let k = 0; k < 400 && calm < ms; k += 1) {
+  for (let k = 0; k < (Number(process.env.SETTLE_MAX) || 400) && calm < ms; k += 1) {   // SETTLE_MAX: iterations to wait (raise it when the machine is busy and frames are slow)
     await sleep(100);
     const why = (await ev('window.__explorer.isTransitioning() ? "transition" : window.__explorer.info().why')) || '';
     calm = /transition|flight|fades|want/.test(why) ? 0 : calm + 100;
@@ -52,6 +52,24 @@ if (mode === 'shoot') {
   await send('Page.navigate', { url: `${base}/science/explore${process.env.NAV ? `?nav=${process.env.NAV}` : ""}#${placeId}` });
   for (let k = 0; k < 160 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${placeId}' && !window.__explorer.isTransitioning()`)); k++) await sleep(250);
   await sleep(2500);
+  // EXPLORE=3,9 shoots the place in explore mode (no dock, motion running) with the ambient clock set to each of those seconds
+  // (setClock + pause make it deterministic); the steps are then not shot. Without it the steps are shot as a tour.
+  const EXPLORE = (process.env.EXPLORE || '').split(',').filter(Boolean).map(Number);
+  if (EXPLORE.length) {
+    const shots = [];
+    for (const [k, clk] of EXPLORE.entries()) {
+      await ev(`window.__explorer.setPaused(true); window.__explorer.setClock(${clk}); 1`);
+      await sleep(600); await settle(ev, 1000);
+      const name = `${placeId}-${W}x${H}-explore${k + 1}`;
+      writeFileSync(join(out, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+      shots.push(name);
+    }
+    console.log(`${shots.length} explore screenshots in ${out}`);
+    chrome.kill(); process.exit(0);
+  }
+  // the guided steps are a tour: a place opens in explore mode, so start the tour (paused at its first stop)
+  await ev('window.__explorer.getState().tourStops > 0 && window.__explorer.startTour(0, { play: false }); 1');
+  await sleep(600);
   const st = await ev('window.__explorer.getState()');
   const steps = st.timeline ? st.timeline.steps.length : 0;
   const shots = [];

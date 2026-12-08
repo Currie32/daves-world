@@ -25,8 +25,8 @@ Short dated entries, newest first within each group. Each has the decision, why,
 - **Why.** Deep links, label pins and tours name instances by id; renumbering would silently point them at other objects, and would change the random streams that the parent and its other children depend on.
 - **Where.** [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md) (hard rules), `plans/PLAN-free-exploration.md` (A1, A5).
 
-### 2026-11-30: explore is the default mode and the guided steps become tours (proposed, owner to confirm)
-- **Decision (proposed).** Opening a place shows it alive and freely explorable (live motion, free camera); the guided steps become optional tours ("Take the tour") that reproduce today's steps exactly. Not yet approved by the owner: do not build on it past the plan until the owner confirms.
+### 2026-11-30: explore is the default mode and the guided steps become tours (agreed 2026-11-30)
+- **Decision (agreed with the owner, 2026-11-30).** Opening a place shows it alive and freely explorable (live motion, free camera); the guided steps become optional tours ("Take the tour") that reproduce today's steps exactly. Built in Phase 3 (`SPEC.md`, "Explore mode and tours").
 - **Why.** The owner's priority is freely exploring the healthy body at every level; the step-by-step guide is the current default and gets in the way of that.
 - **Where.** `plans/PLAN-free-exploration.md` (C, E phase 3).
 

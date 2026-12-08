@@ -11,6 +11,9 @@ const NAV_CSS = `
 .bx-navpop table{border-collapse:collapse;margin-top:0.4rem;width:100%;}
 .bx-navpop td{padding:1px 6px 1px 0;vertical-align:top;}
 .bx-navpop td:first-child{white-space:nowrap;font-weight:600;}
+@media (min-width:1251px){
+  .bx-navbtns{top:56px;}   /* a second row under the centred layer / look toggle, so the two never overlap */
+}
 @media (max-width:1250px){
   .bx-navbtn .bx-lbl{display:none;}
   .bx-navbtn{padding:0.2rem 0.5rem;}
