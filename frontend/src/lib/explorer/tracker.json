@@ -62,15 +62,6 @@
   ],
   "now": [
     {
-      "title": "Nucleosome: the featured nucleosome's atoms as impostors (2b1)",
-      "plan": "plans/complete-detail/2b1-nucleosome-impostors.md",
-      "summary": "The same picture drawn with about a tenth of the triangles, which makes room for atoms on the neighbours.",
-      "parent": "detail-fix",
-      "step": "screenshots",
-      "activity": "Code and tests done; taking before/after screenshots and the label check.",
-      "updated": "8 Dec 2026"
-    },
-    {
       "title": "Action potential: detail per channel (3c)",
       "plan": "plans/complete-detail/3c-actionpotential-lod.md",
       "summary": "Every channel near the camera at full detail, wherever you fly along the membrane patch.",
@@ -335,6 +326,11 @@
     }
   ],
   "done": [
+    {
+      "when": "8 Dec",
+      "title": "Nucleosome drawn ten times lighter (2b1, live)",
+      "d": "The featured nucleosome's atoms are now exact-looking impostor spheres: 1.75 million triangles down to 174 thousand at the default view, with the same picture. This makes room for atoms on the neighbours (2b2)."
+    },
     {
       "when": "8 Dec",
       "title": "Explore mode and optional tours (live)",
