@@ -606,7 +606,7 @@ The owner asked for smaller plan steps and smaller subagents, so each piece is e
 
 If a step turns out bigger than this, split it; don't extend the agent.
 
-Done: **0** (shared machinery, merged), **3a** (flight limits for every place, merged; browser check running).
+Done: **0** (shared machinery), **3a** (flight limits for every place), **1a**, **1b**, **2a** and **3b** (all merged by 8 December 2026). Step plans live in `plans/complete-detail/<step>.md`.
 
 | Step | What | Depends on | Acceptance |
 |---|---|---|---|
@@ -616,11 +616,12 @@ Done: **0** (shared machinery, merged), **3a** (flight limits for every place, m
 | 3c | Per-instance LOD in `actionPotential.js` | 0 | same |
 | 3d | Per-instance LOD in `ampa.js`; switch on the two `it.todo` bounds tests in `engine/detail.test.js` | 0, 3a | same, and the bounds tests pass |
 | 2a | Nucleosome level: real neighbour nucleosomes from the chromatin chain table as template copies (coarse form), replacing the ghosts | 1b | screenshots from 6 spots; coincidence tests unchanged |
-| 2b | Nucleosome level: atom impostors near the camera, with the 4 px switch (121 nm at 900 px, 243 nm on retina; redo the 5.1 budget first) | 1a, 2a | detail test at 200 poses; budget test |
-| 2c | Nucleosome level: tiles around the camera, so the chain continues wherever you fly | 2b | tiles test; fly screenshots |
+| 2b1 | Nucleosome level: the +1 nucleosome's atoms as impostors (1.75M triangles to under 150k), same look | 1a | triangle count; step diff under 1.5%; label check |
+| 2b2 | Nucleosome level: atom form for neighbours within the 4 px switch (121 nm at 900 px, 243 nm on retina), nearest first under the budget; measure the 5.1 budget first | 2a, 2b1 | detail test at 200 poses; budget test |
+| 2c | Nucleosome level: tiles around the camera, so the chain continues wherever you fly | 2b2 | tiles test; fly screenshots |
 | 2d | DNA level: the strand continues past 44 bp, read from the same chain, as impostors | 1a | coincidence tests; screenshots |
 | 2e | Mitochondrion and DNA triangle cuts: mitochondrion 3.65M and dna 1.48M are over budget; impostors or simpler meshes far away | 1a | budget test |
-| 4a | Chromatin: atom form near the camera (reuses 2b) | 2b | detail test |
+| 4a | Chromatin: atom form near the camera (reuses 2b2) | 2b2 | detail test |
 | 4b | Chromatin: field tiles past today's edge; haze tied to the built extent | 2c | fly screenshots |
 | 4c | Chromatin: real cohesin, CTCF and Pol II shapes (sourced) | 1b | sources verified; screenshots |
 | 5a | `kit/membraneShader.js`: lipid lattice shader with matched LOD | 3d | LOD coincidence test |
@@ -632,7 +633,7 @@ Done: **0** (shared machinery, merged), **3a** (flight limits for every place, m
 | 7a | Mitochondrion: context shell (cytoplasm round it) | 6c | screenshots |
 | 7b | Mitochondrion: complete molecules behind the cut | 1b | screenshots |
 | 7c | Transport: longer microtubule, context shell | 6c | screenshots |
-| 8a | Nucleus: research step N1 (impostor rate, thinning test) | 2b | measured numbers in this plan |
+| 8a | Nucleus: research step N1 (impostor rate, thinning test) | 2b2 | measured numbers in this plan |
 | 8b | Nucleus: real nucleosome tiles within 3 µm | 8a, 4b | detail test, screenshots |
 | 8c | Nucleus: matched grain beyond 3 µm; envelope context | 8b | coincidence test |
 | 9a | Dendrite: spines from `kit/pyramidal.js` | 3b | coincidence test |

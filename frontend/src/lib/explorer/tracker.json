@@ -249,7 +249,7 @@
       "area": "detail",
       "title": "Action potential: detail per channel (3c)",
       "summary": "",
-      "plan": "plans/PLAN-complete-detail.md",
+      "plan": "plans/complete-detail/3c-actionpotential-lod.md",
       "parent": "detail-fix"
     },
     {
@@ -257,15 +257,23 @@
       "area": "detail",
       "title": "AMPA receptor: detail per molecule (3d)",
       "summary": "",
-      "plan": "plans/PLAN-complete-detail.md",
+      "plan": "plans/complete-detail/3d-ampa-lod.md",
       "parent": "detail-fix"
     },
     {
-      "id": "cd-2b",
+      "id": "cd-2b1",
       "area": "detail",
-      "title": "Nucleosome: atoms near you (2b)",
-      "summary": "Neighbours turn atom-by-atom as you approach.",
-      "plan": "plans/PLAN-complete-detail.md",
+      "title": "Nucleosome: the featured nucleosome's atoms as impostors (2b1)",
+      "summary": "The same picture drawn with about a tenth of the triangles, which makes room for atoms on the neighbours.",
+      "plan": "plans/complete-detail/2b1-nucleosome-impostors.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-2b2",
+      "area": "detail",
+      "title": "Nucleosome: atoms on the neighbours near the camera (2b2)",
+      "summary": "Every neighbour you fly close to shows its DNA and protein atoms, not a smooth tube.",
+      "plan": "plans/complete-detail/2b2-near-copy-atoms.md",
       "parent": "detail-fix"
     },
     {
