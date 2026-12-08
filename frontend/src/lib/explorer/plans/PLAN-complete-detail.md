@@ -4,7 +4,8 @@ The owner: "There are some levels that only have one area of detail, e.g. the nu
 
 Written by a planning agent from the code at science-integration 56aae4f (the free camera merged). Read-only audit: nothing was run, no
 server or browser was started, so every number below is either read from the code and the baked manifests or an **estimate** (marked
-"est."). Task 0 measures the estimates before anything is built on them.
+"est."). Task 0 (done 7 December 2026) measured the triangle counts, reach and extents (section 6, "Measured at the default pose") and
+corrected the pixel-size constants; the figures in sections 5.x that are still marked "est." were not measured (they need a browser).
 
 ## 1. The rule
 
@@ -182,7 +183,7 @@ import their parent").
 ## 5. Fix approach per level
 
 Triangle numbers use: sphere low 108, sphere high 252, impostor 2. "est." means an estimate to confirm in Task 0. The ratio of one
-screen pixel to world size is 2 tan(fov/2) / view height = about 0.00092 x distance at 45 degrees and 900 px.
+screen pixel to world size is 2 tan(fov/2) / view height = about 0.00070 x distance at the explorer's 35 degrees and 900 px (Task 0 measurement; the first draft said 0.00092 at 45 degrees).
 
 ### 5.1 nucleosome (the owner's example) and dna: one atomic chromatin scene
 
@@ -200,8 +201,8 @@ pose (12 floats), density and links, so no chain generation (the 11 s) is needed
   - The **dna level** stops being a separate 44 bp rod: it is the same atomic scene framed on the NDR, with the existing steps. Its
     faded 36 bp extensions are replaced by the real continuing DNA out to the -1 nucleosome (51 nm of linker, then the next
     nucleosome) and the real chain beyond.
-- **Where the simplified form is allowed.** A DNA atom is 0.34 nm across: it is 4 px when the camera is 90 nm away and 2.5 px at
-  148 nm (0.00092 x distance). Choose **4 px** as the switch (about 90 nm, with the 20 percent dither): beyond that, each nucleosome
+- **Where the simplified form is allowed.** A DNA atom is 0.34 nm across: it is 4 px when the camera is 121 nm away and 2.5 px at
+  193 nm (0.00070 x distance, 900 px; measured constants, Task 0). Choose **4 px** as the switch (about 121 nm at 900 px render height, 243 nm at pixel ratio 2, see section 6; with the 20 percent dither): beyond that, each nucleosome
   becomes a smooth molecular-surface mesh whose per-vertex colour and normal are baked from the same atoms (the template's own
   surface, 1.5 to 2k triangles), and beyond about 400 nm the chromatin level's cylinder-and-tube shape. This is the one place where
   the 1-pixel rule is relaxed to 4 px (atoms that small blend into a bumpy surface); the owner should confirm (section 8).
@@ -395,7 +396,7 @@ shader and per-instance LOD, plus **continued geometry** to the bounds.
 
 ## 6. Budgets
 
-These are **proposed**; Task 0 measures the real rates and fixes them.
+These are **proposed**; Task 0 measured the triangles at the default pose (below) but not the rates, which need a browser.
 
 | Budget | GPU laptop (default) | Software check (SwiftShader, 1440 x 900) |
 |---|---|---|
@@ -415,17 +416,92 @@ Notes:
 - Always-on motion (phase 3) is not changed: ambient frames are capped at 30 fps, and tile work is skipped while the camera is
   still and all needed tiles are present.
 
-Triangle estimates per level at the default pose, after the fixes (est.):
+### Measured at the default pose (Task 0, 7 December 2026)
 
-| Level | Today | After |
+`npx vite-node scripts/explorer-detail-audit.mjs` (read-only, about 10 s, no browser). It builds each place in memory, runs one engine frame
+(`update` and `view` with the default camera) and counts what three.js would submit: whole meshes inside the view, every instance of them
+(the number `renderer.info.render.triangles` shows). View 1440 x 900, the explorer's field of view of **35 degrees**. "Simplified" is read from
+the four places in the code that have a level of detail (the `LodSwitch` proteins, the neuron's spine levels, the nucleus pores, the chromatin
+octamer swap); a place with none of them has one form only, so there is nothing simplified to measure at that pose.
+
+| Place | Triangles today (measured) | Draw calls | Instances | By level of detail | Nearest simplified |
+|---|---|---|---|---|---|
+| brain | 74.6 k | 10 | 0 | one form | none |
+| hippocampus | 110.9 k | 31 | 28.0 k (cell sprites) | one form | none |
+| neurons | 40.3 k | 14 | 9 | one form | none |
+| neuron | 161.9 k | 12 | 0 (spines are one point each at this distance) | one form | none |
+| dendrite | 54.0 k | 6 | 39 | one form | none |
+| synapse | 247.1 k | 38 | 1.6 k | 29.2 k simplified (all proteins low), 217.9 k one form | 1.74 µm (11.6 units): a protein 8 px across, still low |
+| actionPotential | 670.1 k | 19 | 3.9 k | 430.5 k full, 239.7 k one form | none (all full at the default pose) |
+| membrane | 415.9 k | 20 | 2.7 k | one form | none |
+| ampa | 158.9 k | 32 | 1.4 k | 13.6 k full, 145.2 k one form | none |
+| neuronCell | 1.58 M | 45 | 49.2 k | one form | none |
+| transport | 686.2 k | 18 | 2.4 k | one form | none |
+| mitochondrion | **3.65 M** | 16 | 20.1 k | one form | none |
+| nucleus | 242.2 k | 13 | 12.0 k | 76.5 k simplified (pore dimples), 165.7 k one form | 18.7 µm (1.87e3 units): a pore dimple 9 px across |
+| chromatin | 1.43 M | 124 | 20.5 k | one form (the low octamer form is not used: camera z = 482 nm, switch above 550) | none |
+| nucleosome | 1.61 M | 14 | 13.6 k | one form | none |
+| dna | 1.48 M | 17 | 11.1 k | one form | none |
+
+Reach of the free camera against what is built (no place sets `nav.bounds`, so every reach is the default: 1.2 x `effMax` round the default
+target, `effMax` itself for the root). "Built extent" is the largest half side of the box round every visible mesh (flat backdrop quads left out);
+"instanced" is the same for the instanced molecules only; the last column is reach divided by the first extent.
+
+| Place | Reach (radius) | Built extent, all meshes | Built extent, instanced only | Reach / extent |
+|---|---|---|---|---|
+| brain | 42.5 cm | 78.0 mm | none | 5.4 |
+| hippocampus | 10.1 cm | 11.4 mm | 6.92 mm | 8.8 |
+| neurons | 1.58 mm | 305 µm | 200 µm | 5.2 |
+| neuron | 2.04 mm | 767 µm | none | 2.7 |
+| dendrite | 40.8 µm | 11.0 µm | 9.56 µm | 3.7 |
+| synapse | 4.32 µm | 738 nm | 263 nm | 5.9 |
+| actionPotential | 4.80 µm | 1.00 µm | 963 nm | 4.8 |
+| membrane | 102 nm | 18.5 nm | 18.5 nm | 5.5 |
+| ampa | 96.0 nm | 15.1 nm | 15.1 nm | 6.4 |
+| neuronCell | 162 µm | 767 µm (the whole cell's axon) | 75.4 µm | 0.2 (the cell is far larger than the reach; the organelles are the 75 µm) |
+| transport | 1.02 µm | 638 nm | 321 nm | 1.6 |
+| mitochondrion | 6.24 µm | 739 nm | 737 nm | 8.4 |
+| nucleus | 52.8 µm | 5.39 µm | 5.39 µm | 9.8 |
+| chromatin | 1.80 µm | 3.11 µm (the envelope and lamina; the nucleosome field is 296 nm) | 296 nm | 0.6 all meshes, 6.1 for the field |
+| nucleosome | 108 nm | 34.2 nm | 34.2 nm | 3.2 |
+| dna | 72.0 nm | 7.58 nm | 7.58 nm | 9.5 |
+
+**Measured vs still estimated.** Measured now: every triangle, draw-call and instance figure above, the extents and reaches, the nearest
+simplified instance for the four mechanisms, and the cost of the linker atoms (`dnaAlong` in Node, warm: 13 bp, 527 atoms, 0.4 to 1.0 ms;
+44 bp, 1,798 atoms, 0.1 to 0.4 ms; 150 bp, 6,144 atoms, 0.3 to 1.3 ms; so a 40 nm tile of about 19 linkers is about 10 to 20 ms, not the
+5 ms of 5.1, still inside the 30 ms budget). **Still estimated** (need a browser and a GPU, not done in Task 0): frames per second and the
+throughput of ray-cast impostors under SwiftShader and on a laptop GPU, per-frame JavaScript cost of the LOD pass, memory per level,
+tile generation of the nucleosome chain beyond the linkers, and every "after" figure below.
+
+**What the measurement contradicts or adds.**
+- The field of view is **35 degrees** (`transition.js FOV`), not 45. One pixel is about 0.00070 x distance at 900 px, not 0.00092. A 0.34 nm
+  atom is 4 px at about **121 nm**, not 90 nm (and 2.5 px at 193 nm).
+- The render height in the pixel rule is canvas height x pixel ratio, up to 2: on a retina screen the same 4 px is reached at about **243 nm**,
+  and the number of nucleosomes inside that range grows with the cube of it (about 8 times as many as at 900 px). The 5.1 budget (230
+  nucleosomes inside 90 nm) must be redone for these distances before Task 2 relies on it.
+- Today's triangle counts are higher than the estimates for three levels: **mitochondrion 3.65 M** (est. 0.6 M: already over the 3 M budget
+  alone, because the one form is the high mesh), **dna 1.48 M** (est. 0.2 M: 11 k atom spheres), nucleosome 1.61 M (est. 0.9 M). Chromatin
+  (1.43 M vs 1.5 M), neuronCell (1.58 M vs 1 M) and the patch places (0.05 to 0.69 M) match or are a little higher; the nucleus is lower
+  (0.24 M vs 0.5 M).
+- Only three places choose a level of detail at all today (`synapse`, `actionPotential`, `ampa` through `LodSwitch`), plus the neuron spines,
+  the nucleus pores and the chromatin swap. At the default pose none of the three global switches is at the "full" side except
+  `actionPotential` and `ampa`, which are close enough.
+- In `chromatin` the built extent of all meshes (3.11 µm) is the nuclear envelope and lamina, not the nucleosome field (296 nm); the reach
+  (1.80 µm) is about 6 times the field.
+- The reach is 1.6 to 9.8 times the built extent for every place except `neuronCell`, where the cell is larger than the reach and the
+  organelle detail (75 µm) is about 0.46 of it, and `chromatin` (see above).
+
+Triangle budget per level at the default pose, after the fixes (**est.**, not measured; the "today" column is the measurement above):
+
+| Level | Today (measured) | After (est.) |
 |---|---|---|
-| nucleosome | about 0.9 M (one nucleosome, 14x10 spheres lo/hi) | about 0.2 M at the +1 nucleosome, under 1.5 M inside the packed chain |
-| dna | about 0.2 M | about 0.15 M (atoms as impostors) |
-| chromatin | about 1.5 M (14k instances at 2 shapes) | under 1.5 M |
-| nucleus | about 0.5 M (shader) | under 2 M with close tiles |
-| mitochondrion | about 0.6 M | under 0.8 M |
-| neuronCell | about 1 M | under 1.5 M |
-| patch places | about 0.2 to 0.6 M | under 0.4 M each |
+| nucleosome | 1.61 M (one nucleosome, 14 x 10 spheres lo/hi) | about 0.2 M at the +1 nucleosome with impostors, under 1.5 M inside the packed chain |
+| dna | 1.48 M | about 0.15 M (atoms as impostors) |
+| chromatin | 1.43 M (20.5 k instances) | under 1.5 M |
+| nucleus | 0.24 M (shader plus pores) | under 2 M with close tiles |
+| mitochondrion | 3.65 M | under 0.8 M needs the low/high mesh by the pixel rule (not only more molecules) |
+| neuronCell | 1.58 M | under 1.5 M |
+| patch places | 0.05 to 0.69 M | under 0.4 M each |
 
 ## 7. Tests
 
