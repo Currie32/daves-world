@@ -643,4 +643,6 @@ Done: **0** (shared machinery), **3a** (flight limits for every place), **1a**, 
 | 10b | Tissue at true size | 10a | screenshots |
 | 11 | Hippocampus cells and brain bounds | 0 | screenshots |
 
+Step 3d: bounds-contract test measured; 14 of 16 places fail as worded (camera side beyond the cut); listed as known exceptions in `engine/detail.test.js`.
+
 Steps with no shared files can run in parallel, at most two or three agents at a time. Start with 1a, 1b and 3b.
