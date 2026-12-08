@@ -328,3 +328,11 @@ describe('approach: zooming out', () => {
     expect(firedAt - t0).toBeGreaterThanOrEqual(400);
   });
 });
+
+describe('chip names', () => {
+  it('uses a short name, a place\'s own short, or the place name', () => {
+    expect(NAV.shortName({ id: 'mitochondrion', name: 'Inside a mitochondrion' })).toBe('Mitochondrion');
+    expect(NAV.shortName({ id: 'x', name: 'Thing', short: 'T' })).toBe('T');
+    expect(NAV.shortName({ id: 'y', name: 'Other' })).toBe('Other');
+  });
+});

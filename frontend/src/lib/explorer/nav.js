@@ -183,3 +183,7 @@ export function createApproach(bands = BANDS) {
   }
   return { reset, update, state: () => s };
 }
+
+// Short names for the approach chip ("Mitochondrion >"); a place may also set `short`. Falls back to the place's name.
+export const SHORT_NAMES = { mitochondrion: 'Mitochondrion', nucleus: 'Nucleus', transport: 'Microtubule transport', neuronCell: 'Inside the neuron', chromatin: 'Chromatin', nucleosome: 'Nucleosome', neuron: 'Neuron', synapse: 'Synapse', dendrite: 'Dendrite', membrane: 'Cell membrane', ampa: 'AMPA receptor', actionPotential: 'Action potential' };
+export const shortName = p => p.short || SHORT_NAMES[p.id] || p.name;

@@ -141,6 +141,7 @@ export function createCamera(c) {
     return out;
   }
   function approach() {
+    if (pendingHome && !c.tr && !c.queue.length && c.hold <= 0 && !c.place().parent) { pendingHome = false; resetView(); }
     if (c.tr || c.queue.length) return;
     const p = c.place(), now = performance.now();
     const cands = candidates();
@@ -180,10 +181,22 @@ export function createCamera(c) {
     ring.style.width = ring.style.height = `${2 * rpx}px`;
     ring.style.transform = `translate(${x - rpx}px, ${y - rpx}px)`;
     ring.style.opacity = showRing ? 1 : 0;
-    const key = `${child.name}|${autoLevel}`;
-    if (key !== chipKey) { chip.textContent = `${child.name} \u203a`; chip.setAttribute('aria-label', `Zoom into ${child.name} (Enter)`); chip.title = 'Zoom in (Enter)'; chipKey = key; }
+    const key = `${child.id}|${autoLevel}`;
+    const nm = NAV.shortName(child);
+    if (key !== chipKey) { chip.textContent = `${nm} \u203a`; chip.setAttribute('aria-label', `Zoom into ${nm} (Enter)`); chip.title = 'Zoom in (Enter)'; chipKey = key; }
     const w = chip.offsetWidth || 120, h = chip.offsetHeight || 24;
-    const cx = Math.min(Math.max(x - w / 2, 8), c.size.w - w - 8), cy = Math.min(Math.max(showRing ? y + rpx + 8 : c.size.h - h - 70, 8), c.size.h - h - 8);
+    // the chip takes the first spot round the ring (below, above, right, left) that keeps clear of the labels and page controls
+    const obst = (c.layoutReport ? c.layoutReport() : []).filter(r => r.box && r.kind !== 'ui' ? r.shown !== false : !!r.box).map(r => r.box);
+    const clampX = v => Math.min(Math.max(v, 8), c.size.w - w - 8), clampY = v => Math.min(Math.max(v, 8), c.size.h - h - 8);
+    const rr = showRing ? rpx + 8 : 0;
+    const spots = showRing
+      ? [[x - w / 2, y + rr], [x - w / 2, y - rr - h], [x + rr, y - h / 2], [x - rr - w, y - h / 2]]
+      : [[x - w / 2, c.size.h - h - 70], [x - w / 2, c.size.h - h - 110], [x - w / 2, 70]];
+    let cx = clampX(spots[0][0]), cy = clampY(spots[0][1]);
+    for (const [sx, sy] of spots) {
+      const bx = clampX(sx), by = clampY(sy);
+      if (!obst.some(b => bx < b.x + b.w + 4 && bx + w + 4 > b.x && by < b.y + b.h + 4 && by + h + 4 > b.y)) { cx = bx; cy = by; break; }
+    }
     chip.style.transform = `translate(${cx}px, ${cy}px)`;
     chip.style.opacity = 1; chip.style.pointerEvents = 'auto';
   }
@@ -212,8 +225,10 @@ export function createCamera(c) {
     }
     startFly(pose, 0.9);
   }
+  let pendingHome = false;
   function resetView() { startFly(defaultPose(c.place(), c.size.w / c.size.h, c.fitAspect()), 0.9); c.manual = false; }
-  function home() { c.goTo(registry.root().id, { instant: true }); }
+  // Home flies up through the levels as Up does, then frames the root's default view
+  function home() { if (c.place().parent) { pendingHome = true; c.goTo(registry.root().id); } else resetView(); }
   const navState = () => ({ mode: free ? 'free' : 'orbit', auto: autoLevel, canUp: !!c.place().parent, isRoot: !c.place().parent });
   function setAutoLevel(on) { autoLevel = !!on; try { localStorage.setItem('bx.autoLevel', on ? '1' : '0'); } catch { /* not saved */ } c.emit(true); }
   const navInfo = () => ({ free, dNear: controls.info ? controls.info.dNear : null, hit: controls.info ? controls.info.hit : null, still: controls.stillMs ? controls.stillMs() : null, approach: lastApproach ? { target: lastApproach.target, chip: lastApproach.chip, held: lastApproach.held } : null, armed: approachState.state() && { out: approachState.state().armedOut, in: [...approachState.state().armedIn] }, near: camera.near, far: camera.far });
