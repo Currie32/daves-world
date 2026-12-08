@@ -60,17 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "cd-2b2",
-      "title": "Nucleosome: atoms on the neighbours near the camera (2b2)",
-      "plan": "plans/complete-detail/2b2-near-copy-atoms.md",
-      "summary": "Every neighbour you fly close to shows its DNA and protein atoms, not a smooth tube.",
-      "step": "screenshots",
-      "activity": "Code and tests done (all 67 neighbours as atoms is about 1M triangles); now taking screenshots and running the label checker.",
-      "updated": "8 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "detail-fix",
@@ -310,6 +300,11 @@
     }
   ],
   "done": [
+    {
+      "when": "8 Dec",
+      "title": "Nucleosome: atoms on the neighbours (2b2, live)",
+      "d": "Every neighbour nucleosome you can fly to now shows its DNA, histone and tail atoms, the same as the featured one, with the linker DNA between them in atoms too. No more smooth brown tubes up close."
+    },
     {
       "when": "8 Dec",
       "title": "AMPA receptor: detail per protein (3d, live)",

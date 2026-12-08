@@ -607,7 +607,7 @@ The owner asked for smaller plan steps and smaller subagents, so each piece is e
 
 If a step turns out bigger than this, split it; don't extend the agent.
 
-Done: **0** (shared machinery), **3a** (flight limits for every place), **1a**, **1b**, **2a** and **3b** (all merged by 8 December 2026). Step plans live in `plans/complete-detail/<step>.md`.
+Done: **0** (shared machinery), **3a** (flight limits for every place), **1a**, **1b**, **2a**, **2b1**, **2b2**, **3b**, **3c** and **3d** (all merged by 8 December 2026). Step plans live in `plans/complete-detail/<step>.md`.
 
 | Step | What | Depends on | Acceptance |
 |---|---|---|---|
