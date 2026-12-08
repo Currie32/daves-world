@@ -433,6 +433,10 @@ register({
   span: VIEWS.ampa.span,
   anchor: anchorFor('synapse', 'ampa', AMPA_ANCHOR),
   camera: { ...VIEWS.ampa.camera, minDist: 1.0, maxDist: 40 },
+  nav: {
+    // built extent from lipid lattice (-12.9..12.9 nm, 11 rows) and AMPA receptor (~13.6 x 8.9 x 6.9 units = 27.2 x 17.8 x 13.7 nm), +x/+z extended to 1.7x zoom-out
+    bounds: { min: [-8.0, -2.6, -5.2], max: [14.5, 8.0, 34.0] },
+  },
   limits: { minAzimuth: -1.15, maxAzimuth: 1.15, minPolar: 0.95, maxPolar: 1.95 },
   fitWidth: 12,
   build,

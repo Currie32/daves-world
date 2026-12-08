@@ -392,6 +392,10 @@ function placeDescriptor(g, sp) {
     legend: { title: 'Colours', items: [[hex(COLORS.H3), 'nucleosome core (the histones\' colours, blended towards the nucleus\' chromatin blue-grey)'], [hex(COLORS.phosphate1), 'DNA (the DNA level\'s terracotta, blended the same way)'], [hex(COLORS.H1), 'linker histone H1 (approximate)'], [hex(COLORS.cohesin), 'cohesin ring (stand-in)'], [hex(COLORS.ctcf), 'CTCF (stand-in)'], [hex(COLORS.pol), 'RNA polymerase II (stand-in)'], [hex(COLORS.rna), 'RNA (stand-in)'], [hex(COLORS.inm), 'inner nuclear membrane'], [hex(COLORS.outer), 'outer nuclear membrane'], [hex(COLORS.lamina), 'lamina filaments'], [hex(COLORS.lining), 'nucleoplasm (the parent\'s lilac)']] },
     span: VIEWS.chromatin.span,
     camera: { ...VIEWS.chromatin.camera, minDist: 18, maxDist: 1500 },
+    nav: {
+      // built extent from FIELD (-190..400, -230..230, -105..-8 nm) and envelope Y_RANGE/Z_RANGE (~628 x 460 x 141 nm), +z extended to 1.7x zoom-out
+      bounds: { min: [-265, -265, -156], max: [460, 265, 860] },
+    },
     limits: { minAzimuth: -1.2, maxAzimuth: 1.2, minPolar: 0.55, maxPolar: 2.0 },
     fitWidth: 520,
     timeline,

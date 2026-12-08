@@ -526,6 +526,10 @@ register({
   span: VIEWS.actionPotential.span,
   anchor: anchorFor('synapse', 'actionPotential', [0, 2.7, 0]),
   camera: { ...VIEWS.actionPotential.camera, minDist: 0.05, maxDist: 40 },
+  nav: {
+    // built extent from XL (10), RO (3.0) and electrode topY (~20 x 10.4 x 3.0 units = 2.0 x 1.04 x 0.30 µm), +z extended to 1.7x zoom-out
+    bounds: { min: [-11.5, -3.5, -3.5], max: [11.5, 8.5, 12] },
+  },
   limits: { minAzimuth: -0.9, maxAzimuth: 0.9, minPolar: 0.95, maxPolar: 2.0 },
   fitWidth: 5.5,
   build,

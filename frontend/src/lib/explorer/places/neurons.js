@@ -104,6 +104,10 @@ register({
   ],
   span: VIEWS.neurons.span,
   camera: { ...VIEWS.neurons.camera, minDist: 1.5, maxDist: 44 },
+  nav: {
+    // built extent from XS, SOMA_Y, apicalLength and capPts (~16.1 x 20.3 x 6.4 units = 484 x 609 x 192 µm), +z extended to 1.7x zoom-out
+    bounds: { min: [-9.5, -14.7, -4.0], max: [9.5, 8.8, 44] },
+  },
   anchor: anchorFor('hippocampus', 'neurons', levelPoint('hippocampus', 'ca1Anchor')),
   fitWidth: 16,
   build,

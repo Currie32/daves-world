@@ -610,6 +610,10 @@ register({
   span: VIEWS.synapse.span,
   anchor: anchorFor('dendrite', 'synapse', SYNAPSE_ANCHOR),
   camera: { ...VIEWS.synapse.camera, minDist: 0.04, maxDist: 24 },
+  nav: {
+    // built extent from astroProfile (r 4.8), shaft (9 units), SHAFT_R (0.8) and bouton (~9.8 x 7.0 x 8.7 units = 1.48 x 1.06 x 1.30 µm), +z extended to 1.7x zoom-out
+    bounds: { min: [-5.7, -4.6, -5.7], max: [5.7, 3.6, 22] },
+  },
   limits: { minAzimuth: -1.15, maxAzimuth: 1.15, minPolar: 1.22, maxPolar: 1.92 },   // stay near side-on: the 20 nm cleft only shows edge-on
   what: 'a glutamatergic synapse sliced open. The sending neuron\'s bouton is above, the receiving neuron\'s dendritic spine below, and the narrow gap between them is the cleft. An astrocyte (a support cell) wraps around the gap. Each step highlights one stage of a single signal. A dendritic spine is a tiny bump on a dendrite where one synapse sits (nothing to do with the spinal column).',
   legend: { title: 'What the colours are', items: [['#e5a0a6', 'sending neuron'], ['#d495c4', 'receiving neuron'], ['#86c2b0', 'astrocyte'], ['#2fa36a', 'glutamate'], ['#f0b429', 'Ca²⁺'], ['#8aa4bd', 'Na⁺'], ['#93a9ee', 'AMPA receptor'], ['#b494e4', 'NMDA receptor'], ['#b7c2cf', 'Mg²⁺ plug']] },

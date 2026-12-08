@@ -444,6 +444,10 @@ function placeDescriptor(g) {
     ],
     span: VIEWS.transport.span,
     camera: { ...VIEWS.transport.camera, minDist: 1.1, maxDist: 85 },
+    nav: {
+      // built extent from HALF (300 nm), neurofilament box (320 x 300 x 260 nm) and axonWall (900 nm), +z extended to 1.7x zoom-out
+      bounds: { min: [-48, -53, -44], max: [48, 53, 100] },
+    },
     limits: { minAzimuth: -2.6, maxAzimuth: 2.6, minPolar: 0.45, maxPolar: 2.7 },
     anchor: anchorFor('neuronCell', 'transport', TRANSPORT_ANCHOR.at),
     fitWidth: 34,

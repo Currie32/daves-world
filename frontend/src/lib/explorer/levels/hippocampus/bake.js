@@ -185,6 +185,10 @@ function placeDescriptor() {
     ],
     span: VIEWS.hippocampus.span,
     camera: { ...VIEWS.hippocampus.camera, minDist: 0.9, maxDist: 70 },
+    nav: {
+      // built extent from LENGTH (35.5 units = 42.6 mm), CRUS (14) and OUTLINE in kit/hippoOrgan.js, sphere covering step-1 rotation and 1.7x zoom-out
+      bounds: { radius: 30 },
+    },
     anchor: anchorFor('brain', 'hippocampus', [1.3, -1.9, 1.15]),
     fitWidth: 12.5,
     timeline,

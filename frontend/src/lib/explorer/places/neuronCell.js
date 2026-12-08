@@ -1032,6 +1032,10 @@ register({
   ],
   span: VIEWS.neuronCell.span,
   camera: { ...VIEWS.neuronCell.camera, minDist: 1.6, maxDist: 135 },
+  nav: {
+    // built extent from NEAR ({x:50, y:75, z:30} µm, 100 x 150 x 60 µm) organelle box around the soma, +z extended to 1.7x zoom-out
+    bounds: { min: [-58, -87, -35], max: [58, 87, 82] },
+  },
   limits: { minAzimuth: -1.25, maxAzimuth: 1.25, minPolar: 0.55, maxPolar: 2.4 },
   anchor: anchorFor('neuron', 'neuronCell', SOMA_ANCHOR),
   fitWidth: 36,

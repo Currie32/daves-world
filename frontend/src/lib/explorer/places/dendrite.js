@@ -114,6 +114,10 @@ register({
   ],
   span: VIEWS.dendrite.span,
   camera: { ...VIEWS.dendrite.camera, minDist: 1.2, maxDist: 34 },
+  nav: {
+    // built extent from shaft axis (-10..10 µm), passing axons (-11..11 µm, rad 2.5..2.8) and spines (~22 x 5.4 x 5.6 µm), +z extended to 1.7x zoom-out
+    bounds: { min: [-12.7, -3.2, -3.3], max: [12.7, 3.2, 28] },
+  },
   anchor: anchorFor('neuron', 'dendrite', OBLIQUE_ANCHOR),
   fitWidth: 16,
   build,

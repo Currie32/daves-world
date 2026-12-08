@@ -399,6 +399,10 @@ register({
   span: VIEWS.membrane.span,
   anchor: anchorFor('synapse', 'membrane', MEMBRANE_ANCHOR),
   camera: { ...VIEWS.membrane.camera, minDist: 1.3, maxDist: 34 },
+  nav: {
+    // built extent from X_MIN, X_MAX, ROWS, SP, K and proteins/water (~14.6 x 11.6 x 7.3 units = 36.5 x 28.9 x 18.2 nm), +z extended to 1.7x zoom-out
+    bounds: { min: [-8.5, -4.8, -5.6], max: [8.4, 8.5, 27] },
+  },
   limits: { minAzimuth: -1.15, maxAzimuth: 1.15, minPolar: 1.05, maxPolar: 1.85 },
   fitWidth: 11,
   build,

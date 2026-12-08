@@ -489,6 +489,10 @@ function placeDescriptor(g) {
     ],
     span: VIEWS.mitochondrion.span,
     camera: { ...VIEWS.mitochondrion.camera, minDist: 6, maxDist: 520 },
+    nav: {
+      // built extent from MITO_MODEL (w ~ 0.5 µm, L ~ 1.5 µm -> ~54 x 148 x 27 units), sphere expanded to 395 units (3.95 µm) for 1.7x zoom-out
+      bounds: { radius: 395 },
+    },
     limits: { minAzimuth: -2.6, maxAzimuth: 2.6, minPolar: 0.3, maxPolar: 2.7 },
     anchor: anchorFor('neuronCell', 'mitochondrion', MITO_ANCHOR.at),
     fitWidth: 150,
