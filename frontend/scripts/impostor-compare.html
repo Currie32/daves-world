@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- A minimal scene for scripts/check-impostor.mjs (not part of the app): 1,000 spheres as impostors and as real SphereGeometry. -->
+<html><head><meta charset="utf-8"><title>impostor compare</title>
+<style>html,body{margin:0;background:#222}canvas{display:block}</style></head>
+<body><script type="module">
+import * as THREE from 'three';
+import { createImpostorSpheres } from '/src/lib/explorer/kit/impostor.js';
+import { std } from '/src/lib/explorer/kit/materials.js';
+
+const W = 900, H = 600, N = 1000;
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+// the engine's lights (engine/instances.js), a plain background
+function lit(fog) {
+  const s = new THREE.Scene(); s.background = new THREE.Color(0x1b2030);
+  const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(-3, 5, 6);
+  const back = new THREE.DirectionalLight(0xc8d4ff, 0.6); back.position.set(4, 1, -4);
+  s.add(key, back, new THREE.HemisphereLight(0xfff2f4, 0x6a5a58, 0.4));
+  if (fog) s.fog = new THREE.Fog(0x1b2030, 20, 90);
+  return s;
+}
+// a seeded random cloud: positions, radii, colours (spheres overlap, so depth matters)
+let seed = 12345; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const pos = new Float32Array(N * 3), rad = new Float32Array(N), cols = [];
+for (let i = 0; i < N; i++) { pos[3 * i] = (rnd() - 0.5) * 12; pos[3 * i + 1] = (rnd() - 0.5) * 8; pos[3 * i + 2] = (rnd() - 0.5) * 12; rad[i] = 0.25 + rnd() * 0.5; cols.push(new THREE.Color().setHSL(rnd(), 0.55, 0.55).getHex()); }
+
+const imp = createImpostorSpheres({ count: N, positions: pos, radii: rad, colors: cols });
+const geo = new THREE.SphereGeometry(1, 96, 48), mat = std(0xffffff);
+const real = new THREE.InstancedMesh(geo, mat, N);
+const M = new THREE.Matrix4(), C = new THREE.Color();
+for (let i = 0; i < N; i++) { real.setMatrixAt(i, M.makeScale(rad[i], rad[i], rad[i]).setPosition(pos[3 * i], pos[3 * i + 1], pos[3 * i + 2])); real.setColorAt(i, C.set(cols[i])); }
+real.frustumCulled = false;
+
+const scenes = { imp: [lit(false), lit(true)], real: [lit(false), lit(true)] };
+scenes.imp.forEach(s => s.add(imp.mesh)); scenes.real.forEach(s => s.add(real));
+// one mesh can only be in one parent: re-add on each draw
+const cam = new THREE.PerspectiveCamera(35, W / H, 0.1, 500);
+function draw(which, dist, fog, view) {
+  const s = scenes[which][fog ? 1 : 0];
+  (which === 'imp' ? imp.mesh : real).removeFromParent(); s.add(which === 'imp' ? imp.mesh : real);
+  cam.aspect = W / H; cam.position.set(dist * 0.35, dist * 0.2, dist * 0.92); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+  renderer.render(s, cam);
+}
+const gl = renderer.getContext();
+const read = () => { const b = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, b); return b; };
+window.__cmp = {
+  show(which, dist, fog) { draw(which, dist, fog); return true; },
+  // renders both and returns how different they are
+  diff(dist, fog) {
+    draw('imp', dist, fog); const a = read(); draw('real', dist, fog); const b = read();
+    let sum = 0, big = 0, n = 0, bgA = 0, bgB = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      const d = (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3;
+      sum += d; n++; if (d > 24) big++;
+    }
+    return { meanAbs: sum / n, fracOver24: big / n };
+  },
+  // left half impostors, right half real spheres, from one frame each
+  split(dist, fog) {
+    draw('imp', dist, fog); const a = read(); draw('real', dist, fog); const b = read();
+    const out = new Uint8Array(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = (y * W + x) * 4, src = x < W / 2 ? a : b; out[k] = src[k]; out[k + 1] = src[k + 1]; out[k + 2] = src[k + 2]; out[k + 3] = 255; }
+    // flip (GL rows are bottom-up) and draw on a 2D canvas, then show it over the page
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.id = 'split';
+    const id = new ImageData(W, H);
+    for (let y = 0; y < H; y++) id.data.set(out.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4);
+    cv.getContext('2d').putImageData(id, 0, 0);
+    cv.style.cssText = 'position:fixed;left:0;top:0'; document.getElementById('split')?.remove(); document.body.appendChild(cv);
+    return true;
+  },
+  clear() { document.getElementById('split')?.remove(); },
+  triangles: { impostor: imp.triangles, real: N * 96 * 48 * 2 },
+};
+window.__ready = true;
+</script></body></html>
