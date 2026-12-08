@@ -10,6 +10,11 @@ Short dated entries, newest first within each group. Each has the decision, why,
 - **Why.** The free camera lets the reader fly anywhere in a level, and most levels were one finished island in empty space.
 - **Where.** `plans/PLAN-complete-detail.md`; `kit/lod.js` (the pixel rule), `engine/detail.js` (per-frame owner), `tiles.js`, `levels/genWorker.js`, `levels/instances.js` (tiles around the camera); `window.__explorer.detail()`.
 
+### 2026-12-07: copies of a molecule come from a template, varied by a pure function of ids (`kit/template.js`)
+- **Decision.** Many copies of one molecule share one template (parts in its own frame) and differ only in a pose (12 floats) plus values derived from `(templateId, instanceId)`: tail seed, which marked residue carries the mark, breathing phase, a rigid wobble of at most 4 degrees and 0.15 nm, and a crowding shade (0.78 to 1) from the 8 nearest copies. No random state: a copy looks the same on every visit and in the label and pin rigs.
+- **Why.** "Complete detail" needs real, slightly different copies, never one repeated copy.
+- **Where.** `kit/template.js`, `plans/complete-detail/1b-templates.md`.
+
 ### 2026-11-30: child levels may be generated at run time in a Web Worker from the pure kits
 - **Decision.** A child level (for example one chosen mitochondrion of "Inside a neuron") may be generated in the browser at run time, in a Web Worker, from the same pure kits the bake uses. The main-thread runtime chunk still never imports a generator (SPEC.md, "How to migrate a level", step 8); only the worker chunk may. The baked package stays as the cache for the default instance and for deep links, tours and tests.
 - **Why.** Letting the reader zoom into any instance (any of the ~50 mitochondria, any nucleosome) cannot be baked: the download and bake time would grow with the number of instances. One generator for both paths means a test can prove they agree. Measured generation times are in `plans/PLAN-free-exploration.md` ("Phase 0 results").
