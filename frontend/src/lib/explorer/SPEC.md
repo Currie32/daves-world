@@ -32,8 +32,10 @@ src/lib/explorer/
   timeline.js        pure: steps, state at time t, next/prev step, play/pause/speed
   registry.js        place registry: register(place), get(id), path(id) → [root … id], children(id)
   transition.js      pure maths: camera/scale mapping between parent anchor and child scene
+  nav.js             pure maths of the free camera: dolly to the cursor, orbit, pan, fly speed, clip planes, soft bounds, and the approach state machine (nav.test.js)
   engine.js          core loop and public API: renderer, render loop, picking, tints, snapshot; shares one context object `c` with engine/
-  engine/camera.js       OrbitControls, poses and limits, guide flights, clip planes, scale bar, approach triggers
+  engine/camera.js       poses and limits, guide flights, clip planes, scale bar; the approach (level change) logic, ring and chip, Home, Reset view, double-click framing; OrbitControls only with ?nav=orbit
+  engine/freecam.js      the free camera controller (default): pointer, wheel, touch and key input, rays for the point under the cursor and the distance to the nearest surface, soft bounds
   engine/instances.js    scene cache per place and variant, looks, loading and prefetching packaged levels, shader warm-up
   engine/transitions.js  startIn, startOut, goTo, transition frames (two scenes + render-target cross-fade)
   engine/overlay.js      markers, step labels, live marks and region labels
@@ -52,6 +54,30 @@ src/pages/BodyExplorer.jsx full-viewport page; lazy-loaded (React.lazy) so three
 ```
 
 The engine core is plain three.js and knows nothing about React. React only draws the panels and talks to the engine through a small API: `goTo(placeId)`, `onState(cb)`, `setTime`, `play`, `pause`, `setLayer`, `select(partId)`.
+
+## Free camera
+
+Flying freely is the default (`opts.nav`, from `?nav=orbit` on the page): `?nav=orbit` keeps the OrbitControls and the fixed-anchor triggers exactly as before. Pure maths is in `nav.js` (tests in `nav.test.js`); input and rays are in `engine/freecam.js`; the level changes are in `engine/camera.js`. The controller replaces `controls` for the rest of the engine: it has a `target` (the point `focus` in front of the camera where the centre of the view meets a surface, so the scale bar and the labels measure what you look at).
+
+| Input | Does |
+|---|---|
+| Left drag, one finger | Orbit round the point under the cursor at press (the surface hit, else a point at the focus depth). The view never goes past +-86 degrees up or down. |
+| Right drag, Shift-drag, two fingers | Pan in the screen plane; the point under the pointer follows it |
+| Wheel, ctrl+wheel (trackpad pinch), pinch | Dolly toward the point under the cursor: 15% of the distance per notch, exponential, so it feels the same from 1 cm to 0.1 nm. It stops short of the surface (the smaller of 2% of the default distance and the place's `camera.minDist`). The notches ease in over about 0.2 s |
+| W A S D, arrows, Q (down) E (up), PgUp/PgDn | Fly; Shift is 3 times faster. Speed is 2 x the distance to the nearest surface a second (floor 0.3% and ceiling 80% of the bounds radius a second). In a guided step (a timeline with focus on) the left and right arrows still change step (`onKey` in engine.js) |
+| + / - | Dolly to the middle of the view |
+| Double-click | A child place under the pointer (apparent size 0.25 or more): zoom in. Else fly to frame the part under it (`LB.stepPose`), else toward the spot |
+| Enter | Zoom into the approached child (the one with the ring) |
+| Home | Reset view: this place's default pose |
+| U, Backspace | Up a level. Esc deselects first, then goes up (engine.js) |
+
+- **Speed and clip planes** come from the distance to the nearest surface, `dNear`: a place's optional `nav.distance(p)` (signed distance, local units), else five rays (centre and four) through the fast raycast every 100 ms. `near = 0.05 dNear` (never below 1e-30) and `far` reaches the far side of the bounds (at most 3e5 times `near`).
+- **Soft bounds**: `nav.bounds` (`{ center, radius }` or `{ min, max }`, local units; default a sphere of `effMax(p)`, x1.2 in a place with a parent) round the default target. Outside it a spring brings the camera back (95% in a second). Going on outward is a zoom-out (below). A place with `nav.distance` is also pushed gently out of solids (`nav.pushOut: false` turns that off). `p.limits` (azimuth and polar) apply only to the OrbitControls.
+- **Approach** replaces `checkTriggers`. Candidates are the current place's children as one-instance sets (their anchors; the same code will serve many instances). Score = apparent size (angular diameter over the field of view) times centrality, using the cursor ray while wheeling and the view-centre ray otherwise; the ray must pass through the anchor sphere (radius x `zoomK`). The best child at 0.25 or more that stays best for 150 ms gets a ring and a chip ("Mitochondrion >", also reachable with Enter; shown once you have moved the camera yourself). Zoom in at apparent size 0.9 or more, only while the child is getting bigger over the last 200 ms; the same child is armed again only below 0.6. Zoom out when the focus distance passes 1.6 x the place's default distance while moving outward (armed only after it was under 1.2; arriving by a zoom in disarms it). Flying keys need the same target for 400 ms (or 400 ms past the zoom-out band). `cooldown` (1 s) stays. The guide, tours and flights never trigger (`c.manual`). The setting "Change level automatically" (the gear next to the breadcrumb, default on, kept in the browser) turns the triggers off; Enter, double-click, the chip and Up a level still work. The prefetch of neighbours happens on entering a place as before.
+- **Transitions start from where you are** (when started by an approach): `startIn(id, 1, { here: true })` centres the child on the view axis, maps that camera into the child with `poseToChild` and arrives there, unless it lands closer than the child's `minDist` or outside its bounds (then the child's default pose is used); the fly phase is a short centring (the first half of it is skipped). `startOut(1, { here: true })` maps the child's pose into the parent and pulls back 1.5 times along the view. The cross-fade and `snapArrival` are unchanged. Guide, breadcrumb and Up flights use the old default poses.
+- **Labels**: a place's own labels (no timeline) lay out only when the camera has been still for 300 ms (`controls.stillMs()`) and hide while it moves. Pins stay exact. A step's labels are unchanged.
+- **Page** (free mode only; `?nav=orbit` leaves the page exactly as it was): the breadcrumb is joined by "Up a level", "Home" (the root, default view), "Reset view" and a gear with the setting and the controls (`bx-navbtns`, in the label checker's list of page controls).
+- `window.__explorer.navInfo()` reports `dNear`, the centre hit distance, the approached child and the armed flags.
 
 ## The place format
 

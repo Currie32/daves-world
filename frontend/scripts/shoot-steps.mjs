@@ -49,7 +49,7 @@ if (mode === 'shoot') {
   const [W, H] = size.split('x').map(Number);
   const out = resolve(outDir); mkdirSync(out, { recursive: true });
   const { chrome, send, ev } = await openChrome(W, H);
-  await send('Page.navigate', { url: `${base}/science/explore#${placeId}` });
+  await send('Page.navigate', { url: `${base}/science/explore${process.env.NAV ? `?nav=${process.env.NAV}` : ""}#${placeId}` });
   for (let k = 0; k < 160 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${placeId}' && !window.__explorer.isTransitioning()`)); k++) await sleep(250);
   await sleep(2500);
   const st = await ev('window.__explorer.getState()');

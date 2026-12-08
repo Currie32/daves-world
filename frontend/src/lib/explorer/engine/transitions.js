@@ -31,15 +31,31 @@ export function createTransitions(c) {
   const clone = pose => ({ pos: pose.pos.clone(), target: pose.target.clone() });
   const lerpPose = (a, b, u) => ({ pos: a.pos.clone().lerp(b.pos, u), target: a.target.clone().lerp(b.target, u) });
 
-  function startIn(childId, speed = 1) {
-    if (!c.whenReady(childId, () => startIn(childId, speed))) return;
+  // o.here (free flying, by approaching a child, its chip, Enter or a double-click): the child opens where you are looking from. The
+  // current camera is centred on the child, mapped into the child's frame (poseToChild) and used as the arrival pose, unless that
+  // lands outside the child's bounds, when the child's default pose is used as before.
+  function startIn(childId, speed = 1, o = {}) {
+    if (!c.whenReady(childId, () => startIn(childId, speed, o))) return;
     const child = registry.get(childId), from = c.mainInstance();
     const anchor = child.anchor;
     const childPose = c.defaultPose(child, c.size.w / c.size.h, c.size.w / c.size.h);
     const cDef = { pos: V3(child.camera.pos), target: V3(child.camera.target) };
     const vh = TR.viewHeight(arr(cDef.pos), arr(cDef.target));
     const s = TR.childScale(anchor, vh);
-    const mapped = TR.poseToParent(anchor, s, { pos: arr(cDef.pos), target: arr(cDef.target) });
+    let mapped = TR.poseToParent(anchor, s, { pos: arr(cDef.pos), target: arr(cDef.target) });
+    let here = null;
+    if (o.here) {
+      // centre the child on the view axis, keeping the view direction
+      const at = V3(anchor.at), f = controls.target.clone().sub(camera.position).normalize();
+      const along = at.clone().sub(camera.position).dot(f);
+      const shift = at.clone().sub(camera.position).addScaledVector(f, -along);
+      const pos = camera.position.clone().add(shift), tgt = pos.clone().addScaledVector(f, Math.max(along, 1e-12));
+      const m = TR.poseToChild(anchor, s, { pos: arr(pos), target: arr(tgt) });
+      const cp = V3(m.pos), ct = V3(m.target), d = cp.distanceTo(ct);
+      const centre = V3(child.camera.target), lim = child.camera;
+      const inside = d >= (lim.minDist ?? 0) && cp.distanceTo(centre) <= c.effMax(child) * 1.2 && along > 0;
+      if (inside) { mapped = { pos: arr(pos), target: arr(tgt) }; here = { pos: cp, target: ct }; }
+    }
     savedDir.set(c.current.id, arr(camera.position.clone().sub(V3(anchor.at))));
     c.inheritLook(childId);
     const to = c.getInstance(childId, child.layers ? (c.layer === 'alzheimers' ? 'alzheimers' : 'h') : 'h');
@@ -49,14 +65,21 @@ export function createTransitions(c) {
       kind: 'in', from, to, anchor, s, speed, start: performance.now() / 1000,
       camFrom: clone({ pos: camera.position, target: controls.target }),
       camEnd: { pos: V3(mapped.pos), target: V3(mapped.target) },
-      childPose: cDef, childFit: childPose, toId: childId,
+      childPose: here || cDef, childFit: here || childPose, toId: childId, here: !!here,
     };
+    if (here) {
+      // a short centring: skip the first half of the fly phase, starting the pose at the extrapolated point whose half-way pose is where the camera is now
+      c.tr.start -= TR.FLY / speed / 2;
+      c.tr.camFrom = { pos: c.tr.camFrom.pos.clone().multiplyScalar(2).sub(c.tr.camEnd.pos), target: c.tr.camFrom.target.clone().multiplyScalar(2).sub(c.tr.camEnd.target) };
+    }
     c.warmUp(to);
     controls.enabled = false; c.selectedId = null; c.hoverId = null; tip.style.opacity = 0;
     c.emit(true);
   }
-  function startOut(speed = 1) {
-    if (!c.whenReady(c.place().parent, () => startOut(speed))) return;
+  // o.here: the child pose is mapped into the parent and the camera carries on with a short pull-back along the current view
+  // direction, instead of landing on the direction it last left the parent from
+  function startOut(speed = 1, o = {}) {
+    if (!c.whenReady(c.place().parent, () => startOut(speed, o))) return;
     const cur = c.place(), parent = registry.get(cur.parent);
     const from = c.mainInstance(), to = c.getInstance(parent.id, 'h');
     c.snapArrival(parent.id);
@@ -66,12 +89,17 @@ export function createTransitions(c) {
     const childPose = { pos: arr(camera.position), target: arr(controls.target) };
     const mapped = TR.poseToParent(anchor, s, childPose);
     const dir = savedDir.get(parent.id) || [0, 0.25, 1];
-    const land = TR.landingPose(anchor, dir, parent.camera.maxDist);
+    let land = TR.landingPose(anchor, dir, parent.camera.maxDist);
+    if (o.here) {
+      const m = { pos: V3(mapped.pos), target: V3(mapped.target) }, off = m.pos.clone().sub(m.target), d = off.length();
+      const dd = Math.min(d * 1.5, c.effMax(parent) * 0.9);
+      land = { pos: arr(m.target.clone().addScaledVector(off.normalize(), Math.max(dd, d))), target: arr(m.target) };
+    }
     c.tr = {
       kind: 'out', from, to, anchor, s, speed, start: performance.now() / 1000,
       camFrom: clone({ pos: camera.position, target: controls.target }),
       camMapped: { pos: V3(mapped.pos), target: V3(mapped.target) },
-      camEnd: { pos: V3(land.pos), target: V3(land.target) }, toId: parent.id,
+      camEnd: { pos: V3(land.pos), target: V3(land.target) }, toId: parent.id, here: !!o.here,
     };
     c.warmUp(to);
     controls.enabled = false; c.selectedId = null; c.hoverId = null; tip.style.opacity = 0;
@@ -82,11 +110,13 @@ export function createTransitions(c) {
     c.tr = null;
     controls.enabled = true;
     const id = t.toId;
+    c.arrival = t.kind;     // the free camera starts its approach bands over according to how we arrived (engine/camera.js)
     if (t.kind === 'in') {
-      c.enter(id);          // the child's default pose (fitted to the screen)
+      c.enter(id, t.here ? { pose: t.childPose } : undefined);          // the child's default pose (fitted to the screen), or where you were looking from
     } else {
       c.enter(id, { pose: { pos: t.camEnd.pos, target: t.camEnd.target } });
     }
+    if (t.here) c.userMoved = true;   // the page's layout may change on arrival (a timeline dock appears): keep this pose instead of re-framing the default
     c.cooldown = 1.0;
     // flying out and then down another branch (e.g. membrane -> the whole cell): show the level in between for a moment
     if (t.kind === 'out' && c.queue.length && registry.get(c.queue[0]).parent === c.current.id) { c.hold = 0.8; c.invalidate(3); }

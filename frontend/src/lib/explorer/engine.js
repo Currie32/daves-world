@@ -164,7 +164,7 @@ export function createEngine(container, opts = {}) {
         steps: p.timeline.steps.map(s => ({ id: s.id, title: s.title, text: s.text, ad: s.ad || null, goTo: s.goTo || null, goToLabel: s.goToLabel || null, sources: s.sources || [], t0: s.t0, t1: s.t1, prev: s.prev || null, next: s.next || null, models: s.models || [], status: s.status || null, sourceIds: s.sourceIds || [] })),
       } : null,
       panels: panelDescs(),
-      scale: c.scaleInfo,
+      scale: c.scaleInfo, nav: c.navState(),
       transitioning: !!c.tr,
       loading: c.loading, loadingName: c.loading ? registry.get(c.loading).name : null,   // a packaged level is being fetched for a move
     };
@@ -419,6 +419,7 @@ export function createEngine(container, opts = {}) {
   // ---------- public API ----------
   const api = {
     goTo: c.goTo, up: c.up, select,
+    home: c.home, resetView: c.resetView, setAutoLevel: c.setAutoLevel, navInfo: c.navInfo,   // free camera (engine/camera.js)
     // tint a part as if the pointer were over it (used by the model panel's equation terms); null clears it
     highlight(id) { setHover(id && mainInstance().parts.has(id) ? id : null); emit(true); },
     setTime(t) { if (c.timeline) { c.timeline.setTime(t); emit(true); } },

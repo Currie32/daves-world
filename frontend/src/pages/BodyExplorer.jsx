@@ -116,7 +116,7 @@ export default function BodyExplorer() {
     let eng = null, off = null, onHash = null, cancelled = false, retry = null;
     const launch = () => {
       try {
-        eng = createEngine(holder.current, { start });
+        eng = createEngine(holder.current, { start, nav: new URLSearchParams(window.location.search).get('nav') });
       } catch (e) {
         // The browser refused a 3D context (too many open, or the GPU was reset). Retry on our own a few
         // times, a little later each time, before asking the reader to do anything.
@@ -221,7 +221,7 @@ export default function BodyExplorer() {
       )}
       {st && api && (
         <>
-          <Breadcrumb path={st.path} onGo={id => api.goTo(id)} />
+          <Breadcrumb path={st.path} onGo={id => api.goTo(id)} nav={st.nav} api={api} />
           <PlacesMap places={registry.all()} placeId={st.placeId} onGo={id => api.goTo(id)} />
           <ScaleBar scale={st.scale} up={!!st.timeline} />
 

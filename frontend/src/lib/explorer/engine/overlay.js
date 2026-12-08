@@ -47,7 +47,7 @@ export function createOverlay(c) {
     const placed = [];   // marker labels that would overlap are stacked downwards
     for (const [cid, el] of labelEls) {
       const mk = inst.markers.find(m => m.child.id === cid);
-      if (!mk || !show) { el.style.opacity = 0; el.style.pointerEvents = 'none'; continue; }
+      if (!mk || !show || c.approachedId === cid) { el.style.opacity = 0; el.style.pointerEvents = 'none'; continue; }   // the free camera's chip takes over the child it is approaching
       const v = mk.sprite.position.clone().project(camera);
       const vis = v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02;
       const x = (v.x * 0.5 + 0.5) * c.size.w;
@@ -81,7 +81,7 @@ export function createOverlay(c) {
   function uiRects() {
     const cr = canvas.getBoundingClientRect(), out = [];
     const root = container.closest('.bx-root') || document;
-    for (const el of root.querySelectorAll('.bx-crumbs, .bx-layers, .bx-scale, .bx-card.bx-sidehead')) {
+    for (const el of root.querySelectorAll('.bx-crumbs, .bx-navbtns, .bx-layers, .bx-scale, .bx-card.bx-sidehead')) {
       const r = el.getBoundingClientRect(); if (!r.width) continue;
       out.push({ x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height, kind: 'ui' });
     }
@@ -189,7 +189,9 @@ export function createOverlay(c) {
     const report = [];
     const taken = show ? uiRects() : [];
     report.push(...taken.map(t => ({ kind: 'ui', box: t })));
-    const settled = showLabels && !c.fly;   // while the guide flies the camera the labels wait; they are placed once, when it has settled
+    // while the guide flies the camera the labels wait; they are placed once, when it has settled. In free flying a place's own labels
+    // (no timeline) also wait until the camera has been still for 300 ms and are hidden while it moves; a step's labels do not
+    const settled = showLabels && !c.fly && (hasTl || !c.freeNav || c.controls.stillMs() >= 300);
     // 1. resolve every step label's target first, so boxes can keep clear of all of them
     const targets = [], used = new Map();
     for (const l of stepLabels) {   // copies already ringed, so a second label of the same part rings another copy
