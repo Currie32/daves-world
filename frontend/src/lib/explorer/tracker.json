@@ -76,6 +76,14 @@
       "step": "full",
       "activity": "Merged; checking in the browser that zooming out still works and the camera stops gently at the limits.",
       "updated": "7 Dec 2026"
+    },
+    {
+      "title": "Synapse: detail chosen per protein (3b)",
+      "plan": "plans/complete-detail/3b-synapse-lod.md",
+      "summary": "Every protein near the camera at full detail, instead of one switch for the whole scene.",
+      "step": "building",
+      "activity": "A subagent is building the per-protein switch.",
+      "updated": "7 Dec 2026"
     }
   ],
   "queue": [
@@ -228,22 +236,6 @@
       "paused": true
     },
     {
-      "id": "cd-1a",
-      "area": "detail",
-      "title": "Atom spheres that look exact at any size (1a)",
-      "summary": "A cheap way to draw every atom and bead at full detail.",
-      "plan": "plans/complete-detail/1a-impostors.md",
-      "parent": "detail-fix"
-    },
-    {
-      "id": "cd-3b",
-      "area": "detail",
-      "title": "Synapse: detail chosen per protein (3b)",
-      "summary": "Proteins near you always at full detail, not one switch for the whole scene.",
-      "plan": "plans/complete-detail/3b-synapse-lod.md",
-      "parent": "detail-fix"
-    },
-    {
       "id": "cd-3c",
       "area": "detail",
       "title": "Action potential: detail per channel (3c)",
@@ -365,6 +357,11 @@
     }
   ],
   "done": [
+    {
+      "when": "7 Dec",
+      "title": "Atom spheres that look exact at any size (step 1a)",
+      "d": "Shared kit: each atom or bead is 2 triangles yet looks like a real sphere (side-by-side screenshots matched); 2,000 triangles where real spheres need 9.2 million."
+    },
     {
       "when": "7 Dec",
       "title": "Copies with natural variation (step 1b)",
