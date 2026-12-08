@@ -6,13 +6,14 @@
 // Checks (non-zero exit when one fails):
 //   - a merge commit touched src/lib/explorer/ after the last commit that changed tracker.json (tracker is behind)
 //   - a now/queue item links a plan file that does not exist
+//   - an in-progress item whose `step` is not a `pipeline` id
 //   - a plan in plans/ has no entry in tracker.json "docs"; or a listed doc file does not exist
 // It never calls a network service and never publishes: the main session publishes the folder with the Artifact tool.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildDocs, missingPlans, parseGitLog, staleMerges, unitText } from './tracker-lib.mjs';
+import { badSteps, buildDocs, missingPlans, parseGitLog, staleMerges, unitText } from './tracker-lib.mjs';
 
 const FRONTEND = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EXPLORER = join(FRONTEND, 'src/lib/explorer');
@@ -43,6 +44,7 @@ else {
   if (stale.length) problems.push(`tracker.json is behind: ${stale.length} merge commit(s) touched ${explorerRel} after the last change to tracker.json (newest ${stale[0].slice(0, 9)}). Update ${trackerJsonRel} (now / queue / done / docs) and commit it.`);
 }
 problems.push(...missingPlans([...(data.now || []), ...(data.queue || [])], files));
+problems.push(...badSteps(data.now || [], data.pipeline));
 const built = buildDocs(files, data.docs);
 problems.push(...built.problems);
 

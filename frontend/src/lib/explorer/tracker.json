@@ -8,51 +8,104 @@
     "later": "Later ideas",
     "idea": "Your ideas"
   },
-  "now": [
+  "pipeline": [
     {
-      "title": "Free camera",
-      "status": "check",
-      "statusText": "Merged · final checks",
-      "plan": "plans/PLAN-free-exploration.md",
-      "summary": "Fly anywhere inside a level: orbit round whatever is under the cursor, zoom toward the cursor, WASD to fly, levels change by themselves as you approach things, Up / Home / Reset buttons.",
-      "steps": [
-        "Built",
-        "Reviewed",
-        "Merged",
-        "Checks",
-        "Live"
-      ],
-      "at": 3
+      "id": "planned",
+      "label": "Planned",
+      "explain": "The idea is agreed and written into a plan file."
     },
     {
+      "id": "brief",
+      "label": "Brief written",
+      "explain": "A precise brief for the building agent is written: what to build, the rules, the checks."
+    },
+    {
+      "id": "building",
+      "label": "Building",
+      "explain": "An agent builds it in its own copy of the code (a worktree)."
+    },
+    {
+      "id": "own-checks",
+      "label": "Agent's own checks",
+      "explain": "The agent runs tests, lint and a production build on its work."
+    },
+    {
+      "id": "screenshots",
+      "label": "Screenshots looked at",
+      "explain": "Someone looks at screenshots of every view and fixes what reads badly."
+    },
+    {
+      "id": "labels",
+      "label": "Label checker",
+      "explain": "The browser check that no label overlaps or hides, at two window sizes."
+    },
+    {
+      "id": "review",
+      "label": "Reviewed by Claude",
+      "explain": "A second look at the whole change against the plan and the realism rules."
+    },
+    {
+      "id": "merged",
+      "label": "Merged",
+      "explain": "The work is merged into the shared integration branch."
+    },
+    {
+      "id": "full",
+      "label": "Full checks",
+      "explain": "Every automatic check is run again on the merged result."
+    },
+    {
+      "id": "live",
+      "label": "Live",
+      "explain": "Deployed to the site and verified there."
+    }
+  ],
+  "now": [
+    {
       "title": "Explore mode and tours",
-      "status": "work",
-      "statusText": "Finishing checks",
       "plan": "plans/PLAN-free-exploration.md",
       "summary": "Every level opens with its healthy processes running all the time; the guided steps become an optional \"Take the tour\".",
-      "steps": [
-        "Built",
-        "Reviewed",
-        "Merged",
-        "Checks",
-        "Live"
-      ],
-      "at": 1
+      "step": "labels",
+      "activity": "Finishing tour screenshots and label checks after a pause caused by a safety-check outage.",
+      "updated": "7 Dec"
     },
     {
       "title": "Complete detail: shared pieces (task 0)",
-      "status": "work",
-      "statusText": "Building",
       "plan": "plans/PLAN-complete-detail.md",
       "summary": "Audit done: every level has gaps (the nucleosome has 1 detailed nucleosome of about 1,700). Now building the measuring script, the pixel rule for detail switching, the detail budget and background tile generation that every level fix uses.",
-      "steps": [
-        "Audit",
-        "Plan",
-        "Shared pieces",
-        "Level fixes",
-        "Live"
+      "step": "building",
+      "substeps": [
+        {
+          "label": "measuring script",
+          "done": false
+        },
+        {
+          "label": "pixel rule (lod.js)",
+          "done": false
+        },
+        {
+          "label": "detail budget (detail.js)",
+          "done": false
+        },
+        {
+          "label": "tiles and worker",
+          "done": false
+        },
+        {
+          "label": "docs",
+          "done": false
+        }
       ],
-      "at": 2
+      "activity": "Building the shared pieces every level fix will use.",
+      "updated": "7 Dec"
+    },
+    {
+      "title": "Tracker updates from the repo",
+      "plan": null,
+      "summary": "This page now reads its content from tracker.json in the repo, so it stays up to date with the work instead of from memory.",
+      "step": "building",
+      "activity": "Building the sync script, the freshness check and the page changes.",
+      "updated": "7 Dec"
     }
   ],
   "queue": [
@@ -206,6 +259,11 @@
     }
   ],
   "done": [
+    {
+      "when": "7 Dec",
+      "title": "Free camera live",
+      "d": "Orbit round the cursor, zoom to cursor, fly keys, automatic level changes, Up / Home / Reset; deployed and verified."
+    },
     {
       "when": "7 Dec",
       "title": "Complete-detail audit and plan",

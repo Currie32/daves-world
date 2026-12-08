@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseGitLog, staleMerges, buildDocs, firstHeading, missingPlans, unitText } from './tracker-lib.mjs';
+import { parseGitLog, staleMerges, buildDocs, firstHeading, missingPlans, unitText, badSteps } from './tracker-lib.mjs';
 
 const E = 'frontend/src/lib/explorer/', J = E + 'tracker.json', T = E + 'tracker/';
 const log = [
@@ -40,6 +40,7 @@ describe('docs list', () => {
   it('helpers', () => {
     expect(firstHeading('text only', 'f.md')).toBe('f.md');
     expect(missingPlans([{ title: 'T', plan: 'plans/no.md' }, { title: 'U', plan: null }], files)).toHaveLength(1);
+    expect(badSteps([{ title: 'A', step: 'x' }, { title: 'B', step: 'y' }], [{ id: 'y' }])).toHaveLength(1);
     expect(unitText(1e-6)).toBe('1 µm');
     expect(unitText(0.1)).toBe('10 cm');
   });

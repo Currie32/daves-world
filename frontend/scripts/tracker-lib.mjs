@@ -61,3 +61,9 @@ export function buildDocs(files, listed = []) {
 export function missingPlans(items, files) {
   return items.filter(i => i.plan && !(i.plan in files)).map(i => `"${i.title}" links ${i.plan}, which does not exist`);
 }
+
+// Every in-progress item's `step` must be a pipeline id.
+export function badSteps(items, pipeline) {
+  const ids = new Set((pipeline || []).map(p => p.id));
+  return items.filter(i => !ids.has(i.step)).map(i => `"${i.title}" has step "${i.step}", which is not in tracker.json "pipeline"`);
+}

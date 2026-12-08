@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a working board. Header with focus and counts; main column = Now + priority queue you can reorder; side column = what is live and done; plans library below. Site palette (Dave's World). */
+/* Layout: a working board. Header with focus and counts; main column = In progress + priority queue you can reorder; side column = what is live and done; plans library below. Site palette (Dave's World). */
 :root {
   --bg: #faf8f5; --surface: #ffffff; --sunk: #f3efe9; --line: #e8e2da; --fg: #1a1a1a; --muted: #6b6b6b;
   --accent: #c0622f; --accent-soft: #f6e6dc;
@@ -71,7 +71,24 @@ section { display: grid; gap: 16px; min-width: 0; }
 .pill.paused { color: var(--pause); background: var(--pause-soft); }
 .pill.yours { color: var(--accent); background: var(--accent-soft); }
 
-/* now cards */
+.bar { display: flex; gap: 3px; }
+.bar i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.bar i.past { background: var(--ok); }
+.bar i.cur { background: var(--work); }
+.bar.blocked i.cur { background: var(--hold); }
+.barlabels { display: flex; gap: 3px; font-size: 11px; color: var(--muted); }
+.barlabels span { flex: 1; min-width: 0; text-align: center; line-height: 1.25; overflow-wrap: anywhere; cursor: help; }
+.barlabels span.past { color: var(--ok); }
+.barlabels span.cur { color: var(--fg); font-weight: 600; }
+.stepnow { display: none; font-size: 13px; font-weight: 600; }
+@media (max-width: 720px) { .barlabels { display: none; } .stepnow { display: block; } }
+.explain { font-size: 13px; color: var(--muted); margin: 0; }
+.subs { list-style: none; padding: 0 !important; }
+.subs li { display: flex; gap: 8px; align-items: baseline; }
+.subs li::before { content: "○"; color: var(--muted); }
+.subs li.done::before { content: "✓"; color: var(--ok); }
+.updated { font-size: 12px; color: var(--muted); }
+/* in-progress cards */
 .now { display: grid; gap: 12px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 10px; }
 .card .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
@@ -193,8 +210,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 
   <div class="cols">
     <main style="display:grid;gap:40px;min-width:0">
-      <section aria-labelledby="h-now">
-        <div class="sec-head"><h2 id="h-now">Now</h2><p>What subagents are building at the moment. Each piece goes live as soon as it is merged and its checks pass.</p></div>
+      <section aria-labelledby="h-in-progress">
+        <div class="sec-head"><h2 id="h-in-progress">In progress</h2><p>What subagents are building at the moment. Each piece goes live as soon as it is merged and its checks pass.</p></div>
         <div class="now" id="now"><p class="muted">Loading the roadmap…</p></div>
       </section>
 
@@ -251,11 +268,11 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   const $ = id => document.getElementById(id);
   // ---------- content (updated by Claude when work moves) ----------
   // ---------- content: loaded from tracker.json (frontend/src/lib/explorer/tracker.json, plus the LIVE list derived by tracker:sync) ----------
-  let NOW, AREAS, QUEUE, LIVE, DONE, DOCS;
+  let NOW, PIPELINE, AREAS, QUEUE, LIVE, DONE, DOCS;
   try {
     const r = await fetch('tracker.json'); if (!r.ok) throw new Error(r.status);
     const data = await r.json();
-    ({ areas: AREAS, now: NOW, queue: QUEUE, done: DONE } = data);
+    ({ areas: AREAS, pipeline: PIPELINE, now: NOW, queue: QUEUE, done: DONE } = data);
     LIVE = (data.live || []).map(p => [p.name, p.scale]);
     DOCS = (data.docs || []).map(d => [d.path, d.title, d.blurb || '']);
   } catch (e) {
@@ -272,12 +289,19 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   // ---------- static sections ----------
   $('now').replaceChildren();
   for (const n of NOW) {
-    const steps = el('div', { class: 'steps', 'aria-hidden': 'true' }, n.steps.map((_, i) => el('i', { class: i <= n.at ? 'on' : '' })));
+    const cur = PIPELINE.findIndex(p => p.id === n.step), cp = PIPELINE[cur];
+    const cls = i => i < cur ? 'past' : i === cur ? 'cur' : '';
+    const barKids = PIPELINE.map((p, i) => el('i', { class: cls(i), title: p.label + ': ' + p.explain }));
     $('now').append(el('article', { class: 'card' }, [
-      el('div', { class: 'row' }, [el('h3', { text: n.title }), pill(n.status, n.statusText)]),
-      el('p', { class: 'muted', style: 'font-size:14px', text: n.summary }),
-      steps,
-      el('div', { class: 'steplabels' }, n.steps.map((s, i) => el('span', { text: s, style: i === n.at ? 'color:var(--fg);font-weight:600' : '' }))),
+      el('div', { class: 'row' }, [el('h3', { text: n.title }), n.blocked ? pill('paused', 'Blocked: ' + n.blocked) : pill(cur >= PIPELINE.length - 1 ? 'live' : 'work', cp ? cp.label : n.step)]),
+      n.summary ? el('p', { class: 'muted', style: 'font-size:14px', text: n.summary }) : null,
+      el('div', { class: 'bar' + (n.blocked ? ' blocked' : ''), role: 'img', 'aria-label': cp ? 'Step ' + (cur + 1) + ' of ' + PIPELINE.length + ': ' + cp.label : '' }, barKids),
+      el('div', { class: 'barlabels', 'aria-hidden': 'true' }, PIPELINE.map((p, i) => el('span', { class: cls(i), title: p.explain, text: p.label }))),
+      cp ? el('div', { class: 'stepnow' }, 'Step ' + (cur + 1) + ' of ' + PIPELINE.length + ': ' + cp.label) : null,
+      cp ? el('p', { class: 'explain', text: cp.explain }) : null,
+      n.substeps && n.substeps.length ? el('ul', { class: 'subs' }, n.substeps.map(x => el('li', { class: x.done ? 'done' : '', text: x.label }))) : null,
+      n.activity ? el('p', { style: 'margin:0;font-size:14px', text: n.activity }) : null,
+      n.updated ? el('span', { class: 'updated', text: 'Updated ' + n.updated }) : null,
       n.plan ? el('div', {}, el('button', { class: 'linkbtn', type: 'button', text: 'Read the plan', onclick: () => openDoc(n.plan) })) : null,
     ]));
   }

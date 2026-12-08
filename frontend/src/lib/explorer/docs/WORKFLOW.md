@@ -124,7 +124,7 @@ The owner's standing rule: **deploy explorer work once it is complete and every 
 
 ## Tracker
 
-The published roadmap page reads `src/lib/explorer/tracker.json` (the page is `tracker/index.html`). Update `tracker.json` **in the same commit as the work**: starting a piece puts it in `now`; merging it moves it to `done` (and out of `queue`); a new plan file gets an entry in `docs` (title and one-line blurb). Live places are derived from the place registry, so they need no edit.
+The published roadmap page reads `src/lib/explorer/tracker.json` (the page is `tracker/index.html`). Update `tracker.json` **in the same commit as the work**: starting a piece puts it in `now` (the page's "In progress"), with `step` (an id from `pipeline`), optional `substeps`, `activity` (one plain sentence), `updated`, and `blocked` when stuck; move `step` along as it passes each stage; merging it moves it to `done` (and out of `queue`); a new plan file gets an entry in `docs` (title and one-line blurb). Live places are derived from the place registry, so they need no edit.
 
 Before each deploy, from `frontend/`: `npm run tracker:sync` (it fails when the tracker is behind a merge, a plan link is broken, or a plan has no `docs` entry), then publish the folder it prints with the Artifact tool. `npm run check:explorer` runs the same checks (step `tracker`).
 
