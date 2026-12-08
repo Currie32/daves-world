@@ -65,25 +65,34 @@
       "title": "Explore mode and tours",
       "plan": "plans/PLAN-free-exploration.md",
       "summary": "Every level opens with its healthy processes running all the time; the guided steps become an optional \"Take the tour\".",
-      "step": "labels",
-      "activity": "Finishing tour screenshots and label checks after a pause caused by a safety-check outage.",
-      "updated": "7 Dec"
+      "step": "review",
+      "activity": "Built and checked; a subagent is merging it with the free camera (both sets of keys and buttons kept).",
+      "updated": "8 Dec 2026"
     },
     {
       "title": "Flight limits for every level (Gemini trial)",
       "plan": "plans/PLAN-complete-detail.md",
       "summary": "Every level gets limits matching what is built, so you can never fly into empty space. Written by Gemini 4 Hydrogen as a trial of a second code writer.",
       "step": "full",
-      "activity": "Merged; checking in the browser that zooming out still works and the camera stops gently at the limits.",
-      "updated": "7 Dec 2026"
+      "activity": "Browser check passed for synapse, neuron cell, mitochondrion, nucleosome, DNA and brain; neuron cell limit widened slightly. Rerunning label checks, then deploy.",
+      "updated": "8 Dec 2026"
     },
     {
       "title": "Synapse: detail chosen per protein (3b)",
       "plan": "plans/complete-detail/3b-synapse-lod.md",
       "summary": "Every protein near the camera at full detail, instead of one switch for the whole scene.",
+      "step": "own-checks",
+      "activity": "Built; finishing screenshots and label checks (paused overnight by a usage limit).",
+      "updated": "8 Dec 2026"
+    },
+    {
+      "title": "Nucleosome: real neighbours (2a)",
+      "plan": "plans/complete-detail/2a-nucleosome-neighbours.md",
+      "summary": "The ~1,700 nucleosomes around the featured one, replacing the ghosts.",
+      "parent": "detail-fix",
       "step": "building",
-      "activity": "A subagent is building the per-protein switch.",
-      "updated": "7 Dec 2026"
+      "activity": "A subagent is building real neighbour nucleosomes in place of the faint ghosts.",
+      "updated": "8 Dec 2026"
     }
   ],
   "queue": [
@@ -249,14 +258,6 @@
       "title": "AMPA receptor: detail per molecule (3d)",
       "summary": "",
       "plan": "plans/PLAN-complete-detail.md",
-      "parent": "detail-fix"
-    },
-    {
-      "id": "cd-2a",
-      "area": "detail",
-      "title": "Nucleosome: real neighbours (2a)",
-      "summary": "The ~1,700 nucleosomes around the featured one, replacing the ghosts.",
-      "plan": "plans/complete-detail/2a-nucleosome-neighbours.md",
       "parent": "detail-fix"
     },
     {
