@@ -7,13 +7,14 @@
 //   - a merge commit touched src/lib/explorer/ after the last commit that changed tracker.json (tracker is behind)
 //   - a now/queue item links a plan file that does not exist
 //   - an in-progress item whose `step` is not a `pipeline` id
-//   - a plan in plans/ has no entry in tracker.json "docs"; or a listed doc file does not exist
+//   - a queue item's `parent` is not a queue item, or the parent has a parent itself (one level only)
+//   - a plan in plans/ (top level; step plans in plans/<topic>/ need none) has no entry in tracker.json "docs"; or a listed doc file does not exist
 // It never calls a network service and never publishes: the main session publishes the folder with the Artifact tool.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { badSteps, buildDocs, missingPlans, parseGitLog, staleMerges, unitText } from './tracker-lib.mjs';
+import { badParents, badSteps, buildDocs, missingPlans, parseGitLog, staleMerges, unitText } from './tracker-lib.mjs';
 
 const FRONTEND = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EXPLORER = join(FRONTEND, 'src/lib/explorer');
@@ -31,10 +32,15 @@ const data = JSON.parse(readFileSync(join(EXPLORER, 'tracker.json'), 'utf8'));
 // every markdown file the tracker can show: { 'plans/PLAN-x.md': text }
 const files = {};
 if (existsSync(join(EXPLORER, 'ROADMAP.md'))) files['ROADMAP.md'] = readFileSync(join(EXPLORER, 'ROADMAP.md'), 'utf8');
-for (const dir of ['docs', 'plans']) {
-  if (!existsSync(join(EXPLORER, dir))) continue;
-  for (const f of readdirSync(join(EXPLORER, dir)).filter(f => f.endsWith('.md'))) files[`${dir}/${f}`] = readFileSync(join(EXPLORER, dir, f), 'utf8');
-}
+const addDir = (dir, recursive) => {
+  if (!existsSync(join(EXPLORER, dir))) return;
+  for (const e of readdirSync(join(EXPLORER, dir), { withFileTypes: true })) {
+    if (e.isDirectory() && recursive) addDir(`${dir}/${e.name}`, true);
+    else if (e.isFile() && e.name.endsWith('.md')) files[`${dir}/${e.name}`] = readFileSync(join(EXPLORER, dir, e.name), 'utf8');
+  }
+};
+addDir('docs', false);
+addDir('plans', true); // step plans live in plans/<topic>/
 
 const problems = [];
 const gitLog = git('log', '--first-parent', '-m', '--name-only', '--format=%x01%H%x09%P', '--', explorerRel);
@@ -44,6 +50,7 @@ else {
   if (stale.length) problems.push(`tracker.json is behind: ${stale.length} merge commit(s) touched ${explorerRel} after the last change to tracker.json (newest ${stale[0].slice(0, 9)}). Update ${trackerJsonRel} (now / queue / done / docs) and commit it.`);
 }
 problems.push(...missingPlans([...(data.now || []), ...(data.queue || [])], files));
+problems.push(...badParents(data.queue || []));
 problems.push(...badSteps(data.now || [], data.pipeline));
 const built = buildDocs(files, data.docs);
 problems.push(...built.problems);

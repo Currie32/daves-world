@@ -130,6 +130,24 @@ ol.queue li.is-paused { background: var(--sunk); }
 .move button:disabled { opacity: .35; cursor: default; }
 .move svg { width: 12px; height: 12px; }
 
+/* steps nested under a parent item */
+ol.queue li.has-kids { grid-template-rows: auto auto; }
+.kids { grid-column: 1 / -1; margin: 10px 0 0 26px; padding-left: 12px; border-left: 2px solid var(--line); display: grid; gap: 6px; min-width: 0; }
+.kids[hidden] { display: none; }
+ol.queue ol.kidlist { gap: 6px; counter-reset: k; }
+ol.queue ol.kidlist li { background: var(--bg); grid-template-columns: 26px minmax(0, 1fr) auto; padding: 8px 8px 8px 4px; }
+ol.queue ol.kidlist li h3 { font-size: 14px; font-weight: 600; }
+ol.queue ol.kidlist .rank { font-size: 13px; }
+ol.queue ol.kidlist .q-sum { font-size: 13px; }
+.togglekids { border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 999px; padding: 1px 9px 1px 7px; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.togglekids:hover { color: var(--fg); border-color: var(--muted); }
+.togglekids svg { width: 10px; height: 10px; transition: transform .15s; }
+.togglekids[aria-expanded="true"] svg { transform: rotate(90deg); }
+ol.queue li.slim { grid-template-columns: minmax(0, 1fr); background: var(--sunk); }
+.slim-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 13.5px; color: var(--muted); }
+.slim-head b { color: var(--fg); font-weight: 600; }
+.slim .kids { margin-left: 4px; }
+
 /* add form */
 form.add { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--r); padding: 14px; display: grid; gap: 10px; }
 form.add .grid { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 10px; }
@@ -336,14 +354,29 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('reader').hidden) closeDoc(); });
 
   // ---------- queue state ----------
-  const state = { order: null, ideas: {}, notes: {}, filter: 'all', editing: null, db: null, canWrite: false, loaded: false };
+  const state = { order: null, childOrder: {}, ideas: {}, notes: {}, filter: 'all', editing: null, db: null, canWrite: false, loaded: false };
+  // steps: queue items with a `parent`; they are not ranked in the main order, each parent keeps its own order (state.childOrder)
+  const TOP = QUEUE.filter(q => !q.parent);
+  const childrenOf = pid => {
+    const base = QUEUE.filter(q => q.parent === pid).map(q => ({ ...q, yours: false }));
+    const byId = Object.fromEntries(base.map(i => [i.id, i]));
+    const ids = [];
+    for (const id of (state.childOrder[pid] || [])) if (byId[id] && !ids.includes(id)) ids.push(id);
+    for (const i of base) if (!ids.includes(i.id)) ids.push(i.id);
+    return ids.map(id => byId[id]);
+  };
+  const collapsedKey = 'bodyExplorerTracker.collapsed';
+  const readCollapsed = () => { try { return JSON.parse(localStorage.getItem(collapsedKey)) || {}; } catch { return {}; } };
+  const isOpen = (pid, firstParent) => { const c = readCollapsed(); return pid in c ? !c[pid] : pid === firstParent; };
+  const setOpen = (pid, open) => { try { const c = readCollapsed(); c[pid] = !open; localStorage.setItem(collapsedKey, JSON.stringify(c)); } catch {} };
+  const svgChevron = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 12 12'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'M4 2 L8 6 L4 10'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); s.append(p); return s; };
   const allItems = () => {
-    const base = QUEUE.map(q => ({ ...q, yours: false }));
+    const base = TOP.map(q => ({ ...q, yours: false }));
     const ideas = Object.entries(state.ideas).map(([id, d]) => ({ id, area: d.area && AREAS[d.area] ? d.area : 'idea', title: String(d.title || 'Untitled'), summary: String(d.detail || ''), plan: null, yours: true }));
     const byId = Object.fromEntries([...base, ...ideas].map(i => [i.id, i]));
     const ids = [];
     for (const id of (state.order || [])) if (byId[id] && !ids.includes(id)) ids.push(id);
-    for (const i of base) if (!ids.includes(i.id)) { const at = QUEUE.findIndex(q => q.id === i.id); const prevId = QUEUE[at - 1] && QUEUE[at - 1].id; const pi = prevId ? ids.indexOf(prevId) : -1; ids.splice(pi + 1, 0, i.id); }
+    for (const i of base) if (!ids.includes(i.id)) { const at = TOP.findIndex(q => q.id === i.id); const prevId = TOP[at - 1] && TOP[at - 1].id; const pi = prevId ? ids.indexOf(prevId) : -1; ids.splice(pi + 1, 0, i.id); }
     for (const i of ideas) if (!ids.includes(i.id)) ids.push(i.id);
     return ids.map(id => byId[id]);
   };
@@ -354,61 +387,101 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     for (const [k, v] of opts) f.append(el('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.filter === k), text: v, onclick: () => { state.filter = k; renderFilters(); renderQueue(); } }));
   }
 
-  let dragId = null;
+  let dragId = null, dragScope = null; // scope: '' for the main order, else the parent id
+  // One row. o: { rank, scope, first, last, onShift(d), onMove(fromId, toId), kids (nodes to append under the row) }
+  function renderItem(it, o, list) {
+    const li = el('li', { 'data-id': it.id, class: (it.paused ? 'is-paused' : '') + (o.kids ? ' has-kids' : '') });
+    const rank = el('div', { class: 'rank', title: state.canWrite ? 'Drag to reorder' : '', 'aria-hidden': 'true', text: String(o.rank) });
+    if (state.canWrite) {
+      li.draggable = true;
+      li.addEventListener('dragstart', e => { e.stopPropagation(); dragId = it.id; dragScope = o.scope; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', it.id); } catch {} });
+      li.addEventListener('dragend', e => { e.stopPropagation(); dragId = null; dragScope = null; li.classList.remove('dragging'); document.querySelectorAll('.over').forEach(n => n.classList.remove('over')); });
+      li.addEventListener('dragover', e => { if (dragId && dragId !== it.id && dragScope === o.scope) { e.preventDefault(); e.stopPropagation(); li.classList.add('over'); } });
+      li.addEventListener('dragleave', e => { e.stopPropagation(); li.classList.remove('over'); });
+      li.addEventListener('drop', e => { if (dragId && dragId !== it.id && dragScope === o.scope) { e.preventDefault(); e.stopPropagation(); li.classList.remove('over'); o.onMove(dragId, it.id); } });
+    }
+    const title = el('div', { class: 'q-title' }, [el('h3', { text: it.title }), it.paused ? pill('paused', 'Paused') : null, it.yours ? pill('yours', 'Your idea') : null]);
+    const meta = el('div', { class: 'q-meta' }, [el('span', { class: 'area', text: AREAS[it.area] || 'Other' })]);
+    if (o.toggle) meta.append(o.toggle);
+    if (it.plan) meta.append(el('button', { class: 'linkbtn', type: 'button', text: 'Plan', onclick: () => openDoc(it.plan) }));
+    const note = state.notes[it.id] && state.notes[it.id].note;
+    if (state.canWrite) meta.append(el('button', { class: 'linkbtn', type: 'button', text: note ? 'Edit note' : 'Add a note', onclick: () => { state.editing = it.id; renderQueue(); const t = $('note-' + it.id); if (t) t.focus(); } }));
+    if (state.canWrite && it.yours) meta.append(el('button', { class: 'linkbtn', type: 'button', text: 'Remove', onclick: () => removeIdea(it.id, li) }));
+    const body = el('div', { class: 'q-body' }, [title, it.summary ? el('p', { class: 'q-sum', text: it.summary }) : null, meta]);
+    if (state.editing === it.id) {
+      const ta = el('textarea', { id: 'note-' + it.id, maxlength: '2000', 'aria-label': 'Note for ' + it.title }); ta.value = note || '';
+      body.append(el('div', { class: 'q-edit' }, [ta, el('div', { class: 'row2' }, [
+        el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: () => { state.editing = null; renderQueue(); } }),
+        el('button', { class: 'btn', type: 'button', text: 'Save note', onclick: () => saveNote(it.id, ta.value) }),
+      ])]));
+    } else if (note) body.append(el('p', { class: 'q-note', text: note }));
+    const move = el('div', { class: 'move' });
+    if (state.canWrite) {
+      move.append(el('button', { type: 'button', 'aria-label': 'Move ' + it.title + ' up', onclick: () => o.onShift(-1) }, svgArrow(true)));
+      move.append(el('button', { type: 'button', 'aria-label': 'Move ' + it.title + ' down', onclick: () => o.onShift(1) }, svgArrow(false)));
+      move.children[0].disabled = o.first; move.children[1].disabled = o.last;
+    }
+    li.append(rank, body, move);
+    if (o.kids) li.append(o.kids);
+    return li;
+  }
+
   function renderQueue() {
     const items = allItems();
     $('c-queue').textContent = items.filter(i => !i.paused).length;
     $('c-yours').textContent = items.filter(i => i.yours).length;
     const list = $('queue'); list.replaceChildren();
-    const shown = items.filter(i => state.filter === 'all' || i.area === state.filter);
+    const match = i => state.filter === 'all' || i.area === state.filter;
+    const kidsOf = Object.fromEntries(items.map(i => [i.id, childrenOf(i.id)]));
+    const firstParent = (items.find(i => kidsOf[i.id].length) || {}).id;
+    let any = false;
     items.forEach((it, idx) => {
-      if (!shown.includes(it)) return;
-      const li = el('li', { 'data-id': it.id, class: it.paused ? 'is-paused' : '' });
-      const rank = el('div', { class: 'rank', title: state.canWrite ? 'Drag to reorder' : '', 'aria-hidden': 'true', text: String(idx + 1) });
-      if (state.canWrite) {
-        li.draggable = true;
-        li.addEventListener('dragstart', e => { dragId = it.id; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', it.id); } catch {} });
-        li.addEventListener('dragend', () => { dragId = null; li.classList.remove('dragging'); list.querySelectorAll('.over').forEach(n => n.classList.remove('over')); });
-        li.addEventListener('dragover', e => { if (dragId && dragId !== it.id) { e.preventDefault(); li.classList.add('over'); } });
-        li.addEventListener('dragleave', () => li.classList.remove('over'));
-        li.addEventListener('drop', e => { e.preventDefault(); li.classList.remove('over'); if (dragId && dragId !== it.id) moveTo(dragId, it.id); });
+      const kids = kidsOf[it.id], shownKids = kids.filter(match);
+      if (!match(it) && !shownKids.length) return;
+      any = true;
+      const mkKids = forceOpen => {
+        const kl = el('ol', { class: 'queue kidlist', 'aria-label': 'Steps of ' + it.title });
+        shownKids.forEach(k => kl.append(renderItem(k, {
+          rank: kids.indexOf(k) + 1, scope: it.id, first: kids.indexOf(k) === 0, last: kids.indexOf(k) === kids.length - 1,
+          onShift: d => shiftKid(it.id, k.id, d), onMove: (from, to) => moveKidTo(it.id, from, to),
+        })));
+        if (!shownKids.length) kl.append(el('li', { style: 'grid-template-columns:1fr;color:var(--muted)', text: 'No steps in this area.' }));
+        const k = el('div', { class: 'kids', id: 'kids-' + it.id }, kl); k.hidden = !(forceOpen || isOpen(it.id, firstParent)); return k;
+      };
+      if (!match(it)) { // parent hidden by the filter but a step matches: slim parent header
+        const li = el('li', { class: 'slim', 'data-id': it.id }, el('div', { class: 'slim-head' }, [el('b', { text: it.title }), el('span', { class: 'area', text: AREAS[it.area] || 'Other' }), el('span', { text: kids.length + ' steps' })]));
+        li.append(mkKids(true)); list.append(li); return;
       }
-      const title = el('div', { class: 'q-title' }, [el('h3', { text: it.title }), it.paused ? pill('paused', 'Paused') : null, it.yours ? pill('yours', 'Your idea') : null]);
-      const meta = el('div', { class: 'q-meta' }, [el('span', { class: 'area', text: AREAS[it.area] || 'Other' })]);
-      if (it.plan) meta.append(el('button', { class: 'linkbtn', type: 'button', text: 'Plan', onclick: () => openDoc(it.plan) }));
-      const note = state.notes[it.id] && state.notes[it.id].note;
-      if (state.canWrite) meta.append(el('button', { class: 'linkbtn', type: 'button', text: note ? 'Edit note' : 'Add a note', onclick: () => { state.editing = it.id; renderQueue(); const t = $('note-' + it.id); if (t) t.focus(); } }));
-      if (state.canWrite && it.yours) meta.append(el('button', { class: 'linkbtn', type: 'button', text: 'Remove', onclick: () => removeIdea(it.id, li) }));
-      const body = el('div', { class: 'q-body' }, [title, it.summary ? el('p', { class: 'q-sum', text: it.summary }) : null, meta]);
-      if (state.editing === it.id) {
-        const ta = el('textarea', { id: 'note-' + it.id, maxlength: '2000', 'aria-label': 'Note for ' + it.title }); ta.value = note || '';
-        body.append(el('div', { class: 'q-edit' }, [ta, el('div', { class: 'row2' }, [
-          el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: () => { state.editing = null; renderQueue(); } }),
-          el('button', { class: 'btn', type: 'button', text: 'Save note', onclick: () => saveNote(it.id, ta.value) }),
-        ])]));
-      } else if (note) body.append(el('p', { class: 'q-note', text: note }));
-      const move = el('div', { class: 'move' });
-      if (state.canWrite) {
-        move.append(el('button', { type: 'button', 'aria-label': 'Move ' + it.title + ' up', onclick: () => shift(it.id, -1) }, svgArrow(true)));
-        move.append(el('button', { type: 'button', 'aria-label': 'Move ' + it.title + ' down', onclick: () => shift(it.id, 1) }, svgArrow(false)));
-        move.children[0].disabled = idx === 0; move.children[1].disabled = idx === items.length - 1;
+      let toggle = null, kidsNode = null;
+      if (kids.length) {
+        const open = isOpen(it.id, firstParent);
+        kidsNode = mkKids(false);
+        toggle = el('button', { class: 'togglekids', type: 'button', 'aria-expanded': String(open), 'aria-controls': 'kids-' + it.id, onclick: e => { const b = e.currentTarget, nowOpen = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(nowOpen)); kidsNode.hidden = !nowOpen; setOpen(it.id, nowOpen); } }, [svgChevron(), kids.length + ' steps']);
       }
-      li.append(rank, body, move); list.append(li);
+      list.append(renderItem(it, { rank: idx + 1, scope: '', first: idx === 0, last: idx === items.length - 1, onShift: d => shift(it.id, d), onMove: moveTo, kids: kidsNode, toggle }, list));
     });
-    if (!shown.length) list.append(el('li', { style: 'grid-template-columns:1fr;color:var(--muted)', text: 'Nothing in this area yet.' }));
+    if (!any) list.append(el('li', { style: 'grid-template-columns:1fr;color:var(--muted)', text: 'Nothing in this area yet.' }));
   }
 
   const setSave = t => { $('save-state').textContent = t; };
   let saveTimer = null;
-  function commitOrder(ids) {
-    state.order = ids; renderQueue();
+  function persistOrder() {
+    renderQueue();
     if (!state.db) return;
     setSave('Saving…'); clearTimeout(saveTimer);
+    const ids = (state.order || allItems().map(i => i.id)).slice(), children = JSON.parse(JSON.stringify(state.childOrder));
     saveTimer = setTimeout(async () => {
-      try { await state.db.doc('meta/order').set({ ids, updatedAt: new Date().toISOString() }); setSave('Order saved'); }
+      try { await state.db.doc('meta/order').set({ ids, children, updatedAt: new Date().toISOString() }); setSave('Order saved'); }
       catch (e) { setSave('Could not save the order. Check you are signed in, then try again.'); }
     }, 400);
   }
+  function commitOrder(ids) { state.order = ids; persistOrder(); }
+  function shiftKid(pid, id, d) {
+    const ids = childrenOf(pid).map(i => i.id); const i = ids.indexOf(id), j = i + d; if (j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]]; state.childOrder[pid] = ids; if (!state.order) state.order = allItems().map(x => x.id); persistOrder();
+    requestAnimationFrame(() => { const b = document.querySelector(`li[data-id="${CSS.escape(id)}"] .move button:nth-child(${d < 0 ? 1 : 2})`); if (b && !b.disabled) b.focus(); });
+  }
+  function moveKidTo(pid, id, beforeId) { const ids = childrenOf(pid).map(i => i.id).filter(x => x !== id); const at = ids.indexOf(beforeId); if (at < 0) return; ids.splice(at, 0, id); state.childOrder[pid] = ids; if (!state.order) state.order = allItems().map(x => x.id); persistOrder(); }
   function shift(id, d) { const ids = allItems().map(i => i.id); const i = ids.indexOf(id), j = i + d; if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; commitOrder(ids); requestAnimationFrame(() => { const b = document.querySelector(`li[data-id="${CSS.escape(id)}"] .move button:nth-child(${d < 0 ? 1 : 2})`); if (b && !b.disabled) b.focus(); }); }
   function moveTo(id, beforeId) { const ids = allItems().map(i => i.id).filter(x => x !== id); const at = ids.indexOf(beforeId); ids.splice(at, 0, id); commitOrder(ids); }
   async function saveNote(id, text) {
@@ -458,7 +531,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     state.canWrite = canWrite;
     if (!canWrite) { $('add-btn').disabled = true; setSave('Read-only view: you can see the order but not change it.'); }
     let got = 0; const done = () => { if (++got >= 3) { state.loaded = true; clearTimeout(giveUp); if (canWrite && /Loading/.test($('save-state').textContent)) setSave('Saved for everyone who opens this page'); } };
-    db.doc('meta/order').onSnapshot(s => { if (s.exists) { const d = s.data(); if (Array.isArray(d.ids)) state.order = d.ids.slice(); } renderQueue(); done(); }, () => { done(); });
+    db.doc('meta/order').onSnapshot(s => { if (s.exists) { const d = s.data(); if (Array.isArray(d.ids)) state.order = d.ids.slice(); const c = {}; if (d.children && typeof d.children === 'object') for (const [k, v] of Object.entries(d.children)) if (Array.isArray(v)) c[k] = v.slice(); state.childOrder = c; } renderQueue(); done(); }, () => { done(); });
     db.collection('ideas').onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = { ...d.data() }; }); state.ideas = o; renderQueue(); done(); }, () => done());
     db.collection('notes').onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = { ...d.data() }; }); if (state.editing) o[state.editing] = state.notes[state.editing] || o[state.editing]; state.notes = o; renderQueue(); done(); }, () => done());
   })();
