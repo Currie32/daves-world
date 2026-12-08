@@ -98,6 +98,14 @@
       ],
       "activity": "Building the shared pieces every level fix will use.",
       "updated": "7 Dec"
+    },
+    {
+      "title": "Flight limits for every level (Gemini trial)",
+      "plan": "plans/PLAN-complete-detail.md",
+      "summary": "Every level gets limits matching what is built, so you can never fly into empty space. Written by Gemini 4 Hydrogen as a trial of a second code writer.",
+      "step": "full",
+      "activity": "Merged; checking in the browser that zooming out still works and the camera stops gently at the limits.",
+      "updated": "7 Dec 2026"
     }
   ],
   "queue": [
