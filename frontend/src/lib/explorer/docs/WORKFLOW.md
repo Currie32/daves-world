@@ -145,3 +145,7 @@ Details and the other gotchas are in [CHECKS.md](CHECKS.md).
 - Never invent a source or an id. Own geometry only.
 - Commit after each working part, staging your own paths only.
 - Run the checks and report in the format of [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md) ("Report format").
+
+## Small steps
+
+Owner, 7 December 2026: plan steps and subagents should be small, so work is easy to review, progress is visible, and sessions stay short enough to hand over. Each plan is a numbered list of steps. Each step is one subagent on one branch, about an hour of work and a few hundred lines of diff, with its own acceptance check. Review, merge, check and (if visible) deploy each step, and give it its own tracker item. Split a step that grows; don't extend the agent. Late in a long session, don't start long agents: let running ones finish, then hand off with nothing running.

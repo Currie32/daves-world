@@ -593,3 +593,53 @@ their registrations), `docs/*` (task 0), `levels/levels.json` (the bake rewrites
 - Bulk water: drawn as a **medium**; single water molecules only next to the molecules (bound water, first shell).
 - Over budget: **build around the camera** in tiles generated in the background; flight limits grow as tiles finish; shrink limits only as a last resort.
 - Nucleus interior: **real nucleosomes within about 3 µm** of the camera, a matched grain beyond that turns into real ones on approach.
+
+## 11. Small steps (owner, 7 December 2026: smaller steps and smaller subagents)
+
+The owner asked for smaller plan steps and smaller subagents, so each piece is easy to review and progress is visible. Long sessions also hand off more easily. The tasks in section 8 are split below into **steps**. Each step:
+
+- is done by one subagent, on its own branch;
+- takes about an hour of agent time, with a diff of a few hundred lines at most;
+- has its own acceptance check, with screenshots when the step is visible;
+- is reviewed, merged, checked and, if visible, deployed before the next step that depends on it;
+- has its own queue item in the tracker.
+
+If a step turns out bigger than this, split it; don't extend the agent.
+
+Done: **0** (shared machinery, merged), **3a** (flight limits for every place, merged; browser check running).
+
+| Step | What | Depends on | Acceptance |
+|---|---|---|---|
+| 1a | `kit/impostor.js`: ray-cast sphere impostor material and an instanced builder (no level uses it yet) | 0 | unit tests; a test page or script renders 1,000 impostors next to real spheres; screenshots match |
+| 1b | `kit/template.js`: template + per-copy pose and seed, deterministic variation (tails, shade) | 0 | variation and determinism tests |
+| 3b | Per-instance LOD in `synapse.js` via `engine/detail.js` | 0 | no protein near the camera at low LOD (detail test); synapse label check 0 problems |
+| 3c | Per-instance LOD in `actionPotential.js` | 0 | same |
+| 3d | Per-instance LOD in `ampa.js`; switch on the two `it.todo` bounds tests in `engine/detail.test.js` | 0, 3a | same, and the bounds tests pass |
+| 2a | Nucleosome level: real neighbour nucleosomes from the chromatin chain table as template copies (coarse form), replacing the ghosts | 1b | screenshots from 6 spots; coincidence tests unchanged |
+| 2b | Nucleosome level: atom impostors near the camera, with the 4 px switch (121 nm at 900 px, 243 nm on retina; redo the 5.1 budget first) | 1a, 2a | detail test at 200 poses; budget test |
+| 2c | Nucleosome level: tiles around the camera, so the chain continues wherever you fly | 2b | tiles test; fly screenshots |
+| 2d | DNA level: the strand continues past 44 bp, read from the same chain, as impostors | 1a | coincidence tests; screenshots |
+| 2e | Mitochondrion and DNA triangle cuts: mitochondrion 3.65M and dna 1.48M are over budget; impostors or simpler meshes far away | 1a | budget test |
+| 4a | Chromatin: atom form near the camera (reuses 2b) | 2b | detail test |
+| 4b | Chromatin: field tiles past today's edge; haze tied to the built extent | 2c | fly screenshots |
+| 4c | Chromatin: real cohesin, CTCF and Pol II shapes (sourced) | 1b | sources verified; screenshots |
+| 5a | `kit/membraneShader.js`: lipid lattice shader with matched LOD | 3d | LOD coincidence test |
+| 5b | Membrane place uses it; the patch continues | 5a | screenshots |
+| 5c | AMPA patch and action-potential bilayer use it | 5b | screenshots, label checks |
+| 6a | Inside a neuron: lift the NEAR box (organelles through the whole soma) | 0 | budget test; screenshots |
+| 6b | Inside a neuron: branch interiors | 6a | screenshots |
+| 6c | Inside a neuron: mitochondria high/low by the pixel rule; ribosome impostors | 1a, 6a | detail test |
+| 7a | Mitochondrion: context shell (cytoplasm round it) | 6c | screenshots |
+| 7b | Mitochondrion: complete molecules behind the cut | 1b | screenshots |
+| 7c | Transport: longer microtubule, context shell | 6c | screenshots |
+| 8a | Nucleus: research step N1 (impostor rate, thinning test) | 2b | measured numbers in this plan |
+| 8b | Nucleus: real nucleosome tiles within 3 µm | 8a, 4b | detail test, screenshots |
+| 8c | Nucleus: matched grain beyond 3 µm; envelope context | 8b | coincidence test |
+| 9a | Dendrite: spines from `kit/pyramidal.js` | 3b | coincidence test |
+| 9b | Dendrite: longer shaft, interior | 9a | screenshots |
+| 9c | Synapse: cytoplasm and neighbours | 3b, 5c, 6a | screenshots, label check |
+| 10a | Neuron: axon and interior | 6a | screenshots |
+| 10b | Tissue at true size | 10a | screenshots |
+| 11 | Hippocampus cells and brain bounds | 0 | screenshots |
+
+Steps with no shared files can run in parallel, at most two or three agents at a time. Start with 1a, 1b and 3b.
