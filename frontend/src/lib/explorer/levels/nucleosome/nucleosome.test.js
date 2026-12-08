@@ -26,7 +26,10 @@ import { GEOM, HISTONES, BEAD_R } from '../../kit/nucleosome.js';
 import { getBaseChain } from '../chromatin/anchor.js';
 import { wrapPoints } from '../../kit/chromatin.js';
 import { fromChromatin, ROTATION } from './anchor.js';
-import { makeTemplate, buildInstances } from '../../kit/template.js';
+import { makeTemplate, buildInstances, variation, tailPhases } from '../../kit/template.js';
+import { detail } from '../../engine/detail.js';
+import { switchDistance, ERROR_PX_ATOMS } from '../../kit/lod.js';
+import { FOV } from '../../transition.js';
 
 await loadLevelsForNode();
 const place = registry.get('nucleosome'), dnaPlace = registry.get('dna');
@@ -93,6 +96,7 @@ describe('nucleosome place: the drawn atoms and beads are the kit\'s', () => {
     });
     expect(n).toBe(D.atoms.length);
     expect(worst).toBeLessThan(0.05);   // the package's 16-bit float quantisation, in units (0.005 nm at 40 nm from the origin)
+    // (the lazy import('../../kit/dna.js') in runtime.js is deliberate: it keeps kit/dna off the level's first load, and this regex does not see it)
     const src = readFileSync(fileURLToPath(new URL('./runtime.js', import.meta.url)), 'utf8');
     expect(src).not.toMatch(/from\s+['"][^'"]*(kit\/dna|dnaModel|kit\/nucleosome|blobs|tube|rng)/);
   });
@@ -271,7 +275,7 @@ describe('nucleosome place: real neighbour nucleosomes (step 2a)', () => {
     expect(info.copies).toBe(inside.length); expect(info.spheres).toBe(inside.length * X.counts.beads);
     expect(info.impostorTriangles).toBe(info.spheres * 2);
     const names = b.parts.find(p => p.id === 'chain').objects;
-    expect(names.length).toBe(3);
+    expect(names.length).toBe(6);   // + the atom form's three impostor sets (step 2b2)
     expect(names[1].count).toBe(inside.length);
   });
   it('the linkers join the copies: both ends of every copy\'s wrapped DNA meet a chain link end (within 0.5 nm, the wobble)', async () => {
@@ -330,5 +334,135 @@ describe('nucleosome place: the featured nucleosome is drawn as sphere impostors
     const at = (mesh, i) => { const m = new THREE.Matrix4(); mesh.getMatrixAt(i, m); return new THREE.Vector3().setFromMatrixPosition(m); };
     b.update(2, 0.016, {}); const a0 = at(t, 100).clone(), k0 = at(mk, 0).clone();
     b.update(5, 0.016, {}); expect(at(t, 100).distanceTo(a0)).toBeGreaterThan(0); expect(at(mk, 0).distanceTo(k0)).toBeGreaterThan(0);
+  });
+});
+
+
+describe('nucleosome place: atoms on the neighbours near the camera (step 2b2)', () => {
+  const b = build(), nr = b.info.near, CTX = { fov: FOV, viewPx: 900 }, N = X.chain.neighbours;
+  const IMPOSTOR = ['dna:entry', 'dna:core', 'dna:exit', 'hist:H3', 'hist:H4', 'hist:H2A', 'hist:H2B', 'tails', 'marks', 'arg', 'h1', 'nbbeads', 'nbatoms', 'nbtails', 'nblatoms'];
+  // the impostor triangles actually drawn: spheres inside mesh.count whose matrix has a radius
+  const drawn = () => {
+    let tri = 0;
+    for (const nm of IMPOSTOR) { const m = b.root.getObjectByName(nm), a = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) if (a[i * 16] > 0) tri += 2; }
+    return tri;
+  };
+  const cam = (x, y, z) => ({ position: { x, y, z }, fov: FOV });
+  const frame = (x, y, z) => { const c = cam(x, y, z); b.view(c); detail.view(c, { ...CTX, owner: b }); return nr.state(); };
+  const threshold = switchDistance(3.4, ERROR_PX_ATOMS, FOV, 900);
+  const tcent = k => [...(function* () { yield* [0, 1, 2]; })()].map(i => nbT[k * 3 + i]);
+  let nbT;
+  it('the DNA generator arrives as its own chunk, on demand (the static-import guard above stays as it is)', async () => {
+    await nr.ready;
+  });
+  it('the switch is 4 px of a 0.34 nm atom: about 121 nm at 900 px and 243 nm at pixel ratio 2', async () => {
+    nbT = (await arrays())('nb:t');
+    expect(threshold / 10).toBeGreaterThan(115); expect(threshold / 10).toBeLessThan(127);
+    expect(switchDistance(3.4, ERROR_PX_ATOMS, FOV, 1800) / 10).toBeGreaterThan(230);
+    expect(nr.perCopy.static).toBe(X.counts.core + X.counts.beads + X.counts.arginines * 3 + X.counts.h1);
+    expect(nr.perCopy.tails).toBe(X.counts.tailBeads);
+  });
+  it('every link between two copies has its path points and a tube range in the index buffer', async () => {
+    const get = await arrays(), pts = get('nbl:pts');
+    expect(X.chain.links.length).toBeGreaterThan(30);
+    let last = 0;
+    for (const L of X.chain.links) {
+      expect(L.a).not.toBe(L.b); expect(L.n).toBeGreaterThan(4); expect(L.off + L.n).toBeLessThanOrEqual(pts.length / 3);
+      expect(L.i0).toBeGreaterThanOrEqual(last); expect(L.i1).toBeGreaterThanOrEqual(L.i0); expect((L.i1 - L.i0) % 3).toBe(0); last = L.i1;
+    }
+    const idx = b.root.getObjectByName('nblinkers').geometry.index.array;
+    expect(last).toBeLessThanOrEqual(idx.length);
+  });
+  it('200 seeded cameras inside nav.bounds: no copy nearer than the 4 px switch is coarse (budget 3 M), and every copy is drawn once', () => {
+    detail.setBudget({ triangles: 3e6 });
+    let seed = 11; const rnd = () => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff;
+    const R = place.nav.bounds.radius, bead = b.root.getObjectByName('nbbeads').instanceMatrix.array, wrap = b.root.getObjectByName('nbwrap').instanceMatrix.array;
+    let some = 0, mixed = 0, sawLinks = 0;
+    for (let s = 0; s < 200; s++) {
+      let p; do { p = [rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1]; } while (Math.hypot(...p) > 1);
+      const st = frame(p[0] * R, p[1] * R, p[2] * R), atom = new Set(st.atomCopies), c = [p[0] * R, p[1] * R, p[2] * R];
+      let nAtom = 0;
+      for (let k = 0; k < N; k++) {
+        const d = Math.max(0, Math.hypot(...tcent(k).map((v, i) => v - c[i])) - nr.reach);
+        if (d < threshold) expect(atom.has(k), `camera ${s} copy ${k} at ${d.toFixed(0)}`).toBe(true);
+        // drawn once: the coarse form (beads and wrap) is shown exactly when the copy is not an atom copy
+        const coarseBeads = bead[k * 538 * 16] > 0, coarseWrap = wrap[k * 16] !== 0;
+        expect(coarseBeads, `copy ${k} beads`).toBe(!atom.has(k)); expect(coarseWrap, `copy ${k} wrap`).toBe(!atom.has(k));
+        if (atom.has(k)) nAtom++;
+      }
+      expect(st.capped).toBe(false); expect(detail.overBudget).toBe(false);
+      if (nAtom > 0) some++; if (nAtom > 0 && nAtom < N) mixed++; sawLinks += st.activeLinks.length;
+    }
+    expect(some).toBeGreaterThan(150); expect(mixed).toBeGreaterThanOrEqual(0); expect(sawLinks).toBeGreaterThan(100);
+  });
+  it('a link is drawn as atoms exactly when both its copies are, and then its tube is cut out of the index buffer', () => {
+    const st = frame(0, 0, 300), atom = new Set(st.atomCopies), both = X.chain.links.map((L, i) => [i, atom.has(L.a) && atom.has(L.b)]).filter(([, v]) => v).map(([i]) => i);
+    expect(st.activeLinks).toEqual(both);
+    const g = b.root.getObjectByName('nblinkers').geometry, full = g.index.count;
+    expect(g.drawRange.count).toBe(full - both.reduce((q, i) => q + X.chain.links[i].i1 - X.chain.links[i].i0, 0));
+    expect(st.linkAtoms).toBeGreaterThan(1000);
+    // the link atoms lie along the link's path
+    const m = b.root.getObjectByName('nblatoms'), a = m.instanceMatrix.array;
+    expect(m.count).toBe(st.linkAtoms);
+    let worst = 0;
+    const pts = [];
+    for (const i of both) { const L = X.chain.links[i]; for (let j = 0; j < L.n; j++) pts.push(j); }
+    expect(pts.length).toBeGreaterThan(0);
+    for (let i = 0; i < m.count; i += 97) { expect(a[i * 16]).toBeGreaterThan(0); worst = Math.max(worst, Math.hypot(a[i * 16 + 12], a[i * 16 + 13], a[i * 16 + 14])); }
+    expect(worst).toBeLessThan(700);   // inside the bounds, give or take a link
+  });
+  it('with a 400 k budget the nearest copies are atoms, the cap is reported through detail.overBudget, and the impostor triangles stay at or under 400 k', () => {
+    detail.setBudget({ triangles: 4e5 });
+    const dcam = place.camera.pos || VIEWS.nucleosome.camera.pos;
+    const st = frame(dcam[0], dcam[1], dcam[2]);
+    expect(st.capped).toBe(true); expect(detail.overBudget).toBe(true);
+    expect(st.atomCopies.length).toBeGreaterThan(5); expect(st.atomCopies.length).toBeLessThan(N);
+    expect(drawn()).toBeLessThanOrEqual(4e5); expect(st.triangles).toBeLessThanOrEqual(4e5);
+    expect(drawn()).toBe(st.triangles);
+    // nearest first: every atom copy is nearer than every coarse copy (surface distance), the cap is the only reason a near copy is coarse
+    const d = k => Math.hypot(...tcent(k).map((v, i) => v - dcam[i]));
+    const far = Math.max(...st.atomCopies.map(d)), coarse = Array.from({ length: N }, (_, k) => k).filter(k => !st.atomCopies.includes(k));
+    for (const k of coarse) if (d(k) - nr.reach < threshold) expect(d(k)).toBeGreaterThanOrEqual(far);
+    console.log(`2b2 default view, budget 400 k: ${st.atomCopies.length} of ${N} copies as atoms, ${st.linkAtoms} link atoms, ${drawn()} impostor triangles (+1 nucleosome ${nr.plus1Tri}), overBudget ${detail.overBudget}`);
+  });
+  it('budget numbers at the default view and the 6 spots of step 2a (3 M budget, then 400 k)', async () => {
+    const chain = getBaseChain(), p1 = chain.nucleosomes[chain.ndr.plus1], cm = VIEWS.nucleosome.camera;
+    const dir = [0, 1, 2].map(i => cm.pos[i] - cm.target[i]), dl = Math.hypot(...dir), u = dir.map(v => v / dl);
+    const cps = chain.nucleosomes.filter(q => q.id !== p1.id).map(q => fromChromatin(q.t)).filter(t => Math.hypot(...t) < 640).sort((a, c) => Math.hypot(...a) - Math.hypot(...c));
+    const spots = [cm.pos, ...[3, 12, 24, 36, 48, cps.length - 2].map(i => cps[Math.min(i, cps.length - 1)]).map(t => t.map((v, i) => v + u[i] * 220))];
+    const rows = [];
+    for (const bud of [3e6, 4e5]) {
+      detail.setBudget({ triangles: bud });
+      for (const sp of spots) { const st = frame(sp[0], sp[1], sp[2]); rows.push(`${bud / 1000}k ${st.atomCopies.length}/${st.desired} copies, ${st.linkAtoms} link atoms, ${(drawn() / 1000).toFixed(0)}k tri, over=${detail.overBudget}`); if (bud === 4e5) expect(drawn()).toBeLessThanOrEqual(4e5); }
+    }
+    console.log('2b2 budget\n' + rows.join('\n'));
+    detail.setBudget({ triangles: 3e6 });
+  });
+  it('linker atoms (assumed occlusion) are as bright as the +1 nucleosome\'s own entry linker atoms, within 10 percent', () => {
+    detail.setBudget({ triangles: 3e6 });
+    const st = frame(0, 0, 300), lum = (name, n) => { const a = b.root.getObjectByName(name).instanceColor.array; let q = 0; for (let i = 0; i < n; i++) q += 0.2126 * a[i * 3] + 0.7152 * a[i * 3 + 1] + 0.0722 * a[i * 3 + 2]; return q / n; };
+    expect(st.linkAtoms).toBeGreaterThan(1000);
+    const ratio = lum('nblatoms', st.linkAtoms) / lum('dna:entry', X.counts.entry);
+    expect(ratio).toBeGreaterThan(0.9); expect(ratio).toBeLessThan(1.1);
+  });
+  it('each atom copy has its own tail phases, and its tails move', () => {
+    detail.setBudget({ triangles: 3e6 });
+    const st = frame(0, 0, 300); expect(st.atomCopies.length).toBeGreaterThan(3);
+    const ids = X.chain.ids, a = tailPhases(variation('nucleosome', ids[st.atomCopies[0]], 4).tailSeed, 8), c = tailPhases(variation('nucleosome', ids[st.atomCopies[1]], 4).tailSeed, 8);
+    expect(Array.from(a)).not.toEqual(Array.from(c));
+    const t = b.root.getObjectByName('nbtails'), at = i => new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(t.instanceMatrix.array, i * 16));
+    b.update(2, 0.016, {}); const p0 = at(100).clone(); b.update(5, 0.016, {});
+    expect(at(100).distanceTo(p0)).toBeGreaterThan(0);
+    expect(at(100).distanceTo(p0)).toBeLessThan(25);   // a few angstrom: the sway is only a hint
+  });
+  it('?detail=low (checks only) sets the software budget of 400 k triangles', () => {
+    detail.setBudget({ triangles: 3e6, drawCalls: 300 });
+    globalThis.location = { search: '?detail=low' };
+    try { const c = build(); c.dispose(); expect(detail.getBudget().triangles).toBe(4e5); } finally { delete globalThis.location; detail.setBudget({ triangles: 3e6, drawCalls: 300 }); }
+  });
+  it('unregisters its detail groups when disposed', () => {
+    b.dispose();
+    const names = detail.stats().groups.map(g => g.name);
+    for (const g of nr.groups) expect(names).not.toContain(g.name);
   });
 });

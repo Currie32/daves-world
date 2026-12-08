@@ -126,7 +126,7 @@ export function build() {
   // ----- the parent's chain round this nucleosome (step 2a): every nucleosome of the first chain inside nav.bounds is a real copy of this nucleosome's octamer, in a
   // coarse form (one sphere per amino acid of the folded parts, plus the wrapped DNA as a 2 nm tube at the true superhelix, kit/chromatin.js wrapPoints); the DNA between
   // them is the chain's own linker path. Only poses and shades are stored (9 + 3 + 1 floats a copy): the beads of a copy are the +1 nucleosome's own beads
-  // (hist:*), turned by the copy's pose relative to the +1 nucleosome's. HOOK for step 2b (atom detail near the camera): `extra.chain.ids` names each copy (the
+  // (hist:*), turned by the copy's pose relative to the +1 nucleosome's. Step 2b2 (atom detail near the camera, runtime.js): `extra.chain.ids` names each copy (the
   // chain's nucleosome id, also the instance id of its variation), `nb:rot` / `nb:t` are its pose, and the template is the +1 nucleosome's own atoms. -----
   const chain = getChain(), plus1 = chain.nucleosomes[chain.ndr.plus1];
   const strand = chain.strands.find(st => st.includes(plus1.id)), nextNuc = chain.nucleosomes[strand[strand.indexOf(plus1.id) + 1]];
@@ -148,14 +148,24 @@ export function build() {
   const w = wrapMesh(3, 10), wp = new Float32Array(w.position.length), wn = new Float32Array(w.normal.length);
   for (let i = 0; i < w.position.length; i += 3) { wp.set(toScene([w.position[i], w.position[i + 1], w.position[i + 2]]), i); wn.set(rotate([w.normal[i], w.normal[i + 1], w.normal[i + 2]]), i); }
   // the linkers: every stretch of the chain's links inside the bounds (not the +1 nucleosome's own, which are atoms), as 2 nm tubes of the DNA's mean colour
+  // (step 2b2: a link between two copies also keeps its path points (nbl:pts, scene units) and where its tube sits in the index buffer, so that the runtime can
+  // hide the tube and draw the link's atoms when both copies are in atom form)
   const nbLinks = new MeshBuilder(), dnaCol = OWN_DNA.map(v => v * LINK_SHADE);
+  const copyAt = new Map(copies.map((q, k) => [q.id, k])), linkInfo = [], linkPts = [];
   for (const L of chain.links) {
     if (L.from === plus1.id || L.to === plus1.id) continue;
+    const i0 = nbLinks.I.length;
     let run = [];
     const flush = () => { if (run.length > 1) nbLinks.tube(run, 10, 8, dnaCol, { caps: true }); run = []; };
     L.pts.forEach((p, i) => { const q = fromChromatin(p); if (Math.hypot(...q) > BOUNDS_RADIUS) flush(); else if (i % 3 === 0 || i === L.pts.length - 1) run.push(q); });
     flush();
+    const a = copyAt.get(L.from), b = copyAt.get(L.to);
+    if (a !== undefined && b !== undefined && L.pts.length > 4) {
+      linkInfo.push({ a, b, off: linkPts.length / 3, n: L.pts.length, i0, i1: nbLinks.I.length });
+      for (const p of L.pts) linkPts.push(...fromChromatin(p));
+    }
   }
+  arrays.push({ name: 'nbl:pts', data: Float32Array.from(linkPts), itemSize: 3 });
   const nextAt = fromChromatin(nextNuc.t);
   const nbMeshes = [{ name: 'nbwrap', position: wp, normal: wn, index: w.index }, nbLinks.mesh('nblinkers')];
   const sites = NUC.sites.map(s => ({ pair: s.pair, shl: s.shl, side: s.side, at: toScene(s.o).map(r6) }));
@@ -183,7 +193,7 @@ export function build() {
     exitEnd: toScene(frame(NUC.index.core[1] - 8).o).map(r6),
     wrapped: [0, 0, 0],
   };
-  extra.chain = { neighbours: copies.length, reach: BOUNDS_RADIUS, plus1At: PLUS1_AT_NM, nextId: nextNuc.id, templateParts: tmpl.count, dnaTint: OWN_DNA.map(r6), ids: copies.map(q => q.id) };
+  extra.chain = { neighbours: copies.length, reach: BOUNDS_RADIUS, plus1At: PLUS1_AT_NM, nextId: nextNuc.id, templateParts: tmpl.count, dnaTint: OWN_DNA.map(r6), ids: copies.map(q => q.id), links: linkInfo };
   return { atoms, arrays, extra, spots, sites, tails, marks, arg, nbMeshes };
 }
 
@@ -269,7 +279,7 @@ export function generate() {
     { id: 'arg', objects: ['arg'] },
     { id: 'marks', objects: ['marks'] },
     { id: 'h1', objects: ['h1'] },
-    { id: 'chain', objects: ['nbbeads', 'nbwrap', 'nblinkers'], noFade: true },
+    { id: 'chain', objects: ['nbbeads', 'nbwrap', 'nblinkers', 'nbatoms', 'nbtails', 'nblatoms'], noFade: true },
   ];
   return { place, meshes: g.nbMeshes, textures: [], arrays: g.arrays, parts, extra: g.extra };
 }
