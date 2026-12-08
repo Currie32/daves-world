@@ -510,3 +510,10 @@ their registrations), `docs/*` (task 0), `levels/levels.json` (the bake rewrites
 - No Alzheimer's layers are added (disease work is paused); the existing ones stay where they are, and any new full-detail
   surroundings are built for the healthy layer.
 - The tours keep their steps and framing; they run on the featured spot.
+
+## Owner decisions (7 December 2026)
+
+- Atom switch: **4 px** (smooth surfaces baked from the same atoms beyond it; about 90 nm for nucleosomes).
+- Bulk water: drawn as a **medium**; single water molecules only next to the molecules (bound water, first shell).
+- Over budget: **build around the camera** in tiles generated in the background; flight limits grow as tiles finish; shrink limits only as a last resort.
+- Nucleus interior: **real nucleosomes within about 3 µm** of the camera, a matched grain beyond that turns into real ones on approach.
