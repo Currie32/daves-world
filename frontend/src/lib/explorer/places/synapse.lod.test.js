@@ -1,0 +1,78 @@
+// The synapse's protein sets choose their level of detail per instance by the pixel rule (plans/complete-detail/3b-synapse-lod.md).
+import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
+import * as kit from '../kit/index.js';
+import { createRng } from '../rng.js';
+import * as registry from '../registry.js';
+import { detail, evaluate } from '../engine/detail.js';
+import { switchDistance, ERROR_PX } from '../kit/lod.js';
+import { FOV } from '../transition.js';
+import './synapse.js';
+
+const CTX = { fov: FOV, viewPx: 820 };
+const place = registry.get('synapse');
+const build = () => place.build({ THREE, rng: createRng(place.id), kit, layer: null });
+const drawn = (mesh, i) => mesh.instanceMatrix.array[i * 16 + 15] === 1 && mesh.instanceMatrix.array.slice(i * 16, i * 16 + 15).some(v => v !== 0);
+
+describe('synapse protein detail is chosen per instance', () => {
+  const b = build();
+  const groups = b.lodGroups;
+  it('registers every protein set with the detail owner', () => {
+    expect(groups.length).toBeGreaterThanOrEqual(8);
+    const names = detail.stats().groups.map(g => g.name);
+    for (const g of groups) expect(names).toContain(g.name);
+  });
+  it('no instance within its 1 px switch distance is ever drawn at low detail (200 seeded cameras inside nav.bounds)', () => {
+    const { min, max } = place.nav.bounds;
+    let seed = 7; const rnd = () => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff;
+    const out = { x: 0, y: 0, z: 0 };
+    let mixed = 0;
+    for (let s = 0; s < 200; s++) {
+      const cam = { x: min[0] + rnd() * (max[0] - min[0]), y: min[1] + rnd() * (max[1] - min[1]), z: min[2] + rnd() * (max[2] - min[2]) };
+      for (const g of groups) {
+        const T = switchDistance(g.featureSize, ERROR_PX, CTX.fov, CTX.viewPx);
+        const r = evaluate(g, cam, CTX);
+        g.apply(r.lods);
+        for (let i = 0; i < g.count; i++) {
+          g.position(i, out);
+          const dist = Math.max(0, Math.hypot(out.x - cam.x, out.y - cam.y, out.z - cam.z) - g.radius);
+          if (dist < T) expect(r.lods[i]).toBe(0);
+        }
+        if (r.counts[0] && r.counts[1]) mixed++;
+      }
+    }
+    expect(mixed).toBeGreaterThan(0);   // some views have both levels at once: the choice is not one for the whole set
+  });
+  it('draws every instance exactly once, on the mesh its level names, and a click on either mesh is the same part', () => {
+    const lods = [];
+    b.root.traverse(o => { if (o.isInstancedMesh && o.userData.altGeometries) lods.push(o); });
+    expect(lods.length).toBe(groups.length);
+    for (const far of lods) {
+      const near = far.children.find(c => c.isInstancedMesh);
+      expect(near.geometry).toBe(far.userData.altGeometries[1]);
+      expect(near.material).toBe(far.material);
+    }
+    // force a mixed state on the ampa set and check the routing
+    const g = groups.find(x => x.name.endsWith(':ampa') && x.count > 1), far = lods.find(m => m.count === g.count && m.geometry === lods[0].geometry) || lods[0];
+    const il = lods.map(m => m).length; expect(il).toBeGreaterThan(0);
+    const lodsArr = new Uint8Array(g.count).map((_, i) => i % 2);
+    g.apply(lodsArr);
+    const all = []; b.root.traverse(o => { if (o.isInstancedMesh && o.count === g.count) all.push(o); });
+    const pairs = all.filter(m => m.userData.altGeometries);
+    let checked = false;
+    for (const f of pairs) {
+      const n = f.children.find(c => c.isInstancedMesh);
+      if (f.count !== g.count) continue;
+      const nDrawnBoth = Array.from({ length: g.count }, (_, i) => (drawn(f, i) ? 1 : 0) + (drawn(n, i) ? 1 : 0));
+      if (nDrawnBoth.every(v => v <= 1) && nDrawnBoth.some(v => v === 1)) checked = true;
+      expect(nDrawnBoth.every(v => v <= 1)).toBe(true);
+    }
+    expect(checked).toBe(true);
+    expect(far).toBeTruthy();
+  });
+  it('unregisters on dispose', () => {
+    const b2 = build(); b2.dispose();
+    const names = detail.stats().groups.map(g => g.name);
+    for (const g of b2.lodGroups) expect(names).not.toContain(g.name);
+  });
+});

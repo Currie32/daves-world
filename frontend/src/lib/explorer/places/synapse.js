@@ -9,7 +9,8 @@ import { phys, std, setEmissive } from '../kit/materials.js';
 import { lathePair, smooth } from '../kit/membrane.js';
 import { at, mergeGeos, tubeGeometry, smoothPoints } from '../kit/tube.js';
 import { InstSet } from '../kit/instances.js';
-import { moleculeLods, moleculeGeometry, rodGeometry, LodSwitch, camkiiLayout } from '../kit/proteins.js';
+import { detail } from '../engine/detail.js';
+import { moleculeLods, moleculeGeometry, moleculeFeature, rodGeometry, InstancedLod, camkiiLayout } from '../kit/proteins.js';
 import { pastelMaterial } from '../kit/blobs.js';
 import { seg, lin, lerp, wobble, CYCLE } from '../kit/anim.js';
 import { VIEWS, anchorFor } from './layout.js';
@@ -23,7 +24,6 @@ const MID = 0.0225;                // half the drawn membrane thickness: protein
 export const MEMBRANE_ANCHOR = [0.02, TOP - MID, -0.02];
 // where the AMPA receptor level hangs: on one receptor in the spine membrane (the third healthy receptor, present in both variants)
 export const AMPA_ANCHOR = [-0.14, TOP - MID, -0.1];
-const LOD_NEAR = 6;                // closer than this (scene units) the detailed protein shapes are used
 const VR = 0.133;                  // vesicle radius (about 40 nm)
 
 // [healthy text, Alzheimer's text]
@@ -152,6 +152,7 @@ function buildBouton() {
     .map(([r, dy]) => [r, BOT + dy]);
 }
 
+let built_n = 0;   // makes each built scene's detail group names unique (the healthy and Alzheimer's variants are both cached)
 function build(ctx) {
   const { rng } = ctx;
   const ad = ctx.layer === 'alzheimers';
@@ -163,12 +164,12 @@ function build(ctx) {
   const LILAC = 0xd495c4, LILACIN = 0xf2d3ea;     // receiving side
   const TEAL = 0x86c2b0, TEALIN = 0xd3ece4;       // astrocyte
 
-  // protein instances come in two levels of detail; update() switches them by camera distance
+  // protein instances come in two levels of detail, chosen per instance by the pixel rule (kit/proteins.js InstancedLod, engine/detail.js)
   const lods = [];
   const lodSet = (name, mat, count, o = {}) => {
     const geos = moleculeLods(name, { scale: NM, ...o });
     const set = new InstSet(geos.lo, mat, count);
-    lods.push(new LodSwitch(set.mesh, geos, LOD_NEAR));
+    lods.push({ name, il: new InstancedLod(set, geos, moleculeFeature(name) * (o.scale || NM)) });
     return set;
   };
   const pastel = (hex, o = {}) => pastelMaterial(hex, { vertexColors: true, ...o });
@@ -422,9 +423,7 @@ function build(ctx) {
   const jit = (i, t, a) => [wobble(i, t, 0) * a, wobble(i, t, 1) * a, wobble(i, t, 2) * a];
 
   // ---- per-frame update: everything is a pure function of the timeline time t ----
-  const lodCentre = new THREE.Vector3(0, 0, -0.2);
-  function update(t, dt, state, camera) {
-    if (camera) { const d = camera.position.distanceTo(lodCentre); for (const l of lods) l.update(d); }
+  function update(t) {
     // pulse
     const pu = lin(t, 0.1, 1.4);
     pulse.visible = pu > 0 && pu < 1;
@@ -595,8 +594,12 @@ function build(ctx) {
     }
   }
   update(0);
-  return { root, parts, update, setLayer() {} };
+  const built = { root, parts, update, setLayer() {}, lodGroups: [], dispose() { for (const n of groupNames) detail.unregister(n); } };
+  // every protein set is a detail group of this scene: the engine calls detail.view each frame, which sets each instance's level
+  const groupNames = lods.map(({ name, il }, k) => { const n = `synapse:${ad ? 'ad' : 'h'}:${++built_n}:${k}:${name}`; const g = il.group(n); built.lodGroups.push(g); detail.register(g, built); return n; });
+  return built;
 }
+
 
 // a closed polyline made smooth (profile of the astrocyte skirt)
 function smoothClosed(pts) {

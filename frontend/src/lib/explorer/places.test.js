@@ -10,6 +10,7 @@ import { XREFS } from './xrefs.js';
 import { glutamateGeometry } from './kit/ampaParts.js';
 import * as TR from './transition.js';
 import { ca1 } from './kit/pyramidal.js';
+import { detail } from './engine/detail.js';
 import { PAL, somaGeometry, dendriteGeometries, somaSd } from './kit/neuronMesh.js';
 import { tubeSd } from './kit/sdf.js';
 
@@ -329,12 +330,14 @@ describe('protein detail follows the camera', () => {
       const pl = registry.get(id), b = pl.build({ THREE, rng: createRng(pl.id), kit, layer: null });
       const meshes = []; b.root.traverse(o => { if (o.isInstancedMesh && o.userData.altGeometries) meshes.push(o); });
       expect(meshes.length).toBeGreaterThan(2);
-      const tris = () => meshes.reduce((n, m) => n + kit.triangleCount(m.geometry), 0);
+      // the synapse chooses per instance through the detail owner (engine/detail.js); the action potential still switches by update()
+      const tris = () => meshes.reduce((n, m) => n + kit.triangleCount(m.geometry), 0) + (id === 'synapse' ? meshes.reduce((n, m) => n + m.children.filter(c => c.isInstancedMesh).reduce((k, c) => k + kit.triangleCount(c.geometry) * c.instanceMatrix.array.reduce((z, v, j) => z + (j % 16 === 0 && v !== 0 ? 1 : 0), 0), 0), 0) : 0);
       const far = { position: new THREE.Vector3(0, 0, 400) }, near = { position: new THREE.Vector3(0, 2, 1) };
-      b.update(3, 0.016, null, far); const lo = tris();
-      b.update(3, 0.016, null, near); const hi = tris();
+      const drive = cam => { b.update(3, 0.016, null, cam); if (id === 'synapse') detail.view(cam, { fov: 35, viewPx: 820, owner: b }); };
+      drive(far); const lo = tris();
+      drive(near); const hi = tris();
       expect(hi).toBeGreaterThan(lo * 2);
-      b.update(3, 0.016, null, far); expect(tris()).toBe(lo);
+      drive(far); expect(tris()).toBe(lo);
     }
   });
 });

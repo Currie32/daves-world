@@ -57,6 +57,7 @@ export function createInstances(c) {
     return inst;
   }
   function disposeInstance(inst) {
+    if (inst.built.dispose) inst.built.dispose();   // e.g. unregisters the place's level-of-detail groups
     kit.disposeObject(inst.scene);
     for (const m of inst.markers) m.sprite.material.dispose();
     c.cache.delete(inst.key);
