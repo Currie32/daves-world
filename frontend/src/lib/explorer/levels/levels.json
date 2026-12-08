@@ -4,7 +4,7 @@
   "chromatin": {
    "dir": "chromatin.a98a55e0c0",
    "hash": "a98a55e0c0",
-   "inputHash": "d3769c42f2cab175",
+   "inputHash": "8b0849fe32bc54cf",
    "bytes": {
     "manifest": 21730,
     "data": 549095
@@ -1496,7 +1496,7 @@
   "mitochondrion": {
    "dir": "mitochondrion.01ccd24f60",
    "hash": "01ccd24f60",
-   "inputHash": "9c78cd3268c4f346",
+   "inputHash": "94dca3adcef0b996",
    "bytes": {
     "manifest": 27691,
     "data": 811315
@@ -2006,12 +2006,12 @@
    }
   },
   "nucleosome": {
-   "dir": "nucleosome.7e5535baf4",
-   "hash": "7e5535baf4",
-   "inputHash": "b89c7984dbc14809",
+   "dir": "nucleosome.3b7da0b84e",
+   "hash": "3b7da0b84e",
+   "inputHash": "66d165fe76995387",
    "bytes": {
-    "manifest": 21190,
-    "data": 217336
+    "manifest": 21142,
+    "data": 237561
    },
    "place": {
     "id": "nucleosome",
@@ -2194,7 +2194,7 @@
        "t0": 11,
        "t1": 23,
        "title": "The DNA wraps 1.65 turns",
-       "text": "Here 147 base pairs of DNA, 50 nm if it were straight, wind about 1.65 times round the octamer in a left-handed spiral 4.18 nm in radius, 2.39 nm per turn (Luger 1997). The double helix turns once every 10.2 base pairs on the octamer, so its minor groove faces the histones at 14 places, and at each one an arginine reaches into the groove (small stand-ins, drawn as deep as the atoms allow; Luger 1997, Davey 2002). The DNA leaves at both ends as straight \"linker\" DNA. This is the +1 nucleosome of a gene from the chromatin level: on one side lies the 150 base pairs of bare DNA of the nucleosome-depleted region (51 nm; the faded nucleosome at its far end is the -1), on the other, in neurons of the cerebral cortex where the repeat is only about 160 base pairs (Thomas & Thompson 1977), a linker of about 13 base pairs, 4 nm, to the next nucleosome (faded, as the chromatin level draws it). The sequence is made up.",
+       "text": "Here 147 base pairs of DNA, 50 nm if it were straight, wind about 1.65 times round the octamer in a left-handed spiral 4.18 nm in radius, 2.39 nm per turn (Luger 1997). The double helix turns once every 10.2 base pairs on the octamer, so its minor groove faces the histones at 14 places, and at each one an arginine reaches into the groove (small stand-ins, drawn as deep as the atoms allow; Luger 1997, Davey 2002). The DNA leaves at both ends as straight \"linker\" DNA. This is the +1 nucleosome of a gene from the chromatin level: on one side lies the 150 base pairs of bare DNA of the nucleosome-depleted region (51 nm; the nucleosome at its far end is the -1), on the other, in neurons of the cerebral cortex where the repeat is only about 160 base pairs (Thomas & Thompson 1977), a linker of about 13 base pairs, 4 nm, to the next nucleosome, and round it lie the other nucleosomes of the chain, drawn in a coarser form. The sequence is made up.",
        "highlight": [
         "dna",
         "arg",
@@ -2421,7 +2421,7 @@
   "nucleus": {
    "dir": "nucleus.92a918165f",
    "hash": "92a918165f",
-   "inputHash": "b7af92a6cadbcc45",
+   "inputHash": "7e11716b2e816d86",
    "bytes": {
     "manifest": 29938,
     "data": 869666
@@ -2954,7 +2954,7 @@
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",
-   "inputHash": "434af120c2a70d64",
+   "inputHash": "9091c32228f32994",
    "bytes": {
     "manifest": 21723,
     "data": 476984

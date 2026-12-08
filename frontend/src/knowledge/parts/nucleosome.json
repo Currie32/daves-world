@@ -180,7 +180,7 @@
   {
    "id": "chain",
    "name": "The chromatin chain round it",
-   "text": "The two nucleosomes this one is joined to by DNA, taken from the chromatin level's chain: the next nucleosome of the gene, 13 base pairs past the exit, and the -1 nucleosome at the far end of the bare DNA (51 nm away, in view only when you pull back). They are drawn at the chromatin level's low detail (a disc and a 2 nm DNA tube, in smoother shapes) and paler, towards the colour of the nucleoplasm, so that they read as context and this nucleosome stands out. The rest of the chain is not drawn here.",
+   "text": "Every other nucleosome of the chromatin level's chain within about 64 nm, 68 of them, each a copy of this one in a coarser form: one sphere for each amino acid of the folded histones and the 147 base pairs as a 2 nm tube at the true superhelix. They have no tails, arginines, H1 or marks, and each is turned and shifted a little from its place in the chain so that no two look the same; the DNA between them is the chain's own linker path, with the 13 base pair linker to the next nucleosome and the 150 base pair bare DNA to the -1 nucleosome (51 nm away). Atoms for the near ones come in a later step.",
    "sources": [
     "thomas-thompson-1977",
     "ou-2017"
