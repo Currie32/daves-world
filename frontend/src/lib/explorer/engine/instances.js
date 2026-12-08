@@ -4,7 +4,6 @@
 import * as THREE from 'three';
 import * as registry from '../registry.js';
 import { loadLevel, isReady, releaseLevel } from '../levels/loader.js';
-import { stateAt } from '../timeline.js';
 import { createRng } from '../rng.js';
 import * as kit from '../kit/index.js';
 import * as LB from '../labels.js';
@@ -125,7 +124,7 @@ export function createInstances(c) {
   // the fade state a place shows on arrival (its timeline starts at 0, nothing selected), set before it is first drawn or compiled
   function snapArrival(id) {
     const p = registry.get(id);
-    const step = p.timeline ? stateAt(p.timeline, 0).step : null;
+    const step = null;   // every place opens in explore mode: nothing is faded for a step (a tour fades the rest in when it starts)
     c.variants(p).forEach(([v]) => LB.snapFade(getInstance(id, v).parts, step, c.focus, null));
   }
   // compile a place's shaders without blocking (in parallel where the GPU offers KHR_parallel_shader_compile), both for the
