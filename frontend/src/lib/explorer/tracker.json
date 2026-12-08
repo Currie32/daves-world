@@ -98,14 +98,6 @@
       ],
       "activity": "Building the shared pieces every level fix will use.",
       "updated": "7 Dec"
-    },
-    {
-      "title": "Tracker updates from the repo",
-      "plan": null,
-      "summary": "This page now reads its content from tracker.json in the repo, so it stays up to date with the work instead of from memory.",
-      "step": "building",
-      "activity": "Building the sync script, the freshness check and the page changes.",
-      "updated": "7 Dec"
     }
   ],
   "queue": [
@@ -259,6 +251,11 @@
     }
   ],
   "done": [
+    {
+      "when": "7 Dec",
+      "title": "Tracker updates from the repo",
+      "d": "This page now reads tracker.json in the repo; every deploy checks it is up to date. In progress shows a 10-step pipeline."
+    },
     {
       "when": "7 Dec",
       "title": "Free camera live",
