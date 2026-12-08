@@ -5,7 +5,7 @@ Every check for the Body Explorer, with the exact command and what passing looks
 **One command runs the automatic ones:**
 
 ```bash
-npm run check:explorer                                              # bake, vitest, eslint, knowledge, build
+npm run check:explorer                                              # bake, vitest, eslint, tracker, knowledge, build
 npm run check:explorer -- --browser http://127.0.0.1:5207 --only=dna,nucleus   # and the browser label checker for those places
 ```
 
@@ -22,6 +22,7 @@ Read [Gotchas](#gotchas) before you run anything headless.
 | 1 | Bake the level packages | `npm run bake:levels` | `levels: N baked, M up to date (x s)`. **Run it twice**: the second run says `levels: 0 baked, <all> up to date`. At this commit that is `0 baked, 6 up to date` (6 packages: dna, hippocampus, mitochondrion, nucleosome, nucleus, transport). |
 | 2 | Unit tests | `npm test` (runs the bake first through `pretest`) or `npx vitest run` | `Test Files N passed`, `Tests N passed`, no failed. At commit 0062ef7: 41 files, 541 tests. |
 | 3 | Lint | `npx eslint src/lib src/knowledge scripts` | No output, exit 0. (`.jsx` files are linted with the React compiler rules.) |
+| 3b | Roadmap tracker | `node scripts/tracker-sync.mjs --check` (part of `check:explorer`; skip with `--skip=tracker`) | `tracker: checks passed`. Fails when a merge touched `src/lib/explorer/` after the last change to `tracker.json`, a now/queue item links a missing plan, or a plan has no `docs` entry (see WORKFLOW.md, Tracker). |
 | 4 | Knowledge graph | `npm run knowledge` | Exit 0. Then `git status` shows no generated file changed except the timestamp in `src/knowledge/models/hodgkin-huxley.results.json`, which you revert (see Gotchas). `parts-index.json` and `public/data/*` change only when you changed a part or step file. |
 | 5 | Production build | `npm run build` | Exit 0 (`prebuild` runs `export-graph` and `bake:levels`). Report the `BodyExplorer-*.js` gzip size (about 529 kB at 0062ef7). No generator may be in a browser chunk: `grep -l <a name only the generator uses> dist/assets/*.js` finds nothing (SPEC.md, "How to migrate a level", step 8). |
 | 6 | Label pins | `npm run labels:pins <placeId...>` (no `--force`) | Last line `every label has a pin`. No line says `FAILED`. Existing pins print as `kept`; report any pin that moved (`git diff src/lib/explorer/pins/`). |

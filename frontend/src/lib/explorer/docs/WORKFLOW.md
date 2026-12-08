@@ -122,6 +122,12 @@ The owner's standing rule: **deploy explorer work once it is complete and every 
    Do this only if the main checkout has no uncommitted changes to files the merge would touch. Never touch other sessions' uncommitted files there.
 5. Update ROADMAP.md (what is live) and, if needed, `docs/PLACES.md` (`npm run docs:places`).
 
+## Tracker
+
+The published roadmap page reads `src/lib/explorer/tracker.json` (the page is `tracker/index.html`). Update `tracker.json` **in the same commit as the work**: starting a piece puts it in `now`; merging it moves it to `done` (and out of `queue`); a new plan file gets an entry in `docs` (title and one-line blurb). Live places are derived from the place registry, so they need no edit.
+
+Before each deploy, from `frontend/`: `npm run tracker:sync` (it fails when the tracker is behind a merge, a plan link is broken, or a plan has no `docs` entry), then publish the folder it prints with the Artifact tool. `npm run check:explorer` runs the same checks (step `tracker`).
+
 ## Headless runs, in one place
 
 - The shoot and label scripts need Node 22: run them as `npx -y node@22 scripts/...`.

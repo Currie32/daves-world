@@ -16,6 +16,7 @@
     "labels:pins": "vite-node scripts/label-pins.mjs",
     "check:explorer": "node scripts/check-explorer.mjs",
     "docs:places": "vite-node scripts/explorer-index.mjs",
+    "tracker:sync": "vite-node scripts/tracker-sync.mjs",
     "build:engine": "../science/build-wasm.sh",
     "knowledge:results": "node scripts/knowledge-results.mjs",
     "knowledge:parts": "vite-node scripts/build-parts-index.mjs",

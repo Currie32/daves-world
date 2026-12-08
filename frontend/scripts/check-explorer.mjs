@@ -6,13 +6,14 @@
 //   bake:levels   npm run bake:levels (bakes only what changed)
 //   vitest        npx vitest run (all tests); failed files are rerun once, alone (a timeout under CPU load is not a failure)
 //   eslint        npx eslint src/lib src/knowledge scripts
+//   tracker       node scripts/tracker-sync.mjs --check (roadmap tracker.json is up to date with the merges; see docs/WORKFLOW.md)
 //   knowledge     npm run knowledge; then reverts src/knowledge/models/hodgkin-huxley.results.json when only its "ranAt" line changed
 //   build         npm run build (runs export-graph and bake:levels first)
 //   labels:<id>   only with --browser: scripts/check-explorer-labels.mjs under Node 22 for each place in --only, at 1440x900 and 1100x820
 // Options:
 //   --browser <baseUrl>   a running dev server; turns on the browser label checker (needs --only)
 //   --only=a,b            the places the browser checker covers (every place you touched)
-//   --skip=a,b            steps to leave out (bake, vitest, eslint, knowledge, build)
+//   --skip=a,b            steps to leave out (bake, vitest, eslint, tracker, knowledge, build)
 //   --timeout=SECONDS     per-place limit for the browser checker (default 2400)
 // It never deploys, commits or edits tracked files, apart from that one revert. The generated files that the knowledge and build steps
 // rewrite (parts-index.json, public/data/*) count as a failure if they come out different from before: commit them, or find out why.
@@ -117,6 +118,12 @@ if (wanted('eslint')) {
   const r = await run('npx', ['eslint', 'src/lib', 'src/knowledge', 'scripts']);
   const m = strip(r.out).match(/(\d+) problems?/);
   add('eslint', r.code === 0, r.s, r.code === 0 ? '0 problems' : `${m ? m[1] : '?'} problems`, tail(r.out, 30));
+}
+
+// ---- tracker
+if (wanted('tracker')) {
+  const r = await run('node', ['scripts/tracker-sync.mjs', '--check']);
+  add('tracker', r.code === 0, r.s, r.code === 0 ? 'tracker.json up to date' : 'tracker.json is behind or inconsistent', tail(r.out, 20));
 }
 
 // ---- knowledge (then revert the timestamp-only diff)
