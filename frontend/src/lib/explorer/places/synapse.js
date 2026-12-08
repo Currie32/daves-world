@@ -594,6 +594,7 @@ function build(ctx) {
     }
   }
   update(0);
+  for (const { il } of lods) il.attach(parts);
   const built = { root, parts, update, setLayer() {}, lodGroups: [], dispose() { for (const n of groupNames) detail.unregister(n); } };
   // every protein set is a detail group of this scene: the engine calls detail.view each frame, which sets each instance's level
   const groupNames = lods.map(({ name, il }, k) => { const n = `synapse:${ad ? 'ad' : 'h'}:${++built_n}:${k}:${name}`; const g = il.group(n); built.lodGroups.push(g); detail.register(g, built); return n; });

@@ -48,7 +48,10 @@ describe('synapse protein detail is chosen per instance', () => {
     b.root.traverse(o => { if (o.isInstancedMesh && o.userData.altGeometries) lods.push(o); });
     expect(lods.length).toBe(groups.length);
     for (const far of lods) {
-      const near = far.children.find(c => c.isInstancedMesh);
+      const near = far.parent.children.find(c => c.isInstancedMesh && c !== far && c.geometry === far.userData.altGeometries[1]);
+      expect(near).toBeTruthy();
+      const part = b.parts.find(p => p.objects.includes(far));
+      expect(part.objects.indexOf(near)).toBeGreaterThan(part.objects.indexOf(far));   // appended: mesh indices of pins do not move
       expect(near.geometry).toBe(far.userData.altGeometries[1]);
       expect(near.material).toBe(far.material);
     }
@@ -61,7 +64,7 @@ describe('synapse protein detail is chosen per instance', () => {
     const pairs = all.filter(m => m.userData.altGeometries);
     let checked = false;
     for (const f of pairs) {
-      const n = f.children.find(c => c.isInstancedMesh);
+      const n = f.parent.children.find(c => c.isInstancedMesh && c !== f && c.geometry === f.userData.altGeometries[1]);
       if (f.count !== g.count) continue;
       const nDrawnBoth = Array.from({ length: g.count }, (_, i) => (drawn(f, i) ? 1 : 0) + (drawn(n, i) ? 1 : 0));
       if (nDrawnBoth.every(v => v <= 1) && nDrawnBoth.some(v => v === 1)) checked = true;
@@ -69,6 +72,17 @@ describe('synapse protein detail is chosen per instance', () => {
     }
     expect(checked).toBe(true);
     expect(far).toBeTruthy();
+  });
+  it('labels and framing read the true matrix of an instance from either mesh, whichever one draws it', () => {
+    const g = groups.find(x => x.name.endsWith(':ampa') && x.count > 1), out = {};
+    for (const lv of [0, 1]) {
+      g.apply(new Uint8Array(g.count).fill(lv));
+      b.root.traverse(o => {
+        if (!o.isInstancedMesh || o.count !== g.count || !o.userData.altGeometries) return;
+        const m = new THREE.Matrix4(); o.getMatrixAt(0, m); g.position(0, out);
+        expect(m.elements[12]).toBeCloseTo(out.x, 6); expect(Math.hypot(m.elements[0], m.elements[1], m.elements[2])).toBeGreaterThan(0.5);
+      });
+    }
   });
   it('unregisters on dispose', () => {
     const b2 = build(); b2.dispose();
