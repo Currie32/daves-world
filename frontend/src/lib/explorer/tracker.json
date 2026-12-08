@@ -1,0 +1,400 @@
+{
+  "areas": {
+    "explore": "Free exploration",
+    "detail": "Complete detail",
+    "body": "New body parts",
+    "realism": "Realism",
+    "platform": "Platform",
+    "later": "Later ideas",
+    "idea": "Your ideas"
+  },
+  "pipeline": [
+    {
+      "id": "planned",
+      "label": "Planned",
+      "explain": "The idea is agreed and written into a plan file."
+    },
+    {
+      "id": "brief",
+      "label": "Brief written",
+      "explain": "A precise brief for the building agent is written: what to build, the rules, the checks."
+    },
+    {
+      "id": "building",
+      "label": "Building",
+      "explain": "An agent builds it in its own copy of the code (a worktree)."
+    },
+    {
+      "id": "own-checks",
+      "label": "Agent's own checks",
+      "explain": "The agent runs tests, lint and a production build on its work."
+    },
+    {
+      "id": "screenshots",
+      "label": "Screenshots looked at",
+      "explain": "Someone looks at screenshots of every view and fixes what reads badly."
+    },
+    {
+      "id": "labels",
+      "label": "Label checker",
+      "explain": "The browser check that no label overlaps or hides, at two window sizes."
+    },
+    {
+      "id": "review",
+      "label": "Reviewed by Claude",
+      "explain": "A second look at the whole change against the plan and the realism rules."
+    },
+    {
+      "id": "merged",
+      "label": "Merged",
+      "explain": "The work is merged into the shared integration branch."
+    },
+    {
+      "id": "full",
+      "label": "Full checks",
+      "explain": "Every automatic check is run again on the merged result."
+    },
+    {
+      "id": "live",
+      "label": "Live",
+      "explain": "Deployed to the site and verified there."
+    }
+  ],
+  "now": [
+    {
+      "title": "Explore mode and tours",
+      "plan": "plans/PLAN-free-exploration.md",
+      "summary": "Every level opens with its healthy processes running all the time; the guided steps become an optional \"Take the tour\".",
+      "step": "labels",
+      "activity": "Finishing tour screenshots and label checks after a pause caused by a safety-check outage.",
+      "updated": "7 Dec"
+    },
+    {
+      "title": "Complete detail: shared pieces (task 0)",
+      "plan": "plans/PLAN-complete-detail.md",
+      "summary": "Audit done: every level has gaps (the nucleosome has 1 detailed nucleosome of about 1,700). Now building the measuring script, the pixel rule for detail switching, the detail budget and background tile generation that every level fix uses.",
+      "step": "building",
+      "substeps": [
+        {
+          "label": "measuring script",
+          "done": false
+        },
+        {
+          "label": "pixel rule (lod.js)",
+          "done": false
+        },
+        {
+          "label": "detail budget (detail.js)",
+          "done": false
+        },
+        {
+          "label": "tiles and worker",
+          "done": false
+        },
+        {
+          "label": "docs",
+          "done": false
+        }
+      ],
+      "activity": "Building the shared pieces every level fix will use.",
+      "updated": "7 Dec"
+    },
+    {
+      "title": "Tracker updates from the repo",
+      "plan": null,
+      "summary": "This page now reads its content from tracker.json in the repo, so it stays up to date with the work instead of from memory.",
+      "step": "building",
+      "activity": "Building the sync script, the freshness check and the page changes.",
+      "updated": "7 Dec"
+    }
+  ],
+  "queue": [
+    {
+      "id": "detail-fix",
+      "area": "detail",
+      "title": "Complete detail in every level",
+      "summary": "Next after the shared pieces: atom impostors and templates, flight limits for every level, then the nucleosome and DNA as one atomic scene, chromatin, cell contents, mitochondrion and transport, the nucleus, synapse and dendrite, neuron and tissue.",
+      "plan": "plans/PLAN-complete-detail.md"
+    },
+    {
+      "id": "p1",
+      "area": "explore",
+      "title": "Instance plumbing (phase 1)",
+      "summary": "Behind-the-scenes groundwork for “zoom into any one”: links such as #mitochondrion@mito-17, an instance-keyed cache, rotation-aware zooms. No visible change.",
+      "plan": "plans/PLAN-free-exploration.md"
+    },
+    {
+      "id": "p6",
+      "area": "explore",
+      "title": "Whole-body top level (phase 6)",
+      "summary": "A body above the brain, so the explorer starts from the whole person and zooms continuously into the head.",
+      "plan": "plans/PLAN-free-exploration.md"
+    },
+    {
+      "id": "p4",
+      "area": "explore",
+      "title": "Zoom into any mitochondrion (phase 4)",
+      "summary": "Pick any of the ~50 mitochondria in Inside a neuron and zoom into that one, each generated in about 0.2 s.",
+      "plan": "plans/PLAN-free-exploration.md"
+    },
+    {
+      "id": "speed",
+      "area": "platform",
+      "title": "Faster chromatin, nucleosome and DNA generation",
+      "summary": "The chromatin chain takes 11 s or more to build and the nucleosome about 7 s. Profile and cache them; needed before “any nucleosome” and it ends the slow-test noise.",
+      "plan": null
+    },
+    {
+      "id": "p5a",
+      "area": "explore",
+      "title": "Zoom into any nucleosome or stretch of DNA (phase 5a)",
+      "summary": "Every nucleosome in the chromatin fibre becomes zoomable, and any stretch of its DNA.",
+      "plan": "plans/PLAN-free-exploration.md"
+    },
+    {
+      "id": "p5b",
+      "area": "explore",
+      "title": "Zoom into any spine and synapse (phase 5b)",
+      "summary": "The dendrite draws its spines from the same generator as the neuron, so every spine leads to its own synapse.",
+      "plan": "plans/PLAN-free-exploration.md"
+    },
+    {
+      "id": "p5c",
+      "area": "explore",
+      "title": "Zoom into any neuron in the tissue (phase 5c)",
+      "summary": "Every CA1 neuron grown at true size from the same generator; each one opens into its own cell and nucleus.",
+      "plan": "plans/PLAN-free-exploration.md"
+    },
+    {
+      "id": "glia",
+      "area": "body",
+      "title": "Glia and the brain capillary",
+      "summary": "Astrocytes round synapses and vessels, microglia, oligodendrocytes with myelin and nodes of Ranvier; a capillary with the blood–brain barrier.",
+      "plan": null
+    },
+    {
+      "id": "heart",
+      "area": "body",
+      "title": "The heart, down to actin and myosin",
+      "summary": "Heart › heart wall › cardiomyocyte › sarcomere › actin and myosin, with motion from the tested heart cell models in the physiology engine.",
+      "plan": null
+    },
+    {
+      "id": "vessels",
+      "area": "body",
+      "title": "Blood vessels and blood",
+      "summary": "An artery wall, a capillary, red and white blood cells, platelets and haemoglobin; the shared toolbox for tubes, branching trees and layered walls.",
+      "plan": null
+    },
+    {
+      "id": "kidney",
+      "area": "body",
+      "title": "The kidney",
+      "summary": "Kidney › nephron › glomerulus › podocytes; completes the blood-pressure story with the heart and vessels.",
+      "plan": null
+    },
+    {
+      "id": "organs",
+      "area": "body",
+      "title": "Lungs, gut, liver, skin and bone",
+      "summary": "Built as the organ toolbox matures: airway tree to alveoli, the gut wall, the liver lobule, skin, bone.",
+      "plan": null
+    },
+    {
+      "id": "mito-real",
+      "area": "realism",
+      "title": "Mitochondria closer to tomograms",
+      "summary": "Crista lumens that are not flat, membrane leaflets, ATP synthase heads that read as real, uncut mitochondria that are not capsule-like.",
+      "plan": "plans/PLAN-mitochondrion-level.md"
+    },
+    {
+      "id": "nucleo-real",
+      "area": "realism",
+      "title": "Nucleolus and nucleosome clean-up",
+      "summary": "Less uniform fibrillar centres; neighbour nucleosomes that never block the default view; the wrapped DNA backbone at its real spacing.",
+      "plan": "plans/PLAN-nucleus-to-dna.md"
+    },
+    {
+      "id": "npc",
+      "area": "realism",
+      "title": "The nuclear pore complex",
+      "summary": "A new level below the nucleus: the eight-fold pore, about 120 nm across, with traffic through it.",
+      "plan": "plans/PLAN-nucleus-to-dna.md"
+    },
+    {
+      "id": "kit",
+      "area": "platform",
+      "title": "Cell, organelle and molecule kit",
+      "summary": "One parameterised cell generator plus a shared organelle library, so a new cell type becomes mostly a sourced parameter file.",
+      "plan": null
+    },
+    {
+      "id": "spec",
+      "area": "platform",
+      "title": "Split SPEC into per-level docs",
+      "summary": "Shorter, per-level specs, and the small contradictions found in the current one fixed.",
+      "plan": null
+    },
+    {
+      "id": "ask",
+      "area": "later",
+      "title": "Ask a question",
+      "summary": "Ask Claude about whatever you are looking at, answered from the current place and the knowledge graph, with sources.",
+      "plan": null
+    },
+    {
+      "id": "journeys",
+      "area": "later",
+      "title": "Journeys",
+      "summary": "Guided stories across levels, linked to the disease maps in the atlas.",
+      "plan": null
+    },
+    {
+      "id": "disease",
+      "area": "later",
+      "title": "Disease layers",
+      "summary": "Paused on 30 November. Existing Alzheimer’s layers stay; new ones wait until you ask.",
+      "plan": null,
+      "paused": true
+    }
+  ],
+  "done": [
+    {
+      "when": "7 Dec",
+      "title": "Free camera live",
+      "d": "Orbit round the cursor, zoom to cursor, fly keys, automatic level changes, Up / Home / Reset; deployed and verified."
+    },
+    {
+      "when": "7 Dec",
+      "title": "Complete-detail audit and plan",
+      "d": "All 16 levels audited; your four choices recorded (4 px atom switch, water as a medium, tiles around the camera, real nucleosomes within 3 µm)."
+    },
+    {
+      "when": "7 Dec",
+      "title": "Free camera merged",
+      "d": "Orbit round the cursor, zoom to cursor, fly keys, automatic level changes, Up / Home / Reset."
+    },
+    {
+      "when": "6 Dec",
+      "title": "Engine split and generation timings",
+      "d": "The engine is now separate modules; one mitochondrion generates in about 0.2 s."
+    },
+    {
+      "when": "1 Dec",
+      "title": "Nucleus to DNA chain live",
+      "d": "Chromatin, the nucleosome and atom-by-atom DNA, each zooming from the one above."
+    },
+    {
+      "when": "30 Nov",
+      "title": "Free exploration plan agreed",
+      "d": "Start on the brain; true-size tissue neurons; tours on the featured instance; free fly on by default."
+    },
+    {
+      "when": "29 Nov",
+      "title": "Inside the nucleus, developer docs",
+      "d": "Envelope and pores, territories, chromatin, nucleolus; docs for adding a level, checks and workflow."
+    },
+    {
+      "when": "28 Nov",
+      "title": "Inside a mitochondrion",
+      "d": "Cristae, respiratory chain, ATP synthase and mtDNA, zoomed from the cell."
+    },
+    {
+      "when": "Earlier",
+      "title": "Brain to synapse, transport, label pins",
+      "d": "The first slice, the microtubule transport level, baked level packages and the label checker."
+    }
+  ],
+  "docs": [
+    {
+      "path": "ROADMAP.md",
+      "title": "Roadmap",
+      "blurb": "The big picture: principles, focus, what is next."
+    },
+    {
+      "path": "plans/PLAN-complete-detail.md",
+      "title": "Complete detail",
+      "blurb": "The audit of every level and the plan to make every part fully detailed wherever you can fly."
+    },
+    {
+      "path": "plans/PLAN-free-exploration.md",
+      "title": "Free exploration",
+      "blurb": "Zoom into anything, free camera, explore mode and tours, whole-body root. The current plan."
+    },
+    {
+      "path": "plans/PLAN-nucleus-to-dna.md",
+      "title": "Nucleus to DNA",
+      "blurb": "The chain from the cell body down to the double helix."
+    },
+    {
+      "path": "plans/PLAN-mitochondrion-level.md",
+      "title": "Inside a mitochondrion",
+      "blurb": "Realistic mitochondria and their own level."
+    },
+    {
+      "path": "plans/PLAN-transport-level.md",
+      "title": "Transport on a microtubule",
+      "blurb": "Kinesin and dynein at true size."
+    },
+    {
+      "path": "plans/PLAN-inside-neuron-realism.md",
+      "title": "Inside a neuron: realism",
+      "blurb": "Nissl, Golgi, crowded cytoplasm."
+    },
+    {
+      "path": "plans/PLAN-inside-neuron-shared-cell.md",
+      "title": "Inside a neuron: shared cell",
+      "blurb": "The same cell as the whole neuron."
+    },
+    {
+      "path": "plans/PLAN-explorer-packages.md",
+      "title": "Level packages",
+      "blurb": "Baked packages, piloted on the hippocampus."
+    },
+    {
+      "path": "plans/PLAN-label-pins.md",
+      "title": "Label pins",
+      "blurb": "Pinned labels and the fast label check."
+    },
+    {
+      "path": "docs/README.md",
+      "title": "Docs index",
+      "blurb": "Where every developer doc lives."
+    },
+    {
+      "path": "docs/ADDING-A-LEVEL.md",
+      "title": "Adding a level",
+      "blurb": "From plan to merged."
+    },
+    {
+      "path": "docs/REALISM.md",
+      "title": "Realism",
+      "blurb": "What “very realistic” means at each scale."
+    },
+    {
+      "path": "docs/SCALES.md",
+      "title": "Scales and frames",
+      "blurb": "Where every place sits."
+    },
+    {
+      "path": "docs/CHECKS.md",
+      "title": "Checks",
+      "blurb": "Tests, labels and the check script."
+    },
+    {
+      "path": "docs/WORKFLOW.md",
+      "title": "Workflow",
+      "blurb": "Worktrees, ports, commits, merges, deploys."
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "title": "Decisions",
+      "blurb": "Choices made and why."
+    },
+    {
+      "path": "docs/PLACES.md",
+      "title": "Places",
+      "blurb": "Generated index of every place."
+    }
+  ]
+}

@@ -157,3 +157,4 @@ the organ toolbox is extracted once the first few exist.
 - Every piece is reviewed by looking at its screenshots, then merged into `science-integration`.
 - Each finished, checked piece is deployed (`firebase deploy --only hosting:daves-world-32`). The checks are tests, lint, build, label pins
   and the browser label checker at 1440x900 and 1100x820.
+- The roadmap tracker page reads `tracker.json`: update it in the same commit as the work (`docs/WORKFLOW.md`, Tracker); `npm run tracker:sync` before each deploy.

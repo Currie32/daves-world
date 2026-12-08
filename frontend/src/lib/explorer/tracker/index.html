@@ -1,0 +1,466 @@
+<title>Body Explorer Roadmap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a working board. Header with focus and counts; main column = In progress + priority queue you can reorder; side column = what is live and done; plans library below. Site palette (Dave's World). */
+:root {
+  --bg: #faf8f5; --surface: #ffffff; --sunk: #f3efe9; --line: #e8e2da; --fg: #1a1a1a; --muted: #6b6b6b;
+  --accent: #c0622f; --accent-soft: #f6e6dc;
+  --ok: #2f7d4f; --ok-soft: #e2f1e7; --work: #2d6aa8; --work-soft: #e3edf8; --hold: #8a6d1d; --hold-soft: #f5edd5; --pause: #7a7a7a; --pause-soft: #eeeeee;
+  --f-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --f-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #161412; --surface: #1f1c19; --sunk: #191714; --line: #34302b; --fg: #ede8e2; --muted: #a39b91;
+  --accent: #e08452; --accent-soft: #3a2619;
+  --ok: #6cc28f; --ok-soft: #1c3226; --work: #79aee6; --work-soft: #1b2a3b; --hold: #d9b75a; --hold-soft: #352d16; --pause: #a3a3a3; --pause-soft: #2b2b2b;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #161412; --surface: #1f1c19; --sunk: #191714; --line: #34302b; --fg: #ede8e2; --muted: #a39b91;
+  --accent: #e08452; --accent-soft: #3a2619;
+  --ok: #6cc28f; --ok-soft: #1c3226; --work: #79aee6; --work-soft: #1b2a3b; --hold: #d9b75a; --hold-soft: #352d16; --pause: #a3a3a3; --pause-soft: #2b2b2b;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 40px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1 { font-family: var(--f-display); font-size: clamp(30px, 4.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em; }
+h2 { font-family: var(--f-display); font-size: 24px; line-height: 1.2; }
+h3 { font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+p { margin: 0; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--f-mono); font-size: 12.5px; }
+.muted { color: var(--muted); }
+
+/* header */
+header.top { display: grid; gap: 18px; }
+.top-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+.lede { max-width: 68ch; font-size: 16.5px; color: var(--fg); }
+.lede q { font-style: italic; }
+.scale { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.scale span.s { padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; }
+.scale span.arrow { opacity: .6; }
+.counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; }
+.counts div { padding: 14px 18px; display: grid; gap: 2px; border-left: 1px solid var(--line); }
+.counts div:first-child { border-left: 0; }
+.counts b { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.counts span { font-size: 13px; color: var(--muted); }
+@media (max-width: 640px) { .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .counts div:nth-child(3) { border-left: 0; } .counts div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+
+/* layout */
+.cols { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+@media (max-width: 920px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+section { display: grid; gap: 16px; min-width: 0; }
+.sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+.sec-head p { font-size: 13.5px; color: var(--muted); max-width: 60ch; }
+
+/* pills */
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.live { color: var(--ok); background: var(--ok-soft); }
+.pill.work { color: var(--work); background: var(--work-soft); }
+.pill.check { color: var(--hold); background: var(--hold-soft); }
+.pill.queued { color: var(--muted); background: var(--sunk); }
+.pill.paused { color: var(--pause); background: var(--pause-soft); }
+.pill.yours { color: var(--accent); background: var(--accent-soft); }
+
+.bar { display: flex; gap: 3px; }
+.bar i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.bar i.past { background: var(--ok); }
+.bar i.cur { background: var(--work); }
+.bar.blocked i.cur { background: var(--hold); }
+.barlabels { display: flex; gap: 3px; font-size: 11px; color: var(--muted); }
+.barlabels span { flex: 1; min-width: 0; text-align: center; line-height: 1.25; overflow-wrap: anywhere; cursor: help; }
+.barlabels span.past { color: var(--ok); }
+.barlabels span.cur { color: var(--fg); font-weight: 600; }
+.stepnow { display: none; font-size: 13px; font-weight: 600; }
+@media (max-width: 720px) { .barlabels { display: none; } .stepnow { display: block; } }
+.explain { font-size: 13px; color: var(--muted); margin: 0; }
+.subs { list-style: none; padding: 0 !important; }
+.subs li { display: flex; gap: 8px; align-items: baseline; }
+.subs li::before { content: "○"; color: var(--muted); }
+.subs li.done::before { content: "✓"; color: var(--ok); }
+.updated { font-size: 12px; color: var(--muted); }
+/* in-progress cards */
+.now { display: grid; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 10px; }
+.card .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 14px; }
+.steps { display: flex; gap: 4px; }
+.steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.steps i.on { background: var(--work); }
+.steps.done i.on { background: var(--ok); }
+.steplabels { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); gap: 6px; }
+
+/* queue */
+.queue-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 11px; font-size: 13px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn { border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 8px; padding: 7px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.save-state { font-size: 12.5px; color: var(--muted); }
+ol.queue { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: q; }
+ol.queue li { counter-increment: q; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 0 12px; padding: 12px 12px 12px 8px; align-items: start; }
+ol.queue li.dragging { opacity: .45; }
+ol.queue li.over { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+ol.queue li.is-paused { background: var(--sunk); }
+.rank { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; color: var(--muted); text-align: center; padding-top: 1px; cursor: grab; user-select: none; }
+.q-body { display: grid; gap: 5px; min-width: 0; }
+.q-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.q-sum { font-size: 14px; color: var(--muted); }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; color: var(--muted); align-items: center; }
+.q-meta a, .linkbtn { color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }
+.area { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.q-note { font-size: 13.5px; background: var(--accent-soft); border-radius: 6px; padding: 6px 9px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.q-edit { display: grid; gap: 6px; }
+.q-edit textarea { width: 100%; min-height: 64px; resize: vertical; font: inherit; font-size: 14px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.q-edit .row2 { display: flex; gap: 8px; justify-content: flex-end; }
+.move { display: flex; flex-direction: column; gap: 4px; }
+.move button { width: 30px; height: 26px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; cursor: pointer; display: grid; place-items: center; color: var(--muted); }
+.move button:hover:not(:disabled) { color: var(--fg); border-color: var(--muted); }
+.move button:disabled { opacity: .35; cursor: default; }
+.move svg { width: 12px; height: 12px; }
+
+/* add form */
+form.add { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--r); padding: 14px; display: grid; gap: 10px; }
+form.add .grid { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 10px; }
+@media (max-width: 560px) { form.add .grid { grid-template-columns: minmax(0, 1fr); } }
+form.add label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+form.add input, form.add select, form.add textarea { font: inherit; font-size: 14px; font-weight: 400; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); width: 100%; }
+form.add textarea { min-height: 60px; resize: vertical; }
+form.add .row2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* side */
+.side { display: grid; gap: 36px; }
+table.live { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.live td { padding: 7px 0; border-top: 1px solid var(--line); vertical-align: top; }
+table.live td:first-child { font-weight: 600; padding-right: 10px; white-space: nowrap; }
+table.live td.scale-c { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 10px; }
+.tl { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--line); display: grid; gap: 14px; }
+.tl li { position: relative; display: grid; gap: 2px; }
+.tl li::before { content: ""; position: absolute; left: -22px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--ok); border: 2px solid var(--bg); }
+.tl time { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .03em; }
+.tl p { font-size: 14px; }
+.tl p.d { font-size: 13px; color: var(--muted); }
+
+/* library */
+.lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.doc { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; cursor: pointer; display: grid; gap: 4px; }
+.doc:hover { border-color: var(--muted); }
+.doc b { font-size: 14.5px; font-weight: 600; }
+.doc span { font-size: 13px; color: var(--muted); }
+
+/* reader */
+.reader { position: fixed; inset: 0; z-index: 20; display: grid; grid-template-columns: 1fr minmax(0, 780px); grid-template-rows: minmax(0, 1fr); height: 100%; overflow: hidden; background: color-mix(in srgb, var(--fg) 28%, transparent); }
+.reader[hidden] { display: none !important; }
+.reader .scrim { cursor: pointer; }
+.reader .pane { background: var(--bg); border-left: 1px solid var(--line); display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+@media (max-width: 820px) { .reader { grid-template-columns: 0 minmax(0, 1fr); } }
+.pane-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); }
+.pane-head .mono { color: var(--muted); overflow-wrap: anywhere; }
+.pane-body { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; min-height: 0; padding: 22px 26px 60px; }
+.reader .pane { min-height: 0; height: 100%; }
+.md { max-width: 72ch; font-size: 15px; }
+.md h1 { font-size: 28px; margin: 0 0 14px; }
+.md h2 { font-size: 21px; margin: 28px 0 10px; }
+.md h3 { margin: 22px 0 8px; }
+.md p, .md ul, .md ol, .md pre, .md table, .md blockquote { margin: 0 0 12px; }
+.md ul, .md ol { padding-left: 22px; }
+.md li { margin: 3px 0; }
+.md code { font-family: var(--f-mono); font-size: 0.86em; background: var(--sunk); padding: 1px 5px; border-radius: 4px; }
+.md pre { background: var(--sunk); padding: 12px; border-radius: 8px; overflow-x: auto; }
+.md pre code { background: none; padding: 0; }
+.md .tablewrap { overflow-x: auto; margin: 0 0 12px; }
+.md table { border-collapse: collapse; font-size: 13.5px; margin: 0; }
+.md th, .md td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+.md th { background: var(--sunk); }
+.md blockquote { border-left: 3px solid var(--line); padding-left: 12px; color: var(--muted); }
+.close { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 14px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+@media (prefers-reduced-motion: no-preference) { .doc, .chip, .move button { transition: border-color .15s, color .15s, background .15s; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="top-row">
+      <div class="eyebrow">Science atlas · Body Explorer · <span class="mono">/science/explore</span></div>
+      <div class="eyebrow">Updated 7 December 2026</div>
+    </div>
+    <h1>Body Explorer roadmap</h1>
+    <p class="lede">A zoomable 3D map of the body, every shape generated by our own code from published measurements. Current focus, set on 30 November: <q>freely explore the body and see how things work at all levels</q>. Disease layers are paused until you ask.</p>
+    <div class="scale" aria-label="Zoom chain from brain to DNA">
+      <span class="s">Brain · 10 cm</span><span class="arrow">›</span><span class="s">Hippocampus</span><span class="arrow">›</span><span class="s">Neuron · 1 mm</span><span class="arrow">›</span><span class="s">Inside a neuron · 30 µm</span><span class="arrow">›</span><span class="s">Nucleus · 12 µm</span><span class="arrow">›</span><span class="s">Chromatin · 250 nm</span><span class="arrow">›</span><span class="s">Nucleosome · 25 nm</span><span class="arrow">›</span><span class="s">DNA · 6 nm</span>
+    </div>
+    <div class="counts" id="counts">
+      <div><b>16</b><span>levels live</span></div>
+      <div><b id="c-work">3</b><span>in progress</span></div>
+      <div><b id="c-queue">–</b><span>in the queue</span></div>
+      <div><b id="c-yours">0</b><span>your additions</span></div>
+    </div>
+  </header>
+
+  <div class="cols">
+    <main style="display:grid;gap:40px;min-width:0">
+      <section aria-labelledby="h-in-progress">
+        <div class="sec-head"><h2 id="h-in-progress">In progress</h2><p>What subagents are building at the moment. Each piece goes live as soon as it is merged and its checks pass.</p></div>
+        <div class="now" id="now"><p class="muted">Loading the roadmap…</p></div>
+      </section>
+
+      <section aria-labelledby="h-queue">
+        <div class="sec-head"><h2 id="h-queue">Up next</h2><p>In priority order. Drag the number, or use the arrows, to reorder. Add notes or new items; I read this list before picking the next piece of work.</p></div>
+        <div class="queue-tools">
+          <div class="filters" role="group" aria-label="Filter by area" id="filters"></div>
+          <span class="save-state" id="save-state" aria-live="polite">Loading your priorities…</span>
+        </div>
+        <ol class="queue" id="queue"></ol>
+        <form class="add" id="add-form" autocomplete="off">
+          <div class="eyebrow">Add to the roadmap</div>
+          <div class="grid">
+            <label for="add-title">What should be built?<input id="add-title" required maxlength="140" placeholder="e.g. Red blood cells squeezing through a capillary"></label>
+            <label for="add-area">Area<select id="add-area"></select></label>
+          </div>
+          <label for="add-detail">Details (optional)<textarea id="add-detail" maxlength="2000" placeholder="What you want to see or be able to do, and why it matters"></textarea></label>
+          <div class="row2"><span class="save-state" id="add-state"></span><button class="btn" type="submit" id="add-btn">Add to the queue</button></div>
+        </form>
+      </section>
+    </main>
+
+    <aside class="side">
+      <section aria-labelledby="h-live">
+        <div class="sec-head"><h2 id="h-live">Live now</h2></div>
+        <table class="live"><tbody id="live"></tbody></table>
+      </section>
+      <section aria-labelledby="h-done">
+        <div class="sec-head"><h2 id="h-done">Recently completed</h2></div>
+        <ol class="tl" id="done"></ol>
+      </section>
+    </aside>
+  </div>
+
+  <section aria-labelledby="h-lib">
+    <div class="sec-head"><h2 id="h-lib">Plans and docs</h2><p>The plan files subagents build from, and the developer docs. Opens here; the same files live in the repo under <span class="mono">frontend/src/lib/explorer/</span>.</p></div>
+    <div class="lib" id="lib"></div>
+  </section>
+
+  <footer><span>Principles: very realistic · our own geometry only · true size · consistent zooms · complete detail · sourced · plain words.</span><span>Your order and notes are saved for everyone who opens this page.</span></footer>
+</div>
+
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="reader-title">
+  <div class="scrim" id="scrim"></div>
+  <div class="pane">
+    <div class="pane-head"><div style="display:grid;gap:2px;min-width:0"><b id="reader-title">Plan</b><span class="mono" id="reader-path"></span></div><button class="close" id="reader-close" type="button">Close</button></div>
+    <div class="pane-body"><article class="md" id="reader-body"></article></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  // ---------- content (updated by Claude when work moves) ----------
+  // ---------- content: loaded from tracker.json (frontend/src/lib/explorer/tracker.json, plus the LIVE list derived by tracker:sync) ----------
+  let NOW, PIPELINE, AREAS, QUEUE, LIVE, DONE, DOCS;
+  try {
+    const r = await fetch('tracker.json'); if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    ({ areas: AREAS, pipeline: PIPELINE, now: NOW, queue: QUEUE, done: DONE } = data);
+    LIVE = (data.live || []).map(p => [p.name, p.scale]);
+    DOCS = (data.docs || []).map(d => [d.path, d.title, d.blurb || '']);
+  } catch (e) {
+    $('now').textContent = 'Could not load the roadmap data (tracker.json). Reload the page and try again.';
+    return;
+  }
+
+  // ---------- helpers ----------
+  const el = (tag, props = {}, kids = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); } for (const c of [].concat(kids)) if (c != null) n.append(c); return n; };
+  const pillClass = { live: 'live', work: 'work', check: 'check', queued: 'queued', paused: 'paused', yours: 'yours' };
+  const pill = (kind, text) => el('span', { class: 'pill ' + pillClass[kind], text });
+  const svgArrow = up => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 12 12'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', up ? 'M2 8 L6 4 L10 8' : 'M2 4 L6 8 L10 4'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); s.append(p); return s; };
+
+  // ---------- static sections ----------
+  $('now').replaceChildren();
+  for (const n of NOW) {
+    const cur = PIPELINE.findIndex(p => p.id === n.step), cp = PIPELINE[cur];
+    const cls = i => i < cur ? 'past' : i === cur ? 'cur' : '';
+    const barKids = PIPELINE.map((p, i) => el('i', { class: cls(i), title: p.label + ': ' + p.explain }));
+    $('now').append(el('article', { class: 'card' }, [
+      el('div', { class: 'row' }, [el('h3', { text: n.title }), n.blocked ? pill('paused', 'Blocked: ' + n.blocked) : pill(cur >= PIPELINE.length - 1 ? 'live' : 'work', cp ? cp.label : n.step)]),
+      n.summary ? el('p', { class: 'muted', style: 'font-size:14px', text: n.summary }) : null,
+      el('div', { class: 'bar' + (n.blocked ? ' blocked' : ''), role: 'img', 'aria-label': cp ? 'Step ' + (cur + 1) + ' of ' + PIPELINE.length + ': ' + cp.label : '' }, barKids),
+      el('div', { class: 'barlabels', 'aria-hidden': 'true' }, PIPELINE.map((p, i) => el('span', { class: cls(i), title: p.explain, text: p.label }))),
+      cp ? el('div', { class: 'stepnow' }, 'Step ' + (cur + 1) + ' of ' + PIPELINE.length + ': ' + cp.label) : null,
+      cp ? el('p', { class: 'explain', text: cp.explain }) : null,
+      n.substeps && n.substeps.length ? el('ul', { class: 'subs' }, n.substeps.map(x => el('li', { class: x.done ? 'done' : '', text: x.label }))) : null,
+      n.activity ? el('p', { style: 'margin:0;font-size:14px', text: n.activity }) : null,
+      n.updated ? el('span', { class: 'updated', text: 'Updated ' + n.updated }) : null,
+      n.plan ? el('div', {}, el('button', { class: 'linkbtn', type: 'button', text: 'Read the plan', onclick: () => openDoc(n.plan) })) : null,
+    ]));
+  }
+  for (const [name, scale] of LIVE) $('live').append(el('tr', {}, [el('td', { text: name }), el('td', {}, pill('live', 'Live')), el('td', { class: 'scale-c', text: scale })]));
+  for (const d of DONE) $('done').append(el('li', {}, [el('time', { text: d.when }), el('p', { text: d.title }), el('p', { class: 'd', text: d.d })]));
+  for (const [path, title, sub] of DOCS) $('lib').append(el('button', { class: 'doc', type: 'button', onclick: () => openDoc(path) }, [el('span', { class: 'mono', text: path }), el('b', { text: title }), el('span', { text: sub })]));
+  for (const [k, v] of Object.entries(AREAS)) if (k !== 'idea') $('add-area').append(el('option', { value: k, text: v }));
+  $('add-area').value = 'body';
+
+  // ---------- reader ----------
+  let lastFocus = null;
+  async function openDoc(path) {
+    lastFocus = document.activeElement;
+    const meta = DOCS.find(d => d[0] === path);
+    $('reader-title').textContent = meta ? meta[1] : path;
+    $('reader-path').textContent = 'frontend/src/lib/explorer/' + path;
+    $('reader-body').textContent = 'Loading…';
+    $('reader').hidden = false; document.body.style.overflow = 'hidden'; $('reader-close').focus();
+    try {
+      const r = await fetch(path); if (!r.ok) throw new Error(r.status);
+      const txt = await r.text();
+      if (window.marked) {
+        $('reader-body').innerHTML = window.marked.parse(txt); // our own repo files
+        $('reader-body').querySelectorAll('table').forEach(t => { const w = el('div', { class: 'tablewrap' }); t.replaceWith(w); w.append(t); });
+        $('reader-body').querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'); if (!/^https:\/\//.test(h)) { const m = h.match(/([A-Za-z-]+\.md)$/); const target = m && DOCS.find(d => d[0].endsWith(m[1])); if (target) { a.href = '#'; a.addEventListener('click', e => { e.preventDefault(); openDoc(target[0]); }); } else a.removeAttribute('href'); } else { a.target = '_blank'; a.rel = 'noopener'; } });
+      } else { const pre = el('pre', { text: txt }); $('reader-body').replaceChildren(pre); }
+      $('reader-body').parentElement.scrollTop = 0;
+    } catch (e) { $('reader-body').textContent = 'Could not load ' + path + '. Reload the page and try again.'; }
+  }
+  const closeDoc = () => { $('reader').hidden = true; document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); };
+  $('reader-close').addEventListener('click', closeDoc); $('scrim').addEventListener('click', closeDoc);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('reader').hidden) closeDoc(); });
+
+  // ---------- queue state ----------
+  const state = { order: null, ideas: {}, notes: {}, filter: 'all', editing: null, db: null, canWrite: false, loaded: false };
+  const allItems = () => {
+    const base = QUEUE.map(q => ({ ...q, yours: false }));
+    const ideas = Object.entries(state.ideas).map(([id, d]) => ({ id, area: d.area && AREAS[d.area] ? d.area : 'idea', title: String(d.title || 'Untitled'), summary: String(d.detail || ''), plan: null, yours: true }));
+    const byId = Object.fromEntries([...base, ...ideas].map(i => [i.id, i]));
+    const ids = [];
+    for (const id of (state.order || [])) if (byId[id] && !ids.includes(id)) ids.push(id);
+    for (const i of base) if (!ids.includes(i.id)) { const at = QUEUE.findIndex(q => q.id === i.id); const prevId = QUEUE[at - 1] && QUEUE[at - 1].id; const pi = prevId ? ids.indexOf(prevId) : -1; ids.splice(pi + 1, 0, i.id); }
+    for (const i of ideas) if (!ids.includes(i.id)) ids.push(i.id);
+    return ids.map(id => byId[id]);
+  };
+
+  function renderFilters() {
+    const f = $('filters'); f.replaceChildren();
+    const opts = [['all', 'All'], ...Object.entries(AREAS)];
+    for (const [k, v] of opts) f.append(el('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.filter === k), text: v, onclick: () => { state.filter = k; renderFilters(); renderQueue(); } }));
+  }
+
+  let dragId = null;
+  function renderQueue() {
+    const items = allItems();
+    $('c-queue').textContent = items.filter(i => !i.paused).length;
+    $('c-yours').textContent = items.filter(i => i.yours).length;
+    const list = $('queue'); list.replaceChildren();
+    const shown = items.filter(i => state.filter === 'all' || i.area === state.filter);
+    items.forEach((it, idx) => {
+      if (!shown.includes(it)) return;
+      const li = el('li', { 'data-id': it.id, class: it.paused ? 'is-paused' : '' });
+      const rank = el('div', { class: 'rank', title: state.canWrite ? 'Drag to reorder' : '', 'aria-hidden': 'true', text: String(idx + 1) });
+      if (state.canWrite) {
+        li.draggable = true;
+        li.addEventListener('dragstart', e => { dragId = it.id; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', it.id); } catch {} });
+        li.addEventListener('dragend', () => { dragId = null; li.classList.remove('dragging'); list.querySelectorAll('.over').forEach(n => n.classList.remove('over')); });
+        li.addEventListener('dragover', e => { if (dragId && dragId !== it.id) { e.preventDefault(); li.classList.add('over'); } });
+        li.addEventListener('dragleave', () => li.classList.remove('over'));
+        li.addEventListener('drop', e => { e.preventDefault(); li.classList.remove('over'); if (dragId && dragId !== it.id) moveTo(dragId, it.id); });
+      }
+      const title = el('div', { class: 'q-title' }, [el('h3', { text: it.title }), it.paused ? pill('paused', 'Paused') : null, it.yours ? pill('yours', 'Your idea') : null]);
+      const meta = el('div', { class: 'q-meta' }, [el('span', { class: 'area', text: AREAS[it.area] || 'Other' })]);
+      if (it.plan) meta.append(el('button', { class: 'linkbtn', type: 'button', text: 'Plan', onclick: () => openDoc(it.plan) }));
+      const note = state.notes[it.id] && state.notes[it.id].note;
+      if (state.canWrite) meta.append(el('button', { class: 'linkbtn', type: 'button', text: note ? 'Edit note' : 'Add a note', onclick: () => { state.editing = it.id; renderQueue(); const t = $('note-' + it.id); if (t) t.focus(); } }));
+      if (state.canWrite && it.yours) meta.append(el('button', { class: 'linkbtn', type: 'button', text: 'Remove', onclick: () => removeIdea(it.id, li) }));
+      const body = el('div', { class: 'q-body' }, [title, it.summary ? el('p', { class: 'q-sum', text: it.summary }) : null, meta]);
+      if (state.editing === it.id) {
+        const ta = el('textarea', { id: 'note-' + it.id, maxlength: '2000', 'aria-label': 'Note for ' + it.title }); ta.value = note || '';
+        body.append(el('div', { class: 'q-edit' }, [ta, el('div', { class: 'row2' }, [
+          el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: () => { state.editing = null; renderQueue(); } }),
+          el('button', { class: 'btn', type: 'button', text: 'Save note', onclick: () => saveNote(it.id, ta.value) }),
+        ])]));
+      } else if (note) body.append(el('p', { class: 'q-note', text: note }));
+      const move = el('div', { class: 'move' });
+      if (state.canWrite) {
+        move.append(el('button', { type: 'button', 'aria-label': 'Move ' + it.title + ' up', onclick: () => shift(it.id, -1) }, svgArrow(true)));
+        move.append(el('button', { type: 'button', 'aria-label': 'Move ' + it.title + ' down', onclick: () => shift(it.id, 1) }, svgArrow(false)));
+        move.children[0].disabled = idx === 0; move.children[1].disabled = idx === items.length - 1;
+      }
+      li.append(rank, body, move); list.append(li);
+    });
+    if (!shown.length) list.append(el('li', { style: 'grid-template-columns:1fr;color:var(--muted)', text: 'Nothing in this area yet.' }));
+  }
+
+  const setSave = t => { $('save-state').textContent = t; };
+  let saveTimer = null;
+  function commitOrder(ids) {
+    state.order = ids; renderQueue();
+    if (!state.db) return;
+    setSave('Saving…'); clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      try { await state.db.doc('meta/order').set({ ids, updatedAt: new Date().toISOString() }); setSave('Order saved'); }
+      catch (e) { setSave('Could not save the order. Check you are signed in, then try again.'); }
+    }, 400);
+  }
+  function shift(id, d) { const ids = allItems().map(i => i.id); const i = ids.indexOf(id), j = i + d; if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; commitOrder(ids); requestAnimationFrame(() => { const b = document.querySelector(`li[data-id="${CSS.escape(id)}"] .move button:nth-child(${d < 0 ? 1 : 2})`); if (b && !b.disabled) b.focus(); }); }
+  function moveTo(id, beforeId) { const ids = allItems().map(i => i.id).filter(x => x !== id); const at = ids.indexOf(beforeId); ids.splice(at, 0, id); commitOrder(ids); }
+  async function saveNote(id, text) {
+    state.editing = null; const t = text.trim();
+    state.notes[id] = { note: t }; renderQueue();
+    if (!state.db) return;
+    setSave('Saving note…');
+    try { if (t) await state.db.doc('notes/' + id).set({ note: t, updatedAt: new Date().toISOString() }); else await state.db.doc('notes/' + id).delete(); setSave('Note saved'); }
+    catch (e) { setSave('Could not save the note. Try again.'); }
+  }
+  async function removeIdea(id, li) {
+    if (li.dataset.confirm !== '1') { li.dataset.confirm = '1'; const b = [...li.querySelectorAll('.linkbtn')].find(x => x.textContent === 'Remove'); if (b) b.textContent = 'Click again to remove'; return; }
+    delete state.ideas[id]; renderQueue();
+    try { await state.db.doc('ideas/' + id).delete(); setSave('Removed'); } catch (e) { setSave('Could not remove it. Try again.'); }
+  }
+
+  $('add-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const title = $('add-title').value.trim(); if (!title) return;
+    if (!state.db || !state.canWrite) { $('add-state').textContent = 'Sign in to claude.ai with edit access to add items.'; return; }
+    const id = 'idea-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const doc = { title, detail: $('add-detail').value.trim(), area: $('add-area').value, createdAt: new Date().toISOString() };
+    $('add-btn').disabled = true; $('add-state').textContent = 'Adding…';
+    try {
+      await state.db.doc('ideas/' + id).set(doc);
+      state.ideas[id] = doc;
+      const ids = allItems().map(i => i.id).filter(x => x !== id);
+      const at = ids.findIndex(x => QUEUE.findIndex(q => q.id === x) >= QUEUE.findIndex(q => q.area === 'later'));
+      ids.splice(at < 0 ? ids.length : at, 0, id);
+      commitOrder(ids);
+      $('add-title').value = ''; $('add-detail').value = ''; $('add-state').textContent = 'Added. Move it up if it should come sooner.';
+    } catch (err) { $('add-state').textContent = 'Could not add it. Try again.'; }
+    $('add-btn').disabled = false;
+  });
+
+  renderFilters(); renderQueue();
+
+  // ---------- shared store ----------
+  (async () => {
+    const giveUp = setTimeout(() => { if (!state.loaded) setSave('Showing the default order. Your saved order could not be loaded.'); }, 10000);
+    let db = null;
+    try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch { db = null; }
+    if (!db) { clearTimeout(giveUp); setSave('Read-only view. Sign in to reorder, add notes or add items.'); $('add-btn').disabled = true; return; }
+    state.db = db;
+    let canWrite = true;
+    try { const user = await window.claude.use('user'); if (user && user.can) { const c = await user.can('data.write'); if (c === false) canWrite = false; } } catch {}
+    state.canWrite = canWrite;
+    if (!canWrite) { $('add-btn').disabled = true; setSave('Read-only view: you can see the order but not change it.'); }
+    let got = 0; const done = () => { if (++got >= 3) { state.loaded = true; clearTimeout(giveUp); if (canWrite && /Loading/.test($('save-state').textContent)) setSave('Saved for everyone who opens this page'); } };
+    db.doc('meta/order').onSnapshot(s => { if (s.exists) { const d = s.data(); if (Array.isArray(d.ids)) state.order = d.ids.slice(); } renderQueue(); done(); }, () => { done(); });
+    db.collection('ideas').onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = { ...d.data() }; }); state.ideas = o; renderQueue(); done(); }, () => done());
+    db.collection('notes').onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = { ...d.data() }; }); if (state.editing) o[state.editing] = state.notes[state.editing] || o[state.editing]; state.notes = o; renderQueue(); done(); }, () => done());
+  })();
+})();
+</script>
