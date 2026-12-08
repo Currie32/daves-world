@@ -112,6 +112,8 @@ SPECS.tarp = () => {
 
 // grid cell (nm) for [low, high] detail
 const CELL = { lo: 1.0, hi: 0.4 };
+// the feature size (nm) of the high-detail parts: the grid cell they are built on, which decides when the low form is a visible change
+export const ampaPartFeature = () => CELL.hi;
 export const AMPA_PARTS = Object.keys(SPECS);
 
 const resCache = new Map(), geoCache = new Map();

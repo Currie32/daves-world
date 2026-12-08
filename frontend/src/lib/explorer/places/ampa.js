@@ -20,9 +20,10 @@ import * as THREE from 'three';
 import { register } from '../registry.js';
 import { std, setEmissive } from '../kit/materials.js';
 import { InstSet } from '../kit/instances.js';
-import { LodSwitch } from '../kit/proteins.js';
+import { detail } from '../engine/detail.js';
+import { switchDistance, ERROR_PX } from '../kit/lod.js';
 import { pastelMaterial } from '../kit/blobs.js';
-import { ampaPartLods, glutamateGeometry, HINGE, LINKER_FROM, M3_TOP, M3_BOTTOM, M3_TOP_OPEN, SITE, CLAM_PIVOT, TARP_AT, COL as PCOL } from '../kit/ampaParts.js';
+import { ampaPartLods, ampaPartFeature, glutamateGeometry, HINGE, LINKER_FROM, M3_TOP, M3_BOTTOM, M3_TOP_OPEN, SITE, CLAM_PIVOT, TARP_AT, COL as PCOL } from '../kit/ampaParts.js';
 import { tailGeometry, cholesterolGeometry } from '../kit/lipids.js';
 import { seg, wobble, TAU } from '../kit/anim.js';
 import { ampaState, openCurve, AMPA_T, EV } from '../models/ampa.js';
@@ -32,7 +33,7 @@ import { AMPA_ANCHOR } from './synapse.js';
 const K = 0.5;                       // scene units per nanometre
 const T = AMPA_T;                    // seconds in one loop
 const W = TAU / T;                   // lipid motion uses whole numbers of cycles per loop
-const LOD_NEAR = 30;                 // camera closer than this (scene units): the detailed shapes
+let built_n = 0;                     // makes each built scene's detail group name unique
 const THETA = 0.35;                  // how far the lower lobe swings (rad): about 20 degrees, the closure reported for the GluA2 ligand-binding core
 const BETA = 0.06;                   // how far a clamshell leans when its dimer interface lets go (a few degrees)
 const GLU_SCALE = 1;                 // glutamate at true size (about 0.7 nm long)
@@ -184,7 +185,7 @@ function build(ctx) {
   // ---- the receptor: static parts (one mesh per dimer) and moving parts (one per subunit) ----
   const geoOf = {};
   const lodOf = name => (geoOf[name] ||= ampaPartLods(name));
-  const place = (g, name, mat) => { const m = new THREE.Mesh(lodOf(name).lo, mat); g.add(m); lods.push(new LodSwitch(m, lodOf(name), LOD_NEAR)); return m; };
+  const place = (g, name, mat) => { const m = new THREE.Mesh(lodOf(name).lo, mat); g.add(m); m.userData.altGeometries = [lodOf(name).lo, lodOf(name).hi]; m.geometry = lodOf(name).hi; lods.push(m); return m; };
   const R = {};   // R[part] = { back: [...], front: [...] }
   const mat = {}; // one material per part and side
   for (const id of ['atd', 'lbd', 'm3', 'm2', 'tmd', 'ctail']) mat[id] = { back: solid(), front: ghost() };
@@ -342,9 +343,8 @@ function build(ctx) {
   const GLU_FROM = [[4.2, 6.2, 3.0], [-3.8, 5.4, 3.6], [-4.4, 6.8, -2.8], [3.9, 5.8, -3.4]];
   const naGate = naP.map(p => p.uGate), kGate = kP.map(p => p.uGate);
   const pv = new THREE.Vector3();
-  function update(tt, dt, state, camera) {
+  function update(tt) {
     const t = wrap(tt), s = ampaState(t);
-    if (camera) { const d = camera.position.distanceTo(root.position.clone().set(0, 2.1, 0)); for (const l of lods) l.update(d); }
     moving(s);
     // glutamate pockets and the glutamate itself
     for (let k = 0; k < 4; k++) {
@@ -417,7 +417,29 @@ function build(ctx) {
     note: 'Illustrative: the same scripted numbers that drive the picture, not measured data. In life the whole sequence takes milliseconds.',
     cursorAt: tl => wrap(tl),
   }];
-  return { root, parts, update, setLayer() {}, panel };
+  // Detail is chosen per protein by the pixel rule (engine/detail.js): every receptor mesh is one instance of one detail group; the
+  // engine calls detail.view each frame with the real camera, and `apply` gives each mesh its high or low geometry. They start at high.
+  const built = { root, parts, update, setLayer() {}, panel, lodGroups: [], lodMeshes: lods, dispose() { detail.unregister(groupName); } };
+  const groupName = `ampa:${++built_n}`;
+  const centre = new THREE.Vector3(), nLods = lods.length;
+  const trisOf = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
+  const radii = Float32Array.from(lods, m => { const g = m.userData.altGeometries[1]; g.computeBoundingSphere(); return g.boundingSphere.radius * K; });
+  const sumTris = k => lods.reduce((n, m) => n + trisOf(m.userData.altGeometries[k]), 0) / nLods;
+  const group = {
+    name: groupName, count: nLods, radius: radii, featureSize: ampaPartFeature() * K, triangles: [sumTris(1), sumTris(0)],
+    // the mesh's true place: the middle of its high geometry through the mesh's own matrix (the moving parts change it each frame)
+    position(i, out) {
+      const m = lods[i], g = m.userData.altGeometries[1];
+      m.updateWorldMatrix(true, false);
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      centre.copy(g.boundingSphere.center).applyMatrix4(m.matrixWorld);
+      out.x = centre.x; out.y = centre.y; out.z = centre.z;
+    },
+    thresholds: (fov, viewPx) => [switchDistance(ampaPartFeature() * K, ERROR_PX, fov, viewPx)],
+    apply(lv) { for (let i = 0; i < nLods; i++) { const m = lods[i]; m.geometry = m.userData.altGeometries[lv[i] ? 0 : 1]; } },
+  };
+  built.lodGroups.push(group); detail.register(group, built);
+  return built;
 }
 
 register({
