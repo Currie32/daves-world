@@ -60,7 +60,26 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "cd-3d",
+      "title": "AMPA receptor: detail per molecule (3d)",
+      "plan": "plans/complete-detail/3d-ampa-lod.md",
+      "summary": "Every receptor and protein near the camera chooses its own detail by the pixel rule; the flight-limit tests switch on.",
+      "step": "building",
+      "activity": "A Sonnet agent is writing the code and Node tests in its own worktree.",
+      "updated": "8 Dec 2026"
+    },
+    {
+      "id": "cd-2b2",
+      "title": "Nucleosome: atoms on the neighbours near the camera (2b2)",
+      "plan": "plans/complete-detail/2b2-near-copy-atoms.md",
+      "summary": "Every neighbour you fly close to shows its DNA and protein atoms, not a smooth tube.",
+      "step": "building",
+      "activity": "A Sonnet agent is measuring the triangle budget, then writing the code and Node tests in its own worktree.",
+      "updated": "8 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "detail-fix",
@@ -209,22 +228,6 @@
       "summary": "Paused on 30 November. Existing Alzheimer’s layers stay; new ones wait until you ask.",
       "plan": null,
       "paused": true
-    },
-    {
-      "id": "cd-3d",
-      "area": "detail",
-      "title": "AMPA receptor: detail per molecule (3d)",
-      "summary": "",
-      "plan": "plans/complete-detail/3d-ampa-lod.md",
-      "parent": "detail-fix"
-    },
-    {
-      "id": "cd-2b2",
-      "area": "detail",
-      "title": "Nucleosome: atoms on the neighbours near the camera (2b2)",
-      "summary": "Every neighbour you fly close to shows its DNA and protein atoms, not a smooth tube.",
-      "plan": "plans/complete-detail/2b2-near-copy-atoms.md",
-      "parent": "detail-fix"
     },
     {
       "id": "cd-2c",
