@@ -42,6 +42,8 @@ then later, add in the disease states." All four of these matter:
 
 Progress: **Phase 2 (free camera) is built on branch `free-camera`**, the default with `?nav=orbit` as the fallback (SPEC.md "Free camera"): left drag orbits round the point under the cursor, the wheel dollies toward it, WASD and Q/E fly, double-click frames a part, and nearing a child place shows a ring and a chip and changes level (a setting turns that off). Still to do from the plan: explore mode and tours (phase 3), any instance of a child (phases 4 and 5), the whole-body root (phase 6).
 
+Progress: item 3 is in the `explore-tours` branch (explore mode is the default, "Take the tour" opens the guided steps; see `SPEC.md`, "Explore mode and tours"); items 1, 2 and 4 are not yet merged.
+
 Disease layers are paused: the existing Alzheimer's layers stay, but new work adds none until the owner asks. Plan:
 `plans/PLAN-free-exploration.md`.
 

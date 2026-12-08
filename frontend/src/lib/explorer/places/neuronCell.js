@@ -41,6 +41,7 @@ import {
 } from '../kit/neuronMesh.js';
 import PINS from '../pins/neuronCell.json';
 import { VIEWS, anchorFor } from './layout.js';
+import { AMB_SPEED } from '../timeline.js';
 import { SOMA_ANCHOR } from './neuron.js';
 import { transportAnchor, vesicleStartY } from '../levels/transport/anchorMath.js';
 
@@ -984,9 +985,11 @@ function build() {
     if (place) place.animated = true;
   }
   const fwd = new THREE.Vector3();
-  return {
+  const self = {
     root, parts, setLayer() {}, cutPlane, arrive, setLook, getLook: () => look,
     get cut() { return cutC; },
+    // explore mode: the cargo vesicles keep moving on the free-running clock (a smooth loop of the timeline's length)
+    ambient(clock, dt, camera) { self.update((clock * AMB_SPEED) % DURATION, dt, null, camera); },
     update(t, dt, state, camera) {
       { const scene = root.parent; if (scene && look !== 'realistic' && !(scene.background && scene.background.isColor)) setLook(look); }
       if (moving) {
@@ -1011,6 +1014,7 @@ function build() {
       }
     },
   };
+  return self;
 }
 
 register({

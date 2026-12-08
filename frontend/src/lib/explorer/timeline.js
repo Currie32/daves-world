@@ -40,6 +40,8 @@ export function prevStepStart(def, t) {
 }
 
 export const SPEEDS = [0.25, 0.5, 1];
+// The ambient clock of explore mode (engine/tour.js) runs at the speed a tour opens at, so a place moves at the pace the reader knows.
+export const AMB_SPEED = 0.5;
 
 // The end time of a step that lies in (t0, t1] (moving forward, before wrapping), or null.
 // `held` is an end we are already paused at, which may be crossed.

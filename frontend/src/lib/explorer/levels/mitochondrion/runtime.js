@@ -13,6 +13,7 @@
 // times, said in the text); each releases three ATP per turn. The pink tint of the crista lumen and the intermembrane space grows during the step
 // "the respiratory chain pumps protons" and stays: protons are far below a pixel, so the tint stands for them.
 import * as THREE from 'three';
+import { AMB_SPEED } from '../../timeline.js';
 import { phys, grain, MATRIX_GRAIN, OUTER_GRAIN } from '../../kit/materials.js';
 
 const PI2 = Math.PI * 2;
@@ -129,11 +130,23 @@ export function build(ctx, pkg) {
   }
   const place3 = (m, i, pos, q, s) => { P1.set(pos.x, pos.y, pos.z); M4.compose(P1, q, S1.set(s, s, s)); m.setMatrixAt(i, M4); };
   const ap = V3(), bq = new THREE.Quaternion();
+  // what only the tour shows: the proton tint is already half there when the second step starts (it comes up in the last 0.6 s of the first),
+  // grows during the second and fades at the end of the loop. (update() still calls this, so a tool that drives update(t) alone sees the same picture.)
+  function tourState(step, u, t) {
+    const tp = t || 0, T = E.tint;
+    setTint((ad ? T.ad : 1) * smooth((tp - T.start) / T.lead) * (T.base + (1 - T.base) * smooth((tp - T.from) / (T.full - T.from))) * (1 - smooth((tp - (E.duration - 1.5)) / 1.5)));
+  }
+  // explore mode: the protons are held at a steady level, the rotors turn and the synthases keep making ATP
+  const STEADY = 0.8;
+  function ambient(clock, dt, camera) {
+    setTint((ad ? E.tint.ad : 1) * STEADY);
+    motors(clock * AMB_SPEED, camera);
+  }
   function update(t, dt, state, camera) {
-    const tp = t || 0;
-    // the tint is already half there when the second step starts (it comes up in the last 0.6 s of the first), grows during the second and fades at the end of the loop
-    const T = E.tint, k = (ad ? T.ad : 1) * smooth((tp - T.start) / T.lead) * (T.base + (1 - T.base) * smooth((tp - T.from) / (T.full - T.from))) * (1 - smooth((tp - (E.duration - 1.5)) / 1.5));
-    setTint(k);
+    tourState(null, 0, t);
+    motors(t || 0, camera);
+  }
+  function motors(tp, camera) {
     // the rotors
     for (let i = 0; i < synS.n; i++) {
       Q2.setFromAxisAngle(UPY, phase[i] + rate * tp);
@@ -163,5 +176,5 @@ export function build(ctx, pkg) {
     }
   }
   update(0);
-  return { root, parts, update, setLayer() {}, info: { manifest: pkg.manifest } };
+  return { root, parts, update, ambient, tourState, setLayer() {}, info: { manifest: pkg.manifest } };
 }

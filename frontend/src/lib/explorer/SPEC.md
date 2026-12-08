@@ -39,6 +39,7 @@ src/lib/explorer/
   engine/instances.js    scene cache per place and variant, looks, loading and prefetching packaged levels, shader warm-up
   engine/transitions.js  startIn, startOut, goTo, transition frames (two scenes + render-target cross-fade)
   engine/overlay.js      markers, step labels, live marks and region labels
+  engine/tour.js         explore mode (the default), the ambient clock and its windows, tours (startTour / endTour)
   engine/util.js         V3, arr
   kit/               reusable parts: membrane (lathe/tube with bilayer rim, cut-away), vesicle, receptor (tetramer),
                      ions/particles (Brownian jitter), neuron grower (soma + branching dendrites),
@@ -92,7 +93,9 @@ register({
     return {
       root,                                             // THREE.Object3D, local units (view about 10 units across)
       parts: [{ id, name, body?, text, objects: [Object3D…] }],  // clickable things
-      update(t, dt, state) {},                          // per frame; t = timeline time if there is a timeline
+      update(t, dt, state) {},                          // per frame in a tour; t = timeline time if there is a timeline
+      ambient(clock, dt, camera) {},                    // optional: healthy motion in explore mode (see "Explore mode and tours")
+      tourState(step, u, t) {},                         // optional: what only a tour shows
       setLayer(name) {},                                // e.g. 'alzheimers' | null
     };
   },
@@ -107,6 +110,20 @@ register({
   3. The child becomes current.
 - **Zoom-out trigger:** past `camera.maxDist`, the reverse happens.
 - **Only the current place and its neighbours stay in memory.** Places are built lazily and the result is cached. Dispose of any scene more than one level away.
+
+## Explore mode and tours
+
+Decided 2026-11-30 (`docs/DECISIONS.md`), built in Phase 3 of `plans/PLAN-free-exploration.md`. Code: `engine/tour.js`, `components/explorer/TourBar.jsx`.
+
+- **Two modes.** `mode` is `'explore'` (the default; every place opens in it) or `'tour'`. In explore mode the place is alive: its healthy motion runs on a free-running clock, there is **no dock, caption or step list**, no step labels and no focus fade for a step (`applyTints` gets `step = null`). Hover and selection tints, the part card and the place's own labels (`place.labels`) still work. A button "Take the tour (N stops)" and a "Pause motion" button sit bottom right (`TourBar`).
+- **Tours are today's guided steps, unchanged.** `api.startTour(i, { play })` (0-based `i`) sets `mode = 'tour'`, turns the focus fade on, sets the timeline to the start of stop `i` (it plays that stop and pauses at its end, or waits there with `play: false`), and the guide flies the camera to it. The dock, step list and focus toggle appear. In a tour the engine drives `update(t, dt, state, camera)` with timeline time exactly as before, and automatic level changes are off (the step's `goTo` link is the way down; it goes to the child's featured instance and opens it in explore mode). "End tour" or Esc (`api.endTour()`) returns to explore mode: the camera stays, the fades clear, ambient motion resumes. The label tools (`check-explorer-labels.mjs`, `shoot-steps.mjs`) call `startTour(0, { play: false })` and then drive the steps as before; the label checker's results in a tour are the same as the old guided mode's.
+- **Keys.** In a tour: Space plays or pauses the steps, the arrows move between them, Esc ends the tour. In explore mode: Space pauses the motion; the arrow keys are left to the camera; Esc deselects, then goes up a level.
+- **Deep links.** `#place` opens the place in explore mode. `#place&tour=2` opens its tour at the second stop (1-based in the URL), paused. The page keeps the hash in step while a tour runs.
+- **The ambient clock.** `c.clock` (seconds) runs while explore mode is on and motion is not paused. Each frame the engine calls the place's `ambient(clock, dt, camera)` if it has one. Otherwise an adapter drives `update(ambientT(window, clock), dt, state, camera)`, looping over a **window** of the place's own timeline at the tour's default speed (`AMB_SPEED`, 0.5): `place.ambient = { from, to, pingpong? }`, or the table `WINDOWS` in `engine/tour.js`, or the whole timeline. `from === to` means the place rests at that moment (nothing in it moves). The window shows normal healthy function, never a disease state; `pingpong` runs it forwards and back, for thermal wobble that would otherwise jump at the wrap.
+- **Migrated places** (their own `ambient()`): the mitochondrion (rotors turning and ATP made, the proton tint held at a steady level; the tint ramp is `tourState`), transport (kinesin and dynein walk on the clock; the kinesin is never let go at the tau patch; both start again every 30 picture seconds), "Inside a neuron" (cargo vesicles; the cut that opens on arrival stays in `arrive()`/`update()`), and the tissue (red blood cells flowing).
+- **`tourState(step, u, t)`** (optional) is what only a tour shows. The engine calls it after `update()` in a tour. A place may also call it from its own `update()`, so a tool that drives `update(t)` alone (the label rig, the tests) sees the same picture as before.
+- **Performance.** Frames that only the ambient clock needs are limited to 30 a second while the camera is still (`AMBIENT_FPS`); anything the reader or a flight needs runs at full rate. Those frames are not counted by the auto-quality tuner. A place that is at rest does not keep the loop running. "Pause motion" (Space, `api.setPaused`) stops the clock, and with nothing else moving the loop idles. A place can mark `place.pausable` while its only motion is ambient (the hippocampus signals).
+- **Test hooks.** `createEngine(el, { paused: true })` and the page's `?still` start with the clock stopped; `api.setClock(t)` sets it (and draws that moment); `api.info()` reports `mode`, `clock`, `paused`, `drawFps` and `busyMs` (main-thread milliseconds per drawn frame).
 
 ## Labels
 

@@ -238,7 +238,7 @@ export function createFreeCam(c, camera) {
   // ---------- keys ----------
   const typing = e => e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
   // in a guided step the left and right arrows step through the timeline (engine.js onKey), so they do not fly
-  const guided = () => !!(c.timeline && c.focus);
+  const guided = () => !!(c.touring && c.touring());
   function onKeyDown(e) {
     if (typing(e) || e.metaKey || e.ctrlKey || e.altKey || !ctl.enabled) return;
     const k = FLY_KEYS[e.code];
