@@ -236,14 +236,6 @@
       "parent": "detail-fix"
     },
     {
-      "id": "cd-1b",
-      "area": "detail",
-      "title": "Copies with natural variation (1b)",
-      "summary": "Every repeated molecule is a real copy that differs slightly (tails, shading).",
-      "plan": "plans/complete-detail/1b-templates.md",
-      "parent": "detail-fix"
-    },
-    {
       "id": "cd-3b",
       "area": "detail",
       "title": "Synapse: detail chosen per protein (3b)",
@@ -373,6 +365,11 @@
     }
   ],
   "done": [
+    {
+      "when": "7 Dec",
+      "title": "Copies with natural variation (step 1b)",
+      "d": "Shared kit: every repeated molecule is a real copy with its own tail shapes, mark, small wobble and crowding shade, the same on every visit."
+    },
     {
       "when": "7 Dec",
       "title": "Complete detail: shared pieces (step 0)",
