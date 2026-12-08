@@ -240,7 +240,7 @@
       "area": "detail",
       "title": "Synapse: detail chosen per protein (3b)",
       "summary": "Proteins near you always at full detail, not one switch for the whole scene.",
-      "plan": "plans/PLAN-complete-detail.md",
+      "plan": "plans/complete-detail/3b-synapse-lod.md",
       "parent": "detail-fix"
     },
     {
@@ -264,7 +264,7 @@
       "area": "detail",
       "title": "Nucleosome: real neighbours (2a)",
       "summary": "The ~1,700 nucleosomes around the featured one, replacing the ghosts.",
-      "plan": "plans/PLAN-complete-detail.md",
+      "plan": "plans/complete-detail/2a-nucleosome-neighbours.md",
       "parent": "detail-fix"
     },
     {
