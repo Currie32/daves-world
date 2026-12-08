@@ -251,6 +251,10 @@ function placeDescriptor(g) {
     legend: { title: 'Colours', items: [[hex(COLORS.phosphate1), 'strand 1 backbone (phosphate deeper, sugar paler)'], [hex(COLORS.phosphate2), 'strand 2 backbone'], [hex(COLORS.A), 'adenine (A)'], [hex(COLORS.T), 'thymine (T)'], [hex(COLORS.G), 'guanine (G)'], [hex(COLORS.C), 'cytosine (C)'], [hex(COLORS.hbond), 'hydrogen bonds (dashes, a stand-in)'], [hex(COLORS.water), 'water (oxygen only, a stand-in)'], [hex(COLORS.ion), 'sodium ions (a stand-in)']] },
     span: VIEWS.dna.span,
     camera: { ...VIEWS.dna.camera, minDist: 7, maxDist: 600 },
+    nav: {
+      // built extent from N_PAIRS (44) + 2*EXT_PAIRS (72) = 116 bp (~394 x 58 x 45 units = 39.4 x 5.8 x 4.5 nm) + water shell, z extended to 1.7x zoom-out
+      bounds: { min: [-240, -58, -205], max: [240, 58, 205] },
+    },
     fitWidth: 118,
     timeline,
   };

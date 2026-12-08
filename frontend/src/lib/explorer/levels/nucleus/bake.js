@@ -397,6 +397,10 @@ function placeDescriptor(g) {
     regions: [],
     span: VIEWS.nucleus.span,
     camera: { ...VIEWS.nucleus.camera, minDist: 6, maxDist: 4400 },
+    nav: {
+      // built extent from NUC (SOMA.nucleus.r ~5 µm) and bridges (~1200 units = 12 µm across), sphere expanded to 3250 units (32.5 µm) for 1.7x zoom-out
+      bounds: { radius: 3250 },
+    },
     limits: { minAzimuth: -2.6, maxAzimuth: 2.6, minPolar: 0.3, maxPolar: 2.7 },
     anchor: anchorFor('neuronCell', 'nucleus', NUCLEUS_ANCHOR.at),
     fitWidth: 1300,

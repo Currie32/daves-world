@@ -213,6 +213,10 @@ register({
   ],
   span: VIEWS.brain.span,
   camera: { ...VIEWS.brain.camera, minDist: 3, maxDist: 34 },
+  nav: {
+    // built extent from C0, A, B, Cz, cerebellum and brainstem (~12.5 x 9.0 x 3.1 units = 15.6 x 11.3 x 3.9 cm); z >= 0 keeps camera in front of medial cut face, +z reaches 1.7x zoom-out
+    bounds: { min: [-7.0, -6.5, 0], max: [8.0, 4.5, 31] },
+  },
   fitWidth: 15,
   build,
 });

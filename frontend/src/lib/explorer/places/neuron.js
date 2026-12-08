@@ -247,6 +247,10 @@ register({
   ],
   span: VIEWS.neuron.span,
   camera: { ...VIEWS.neuron.camera, minDist: 3, maxDist: 1500 },
+  nav: {
+    // built extent from growCA1 (trunkTop, tuft, basal, axon) and layerBands (~1533 x 685 x 356 µm), +z extended to 1.7x zoom-out
+    bounds: { min: [-655, -260, -250], max: [1110, 540, 2250] },
+  },
   anchor: { ...anchorFor('neurons', 'neuron', NEURON_ANCHOR), zoomK: 0.25 },
   fitWidth: 520,
   build,

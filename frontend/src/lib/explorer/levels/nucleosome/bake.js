@@ -232,6 +232,10 @@ function placeDescriptor(g) {
     legend: { title: 'Colours', items: [[hex(COLORS.H3), 'histone H3'], [hex(COLORS.H4), 'histone H4'], [hex(COLORS.H2A), 'histone H2A'], [hex(COLORS.H2B), 'histone H2B'], [hex(COLORS.H1), 'linker histone H1 (approximate)'], [hex(COLORS.phosphate1), 'DNA backbone (strand 1; strand 2 is a little redder)'], [hex(COLORS.A), 'DNA bases: adenine'], [hex(COLORS.T), 'thymine'], [hex(COLORS.G), 'guanine'], [hex(COLORS.C), 'cytosine'], [hex(COLORS.arginine), 'arginine in the minor groove (stand-in)'], [hex(COLORS.methyl), 'methyl mark (stand-in)'], [hex(COLORS.acetyl), 'acetyl mark (stand-in)']] },
     span: VIEWS.nucleosome.span,
     camera: { ...VIEWS.nucleosome.camera, minDist: 40, maxDist: 900 },
+    nav: {
+      // built extent from NUC (147 bp + 150 bp entry + 13 bp exit linker) and neighbours (~550 units = 55 nm from target), sphere with ~15% margin (64 nm)
+      bounds: { radius: 640 },
+    },
     fitWidth: 250,
     timeline,
   };

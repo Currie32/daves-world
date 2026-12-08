@@ -4,7 +4,7 @@
   "chromatin": {
    "dir": "chromatin.a98a55e0c0",
    "hash": "a98a55e0c0",
-   "inputHash": "7ceb8e38f3c2482d",
+   "inputHash": "d3769c42f2cab175",
    "bytes": {
     "manifest": 21730,
     "data": 549095
@@ -86,6 +86,20 @@
      ],
      "minDist": 18,
      "maxDist": 1500
+    },
+    "nav": {
+     "bounds": {
+      "min": [
+       -265,
+       -265,
+       -156
+      ],
+      "max": [
+       460,
+       265,
+       860
+      ]
+     }
     },
     "limits": {
      "minAzimuth": -1.2,
@@ -444,7 +458,7 @@
   "dna": {
    "dir": "dna.2a02a6a038",
    "hash": "2a02a6a038",
-   "inputHash": "096a7fbf3333145e",
+   "inputHash": "cbb9cccce933b8c4",
    "bytes": {
     "manifest": 10260,
     "data": 79473
@@ -518,6 +532,20 @@
      ],
      "minDist": 7,
      "maxDist": 600
+    },
+    "nav": {
+     "bounds": {
+      "min": [
+       -240,
+       -58,
+       -205
+      ],
+      "max": [
+       240,
+       58,
+       205
+      ]
+     }
     },
     "fitWidth": 118,
     "timeline": {
@@ -845,7 +873,7 @@
   "hippocampus": {
    "dir": "hippocampus.77f65721b0",
    "hash": "77f65721b0",
-   "inputHash": "49db087df2b41e09",
+   "inputHash": "1eec6ca23d4a5de3",
    "bytes": {
     "manifest": 43265,
     "data": 2119293
@@ -951,6 +979,11 @@
      ],
      "minDist": 0.9,
      "maxDist": 70
+    },
+    "nav": {
+     "bounds": {
+      "radius": 30
+     }
     },
     "anchor": {
      "at": [
@@ -1463,7 +1496,7 @@
   "mitochondrion": {
    "dir": "mitochondrion.01ccd24f60",
    "hash": "01ccd24f60",
-   "inputHash": "2aaef64aab689c2a",
+   "inputHash": "9c78cd3268c4f346",
    "bytes": {
     "manifest": 27691,
     "data": 811315
@@ -1556,6 +1589,11 @@
      ],
      "minDist": 6,
      "maxDist": 520
+    },
+    "nav": {
+     "bounds": {
+      "radius": 395
+     }
     },
     "limits": {
      "minAzimuth": -2.6,
@@ -1970,7 +2008,7 @@
   "nucleosome": {
    "dir": "nucleosome.7e5535baf4",
    "hash": "7e5535baf4",
-   "inputHash": "b4b49ecf7c7408cc",
+   "inputHash": "b89c7984dbc14809",
    "bytes": {
     "manifest": 21190,
     "data": 217336
@@ -2060,6 +2098,11 @@
      ],
      "minDist": 40,
      "maxDist": 900
+    },
+    "nav": {
+     "bounds": {
+      "radius": 640
+     }
     },
     "fitWidth": 250,
     "timeline": {
@@ -2378,7 +2421,7 @@
   "nucleus": {
    "dir": "nucleus.92a918165f",
    "hash": "92a918165f",
-   "inputHash": "faaffb81e8866aa6",
+   "inputHash": "b7af92a6cadbcc45",
    "bytes": {
     "manifest": 29938,
     "data": 869666
@@ -2438,6 +2481,11 @@
      ],
      "minDist": 6,
      "maxDist": 4400
+    },
+    "nav": {
+     "bounds": {
+      "radius": 3250
+     }
     },
     "limits": {
      "minAzimuth": -2.6,
@@ -2906,7 +2954,7 @@
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",
-   "inputHash": "93bd279ea8860fd4",
+   "inputHash": "434af120c2a70d64",
    "bytes": {
     "manifest": 21723,
     "data": 476984
@@ -3010,6 +3058,20 @@
      ],
      "minDist": 1.1,
      "maxDist": 85
+    },
+    "nav": {
+     "bounds": {
+      "min": [
+       -48,
+       -53,
+       -44
+      ],
+      "max": [
+       48,
+       53,
+       100
+      ]
+     }
     },
     "limits": {
      "minAzimuth": -2.6,
