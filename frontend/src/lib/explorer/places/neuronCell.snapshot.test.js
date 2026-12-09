@@ -3,6 +3,7 @@
 // than 1e-6 µm and no count may change. Floats are rounded to 1e-6, long point sets are stored as a count and a sha256 of the rounded
 // coordinates, order is kept wherever it is an index (pins, instances). To accept an intended change: UPDATE_SNAPSHOT=1 npx vitest run <this file>.
 import { describe, it, expect } from 'vitest';
+/* global process */
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import * as THREE from 'three';
