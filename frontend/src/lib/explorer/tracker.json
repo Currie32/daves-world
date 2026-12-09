@@ -98,22 +98,6 @@
       "plan": "plans/PLAN-v1.md"
     },
     {
-      "id": "w1",
-      "area": "platform",
-      "parent": "v1",
-      "title": "One heavy job at a time, lighter vitest (step w1)",
-      "summary": "A lock so bake, build, the full test run and headless Chrome run one at a time across agents, and a vitest config that uses less memory. Measured before and after. No visible change.",
-      "plan": "plans/complete-detail/w1-heavy-lock-vitest.md"
-    },
-    {
-      "id": "w2",
-      "area": "platform",
-      "parent": "v1",
-      "title": "Rules built into the harness (step w2)",
-      "summary": "An explorer-step agent type with the standing rules built in, guard-rail hooks that block the commands we never run, a session-start summary of worktrees, ports, load and the lock, and a script that makes a step worktree. Runs after or together with w1.",
-      "plan": "plans/v1/w2-harness.md"
-    },
-    {
       "id": "levels-by-button",
       "area": "explore",
       "title": "Levels change only by a button",
@@ -121,11 +105,18 @@
       "plan": "plans/free-exploration/m1-levels-by-button.md"
     },
     {
-      "id": "detail-fix",
-      "area": "detail",
-      "title": "Complete detail in every level",
-      "summary": "Every part of every level fully detailed wherever you can fly. Overall plan in PLAN-complete-detail.md; done in small steps, each with its own short plan and one subagent run. Done so far: shared pieces (step 0), flight limits (3a).",
-      "plan": "plans/PLAN-complete-detail.md"
+      "id": "kit",
+      "area": "platform",
+      "title": "Cell, organelle and molecule kit",
+      "summary": "Do this first among the foundations (v1 phase 1): one parameterised cell generator plus a shared organelle library, extracted from the generators we have; proved by rebuilding “Inside a neuron” from the kit with the same look.",
+      "plan": "plans/PLAN-v1.md"
+    },
+    {
+      "id": "p6",
+      "area": "explore",
+      "title": "Whole-body top level (phase 6)",
+      "summary": "The body's outline with the brain hung inside the head at true size, and a simple outer shape for every organ where it belongs, replaced as each slice is built (v1 phase 1).",
+      "plan": "plans/PLAN-free-exploration.md"
     },
     {
       "id": "p1",
@@ -135,46 +126,18 @@
       "plan": "plans/PLAN-free-exploration.md"
     },
     {
-      "id": "p6",
-      "area": "explore",
-      "title": "Whole-body top level (phase 6)",
-      "summary": "A body above the brain, so the explorer starts from the whole person and zooms continuously into the head.",
-      "plan": "plans/PLAN-free-exploration.md"
-    },
-    {
-      "id": "p4",
-      "area": "explore",
-      "title": "Zoom into any mitochondrion (phase 4)",
-      "summary": "Pick any of the ~50 mitochondria in Inside a neuron and zoom into that one, each generated in about 0.2 s.",
-      "plan": "plans/PLAN-free-exploration.md"
-    },
-    {
-      "id": "speed",
+      "id": "cards",
       "area": "platform",
-      "title": "Faster chromatin, nucleosome and DNA generation",
-      "summary": "The chromatin chain takes 11 s or more to build and the nucleosome about 7 s. Profile and cache them; needed before “any nucleosome” and it ends the slow-test noise.",
-      "plan": null
+      "title": "Click-to-learn card pipeline (v1 phase 1)",
+      "summary": "A parts list per slice, cards drafted in batches, every source checked automatically (Crossref, EBI OLS), and a review sheet for each batch.",
+      "plan": "plans/PLAN-v1.md"
     },
     {
-      "id": "p5a",
-      "area": "explore",
-      "title": "Zoom into any nucleosome or stretch of DNA (phase 5a)",
-      "summary": "Every nucleosome in the chromatin fibre becomes zoomable, and any stretch of its DNA.",
-      "plan": "plans/PLAN-free-exploration.md"
-    },
-    {
-      "id": "p5b",
-      "area": "explore",
-      "title": "Zoom into any spine and synapse (phase 5b)",
-      "summary": "The dendrite draws its spines from the same generator as the neuron, so every spine leads to its own synapse.",
-      "plan": "plans/PLAN-free-exploration.md"
-    },
-    {
-      "id": "p5c",
-      "area": "explore",
-      "title": "Zoom into any neuron in the tissue (phase 5c)",
-      "summary": "Every CA1 neuron grown at true size from the same generator; each one opens into its own cell and nucleus.",
-      "plan": "plans/PLAN-free-exploration.md"
+      "id": "detail-fix",
+      "area": "detail",
+      "title": "Complete detail: finish 2c2 and 2d",
+      "summary": "Narrowed by the v1 plan: the steps already running or planned finish (2c1, 2e1 and 2e2 are in progress; 2c2 and 2d next). After that, a complete-detail step is done only when it fixes something you would notice; the rest wait for v2 or join the slice that touches that level.",
+      "plan": "plans/PLAN-complete-detail.md"
     },
     {
       "id": "glia",
@@ -198,17 +161,87 @@
       "plan": null
     },
     {
+      "id": "lungs",
+      "area": "body",
+      "title": "The lungs",
+      "summary": "Airway tree to the alveoli; pneumocytes types I and II; deep piece: surfactant and gas exchange across the barrier.",
+      "plan": "plans/PLAN-v1.md"
+    },
+    {
       "id": "kidney",
       "area": "body",
       "title": "The kidney",
-      "summary": "Kidney › nephron › glomerulus › podocytes; completes the blood-pressure story with the heart and vessels.",
+      "summary": "Nephron and glomerulus; podocyte; deep piece: the slit diaphragm filter. Completes the blood-pressure story with the heart and vessels.",
       "plan": null
     },
     {
-      "id": "organs",
+      "id": "gut",
       "area": "body",
-      "title": "Lungs, gut, liver, skin and bone",
-      "summary": "Built as the organ toolbox matures: airway tree to alveoli, the gut wall, the liver lobule, skin, bone.",
+      "title": "The gut",
+      "summary": "Gut wall and villi; enterocyte; deep piece: microvilli and the brush border.",
+      "plan": "plans/PLAN-v1.md"
+    },
+    {
+      "id": "liver",
+      "area": "body",
+      "title": "The liver",
+      "summary": "The liver lobule; hepatocyte; deep piece: a liver enzyme at work (sourced choice).",
+      "plan": "plans/PLAN-v1.md"
+    },
+    {
+      "id": "muscle-bone",
+      "area": "body",
+      "title": "Muscle and bone",
+      "summary": "Skeletal muscle, bone and a joint; muscle fibre and osteocyte; reuses the sarcomere, plus bone mineral.",
+      "plan": "plans/PLAN-v1.md"
+    },
+    {
+      "id": "skin",
+      "area": "body",
+      "title": "Skin",
+      "summary": "Epidermis and dermis; keratinocyte; deep piece: the skin barrier's layers.",
+      "plan": "plans/PLAN-v1.md"
+    },
+    {
+      "id": "p4",
+      "area": "explore",
+      "title": "Zoom into any mitochondrion (phase 4)",
+      "summary": "Pick any of the ~50 mitochondria in Inside a neuron and zoom into that one, each generated in about 0.2 s.",
+      "plan": "plans/PLAN-free-exploration.md"
+    },
+    {
+      "id": "p5a",
+      "area": "explore",
+      "title": "Zoom into any nucleosome or stretch of DNA (phase 5a)",
+      "summary": "Every nucleosome in the chromatin fibre becomes zoomable, and any stretch of its DNA.",
+      "plan": "plans/PLAN-free-exploration.md"
+    },
+    {
+      "id": "p5b",
+      "area": "explore",
+      "title": "Zoom into any spine and synapse (phase 5b)",
+      "summary": "The dendrite draws its spines from the same generator as the neuron, so every spine leads to its own synapse.",
+      "plan": "plans/PLAN-free-exploration.md"
+    },
+    {
+      "id": "p5c",
+      "area": "explore",
+      "title": "Zoom into any neuron in the tissue (phase 5c)",
+      "summary": "Every CA1 neuron grown at true size from the same generator; each one opens into its own cell and nucleus.",
+      "plan": "plans/PLAN-free-exploration.md"
+    },
+    {
+      "id": "v1-pass",
+      "area": "body",
+      "title": "The v1 pass (v1 phase 3)",
+      "summary": "A review of the whole body by eye at every level with a fix list; cards complete for every clickable part; labels and budgets checked on every place; the default start moves to the whole body.",
+      "plan": "plans/PLAN-v1.md"
+    },
+    {
+      "id": "speed",
+      "area": "platform",
+      "title": "Faster chromatin, nucleosome and DNA generation",
+      "summary": "The chromatin chain takes 11 s or more to build and the nucleosome about 7 s. Profile and cache them; needed before “any nucleosome” and it ends the slow-test noise.",
       "plan": null
     },
     {
@@ -233,13 +266,6 @@
       "plan": "plans/PLAN-nucleus-to-dna.md"
     },
     {
-      "id": "kit",
-      "area": "platform",
-      "title": "Cell, organelle and molecule kit",
-      "summary": "One parameterised cell generator plus a shared organelle library, so a new cell type becomes mostly a sourced parameter file.",
-      "plan": null
-    },
-    {
       "id": "spec",
       "area": "platform",
       "title": "Split SPEC into per-level docs",
@@ -261,12 +287,74 @@
       "plan": null
     },
     {
+      "id": "detail-v2",
+      "area": "detail",
+      "title": "Complete detail, the rest (v2)",
+      "summary": "The remaining complete-detail steps, moved out of v1 by the v1 plan. Each comes back sooner only if a slice touches that level or the gap is noticeable.",
+      "plan": "plans/PLAN-complete-detail.md"
+    },
+    {
+      "id": "whole-body-seamless",
+      "area": "explore",
+      "title": "No edges except the body's own surface (v2)",
+      "summary": "Every level continues across the whole body, so you can explore all of it at whatever level you are at, and the only wall is the edge of the body. A long-term direction built from tiles, any-instance zooms and the whole-body level.",
+      "plan": "plans/PLAN-free-exploration.md"
+    },
+    {
       "id": "disease",
       "area": "later",
       "title": "Disease layers",
       "summary": "Paused on 30 November. Existing Alzheimer’s layers stay; new ones wait until you ask.",
       "plan": null,
       "paused": true
+    },
+    {
+      "id": "w1",
+      "area": "platform",
+      "parent": "v1",
+      "title": "One heavy job at a time, lighter vitest (step w1)",
+      "summary": "A lock so bake, build, the full test run and headless Chrome run one at a time across agents, and a vitest config that uses less memory. Measured before and after. No visible change.",
+      "plan": "plans/complete-detail/w1-heavy-lock-vitest.md"
+    },
+    {
+      "id": "w2",
+      "area": "platform",
+      "parent": "v1",
+      "title": "Rules built into the harness (step w2)",
+      "summary": "An explorer-step agent type with the standing rules built in, guard-rail hooks that block the commands we never run, a session-start summary of worktrees, ports, load and the lock, and a script that makes a step worktree. Runs after or together with w1.",
+      "plan": "plans/v1/w2-harness.md"
+    },
+    {
+      "id": "w3",
+      "area": "platform",
+      "title": "Pinned baseline screenshots (phase 0)",
+      "summary": "After each deploy, store screenshots of every place from the deployed version, so a step shoots only its own “after” plus one control.",
+      "plan": "plans/PLAN-v1.md",
+      "parent": "v1"
+    },
+    {
+      "id": "w4",
+      "area": "platform",
+      "title": "One shared low-detail switch (phase 0)",
+      "summary": "A single ?detail=low setting in the engine that every check script passes and names, instead of one per level.",
+      "plan": "plans/PLAN-v1.md",
+      "parent": "v1"
+    },
+    {
+      "id": "w5",
+      "area": "platform",
+      "title": "“Questions for you” on this page (phase 0)",
+      "summary": "Open decisions waiting for you get their own section here, read along with your order and notes.",
+      "plan": "plans/PLAN-v1.md",
+      "parent": "v1"
+    },
+    {
+      "id": "w6",
+      "area": "platform",
+      "title": "Audit counts only what is drawn (phase 0)",
+      "summary": "The triangle audit script counts the form actually drawn, so two-form sets are no longer overstated.",
+      "plan": "plans/PLAN-v1.md",
+      "parent": "v1"
     },
     {
       "id": "cd-2c2",
@@ -285,28 +373,12 @@
       "parent": "detail-fix"
     },
     {
-      "id": "cd-2d",
-      "area": "detail",
-      "title": "DNA: the strand continues past 44 base pairs (2d)",
-      "summary": "",
-      "plan": "plans/PLAN-complete-detail.md",
-      "parent": "detail-fix"
-    },
-    {
-      "id": "cd-2e",
-      "area": "detail",
-      "title": "Mitochondrion and DNA: lighter far away (2e)",
-      "summary": "Both draw more than a laptop budget allows.",
-      "plan": "plans/PLAN-complete-detail.md",
-      "parent": "detail-fix"
-    },
-    {
       "id": "cd-4",
       "area": "detail",
       "title": "Chromatin: atoms near, field everywhere, real cohesin and Pol II (4a-4c)",
       "summary": "",
       "plan": "plans/PLAN-complete-detail.md",
-      "parent": "detail-fix"
+      "parent": "detail-v2"
     },
     {
       "id": "cd-5",
@@ -314,7 +386,7 @@
       "title": "Membranes that continue: lipid lattice (5a-5c)",
       "summary": "",
       "plan": "plans/PLAN-complete-detail.md",
-      "parent": "detail-fix"
+      "parent": "detail-v2"
     },
     {
       "id": "cd-6",
@@ -322,7 +394,7 @@
       "title": "Inside a neuron: organelles through the whole cell and branches (6a-6c)",
       "summary": "",
       "plan": "plans/PLAN-complete-detail.md",
-      "parent": "detail-fix"
+      "parent": "detail-v2"
     },
     {
       "id": "cd-7",
@@ -330,7 +402,7 @@
       "title": "Mitochondrion and transport: cytoplasm around them (7a-7c)",
       "summary": "",
       "plan": "plans/PLAN-complete-detail.md",
-      "parent": "detail-fix"
+      "parent": "detail-v2"
     },
     {
       "id": "cd-8",
@@ -338,7 +410,7 @@
       "title": "Nucleus: real chromatin close up (8a-8c)",
       "summary": "",
       "plan": "plans/PLAN-complete-detail.md",
-      "parent": "detail-fix"
+      "parent": "detail-v2"
     },
     {
       "id": "cd-9",
@@ -346,7 +418,7 @@
       "title": "Dendrite and synapse: shared spines, longer shaft, neighbours (9a-9c)",
       "summary": "",
       "plan": "plans/PLAN-complete-detail.md",
-      "parent": "detail-fix"
+      "parent": "detail-v2"
     },
     {
       "id": "cd-10",
@@ -354,7 +426,7 @@
       "title": "Neuron interior and tissue at true size (10a-10b)",
       "summary": "",
       "plan": "plans/PLAN-complete-detail.md",
-      "parent": "detail-fix"
+      "parent": "detail-v2"
     },
     {
       "id": "cd-11",
@@ -362,14 +434,7 @@
       "title": "Hippocampus cells and brain (11)",
       "summary": "",
       "plan": "plans/PLAN-complete-detail.md",
-      "parent": "detail-fix"
-    },
-    {
-      "id": "whole-body-seamless",
-      "area": "explore",
-      "title": "No edges except the body's own surface",
-      "summary": "Every level continues across the whole body, so you can explore all of it at whatever level you are at, and the only wall is the edge of the body. A long-term direction built from tiles, any-instance zooms and the whole-body level.",
-      "plan": "plans/PLAN-free-exploration.md"
+      "parent": "detail-v2"
     }
   ],
   "done": [
