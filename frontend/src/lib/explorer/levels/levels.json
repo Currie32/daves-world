@@ -2006,12 +2006,12 @@
    }
   },
   "nucleosome": {
-   "dir": "nucleosome.3760ac15c9",
-   "hash": "3760ac15c9",
-   "inputHash": "c1a408671438a943",
+   "dir": "nucleosome.9516591e33",
+   "hash": "9516591e33",
+   "inputHash": "3b5e0b49f0eb3c35",
    "bytes": {
-    "manifest": 24320,
-    "data": 241635
+    "manifest": 24956,
+    "data": 828292
    },
    "place": {
     "id": "nucleosome",
