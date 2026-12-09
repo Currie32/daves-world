@@ -21,14 +21,21 @@ All paths are relative to the repository root (the main checkout).
 
 ## Creating a worktree
 
-From `.claude/worktrees/integ`:
+Use the script, from anywhere in the repo (it checks the port, makes the worktree and branch `cd-<step>` from `science-integration`, and links `node_modules` and `.env.local`; it does not bake):
+
+```bash
+scripts/new-step.sh <step> <port>
+cd .claude/worktrees/cd-<step>/frontend && npm run heavy -- npm run bake:levels
+```
+
+By hand, from `.claude/worktrees/integ`, it is:
 
 ```bash
 git worktree add -b <branch> ../<name> science-integration
 cd ../<name>/frontend
 ln -s ../../integ/frontend/node_modules node_modules      # shared dependencies
 ln -s ../../../../frontend/.env.local .env.local          # the main checkout's keys
-npm run bake:levels                                       # level packages are not committed
+npm run heavy -- npm run bake:levels                      # level packages are not committed
 ```
 
 - **Never run `npm install` outside integ.** The symlink is the only dependency folder.
@@ -142,7 +149,9 @@ Before each deploy, from `frontend/`: `npm run tracker:sync` (it fails when the 
 
 Details and the other gotchas are in [CHECKS.md](CHECKS.md).
 
-## Rules for subagent briefs (copy into every brief)
+## Rules for subagent briefs
+
+Launch steps with `subagent_type: explorer-step` (`.claude/agents/explorer-step.md`, model Sonnet). Its prompt already holds every rule below, so the brief only needs the step plan path, the worktree and the port. The hooks in `.claude/settings.json` back the rules up: `scripts/hooks/guard-bash.mjs` refuses `git add -A` / `git add .`, a bare `git stash`, `npm install`, writes to `/tmp` (the harness scratchpad under `/tmp/claude-*` is allowed), killing ports 5173 and 5198, and a background command that is only `sleep`; `scripts/hooks/session-start.mjs` prints worktrees, ports, load, Chrome, the heavy lock and the newest handoff at session start. For another agent type, copy these rules into the brief:
 
 - Read first: `SPEC.md` (Principles, "Consistent across levels", "Level packages", "How to migrate a level", Labels), the most recent plan, the model level's package, `KNOWLEDGE.md`, `sources.json`, and the docs in this folder.
 - Work only in your worktree; use only your port; do not touch the main checkout, other worktrees or other ports; do not deploy; do not merge.
