@@ -19,6 +19,7 @@ Every visible step today takes three sets of shots: "before" on the integ server
    - It refuses to compare against a stale baseline, and says so.
 3. **One size by default**, 1100x820, the size the step checks use. 1440x900 only when a step plan asks for it.
 4. **The control shot stays**: each step takes "after" plus ONE control shot, of its place's first step on the integ server. That catches drift between the baseline and today's renderer (Chrome updates, load). If the control differs from the baseline by more than 0.3 points, the baseline is stale: refresh it and say so.
+   - **Places that move with the clock** (histone tails, breathing, DNA wobble) make even a control differ: on 8 December the nucleosome control differed from "before" by up to 21% at step 2. Freeze the scene clock for shots: find how the page's animation time is driven, then add a fixed-time test hook or URL flag that only the shoot scripts use. Then measure the control again. If some places still move, judge them against their own control plus 0.3 points, not a fixed 1.5%, and say which places those are.
 5. **After each deploy**, the main session runs `baseline.mjs update http://127.0.0.1:5203`. Add this to `docs/WORKFLOW.md` under "Deploying", as step 6.
 6. **Docs:** in `docs/CHECKS.md` and the subagent brief rules, step shots are now "after" + one control + `baseline.mjs compare`.
 
