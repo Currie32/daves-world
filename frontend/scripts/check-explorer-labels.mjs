@@ -9,6 +9,8 @@
 // Needs Node 22+ (global WebSocket) and Google Chrome. Uses software rendering, so it never touches the GPU
 // your own browser is using. Exits 1 if any problem is found; screenshots of failures go to ./label-check/.
 import { spawn } from 'node:child_process';
+import { holdHeavyLock } from './heavy.mjs';
+await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';

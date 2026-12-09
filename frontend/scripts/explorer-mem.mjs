@@ -1,6 +1,8 @@
 // Walks the explorer levels in headless Chrome (software rendering) and reports heap, GPU objects, cached scenes and freezes.
 // Usage (dev server running, Node 22+): node scripts/explorer-mem.mjs [baseUrl] [comma-separated route]
 import { spawn } from 'node:child_process';
+import { holdHeavyLock } from './heavy.mjs';
+await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

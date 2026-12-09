@@ -3,6 +3,8 @@
 //   node scripts/check-impostor.mjs http://127.0.0.1:5213 [--out=DIR]      (Node 22; needs Google Chrome; software rendering)
 // The dev server must be running; the page is scripts/impostor-compare.html (not part of the app).
 import { spawn } from 'node:child_process';
+import { holdHeavyLock } from './heavy.mjs';
+await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

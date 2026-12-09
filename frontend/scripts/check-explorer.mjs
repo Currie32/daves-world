@@ -17,12 +17,17 @@
 //   --timeout=SECONDS     per-place limit for the browser checker (default 2400)
 // It never deploys, commits or edits tracked files, apart from that one revert. The generated files that the knowledge and build steps
 // rewrite (parts-index.json, public/data/*) count as a failure if they come out different from before: commit them, or find out why.
+// The whole run holds the heavy-job lock (checks/heavy.lock; see docs/WORKFLOW.md); its steps run at once because the lock is already held.
 // The browser checker needs Google Chrome and Node 22 (`npx -y node@22`). Chrome's temp files go to TMPDIR; when the sibling worktree
 // `checks` exists, that is its `chrome-tmp` folder.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { holdHeavyLock } from './heavy.mjs';
+
+// the whole check run is one heavy job: wait for the lock, then re-run this script under it (scripts/heavy.mjs)
+await holdHeavyLock();
 
 const FRONTEND = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
