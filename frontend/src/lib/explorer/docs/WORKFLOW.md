@@ -50,6 +50,7 @@ npm run heavy -- npm run bake:levels                      # level packages are n
 | 5173 | the owner's main dev server; never stop it |
 | 5198 | another project, places-map |
 | 5199, 5201 to 5207 | used by explorer worktrees so far |
+| 5221 to 5229 (odd) | explorer step worktrees (`scripts/new-step.sh <step> <port>`), one per running step |
 
 **Rule: pick a free port and add it to this table.** Check first (`lsof -i :<port>`). Give each worktree its own port, start it with:
 

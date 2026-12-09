@@ -80,10 +80,19 @@
       "updated": "9 Dec 2026"
     },
     {
-      "id": "w4",
-      "title": "One shared low-detail switch (phase 0)",
-      "plan": "plans/v1/w4-shared-detail-low.md",
-      "summary": "A single ?detail=low setting in the engine that every check script passes and names, instead of one per level.",
+      "id": "m1",
+      "title": "Levels change only by a button (m1)",
+      "plan": "plans/free-exploration/m1-levels-by-button.md",
+      "summary": "No automatic level swaps while zooming: the chip goes down a level, “Up” goes up, and a clear “Up to …” button appears at the zoom-out edge.",
+      "step": "labels",
+      "activity": "An explorer-step agent has built it and is running the label checker.",
+      "updated": "9 Dec 2026"
+    },
+    {
+      "id": "k2",
+      "title": "Kit: the cell spec (k2)",
+      "plan": "plans/v1/kit-k2.md",
+      "summary": "A parameter file format for cells, and the neuron's own spec moved out of the code. No visible change: the snapshot test must stay byte-equal.",
       "step": "building",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "9 Dec 2026"
@@ -405,14 +414,6 @@
       "parent": "detail-v2"
     },
     {
-      "id": "k2",
-      "area": "platform",
-      "parent": "kit",
-      "title": "Kit: the cell spec (k2)",
-      "summary": "A parameter file format for cells, and the neuron's own spec moved out of the code.",
-      "plan": "plans/v1/kit-k2.md"
-    },
-    {
       "id": "k3",
       "area": "platform",
       "parent": "kit",
@@ -438,6 +439,11 @@
     }
   ],
   "done": [
+    {
+      "when": "9 Dec",
+      "title": "One shared low-detail switch for the checks (w4)",
+      "d": "The engine now owns the ?detail=low setting the software check uses; every check script adds it, says which budget its pictures show, and takes --detail=full to turn it off. Nothing changes for visitors."
+    },
     {
       "when": "9 Dec",
       "title": "Kit: “Inside a neuron” locked in by a snapshot test (k1)",
