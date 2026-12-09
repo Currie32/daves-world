@@ -2,6 +2,7 @@
 // Usage (dev server running, Node 22+): node scripts/explorer-mem.mjs [baseUrl] [comma-separated route]
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
+import { explorerUrl } from './explorer-url.mjs';
 await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -26,7 +27,7 @@ ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && 
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async e => { for (let k = 0; k < 400; k++) { const r = await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }); if (r && r.result) return r.result.value; await sleep(250); } };
 await send('Page.enable'); await send('Runtime.enable'); await send('Performance.enable');
-await send('Page.navigate', { url: `${base}/science/explore#brain` });
+await send('Page.navigate', { url: explorerUrl(base, 'brain') });
 for (let k = 0; k < 120 && !(await ev('!!window.__explorer')); k++) await sleep(250);
 await ev(`window.__lt = []; new PerformanceObserver(l => { for (const e of l.getEntries()) window.__lt.push(e.duration); }).observe({ type: 'longtask', buffered: true }); 1`);
 const metric = async () => { const m = (await send('Performance.getMetrics')).metrics; const g = k => m.find(x => x.name === k)?.value || 0; return g('JSHeapUsedSize') / 1e6; };

@@ -6,6 +6,7 @@
 // Needs Node 22+ (global WebSocket) and Google Chrome. Exits 1 if any place fails.
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
+import { explorerUrl } from './explorer-url.mjs';
 await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -61,7 +62,7 @@ let fails = 0;
 for (const place of PLACES) {
   const notes = []; let ok = true;
   try {
-    await send('Page.navigate', { url: `${base}/science/explore#${place}` });
+    await send('Page.navigate', { url: explorerUrl(base, place) });
     await send('Page.reload');
     // a deep link flies down through the parent places, which is slow under software rendering: wait up to 20 minutes
     const until = Date.now() + 20 * 60 * 1000;

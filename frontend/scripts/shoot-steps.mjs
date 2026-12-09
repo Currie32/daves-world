@@ -5,6 +5,7 @@
 // Needs Node 22+ (global WebSocket) and Google Chrome. Software rendering (SwiftShader), never the real GPU.
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
+import { explorerUrl } from './explorer-url.mjs';
 await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -51,7 +52,7 @@ if (mode === 'shoot') {
   const [W, H] = size.split('x').map(Number);
   const out = resolve(outDir); mkdirSync(out, { recursive: true });
   const { chrome, send, ev } = await openChrome(W, H);
-  await send('Page.navigate', { url: `${base}/science/explore${process.env.NAV ? `?nav=${process.env.NAV}` : ""}#${placeId}` });
+  await send('Page.navigate', { url: explorerUrl(base, placeId, { nav: process.env.NAV }) });
   for (let k = 0; k < 160 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${placeId}' && !window.__explorer.isTransitioning()`)); k++) await sleep(250);
   await sleep(2500);
   // EXPLORE=3,9 shoots the place in explore mode (no dock, motion running) with the ambient clock set to each of those seconds
