@@ -461,10 +461,9 @@ describe('nucleosome place: atoms on the neighbours near the camera (step 2b2)',
     expect(at(100).distanceTo(p0)).toBeGreaterThan(0);
     expect(at(100).distanceTo(p0)).toBeLessThan(25);   // a few angstrom: the sway is only a hint
   });
-  it('?detail=low (checks only) sets the software budget of 400 k triangles', () => {
-    detail.setBudget({ triangles: 3e6, drawCalls: 300 });
-    globalThis.location = { search: '?detail=low' };
-    try { const c = build(); c.dispose(); expect(detail.getBudget().triangles).toBe(4e5); } finally { delete globalThis.location; detail.setBudget({ triangles: 3e6, drawCalls: 300 }); }
+  it('reads the detail budget and never sets it (engine/detail.js owns ?detail=low)', () => {
+    detail.setBudget({ triangles: 4e5, drawCalls: 100 });
+    try { const c = build(); c.dispose(); expect(detail.getBudget().triangles).toBe(4e5); } finally { detail.setBudget({ triangles: 3e6, drawCalls: 300 }); }
   });
   it('unregisters its detail groups when disposed', () => {
     b.dispose();
