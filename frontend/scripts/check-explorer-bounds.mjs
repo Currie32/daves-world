@@ -1,7 +1,7 @@
 // Checks the Body Explorer's flight limits (nav.bounds) in a real headless browser (software rendering):
 // for each place, (1) the opening camera is inside the bounds, (2) holding W then S for ~3 s of page time ends inside the bounds
-// (plus a spring tolerance of 5 % of the bounds size), (3) wheeling out leaves the place for its parent (the root place instead must
-// stop at its bounds). Screenshots go to the output directory.
+// (plus a spring tolerance of 5 % of the bounds size), (3) wheeling out never changes the level: the camera stops at the bounds, a place with a parent then shows the
+// "Up" edge button and a click goes to the parent (the root shows none). Screenshots go to the output directory.
 //   node scripts/check-explorer-bounds.mjs <baseUrl> [outDir] [--only=a,b]
 // Needs Node 22+ (global WebSocket) and Google Chrome. Exits 1 if any place fails.
 import { spawn } from 'node:child_process';
@@ -102,18 +102,29 @@ for (const place of PLACES) {
       last = s.cam;
     }
     if (left) {
-      const c3 = left === meta.parent; ok = ok && c3;
-      notes.push(`wheel out -> ${left} (parent ${meta.parent}) ${c3 ? 'ok' : 'WRONG'}`);
-      for (let k = 0; k < 40; k++) { await frames(3); if (!(await state()).t) break; }
-      await frames(5);
+      ok = false; notes.push(`wheel out CHANGED THE LEVEL -> ${left} (levels change only by a button)`);
     } else {
-      // the wheel can push past the bounds while it is turning; once released the camera must spring back inside
+      // the wheel can push past the bounds while it is turning; once released the camera must spring back inside, and the level must not change
       const peak = outside(meta.b, meta.target, s.cam);
       for (let k = 0; k < 60; k++) { await frames(2); s = await state(); o = outside(meta.b, meta.target, s.cam); if (o.out <= tol) break; }
-      const c3 = !meta.parent && o.out <= tol; ok = ok && c3;
-      notes.push(`wheel out stayed ${s.p}; at release cam ${fmt(last)} out=${peak.out.toPrecision(3)} (${(100 * peak.out / o.size).toFixed(0)}% of size), after springing back cam ${fmt(s.cam)} out=${o.out.toPrecision(3)} ${c3 ? 'ok (root stops at bounds)' : (meta.parent ? 'TRAPPED (no zoom out)' : 'OUTSIDE after release')}`);
+      const c3 = o.out <= tol && s.p === place; ok = ok && c3;
+      notes.push(`wheel out stayed ${s.p}; at release cam ${fmt(last)} out=${peak.out.toPrecision(3)} (${(100 * peak.out / o.size).toFixed(0)}% of size), after springing back cam ${fmt(s.cam)} out=${o.out.toPrecision(3)} ${c3 ? 'ok' : 'OUTSIDE after release'}`);
+      // held at the edge: a place with a parent offers the "Up" button, and a click goes to the parent; the root offers none
+      const edgeShown = () => ev('(() => { const b = document.querySelector(\'[data-bx="edge-up"]\'); return !!b && b.style.opacity === \'1\'; })()');
+      let shown = false;
+      for (let k = 0; k < 80 && !shown; k++) { await frames(3); shown = await edgeShown(); }
+      await shot(`${place}-3-after-wheel`);
+      if (meta.parent) {
+        const c4 = shown; ok = ok && c4; notes.push(`edge button ${shown ? 'shown' : 'MISSING'}`);
+        if (shown) {
+          await ev('document.querySelector(\'[data-bx="edge-up"]\').click(); 1');
+          let to = null;
+          for (let k = 0; k < 120; k++) { await frames(3); s = await state(); if (s.p !== place) { to = s.p; break; } }
+          const c5 = to === meta.parent; ok = ok && c5; notes.push(`click -> ${to} (parent ${meta.parent}) ${c5 ? 'ok' : 'WRONG'}`);
+          for (let k = 0; k < 40; k++) { await frames(3); if (!(await state()).t) break; }
+        }
+      } else { const c4 = !shown; ok = ok && c4; notes.push(`root: no edge button ${c4 ? 'ok' : 'SHOWN'}`); }
     }
-    await shot(`${place}-3-after-wheel`);
   } catch (e) { ok = false; notes.push('error: ' + e.message); }
   if (!ok) fails++;
   console.log(`${ok ? 'PASS' : 'FAIL'} ${place}: ${notes.join(' | ')}`);

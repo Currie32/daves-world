@@ -66,12 +66,7 @@ export default function Breadcrumb({ path, onGo, nav, api }) {
         <button type="button" className="bx-navbtn" aria-expanded={help} aria-label="Navigation settings and controls" title="Controls and settings" onClick={() => setHelp(v => !v)}><span aria-hidden="true">&#9881;</span></button>
         {help && (
           <section className="bx-card bx-navpop" aria-label="Navigation controls and settings">
-            {nav.mode === 'free' && (
-              <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontWeight: 600, cursor: 'pointer' }}>
-                <input type="checkbox" checked={nav.auto} onChange={e => api.setAutoLevel(e.target.checked)} /> Change level automatically
-              </label>
-            )}
-            <div style={{ color: 'var(--color-text-muted)', marginTop: 2 }}>{nav.mode === 'free' ? 'When off, use Enter, double-click or the chip to zoom in, and Up a level to zoom out.' : 'Orbit mode (?nav=orbit): drag to orbit, wheel to zoom.'}</div>
+            <div style={{ color: 'var(--color-text-muted)', marginTop: 2 }}>{nav.mode === 'free' ? 'Levels change only by a button: the chip or Enter (or double-click) goes in; Up a level, or the button at the zoom-out edge, goes out.' : 'Orbit mode (?nav=orbit): drag to orbit, wheel to zoom.'}</div>
             {nav.mode === 'free' && <table><tbody>{KEYS.map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody></table>}
           </section>
         )}

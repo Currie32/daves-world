@@ -84,7 +84,7 @@ export function createEngine(container, opts = {}) {
     scaleInfo: { px: 80, label: '' },
     userMoved: false,
     fly: null, guideStep: -1, enteredAt: 0,
-    manual: false,                 // automatic zoom in/out only follows the user's own zooming, never the guide's flights
+    manual: false,                 // the chip and edge button only follow the user's own zooming, never the guide's flights
     cache: new Map(),              // `${id}|${variant}` -> instance (engine/instances.js)
     lookById: new Map(),           // the chosen look (e.g. 'stained') of the places that offer looks
     lookChosen: new Set(),         // places whose look the reader picked (a look taken over from the parent does not count)
@@ -446,7 +446,7 @@ export function createEngine(container, opts = {}) {
   // ---------- public API ----------
   const api = {
     goTo: c.goTo, up: c.up, select,
-    home: c.home, resetView: c.resetView, setAutoLevel: c.setAutoLevel, navInfo: c.navInfo,   // free camera (engine/camera.js)
+    home: c.home, resetView: c.resetView, navInfo: c.navInfo,   // free camera (engine/camera.js)
     detail: () => detail.stats(),   // level-of-detail groups, triangles and budget (engine/detail.js)
     // tint a part as if the pointer were over it (used by the model panel's equation terms); null clears it
     highlight(id) { setHover(id && mainInstance().parts.has(id) ? id : null); emit(true); },
