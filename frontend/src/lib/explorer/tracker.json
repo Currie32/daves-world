@@ -62,15 +62,6 @@
   ],
   "now": [
     {
-      "id": "cd-2c1",
-      "title": "Nucleosome: the chain handed out by tile (2c1)",
-      "plan": "plans/complete-detail/2c1-nucleosome-tiles-gen.md",
-      "summary": "Behind-the-scenes groundwork: the chain of nucleosomes split into 40 nm tiles that can be built on demand. No visible change.",
-      "step": "building",
-      "activity": "A Sonnet agent is writing the code and Node tests in its own worktree.",
-      "updated": "8 Dec 2026"
-    },
-    {
       "id": "cd-2e2",
       "title": "Mitochondrion: detail by distance (2e2)",
       "plan": "plans/complete-detail/2e2-mitochondrion-budget.md",
@@ -232,7 +223,7 @@
       "id": "speed",
       "area": "platform",
       "title": "Faster chromatin, nucleosome and DNA generation",
-      "summary": "The chromatin chain takes 11 s or more to build and the nucleosome about 7 s. Profile and cache them; needed before “any nucleosome” and it ends the slow-test noise.",
+      "summary": "The chromatin chain takes 11 s or more to build and the nucleosome about 7 s. Profile and cache them; needed before “any nucleosome” and it ends the slow-test noise. Since 2c1 the nucleosome bake takes about 50 s (the whole-chain tables).",
       "plan": null
     },
     {
@@ -429,6 +420,11 @@
     }
   ],
   "done": [
+    {
+      "when": "8 Dec",
+      "title": "Nucleosome: the whole chain stored for tiles (2c1, live)",
+      "d": "The nucleosome package now holds the whole chromatin chain (8,291 nucleosomes) as compact tables, and a tile generator builds any 40 nm piece of it in about 1 ms. Nothing new on screen yet: step 2c2 uses it so the chain continues wherever you fly. Neighbour shading now counts the whole chain."
+    },
     {
       "when": "8 Dec",
       "title": "DNA: atoms drawn five times lighter (2e1, live)",
