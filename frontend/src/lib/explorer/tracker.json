@@ -71,21 +71,21 @@
       "updated": "8 Dec 2026"
     },
     {
-      "id": "k1",
-      "title": "Kit: snapshot of “Inside a neuron” and a parts inventory (k1)",
-      "plan": "plans/v1/kit-k1.md",
-      "summary": "Locks in today's layout with a test, so the kit can move the code without changing the picture.",
-      "step": "building",
-      "activity": "Paused at the usage limit after its first commit (the snapshot test); the inventory is next.",
-      "updated": "9 Dec 2026"
-    },
-    {
       "id": "cd-2e3",
       "title": "Per-instance detail draws only what it shows (2e3)",
       "plan": "plans/complete-detail/2e3-lod-draw-count.md",
       "summary": "The shared code that picks a high or low form per molecule still made the GPU process the hidden copies. Fixing it lightens the mitochondrion, synapse, action potential and AMPA levels.",
       "step": "building",
       "activity": "An explorer-step agent is fixing kit/instancedLod.js on the 2e2 branch.",
+      "updated": "9 Dec 2026"
+    },
+    {
+      "id": "w4",
+      "title": "One shared low-detail switch (phase 0)",
+      "plan": "plans/v1/w4-shared-detail-low.md",
+      "summary": "A single ?detail=low setting in the engine that every check script passes and names, instead of one per level.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "9 Dec 2026"
     }
   ],
@@ -317,14 +317,6 @@
       "parent": "v1"
     },
     {
-      "id": "w4",
-      "area": "platform",
-      "title": "One shared low-detail switch (phase 0)",
-      "summary": "A single ?detail=low setting in the engine that every check script passes and names, instead of one per level.",
-      "plan": "plans/v1/w4-shared-detail-low.md",
-      "parent": "v1"
-    },
-    {
       "id": "w6",
       "area": "platform",
       "title": "Audit counts only what is drawn (phase 0)",
@@ -446,6 +438,11 @@
     }
   ],
   "done": [
+    {
+      "when": "9 Dec",
+      "title": "Kit: “Inside a neuron” locked in by a snapshot test (k1)",
+      "d": "A test now records every organelle's place, every mesh and the anchors other levels use, so the cell kit can move the code without the picture changing. A parts inventory lists all 55 meshes with their numbers, sources and generators."
+    },
     {
       "when": "9 Dec",
       "title": "Rules built into the harness (w2)",
