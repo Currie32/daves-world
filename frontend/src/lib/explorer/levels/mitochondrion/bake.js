@@ -117,33 +117,33 @@ const lobe = (c, r) => ({ env: ellipsoid(c, r), r: [0.7, 0.9], color: WHITE });
 // about 5 nm); the peripheral stalk runs from the top of the head down the side to the a subunit in the membrane, and a central stalk (the
 // rotor, radius about 1 nm) runs up the middle of the head from a ring of eight c subunits in the membrane. Heights are drawn without a source.
 const HEAD_Y = 11.5;
-function synStatic() {
+function synStatic(cell = 0.7) {
   const doms = [];
   for (let k = 0; k < 6; k++) { const a = (k * Math.PI) / 3; doms.push(lobe([Math.cos(a) * 2.9, HEAD_Y + (k % 2 ? 0.7 : -0.7), Math.sin(a) * 2.9], [2.4, 3.6, 2.4])); }
   doms.push(lobe([0, HEAD_Y + 3.9, 0], [2.4, 1.2, 2.4]));   // the crown of the head
   doms.push({ path: [[4.9, HEAD_Y + 2.2, 0.4], [6.2, 9.5, 0.2], [5.7, 5.5, 0], [4.6, 1.5, 0]], r: 0.95, spacing: 0.5, jitter: 0.04, color: WHITE });   // the peripheral stalk
   doms.push(lobe([4.5, -0.5, 0], [2.0, 3.6, 2.6]));          // the a subunit
-  return blobUnits({ seed: 71, ...LUMP, domains: doms }, 0.7);
+  return blobUnits({ seed: 71, ...LUMP, domains: doms }, cell);
 }
-function synRotor() {
+function synRotor(cell = 0.5) {
   const doms = [];
   doms.push({ path: [[0, 1.5, 0], [0.1, 5.5, 0.1], [0, HEAD_Y + 1.5, 0]], r: 1.0, spacing: 0.4, jitter: 0.03, color: WHITE });   // the central stalk
   for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4; doms.push(lobe([Math.cos(a) * 2.5, -0.3, Math.sin(a) * 2.5], k === 0 ? [1.5, 3.2, 1.5] : [1.15, 2.9, 1.15])); }   // the ring of c subunits; one is bigger, so a turn can be seen
-  return blobUnits({ seed: 72, ...LUMP, domains: doms }, 0.5);
+  return blobUnits({ seed: 72, ...LUMP, domains: doms }, cell);
 }
 // The supercomplex I + III2 + IV (a respirasome, Gu 2016): complex I is L-shaped, a long arm in the membrane with a second arm up into the
 // matrix; the dimer of complex III and complex IV bind to the same side of the membrane arm. About 30 nm long (drawn without a source).
-function supercomplex() {
+function supercomplex(cell = 0.8) {
   const doms = [
     lobe([-4, -3.2, 0], [11, 2.6, 4.4]),   // complex I, membrane arm
     lobe([-12, 4.2, 0], [3.2, 6.6, 3.8]),  // complex I, matrix arm
     lobe([9, -2.2, 0.2], [5.6, 4.6, 6.0]), // complex III dimer
     lobe([15, -2.4, 0], [3.2, 3.8, 4.4]),  // complex IV
   ];
-  return blobUnits({ seed: 81, ...LUMP, domains: doms }, 0.8);
+  return blobUnits({ seed: 81, ...LUMP, domains: doms }, cell);
 }
 // mtDNA with its proteins: a nucleoid about 100 nm across, a random coil of coated strand
-function nucleoid(seed = 91) {
+function nucleoid(seed = 91, cell = 1.8) {
   const rng = createRng(seed), spheres = [];
   for (let s = 0; s < 5; s++) {
     let p = rng.unit().map(x => x * 20), dir = rng.unit();
@@ -154,16 +154,58 @@ function nucleoid(seed = 91) {
       spheres.push([...q, 3.4]); p = q;
     }
   }
-  return blobUnits({ seed, sigma: 0.6, ao: 0.15, domains: [{ spheres, color: WHITE }] }, 1.8);
+  return blobUnits({ seed, sigma: 0.6, ao: 0.15, domains: [{ spheres, color: WHITE }] }, cell);
 }
 // the mitoribosome: a large and a small subunit, about 28 nm across (drawn without a source for the size)
-function mitoribosome() {
+function mitoribosome(cell = 1.4) {
   const doms = [lobe([0, 0, 0], [13, 11, 10]), lobe([-2, 12.5, 1], [10.5, 5.5, 8])];
-  return blobUnits({ seed: 95, ...LUMP, domains: doms }, 1.4);
+  return blobUnits({ seed: 95, ...LUMP, domains: doms }, cell);
 }
 // a porin (VDAC) channel: about 3 to 4 nm wide, a short barrel in the outer membrane; a stand-in drawn a little taller than the membrane
 function porinGeo() { const g = new THREE.CylinderGeometry(1.8 * U, 1.8 * U, 9 * U, 7, 1, false); g.deleteAttribute('uv'); return g; }
 function sphereGeo(w = 12, h = 8) { const g = new THREE.SphereGeometry(1, w, h); g.deleteAttribute('uv'); return g; }
+
+// ---------- low forms (step 2e2) ----------
+// The big molecule sets (ATP synthase heads and rotors, the supercomplexes) have a second, coarser form: the same residues (same seed, same
+// colours) meshed on a larger grid cell. The pixel rule (kit/lod.js, engine/detail.js) lets the coarse form replace the full one only where the
+// largest difference between them is under 1 pixel, so the size that decides is that difference, MEASURED here for each set, not the grid cell:
+// the largest distance from a vertex of one form to the surface of the other (both ways), in nm, rounded up to 0.01 nm. It goes in
+// the manifest (extra.lod), and the runtime and the tests read it from there.
+const CELL_HI = { 'syn:static': 0.7, 'syn:rotor': 0.5, sc: 0.8 };
+const CELL_LO = { 'syn:static': 1.6, 'syn:rotor': 1.4, sc: 2.0 };
+function distToTriangle(px, py, pz, a, b, c) {
+  // closest point on triangle abc (Ericson, Real-Time Collision Detection 5.1.5), distance to (px, py, pz)
+  const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2], acx = c[0] - a[0], acy = c[1] - a[1], acz = c[2] - a[2];
+  const apx = px - a[0], apy = py - a[1], apz = pz - a[2];
+  const d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz;
+  let qx, qy, qz;
+  const hit = (x, y, z) => { qx = x; qy = y; qz = z; };
+  const bpx = px - b[0], bpy = py - b[1], bpz = pz - b[2], d3 = abx * bpx + aby * bpy + abz * bpz, d4 = acx * bpx + acy * bpy + acz * bpz;
+  const cpx = px - c[0], cpy = py - c[1], cpz = pz - c[2], d5 = abx * cpx + aby * cpy + abz * cpz, d6 = acx * cpx + acy * cpy + acz * cpz;
+  const vc = d1 * d4 - d3 * d2, vb = d5 * d2 - d1 * d6, va = d3 * d6 - d5 * d4;
+  if (d1 <= 0 && d2 <= 0) hit(a[0], a[1], a[2]);
+  else if (d3 >= 0 && d4 <= d3) hit(b[0], b[1], b[2]);
+  else if (vc <= 0 && d1 >= 0 && d3 <= 0) { const v = d1 / (d1 - d3); hit(a[0] + abx * v, a[1] + aby * v, a[2] + abz * v); }
+  else if (d6 >= 0 && d5 <= d6) hit(c[0], c[1], c[2]);
+  else if (vb <= 0 && d2 >= 0 && d6 <= 0) { const w = d2 / (d2 - d6); hit(a[0] + acx * w, a[1] + acy * w, a[2] + acz * w); }
+  else if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { const w = (d4 - d3) / ((d4 - d3) + (d5 - d6)); hit(b[0] + (c[0] - b[0]) * w, b[1] + (c[1] - b[1]) * w, b[2] + (c[2] - b[2]) * w); }
+  else { const dn = 1 / (va + vb + vc), v = vb * dn, w = vc * dn; hit(a[0] + abx * v + acx * w, a[1] + aby * v + acy * w, a[2] + abz * v + acz * w); }
+  return Math.hypot(px - qx, py - qy, pz - qz);
+}
+function farthestFrom(ga, gb) {
+  const A = ga.attributes.position, B = gb.attributes.position, I = gb.index.array, tris = [];
+  for (let t = 0; t < I.length; t += 3) tris.push([0, 1, 2].map(k => [B.getX(I[t + k]), B.getY(I[t + k]), B.getZ(I[t + k])]));
+  let worst = 0;
+  for (let i = 0; i < A.count; i++) {
+    let best = Infinity;
+    for (const [a, b, c] of tris) { const d = distToTriangle(A.getX(i), A.getY(i), A.getZ(i), a, b, c); if (d < best) best = d; }
+    if (best > worst) worst = best;
+  }
+  return worst;
+}
+// the largest difference between two meshes of the same molecule, in nm (geometries are in scene units, 0.1 per nm)
+export const meshDeviation = (lo, hi) => Math.max(farthestFrom(lo, hi), farthestFrom(hi, lo));   // in the geometries' own units
+export const formDeviationNm = (lo, hi) => Math.ceil(meshDeviation(lo, hi) / U * 100) / 100;
 
 // ---------- placing the molecules on one model ----------
 // The cristae of a model as seen from the child: every rim point, with the frame the ATP synthase dimers use there. A rim is a half-torus of radius
@@ -313,6 +355,14 @@ function build() {
   // the molecules (nm in their own frames, scaled to units)
   meshes.push(meshOf('syn:static', synStatic()), meshOf('syn:rotor', synRotor()), meshOf('sc', supercomplex()), meshOf('nucleoid', nucleoid()), meshOf('mitoribosome', mitoribosome()),
     meshOf('porin', porinGeo()), meshOf('atp', sphereGeo(12, 8)));
+  // the coarse forms of the three biggest sets, and how far each is from its full form
+  const FORMS = { 'syn:static': synStatic, 'syn:rotor': synRotor, sc: supercomplex };
+  const lod = {};
+  for (const [name, make] of Object.entries(FORMS)) {
+    const hi = make(CELL_HI[name]), lo = make(CELL_LO[name]);
+    meshes.push(meshOf(name + ':lo', lo));
+    lod[name] = { cellHiNm: CELL_HI[name], cellLoNm: CELL_LO[name], triangles: [hi.index.count / 3, lo.index.count / 3], featureNm: formDeviationNm(lo, hi) };
+  }
   // the synthases that make ATP in the picture: the ones nearest the spot the third step frames; each gets three ATP slots
   const H0 = healthy.info, spots = focusSpots(H0);
   const near = (pos, n, at) => Array.from({ length: pos.length / 3 }, (_, i) => [i, Math.hypot(pos[i * 3] - at[0], pos[i * 3 + 1] - at[1], pos[i * 3 + 2] - at[2])]).sort((a, b) => a[1] - b[1]).slice(0, n).map(a => a[0]);
@@ -349,6 +399,7 @@ function build() {
     sizes: { head: 10, rotorRadius: 1, supercomplex: 30, nucleoid: 100, ribosome: 28, porin: 3.6, membrane: 7, lumen: LUMEN * 1000, junction: [20, 40], dimerAngle: DIMER_ANGLE, rim: H * 1000 },
     counts: { healthy: { cristae: H0.model.cristae.length, junctions: H0.model.junctions.length, synthase: H0.syn.n, supercomplex: H0.sc.n, nucleoid: H0.nuc.n, ribosome: H0.ribo.n, cut: healthy.segs }, ad: { cristae: ad.model.cristae.length, synthase: ad.info.syn.n, supercomplex: ad.info.sc.n, nucleoid: ad.info.nuc.n, ribosome: ad.info.ribo.n }, porin: por.n },
     atp: { slots: 3 },
+    lod,
     spots: { healthy: Object.fromEntries(Object.entries(spots).map(([k, v]) => [k, Array.isArray(v) ? r(v) : v])), ad: Object.fromEntries(Object.entries(adSpots).map(([k, v]) => [k, Array.isArray(v) ? r(v) : v])) },
     view: viewDirs(H0),
     tint: { start: 7.4, lead: 0.6, base: 0.5, from: 8, full: 11, ad: 0.5 },
@@ -508,4 +559,4 @@ export function generate() {
 }
 
 // (for the tests)
-export { monomers, rimFrames, complexes, matrixThings, porins, pack, layerData, focusSpots, modelOf, T, FRAME, CLIP, AT };
+export { CELL_HI, CELL_LO, synStatic, synRotor, supercomplex, nucleoid, mitoribosome, monomers, rimFrames, complexes, matrixThings, porins, pack, layerData, focusSpots, modelOf, T, FRAME, CLIP, AT };
