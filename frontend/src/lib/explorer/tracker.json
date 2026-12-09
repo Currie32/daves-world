@@ -98,6 +98,22 @@
       "plan": "plans/PLAN-v1.md"
     },
     {
+      "id": "w1",
+      "area": "platform",
+      "parent": "v1",
+      "title": "One heavy job at a time, lighter vitest (step w1)",
+      "summary": "A lock so bake, build, the full test run and headless Chrome run one at a time across agents, and a vitest config that uses less memory. Measured before and after. No visible change.",
+      "plan": "plans/complete-detail/w1-heavy-lock-vitest.md"
+    },
+    {
+      "id": "w2",
+      "area": "platform",
+      "parent": "v1",
+      "title": "Rules built into the harness (step w2)",
+      "summary": "An explorer-step agent type with the standing rules built in, guard-rail hooks that block the commands we never run, a session-start summary of worktrees, ports, load and the lock, and a script that makes a step worktree. Runs after or together with w1.",
+      "plan": "plans/v1/w2-harness.md"
+    },
+    {
       "id": "levels-by-button",
       "area": "explore",
       "title": "Levels change only by a button",
