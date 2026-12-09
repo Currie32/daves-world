@@ -82,6 +82,8 @@ export const fadedIn = set => m => set.has(m) || (m.opacity ?? 1) < 0.25;
 // ---------- where a part is: visible instances only (hidden ones sit at the origin with scale 0) ----------
 // three's Matrix4.decompose() reports a zero-scale matrix as scale (1,1,1), so "hidden" is read from the length of the x column
 export const matrixHidden = m => Math.hypot(m.elements[0], m.elements[1], m.elements[2]) < 1e-7;
+// how many instances a mesh holds (an InstancedLod mesh draws only its own `count` of them; kit/instancedLod.js keeps the total in userData)
+export const instCount = o => o.userData.lodCount ?? o.count;
 export function instHidden(o, i) { o.getMatrixAt(i, _m4); return matrixHidden(_m4); }
 export function instWorld(o, i, out) {
   o.getMatrixAt(i, _m4);
@@ -96,7 +98,7 @@ export function partBox(part, box) {
     if (o.isInstancedMesh) {
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
       const r = o.geometry.boundingSphere.radius;
-      for (let i = 0; i < o.count; i++) if (instWorld(o, i, _pv)) { box.expandByPoint(_pv.clone().addScalar(r * _sv.x)); box.expandByPoint(_pv.addScalar(-2 * r * _sv.x)); }
+      for (let i = 0; i < instCount(o); i++) if (instWorld(o, i, _pv)) { box.expandByPoint(_pv.clone().addScalar(r * _sv.x)); box.expandByPoint(_pv.addScalar(-2 * r * _sv.x)); }
     } else { _b2.setFromObject(o); if (!_b2.isEmpty()) box.union(_b2); }
   }
   return box;
@@ -225,7 +227,7 @@ export function* anchorCandidates(ctx, part, L, exclude) {
     return;
   }
   const cands = [];
-  for (let i = 0; i < o.count; i++) {
+  for (let i = 0; i < instCount(o); i++) {
     if (exclude && exclude.has(i)) continue;
     if (!anchorPos({ o, i }, _cv)) continue;
     if (part.anchorPenalty && _sv.x < (part.anchorMinScale ?? 0.9)) continue;
@@ -306,6 +308,6 @@ export function anchorToPin(part, a) {
 export function pinAnchor(part, pin) {
   const o = meshesOf(part)[pin.mesh]; if (!o) return null;
   const i = pin.instance ?? -1;
-  if (i >= 0 && (!o.isInstancedMesh || i >= (o.userData.lodCount ?? o.count))) return null;
+  if (i >= 0 && (!o.isInstancedMesh || i >= instCount(o))) return null;
   return { o, i, pin: pin.at };
 }
