@@ -5,6 +5,8 @@
 //   node scripts/check-explorer-bounds.mjs <baseUrl> [outDir] [--only=a,b]
 // Needs Node 22+ (global WebSocket) and Google Chrome. Exits 1 if any place fails.
 import { spawn } from 'node:child_process';
+import { holdHeavyLock } from './heavy.mjs';
+await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';

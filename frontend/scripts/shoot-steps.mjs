@@ -4,6 +4,8 @@
 //   node scripts/shoot-steps.mjs diff <dirA> <dirB> [outDir]      (prints, per picture, the share of pixels that differ)
 // Needs Node 22+ (global WebSocket) and Google Chrome. Software rendering (SwiftShader), never the real GPU.
 import { spawn } from 'node:child_process';
+import { holdHeavyLock } from './heavy.mjs';
+await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';

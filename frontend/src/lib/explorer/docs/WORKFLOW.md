@@ -134,6 +134,9 @@ Before each deploy, from `frontend/`: `npm run tracker:sync` (it fails when the 
 - Wrap them in `gtimeout` (`gtimeout 1500 ...`, label checker `gtimeout 2400 ...`): runs have hung for hours.
 - Software rendering only. Kill stale headless Chrome by its profile path, and only runs you started.
 - Set `TMPDIR` to `.claude/worktrees/checks/chrome-tmp` for Chrome. Nothing goes in `/tmp`.
+- **Heavy jobs run one at a time.** Run them through the lock: `npm run heavy -- <command>` (for example `npm run heavy -- npm run bake:levels`, `npm run heavy -- npx vitest run`). The lock is `.claude/worktrees/checks/heavy.lock`; a job that finds it taken prints one waiting line and waits. The heavy jobs are `bake:levels`, `build`, a full vitest run and every headless Chrome run. `check:explorer` and the Chrome scripts (`shoot-*`, `check-explorer-labels`, `check-explorer-bounds`, `check-impostor`, `explorer-mem`, `explorer-prof`) take the lock themselves, so do not wrap those. `npm run dev` never waits on a lock.
+- Agents run only their own test files (`npx vitest run <files>`). The full suite runs once on integ after each merge.
+- To wait for a job (the lock, a bake, a shot run), start ONE background command that exits when the job ends (for example `until <done>; do sleep 5; done`) and wait to be told when it exits. Never start repeated background `sleep`s or wait loops: on 8 December 2026 one agent piled up about 55 of them, which had to be killed.
 
 Details and the other gotchas are in [CHECKS.md](CHECKS.md).
 
@@ -142,6 +145,8 @@ Details and the other gotchas are in [CHECKS.md](CHECKS.md).
 - Read first: `SPEC.md` (Principles, "Consistent across levels", "Level packages", "How to migrate a level", Labels), the most recent plan, the model level's package, `KNOWLEDGE.md`, `sources.json`, and the docs in this folder.
 - Work only in your worktree; use only your port; do not touch the main checkout, other worktrees or other ports; do not deploy; do not merge.
 - Never `npm install`. Nothing in `/tmp`.
+- Heavy jobs go through the lock (`npm run heavy -- <command>`); run only your own test files, not the full suite.
+- To wait for a job (the lock, a bake, a shot run), start ONE background command that exits when the job ends (for example `until <done>; do sleep 5; done`) and wait to be told when it exits. Never start repeated background `sleep`s or wait loops: on 8 December 2026 one agent piled up about 55 of them, which had to be killed.
 - Never invent a source or an id. Own geometry only.
 - Commit after each working part, staging your own paths only.
 - Run the checks and report in the format of [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md) ("Report format").

@@ -15,6 +15,7 @@
     "test": "vitest run",
     "labels:pins": "vite-node scripts/label-pins.mjs",
     "check:explorer": "node scripts/check-explorer.mjs",
+    "heavy": "node scripts/heavy.mjs",
     "docs:places": "vite-node scripts/explorer-index.mjs",
     "tracker:sync": "vite-node scripts/tracker-sync.mjs",
     "build:engine": "../science/build-wasm.sh",

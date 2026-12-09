@@ -15,6 +15,27 @@ The screenshots (steps and zoom frames) are not part of that command: you look a
 
 Read [Gotchas](#gotchas) before you run anything headless.
 
+## The heavy-job lock and the vitest config
+
+Bake, build, a full vitest run and every headless Chrome run are heavy. Three at once (8 December 2026) pushed the load to 100 to 200, broke Chrome and timed tests out, so they now run one at a time through `.claude/worktrees/checks/heavy.lock` (macOS `/usr/bin/lockf`; `scripts/heavy.mjs`).
+
+- `npm run heavy -- <command> [args]` runs the command under the lock. If the lock is taken it prints one `heavy: waiting ...` line and waits.
+- `check:explorer` and the eight Chrome scripts take the lock themselves (`await holdHeavyLock()` at the top re-runs the script under the lock). The wrapped job gets `HEAVY_LOCK_HELD=1`, so anything it starts (`build` runs `prebuild`, which bakes) runs at once instead of waiting for itself.
+- With no `checks` folder (another machine, CI) everything runs with no lock. `npm run dev` and `npm test` never take it.
+- Check it: while a check runs, `lockf -t 0 .claude/worktrees/checks/heavy.lock true` must fail.
+- Wait for a job with one background command that exits when it ends, never repeated `sleep`s.
+- `frontend/vitest.config.js` merges `vite.config.js` and sets `pool: 'threads'`, `maxWorkers: 2` (defaults were forks, one worker per core less one). `scripts/tree-mem.mjs <command>` reports wall time and the peak summed memory of the whole process tree (`/usr/bin/time -l` shows only the largest single process).
+
+Measurements of `npx vitest run src/lib/explorer scripts` on a quiet machine:
+
+| Config | Wall time | Peak memory (whole process tree) | Result |
+|---|---|---|---|
+| Before: no config (forks, one worker per core less one) | 89 s | 2,924 MB (10 processes) | 39 files, 608 tests passed; 1 unhandled `Timeout calling "onTaskUpdate"` error, exit 1 |
+| After: `pool: 'threads'`, `maxWorkers: 2` (kept) | 107 s | 1,349 MB (3 processes) | 608 passed, exit 0 |
+| After, plus `isolate: false` (3 runs) | 74 to 79 s | 1,833 to 2,077 MB | 608 passed all three times |
+
+Measured 8 December 2026 (step w1), at a load of about 4 to 6, peak memory sampled once a second by `scripts/tree-mem.mjs`. The kept config halves the peak memory and ends the `onTaskUpdate` timeouts, for 20% more time. `isolate: false` is faster but uses about 40% more memory than the kept config, and it shares module state between test files, so it is not used. Memory is the goal here: several agents share one machine.
+
 ## The checks
 
 | # | Check | Command | Passing looks like |
@@ -104,7 +125,7 @@ STEP=3 TO=mitochondrion ANCHOR=mitochondrion/anchor.js:MITO_ANCHOR DIR=24.3,10.2
 - **Chrome's temp folder.** Set `TMPDIR` to `.claude/worktrees/checks/chrome-tmp` (the absolute path of that folder) so profiles do not land in the system temp folder. `check:explorer` sets it if the `checks` worktree exists.
 - **Bake before testing.** The packages are generated and not committed. `npm test`, `npm run dev` and `npm run build` bake first (`pretest`, `predev`, `prebuild`). `npx vitest run` does not, so run `npm run bake:levels` first. A test fails if `levels.json` is not what a fresh bake gives.
 - **Revert the timestamp-only diff** in `src/knowledge/models/hodgkin-huxley.results.json` after `npm run knowledge` (`git checkout -- src/knowledge/models/hodgkin-huxley.results.json`). Only the `"ranAt"` line changes. If anything else in the file changed, look at it.
-- **Vitest noise under load.** `Timeout calling onTaskUpdate` lines under CPU load are not failures. A single test near 5 s can time out while headless Chrome or another agent is running: rerun that file alone (`npx vitest run <file> --no-file-parallelism`). `check:explorer` does this once automatically.
+- **Vitest noise under load.** With the heavy-job lock a full run should no longer share the machine with another heavy job, so timeouts are rarer; they can still happen with the owner's own browser or dev server busy. `Timeout calling onTaskUpdate` lines under CPU load are not failures. A single test near 5 s can time out while headless Chrome or another agent is running: rerun that file alone (`npx vitest run <file> --no-file-parallelism`). `check:explorer` does this once automatically.
 - **Software rendering usually misses mid-flight zoom frames.** Compare the parent's close-up on the anchor with the child's arrival instead, and ask the owner to check the flight by eye.
 - **Shoot after the focus fade settles.** After a step jump wait about 2 s before a screenshot (the scripts wait and then poll until nothing moves, but a hand-written script must).
 - **`shoot-steps` side-by-side output is healthy-only.** Its pictures of the side-by-side layer show only the healthy view (known from earlier runs; not investigated). Shoot `healthy` and `alzheimers` separately and look at both.

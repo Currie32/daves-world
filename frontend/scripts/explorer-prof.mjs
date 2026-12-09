@@ -1,6 +1,8 @@
 // CPU-profiles one zoom in headless Chrome (software rendering): self and inclusive time per function.
 // Usage (dev server running, Node 22+): node scripts/explorer-prof.mjs <baseUrl> x <targetPlace> [places to visit first, comma-separated]
 import { spawn } from 'node:child_process';
+import { holdHeavyLock } from './heavy.mjs';
+await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

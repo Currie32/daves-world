@@ -5,6 +5,8 @@
 //   node scripts/shoot-zoom.mjs <baseUrl> <fromPlace> <step> <toPlace> <outDir> [WxH] [afterMs] [everyMs] [look]
 // The page runs on virtual time (a frame every `everyMs`, default 150, of page time however slow the software renderer is).
 import { spawn } from 'node:child_process';
+import { holdHeavyLock } from './heavy.mjs';
+await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
