@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseGitLog, staleMerges, buildDocs, firstHeading, missingPlans, unitText, badSteps, badParents } from './tracker-lib.mjs';
+import { parseGitLog, staleMerges, buildDocs, firstHeading, missingPlans, unitText, badSteps, badParents, badQuestions } from './tracker-lib.mjs';
 
 const E = 'frontend/src/lib/explorer/', J = E + 'tracker.json', T = E + 'tracker/';
 const log = [
@@ -69,5 +69,30 @@ describe('step plans and parents', () => {
     expect(out[0]).toMatch(/gone/);
     expect(out[1]).toMatch(/one level/);
     expect(badParents(q.slice(0, 2))).toEqual([]);
+  });
+});
+
+describe('questions for the owner', () => {
+  const files = { 'plans/PLAN-x.md': '# X\n' };
+  const queue = [{ id: 'a', title: 'A' }];
+  it('accepts valid questions, and none at all', () => {
+    expect(badQuestions([{ id: 'q1', question: 'Q?', plan: 'plans/PLAN-x.md', item: 'a' }], files, queue)).toEqual([]);
+    expect(badQuestions([], files, queue)).toEqual([]);
+    expect(badQuestions(undefined, files, queue)).toEqual([]);
+  });
+  it('flags a duplicate id', () => {
+    const out = badQuestions([{ id: 'q1', question: 'A?' }, { id: 'q1', question: 'B?' }], files, queue);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatch(/twice/);
+  });
+  it('flags a broken plan link', () => {
+    const out = badQuestions([{ id: 'q1', question: 'A?', plan: 'plans/no.md' }], files, queue);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatch(/does not exist/);
+  });
+  it('flags an unknown queue item', () => {
+    const out = badQuestions([{ id: 'q1', question: 'A?', item: 'zzz' }], files, queue);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatch(/not a queue id/);
   });
 });

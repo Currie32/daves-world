@@ -629,5 +629,20 @@
       "title": "Places",
       "blurb": "Generated index of every place."
     }
+  ],
+  "questions": [
+    {
+      "id": "bounds-rule-wording",
+      "asked": "2026-12-08",
+      "question": "Should the rule for how far you can fly be reworded to \"nothing unbuilt is visible from inside the limits\"?",
+      "context": "Today the rule says the flight limits must lie inside what is built, plus a margin. 14 of the 16 places break it, and they are listed as known exceptions. In most of them the camera side reaches beyond the cut-open place, where nothing is built yet. The new wording would test what you can actually see from inside the limits, instead of the size of the box. The alternative is to keep the rule and build out each of the 14 places.",
+      "plan": "plans/PLAN-complete-detail.md",
+      "item": "detail-fix",
+      "options": [
+        "Reword it",
+        "Keep it and fix the places",
+        "Talk it over"
+      ]
+    }
   ]
 }
