@@ -280,8 +280,7 @@ export function build(ctx, pkg) {
       }
       if (changed) updateTails(lastT || 0);
     }
-    // for the software check only (not offered to users): ?detail=low holds the impostor triangles to the 400 k budget of plans/PLAN-complete-detail.md section 6
-    if (typeof location !== 'undefined' && /[?&]detail=low\b/.test(location.search || '')) detail.setBudget({ triangles: 4e5, drawCalls: 100 });
+    // the budget (3 M, or 400 k under the software check's ?detail=low) is read from detail.getBudget(); engine/detail.js owns the switch
     const nearGroup = {
       name: `nucleosome:${++builtCount}:atoms`, count: nCopy, positions: nbT, radius: reach, featureSize: ATOM_FEATURE,
       thresholds: (fov, viewPx) => [switchDistance(ATOM_FEATURE, ERROR_PX_ATOMS, fov, viewPx)],

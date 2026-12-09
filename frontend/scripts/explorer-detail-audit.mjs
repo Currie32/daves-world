@@ -24,11 +24,15 @@ import * as LB from '../src/lib/explorer/labels.js';
 import { FOV } from '../src/lib/explorer/transition.js';
 import { VIEWS } from '../src/lib/explorer/places/layout.js';
 import { pixelSize } from '../src/lib/explorer/kit/lod.js';
+import { LAPTOP_BUDGET, SOFTWARE_BUDGET } from '../src/lib/explorer/engine/detail.js';
 
 const arg = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1];
 const [VW, VH] = (arg('view') || '1440x900').split('x').map(Number);
 const only = arg('only') ? arg('only').split(',') : null;
 const asJson = process.argv.includes('--json');
+const detailMode = arg('detail') || 'low';
+if (detailMode !== 'low' && detailMode !== 'full') throw new Error('--detail must be low or full');
+const BUDGET = detailMode === 'low' ? SOFTWARE_BUDGET : LAPTOP_BUDGET;
 
 await loadLevelsForNode();
 const ORDER = ['brain', 'hippocampus', 'neurons', 'neuron', 'dendrite', 'synapse', 'actionPotential', 'membrane', 'ampa', 'neuronCell', 'transport', 'mitochondrion', 'nucleus', 'chromatin', 'nucleosome', 'dna'];
@@ -171,11 +175,12 @@ if (asJson) { console.log(JSON.stringify(out, null, 1)); process.exit(0); }
 
 const lodCell = r => Object.entries(r.byLod).map(([k, v]) => `${k} ${fmt(v)}`).join(', ');
 console.log(`Detail audit at the default pose, ${VW}x${VH}, fov ${FOV} degrees (three.js counting: whole meshes inside the view, every instance of them).\n`);
-console.log('| place | build | draw calls | instances | triangles | by level of detail | nearest simplified (distance, apparent size) |');
-console.log('|---|---|---|---|---|---|---|');
+console.log(`detail: ${detailMode} (${detailMode === 'low' ? 'software' : 'laptop'} budget ${BUDGET.triangles / 1e3}k triangles, ${BUDGET.drawCalls} draw calls)\n`);
+console.log('| place | build | draw calls | instances | triangles | vs budget | by level of detail | nearest simplified (distance, apparent size) |');
+console.log('|---|---|---|---|---|---|---|---|');
 for (const r of out) {
   const s = r.simp ? `${real(r.simp.distM)} (${r.simp.dist.toPrecision(3)} units), ${r.simp.what} ${r.simp.px.toFixed(0)} px across` : 'none found';
-  console.log(`| ${r.id} | ${(r.buildMs / 1000).toFixed(1)} s | ${r.calls} | ${fmt(r.instances)} | ${fmt(r.tris)} | ${lodCell(r)} | ${s} |`);
+  console.log(`| ${r.id} | ${(r.buildMs / 1000).toFixed(1)} s | ${r.calls} | ${fmt(r.instances)} | ${fmt(r.tris)} | ${r.tris > BUDGET.triangles || r.calls > BUDGET.drawCalls ? 'OVER' : 'ok'} (${(100 * r.tris / BUDGET.triangles).toFixed(0)}% tris, ${(100 * r.calls / BUDGET.drawCalls).toFixed(0)}% calls) | ${lodCell(r)} | ${s} |`);
 }
 console.log('\n| place | unit | camera reach (radius) | kind | built extent (largest half side), all meshes | same, instanced molecules only | farthest built point from the default target | reach / extent |');
 console.log('|---|---|---|---|---|---|---|---|');

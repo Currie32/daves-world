@@ -5,7 +5,7 @@ import '../places/index.js';
 import { loadLevelsForNode } from '../levels/node.js';
 import { createRng } from '../rng.js';
 import * as kit from '../kit/index.js';
-import { createDetail, evaluate } from './detail.js';
+import { createDetail, evaluate, budgetFromUrl, LAPTOP_BUDGET, SOFTWARE_BUDGET } from './detail.js';
 import { switchDistance, DITHER, HYSTERESIS } from '../kit/lod.js';
 
 const CTX = { fov: 35, viewPx: 900 };
@@ -203,4 +203,18 @@ describe('bounds contract', () => {
     }
     expect(bad).toEqual([]);
   }, 600000);
+});
+
+describe('detail: the software-check switch', () => {
+  it('budgetFromUrl gives the software budget for ?detail=low only', () => {
+    expect(budgetFromUrl('?detail=low')).toEqual({ triangles: 4e5, drawCalls: 100 });
+    expect(budgetFromUrl('?nav=x&detail=low#brain')).toEqual(SOFTWARE_BUDGET);
+    expect(budgetFromUrl('')).toBeNull();
+    expect(budgetFromUrl(undefined)).toBeNull();
+    expect(budgetFromUrl('?detail=lowish')).toBeNull();
+    expect(budgetFromUrl('?detail=full')).toBeNull();
+  });
+  it('createDetail defaults to the laptop budget with no location', () => {
+    expect(createDetail().getBudget()).toEqual(LAPTOP_BUDGET);
+  });
 });

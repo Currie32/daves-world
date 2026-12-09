@@ -6,6 +6,7 @@
 // The page runs on virtual time (a frame every `everyMs`, default 150, of page time however slow the software renderer is).
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
+import { explorerUrl } from './explorer-url.mjs';
 await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -32,7 +33,7 @@ const send = (method, params = {}) => new Promise(r => { const i = ++id; pending
 const ev = async e => { for (let k = 0; k < 40; k++) { const r = await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (r && r.result) return r.result.value; await sleep(250); } throw new Error('page did not answer'); };
 await send('Page.enable'); await send('Runtime.enable');
 const out = resolve(outDir); mkdirSync(out, { recursive: true });
-await send('Page.navigate', { url: `${base}/science/explore#${from}` });
+await send('Page.navigate', { url: explorerUrl(base, from) });
 for (let k = 0; k < 200 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${from}' && !window.__explorer.isTransitioning()`)); k++) await sleep(250);
 await sleep(2500);
 await ev(`window.__explorer.goToStep(${step}); window.__explorer.pause(); 1`);

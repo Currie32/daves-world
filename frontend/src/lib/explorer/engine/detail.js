@@ -15,7 +15,7 @@
 //   unregister(name)
 //   view(camera, { fov, viewPx, owner })   per frame: camera has position {x, y, z}; fov in degrees; viewPx = canvas height x pixel ratio
 //   evaluate(group, cameraPosition, { fov, viewPx }, prevLods?)   pure: one group, no state, for tests and the audit
-//   setBudget({ triangles, drawCalls })  defaults 3,000,000 / 300 (laptop GPU); the software check uses 400,000 / 100
+//   setBudget({ triangles, drawCalls })  defaults LAPTOP_BUDGET 3,000,000 / 300; ?detail=low (budgetFromUrl, applied at creation) gives SOFTWARE_BUDGET 400,000 / 100
 //   onOverBudget(fn)             called when overBudget turns on (once per change)
 //   addProbe(name, fn)           extra numbers for stats(), e.g. tiles ready and pending
 //   stats()                      what window.__explorer.detail() returns
@@ -29,7 +29,16 @@
 //   apply(lods, counts, changed) called after a frame in which any instance changed level
 import { lodFor, sizeInPixels } from '../kit/lod.js';
 
-const DEFAULT_BUDGET = { triangles: 3e6, drawCalls: 300 };
+// The two budgets of plans/PLAN-complete-detail.md section 6: a laptop GPU, and the software renderer (SwiftShader) of the checks.
+export const LAPTOP_BUDGET = { triangles: 3e6, drawCalls: 300 };
+export const SOFTWARE_BUDGET = { triangles: 4e5, drawCalls: 100 };
+const DEFAULT_BUDGET = LAPTOP_BUDGET;
+
+// The one reader of ?detail=low (for the software check only, not offered to users; scripts/explorer-url.mjs adds it). Levels never parse the URL:
+// they read detail.getBudget(). Only exactly "low" counts ("lowish" does not).
+export function budgetFromUrl(search) {
+  return /[?&]detail=low(?:&|#|$)/.test(search || '') ? { ...SOFTWARE_BUDGET } : null;
+}
 const _p = { x: 0, y: 0, z: 0 };
 
 function thresholdsOf(g, fov, viewPx) {
@@ -69,6 +78,7 @@ export function createDetail() {
   const groups = new Map();       // name -> { g, owner, lods, last }
   const probes = new Map();
   let budget = { ...DEFAULT_BUDGET };
+  if (typeof location !== 'undefined') { const b = budgetFromUrl(location.search); if (b) budget = b; }
   let overBudget = false, overCb = null, total = 0, frame = 0, lastCtx = null;
 
   const api = {

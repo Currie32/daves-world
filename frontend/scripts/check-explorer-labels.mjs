@@ -10,6 +10,7 @@
 // your own browser is using. Exits 1 if any problem is found; screenshots of failures go to ./label-check/.
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
+import { explorerUrl } from './explorer-url.mjs';
 await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -66,7 +67,7 @@ async function checkPlace(b, W, H, pid) {
   const { ev, shot, errors } = b;
   const problems = [];
   let checked = 0;
-  await b.send('Page.navigate', { url: `${base}/science/explore#${pid}` });
+  await b.send('Page.navigate', { url: explorerUrl(base, pid) });
   for (let k = 0; k < 240 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${pid}' && !window.__explorer.isTransitioning()`)); k++) await sleep(250);   // a packaged level loads first
   await sleep(400);
   // the steps are a tour now (a place opens in explore mode): open it, paused at its first stop, as the old guided mode was
@@ -136,7 +137,7 @@ for (const [W, H] of sizes) {
   // every place reachable: walk the registry through the breadcrumb API
   const b = await openBrowser(W, H);
   const { ev } = b;
-  await b.send('Page.navigate', { url: `${base}/science/explore#brain` });
+  await b.send('Page.navigate', { url: explorerUrl(base, 'brain') });
   for (let k = 0; k < 80 && !(await ev('!!window.__explorer')); k++) await sleep(250);
   const ids = await ev(`(async () => { const seen = []; const q = ['brain']; while (q.length) { const p = q.shift(); if (seen.includes(p)) continue; seen.push(p); window.__explorer.goTo(p, { instant: true }); for (let k = 0; k < 300 && window.__explorer.getState().placeId !== p; k++) await new Promise(r => setTimeout(r, 50));   /* a packaged level loads first */ await new Promise(r => setTimeout(r, 50)); for (const c of window.__explorer.getState().children) q.push(c.id); } return seen; })()`);
   // places with no parent yet (detached, e.g. the DNA level) are not reached by walking down from brain: add every registered place (the dev server serves the page's own registry module)
