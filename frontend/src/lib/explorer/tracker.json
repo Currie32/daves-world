@@ -109,7 +109,7 @@
       "area": "platform",
       "title": "Cell, organelle and molecule kit",
       "summary": "Do this first among the foundations (v1 phase 1): one parameterised cell generator plus a shared organelle library, extracted from the generators we have; proved by rebuilding “Inside a neuron” from the kit with the same look.",
-      "plan": "plans/PLAN-v1.md"
+      "plan": "plans/v1/kit.md"
     },
     {
       "id": "p6",
@@ -411,6 +411,46 @@
       "summary": "",
       "plan": "plans/PLAN-complete-detail.md",
       "parent": "detail-v2"
+    },
+    {
+      "id": "k1",
+      "area": "platform",
+      "parent": "kit",
+      "title": "Kit: snapshot of “Inside a neuron” and a parts inventory (k1)",
+      "summary": "Locks in today's layout with a test, so the kit can move the code without changing the picture. No visible change.",
+      "plan": "plans/v1/kit-k1.md"
+    },
+    {
+      "id": "k2",
+      "area": "platform",
+      "parent": "kit",
+      "title": "Kit: the cell spec (k2)",
+      "summary": "A parameter file format for cells, and the neuron's own spec moved out of the code.",
+      "plan": "plans/v1/kit.md"
+    },
+    {
+      "id": "k3",
+      "area": "platform",
+      "parent": "kit",
+      "title": "Kit: placing organelles (k3)",
+      "summary": "The code that places organelles moves into the kit, one module per kind, with the same result.",
+      "plan": "plans/v1/kit.md"
+    },
+    {
+      "id": "k4",
+      "area": "platform",
+      "parent": "kit",
+      "title": "Kit: building the cell (k4)",
+      "summary": "Meshes, detail levels and the click-card parts list move into the kit; “Inside a neuron” is rebuilt on it with the same look.",
+      "plan": "plans/v1/kit.md"
+    },
+    {
+      "id": "k5",
+      "area": "platform",
+      "parent": "kit",
+      "title": "Kit: a general packer for new cells (k5)",
+      "summary": "Places organelles in any cell shape from sourced counts, ready for glia and the heart's cells.",
+      "plan": "plans/v1/kit.md"
     }
   ],
   "done": [
