@@ -410,7 +410,7 @@
       "parent": "kit",
       "title": "Kit: the cell spec (k2)",
       "summary": "A parameter file format for cells, and the neuron's own spec moved out of the code.",
-      "plan": "plans/v1/kit.md"
+      "plan": "plans/v1/kit-k2.md"
     },
     {
       "id": "k3",
