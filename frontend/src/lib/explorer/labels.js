@@ -306,6 +306,6 @@ export function anchorToPin(part, a) {
 export function pinAnchor(part, pin) {
   const o = meshesOf(part)[pin.mesh]; if (!o) return null;
   const i = pin.instance ?? -1;
-  if (i >= 0 && (!o.isInstancedMesh || i >= o.count)) return null;
+  if (i >= 0 && (!o.isInstancedMesh || i >= (o.userData.lodCount ?? o.count))) return null;
   return { o, i, pin: pin.at };
 }

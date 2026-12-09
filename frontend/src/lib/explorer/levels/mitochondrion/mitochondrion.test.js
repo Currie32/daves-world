@@ -330,14 +330,14 @@ describe('mitochondrion place: level of detail by the pixel rule', () => {
   const tris = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
   const near = far => far.parent.children.find(c => c.isInstancedMesh && c !== far && c.geometry === far.userData.altGeometries[1]);
   const pairs = b.root.children.filter(o => o.isInstancedMesh && o.userData.altGeometries).map(far => ({ far, near: near(far) }));
-  const drawn = (mesh, i) => { const a = mesh.instanceMatrix.array; return a[i * 16] * a[i * 16] + a[i * 16 + 1] * a[i * 16 + 1] + a[i * 16 + 2] * a[i * 16 + 2] > 0; };
+  const drawn = (mesh, i) => mesh.userData.lodIds.subarray(0, mesh.count).includes(i);   // instance i is in this mesh's packed front (the mesh draws it)
   // triangles drawn by the whole scene: every mesh, every instance that is not hidden (no view culling: an upper bound)
   const drawnTriangles = () => {
     let n = 0;
     b.root.traverse(o => {
       if (!o.isMesh) return;
       if (!o.isInstancedMesh) { n += tris(o.geometry); return; }
-      let c = 0; for (let i = 0; i < o.count; i++) if (drawn(o, i)) c++;
+      let c = 0; if (o.userData.lodIds) c = o.count; else { const a = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) if (a[i * 16] * a[i * 16] + a[i * 16 + 1] * a[i * 16 + 1] + a[i * 16 + 2] * a[i * 16 + 2] > 0) c++; }
       n += c * tris(o.geometry);
     });
     return n;
@@ -411,16 +411,16 @@ describe('mitochondrion place: level of detail by the pixel rule', () => {
     const g = groups[2], p = {}; g.position(0, p);
     const cam = { x: p.x + 3, y: p.y + 3, z: p.z + 3 };
     setCamera(cam);
-    const { far, near: nr } = pairs.find(q => q.far.count === g.count && q.near.geometry.index.count / 3 === g.triangles[0]);
+    const { far, near: nr } = pairs.find(q => q.far.userData.lodCount === g.count && q.near.geometry.index.count / 3 === g.triangles[0]);
     expect(drawn(nr, 0)).toBe(true); expect(drawn(far, 0)).toBe(false);
   });
   it('draws every instance exactly once, on the mesh its level names; the full-form mesh is last in every part that holds the low one (pin mesh indices do not move), shares its material and is not pickable apart from it', () => {
     for (let s = 0; s < 6; s++) {
       setCamera(poses[s * 30]);
       for (const { far, near: nr } of pairs) {
-        for (let i = 0; i < far.count; i++) {
-          const m = new THREE.Matrix4(); far.getMatrixAt(i, m);   // the true matrix: a piece of zero length has no size on either mesh
-          expect((drawn(far, i) ? 1 : 0) + (drawn(nr, i) ? 1 : 0), `${far.geometry.uuid} ${i}`).toBe(Math.hypot(m.elements[0], m.elements[1], m.elements[2]) > 0 ? 1 : 0);
+        expect(far.count + nr.count).toBe(far.userData.lodCount);
+        for (let i = 0; i < far.userData.lodCount; i++) {
+          expect((drawn(far, i) ? 1 : 0) + (drawn(nr, i) ? 1 : 0), `${far.geometry.uuid} ${i}`).toBe(1);   // every instance, zero-size ones too, is in exactly one mesh
         }
         expect(nr.material).toBe(far.material);
         for (const p of b.parts) if (p.objects.includes(far)) expect(p.objects.indexOf(nr)).toBeGreaterThan(p.objects.indexOf(far));
