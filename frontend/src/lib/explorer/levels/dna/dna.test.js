@@ -208,3 +208,43 @@ describe('dna place: the package', () => {
     expect(mean(s.hbonds.map(h => h.length))).toBeGreaterThan(0.27); expect(mean(s.hbonds.map(h => h.length))).toBeLessThan(0.30);
   }, 120000);   // (the first call builds the chromatin level's chain, about 40 s, which the DNA level's anchor needs)
 });
+
+describe('dna place: atoms are sphere impostors (step 2e1)', () => {
+  const b = build();
+  const tri = o => (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
+  it('every atom, main and faded extension, is one impostor quad with the baked radius and colour; picking is exact', async () => {
+    const get = await arrays(), pos = get('atoms:pos'), rad = get('atoms:r'), col = get('atoms:col'), grp = get('atoms:grp');
+    b.update(1, 0.016, {});   // step 1: space-filling, backbones shown
+    const m = new THREE.Matrix4(), c = new THREE.Color(), sc = new THREE.Vector3();
+    let seen = 0;
+    for (let i = 0; i < grp.length; i += 7) {
+      const g = grp[i]; let j = 0; for (let q = 0; q < i; q++) if (grp[q] === g) j++;
+      const o = b.root.getObjectByName('atoms:' + g);
+      expect(o.geometry.index.count / 3).toBe(2);
+      o.getMatrixAt(j, m); sc.setFromMatrixScale(m);
+      expect(sc.x).toBeCloseTo(rad[i], 3);   // (the wobble moves the centre a few tenths of an angstrom, not the radius)
+      o.getColorAt(j, c); expect(c.r).toBeCloseTo(col[i * 3], 5); expect(c.b).toBeCloseTo(col[i * 3 + 2], 5);
+      expect(Math.hypot(m.elements[12] - pos[i * 3], m.elements[13] - pos[i * 3 + 1], m.elements[14] - pos[i * 3 + 2])).toBeLessThan(0.9);
+      seen++;
+    }
+    expect(seen).toBeGreaterThan(50);
+    for (const n of ['ext:atoms', ...[0, 1, 2, 3, 4, 5].map(g => 'atoms:' + g)]) {
+      const o = b.root.getObjectByName(n);
+      expect(o.geometry.index.count / 3).toBe(2);
+      expect(o.raycast).not.toBe(THREE.InstancedMesh.prototype.raycast);
+    }
+  });
+  it('the default view draws at most 400 k triangles in all (it was 1.48 M)', () => {
+    let total = 0; b.root.traverse(o => { if (o.isMesh) total += tri(o); });
+    console.log(`dna triangles at the default view: ${total}`);
+    expect(total).toBeLessThanOrEqual(400000);
+    const impostorAtoms = ['ext:atoms', ...[0, 1, 2, 3, 4, 5].map(g => 'atoms:' + g)].reduce((s, n) => s + tri(b.root.getObjectByName(n)), 0);
+    expect(impostorAtoms).toBe(2 * (X.counts.atoms + X.ext.atoms));
+  });
+  it('the faded continuation grows in at step 4 through the impostor path, and hidden backbones have radius 0 in step 2', () => {
+    const [, s2, , s4] = place.timeline.steps, at = (n, i) => { const m = new THREE.Matrix4(); b.root.getObjectByName(n).getMatrixAt(i, m); return new THREE.Vector3().setFromMatrixScale(m).x; };
+    b.update(0.5, 0.016, {}); expect(at('ext:atoms', 10)).toBe(0);
+    b.update((s4.t0 + s4.t1) / 2, 0.016, {}); expect(at('ext:atoms', 10)).toBeGreaterThan(1.2);
+    b.update((s2.t0 + s2.t1) / 2, 0.016, {}); expect(at('atoms:0', 3)).toBe(0); expect(at('atoms:2', 3)).toBeGreaterThan(0);
+  });
+});
