@@ -93,3 +93,20 @@ export function badParents(queue) {
   }
   return out;
 }
+
+// Open questions for the owner (tracker.json "questions"): ids must be unique, a `plan` link must be an existing file,
+// an `item` must be a queue id, and each needs a question text.
+export function badQuestions(questions, files, queue) {
+  const qids = new Set((queue || []).map(q => q.id));
+  const seen = new Set();
+  const out = [];
+  for (const q of questions || []) {
+    if (!q.id) { out.push('a question has no id'); continue; }
+    if (seen.has(q.id)) out.push(`question id "${q.id}" is used twice`);
+    seen.add(q.id);
+    if (!q.question) out.push(`question "${q.id}" has no question text`);
+    if (q.plan && !(q.plan in files)) out.push(`question "${q.id}" links ${q.plan}, which does not exist`);
+    if (q.item && !qids.has(q.item)) out.push(`question "${q.id}" links queue item "${q.item}", which is not a queue id`);
+  }
+  return out;
+}

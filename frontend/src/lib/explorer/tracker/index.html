@@ -52,12 +52,15 @@ header.top { display: grid; gap: 18px; }
 .counts div:first-child { border-left: 0; }
 .counts b { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .counts span { font-size: 13px; color: var(--muted); }
-@media (max-width: 640px) { .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .counts div:nth-child(3) { border-left: 0; } .counts div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+.counts div[hidden] { display: none; }
+.counts.has-q { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 640px) { .counts, .counts.has-q { grid-template-columns: repeat(2, minmax(0, 1fr)); } .counts div:nth-child(odd) { border-left: 0; } .counts div:nth-child(n+3) { border-top: 1px solid var(--line); } }
 
 /* layout */
 .cols { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 40px; align-items: start; }
 @media (max-width: 920px) { .cols { grid-template-columns: minmax(0, 1fr); } }
 section { display: grid; gap: 16px; min-width: 0; }
+section[hidden] { display: none; }
 .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
 .sec-head p { font-size: 13.5px; color: var(--muted); max-width: 60ch; }
 
@@ -148,6 +151,16 @@ ol.queue li.slim { grid-template-columns: minmax(0, 1fr); background: var(--sunk
 .slim-head b { color: var(--fg); font-weight: 600; }
 .slim .kids { margin-left: 4px; }
 
+/* questions for the owner */
+.qs { display: grid; gap: 12px; }
+.qcard { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 10px; }
+.qcard .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 12px; flex-wrap: wrap; }
+.qcard .ctx { font-size: 14px; color: var(--muted); max-width: 72ch; }
+.qopts { display: flex; flex-wrap: wrap; gap: 6px; }
+.qans { display: grid; gap: 6px; }
+.qans textarea { width: 100%; min-height: 64px; resize: vertical; font: inherit; font-size: 14px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.qans .row2 { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+
 /* add form */
 form.add { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--r); padding: 14px; display: grid; gap: 10px; }
 form.add .grid { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 10px; }
@@ -223,11 +236,18 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <div><b id="c-work">3</b><span>in progress</span></div>
       <div><b id="c-queue">–</b><span>in the queue</span></div>
       <div><b id="c-yours">0</b><span>your additions</span></div>
+      <div id="c-q-wrap" hidden><b id="c-q">0</b><span>questions for you</span></div>
     </div>
   </header>
 
   <div class="cols">
     <main style="display:grid;gap:40px;min-width:0">
+      <section aria-labelledby="h-questions" id="sec-questions" hidden>
+        <div class="sec-head"><h2 id="h-questions">Questions for you</h2><p>Decisions waiting on you. Pick an option or write an answer; I read the answers before choosing the next piece of work, then settle the question and remove it from this list.</p></div>
+        <div class="qs" id="questions"></div>
+        <span class="save-state" id="q-state" aria-live="polite"></span>
+      </section>
+
       <section aria-labelledby="h-in-progress">
         <div class="sec-head"><h2 id="h-in-progress">In progress</h2><p>What subagents are building at the moment. Each piece goes live as soon as it is merged and its checks pass.</p></div>
         <div class="now" id="now"><p class="muted">Loading the roadmap…</p></div>
@@ -286,11 +306,12 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   const $ = id => document.getElementById(id);
   // ---------- content (updated by Claude when work moves) ----------
   // ---------- content: loaded from tracker.json (frontend/src/lib/explorer/tracker.json, plus the LIVE list derived by tracker:sync) ----------
-  let NOW, PIPELINE, AREAS, QUEUE, LIVE, DONE, DOCS;
+  let NOW, PIPELINE, AREAS, QUEUE, LIVE, DONE, DOCS, QUESTIONS;
   try {
     const r = await fetch('tracker.json'); if (!r.ok) throw new Error(r.status);
     const data = await r.json();
     ({ areas: AREAS, pipeline: PIPELINE, now: NOW, queue: QUEUE, done: DONE } = data);
+    QUESTIONS = Array.isArray(data.questions) ? data.questions.filter(q => q && q.id && q.question) : [];
     LIVE = (data.live || []).map(p => [p.name, p.scale]);
     DOCS = (data.docs || []).map(d => [d.path, d.title, d.blurb || '']);
   } catch (e) {
@@ -354,7 +375,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('reader').hidden) closeDoc(); });
 
   // ---------- queue state ----------
-  const state = { order: null, childOrder: {}, ideas: {}, notes: {}, filter: 'all', editing: null, db: null, canWrite: false, loaded: false };
+  const state = { order: null, childOrder: {}, ideas: {}, notes: {}, answers: {}, qEditing: null, qDraft: {}, dbTried: false, filter: 'all', editing: null, db: null, canWrite: false, loaded: false };
   // steps: queue items with a `parent`; they are not ranked in the main order, each parent keeps its own order (state.childOrder)
   const TOP = QUEUE.filter(q => !q.parent);
   const childrenOf = pid => {
@@ -517,22 +538,92 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     $('add-btn').disabled = false;
   });
 
-  renderFilters(); renderQueue();
+  // ---------- questions for you ----------
+  const setQState = t => { $('q-state').textContent = t; };
+  const fmtDate = d => { const t = new Date(d + 'T12:00:00'); return isNaN(t) ? String(d) : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  function gotoItem(id) {
+    state.filter = 'all'; renderFilters(); renderQueue();
+    const li = document.querySelector(`#queue li[data-id="${CSS.escape(id)}"]`);
+    if (!li) { $('h-queue').scrollIntoView({ block: 'start' }); return; }
+    const kids = li.closest('.kids'); if (kids && kids.hidden) { const b = document.querySelector(`[aria-controls="${CSS.escape(kids.id)}"]`); if (b) b.click(); }
+    li.scrollIntoView({ block: 'center' }); li.classList.add('over'); setTimeout(() => li.classList.remove('over'), 1800);
+  }
+  function renderQuestions() {
+    const sec = $('sec-questions'), n = QUESTIONS.length;
+    sec.hidden = n === 0; $('c-q-wrap').hidden = n === 0; $('counts').classList.toggle('has-q', n > 0); $('c-q').textContent = n;
+    const list = $('questions'); list.replaceChildren();
+    for (const q of QUESTIONS) {
+      const saved = state.answers[q.id], editing = state.qEditing === q.id;
+      const meta = el('div', { class: 'q-meta' }, [q.asked ? el('span', { text: 'Asked ' + fmtDate(q.asked) }) : null]);
+      if (q.plan) meta.append(el('button', { class: 'linkbtn', type: 'button', text: 'Read the plan', onclick: () => openDoc(q.plan) }));
+      if (q.item) meta.append(el('button', { class: 'linkbtn', type: 'button', text: 'Show in the queue', onclick: () => gotoItem(q.item) }));
+      const card = el('article', { class: 'qcard', 'data-qid': q.id }, [
+        el('div', { class: 'row' }, [el('h3', { text: q.question }), pill(saved ? 'live' : 'yours', saved ? 'Answered' : 'Open')]),
+        q.context ? el('p', { class: 'ctx', text: q.context }) : null,
+        meta,
+      ]);
+      if (saved && !editing) {
+        const parts = [saved.choice ? el('b', { text: saved.choice }) : null, saved.text ? el('span', { style: 'white-space:pre-wrap;overflow-wrap:anywhere', text: (saved.choice ? ' · ' : '') + saved.text }) : null];
+        const box = el('p', { class: 'q-note' }, parts);
+        card.append(box);
+        if (state.canWrite) card.append(el('div', {}, el('button', { class: 'linkbtn', type: 'button', text: 'Edit', onclick: () => { state.qEditing = q.id; state.qDraft[q.id] = { choice: saved.choice || '', text: saved.text || '' }; renderQuestions(); } })));
+      } else if (!state.dbTried) {
+        card.append(el('p', { class: 'save-state', text: 'Loading answers…' }));
+      } else if (!state.canWrite) {
+        card.append(el('p', { class: 'save-state', text: state.db ? 'Read-only view: you can see answers but not give one.' : 'Read-only view. Sign in to answer.' }));
+      } else {
+        const d = state.qDraft[q.id] || (state.qDraft[q.id] = { choice: '', text: '' });
+        const ta = el('textarea', { maxlength: '2000', 'aria-label': 'Your answer to: ' + q.question, placeholder: 'Your answer, in your own words (optional if you pick an option)' }); ta.value = d.text;
+        ta.addEventListener('input', () => { d.text = ta.value; });
+        const opts = (q.options || []).map(o => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(d.choice === o), text: o, onclick: e => {
+          d.choice = d.choice === o ? '' : o;
+          e.currentTarget.parentElement.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.textContent === d.choice)));
+        } }));
+        card.append(el('div', { class: 'qans' }, [
+          opts.length ? el('div', { class: 'qopts', role: 'group', 'aria-label': 'Options' }, opts) : null,
+          ta,
+          el('div', { class: 'row2' }, [
+            el('span', {}),
+            el('span', { style: 'display:flex;gap:8px' }, [
+              editing ? el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: () => { state.qEditing = null; delete state.qDraft[q.id]; renderQuestions(); } }) : null,
+              el('button', { class: 'btn', type: 'button', text: 'Save answer', onclick: () => saveAnswer(q.id) }),
+            ]),
+          ]),
+        ]));
+      }
+      list.append(card);
+    }
+  }
+  async function saveAnswer(id) {
+    const d = state.qDraft[id] || { choice: '', text: '' }, choice = d.choice || '', text = d.text.trim();
+    state.qEditing = null; delete state.qDraft[id];
+    if (choice || text) state.answers[id] = { choice, text }; else delete state.answers[id];
+    renderQuestions();
+    if (!state.db) return;
+    setQState('Saving answer…');
+    try {
+      if (choice || text) await state.db.doc('answers/' + id).set({ choice, text, updatedAt: new Date().toISOString() }); else await state.db.doc('answers/' + id).delete();
+      setQState('Answer saved');
+    } catch (e) { setQState('Could not save the answer. Check you are signed in, then try again.'); }
+  }
+
+  renderFilters(); renderQueue(); renderQuestions();
 
   // ---------- shared store ----------
   (async () => {
     const giveUp = setTimeout(() => { if (!state.loaded) setSave('Showing the default order. Your saved order could not be loaded.'); }, 10000);
     let db = null;
     try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch { db = null; }
-    if (!db) { clearTimeout(giveUp); setSave('Read-only view. Sign in to reorder, add notes or add items.'); $('add-btn').disabled = true; return; }
+    if (!db) { clearTimeout(giveUp); state.dbTried = true; renderQuestions(); setSave('Read-only view. Sign in to reorder, add notes or add items.'); $('add-btn').disabled = true; return; }
     state.db = db;
     let canWrite = true;
     try { const user = await window.claude.use('user'); if (user && user.can) { const c = await user.can('data.write'); if (c === false) canWrite = false; } } catch {}
-    state.canWrite = canWrite;
+    state.canWrite = canWrite; state.dbTried = true; renderQuestions();
     if (!canWrite) { $('add-btn').disabled = true; setSave('Read-only view: you can see the order but not change it.'); }
-    let got = 0; const done = () => { if (++got >= 3) { state.loaded = true; clearTimeout(giveUp); if (canWrite && /Loading/.test($('save-state').textContent)) setSave('Saved for everyone who opens this page'); } };
+    let got = 0; const done = () => { if (++got >= 4) { state.loaded = true; clearTimeout(giveUp); if (canWrite && /Loading/.test($('save-state').textContent)) setSave('Saved for everyone who opens this page'); } };
     db.doc('meta/order').onSnapshot(s => { if (s.exists) { const d = s.data(); if (Array.isArray(d.ids)) state.order = d.ids.slice(); const c = {}; if (d.children && typeof d.children === 'object') for (const [k, v] of Object.entries(d.children)) if (Array.isArray(v)) c[k] = v.slice(); state.childOrder = c; } renderQueue(); done(); }, () => { done(); });
     db.collection('ideas').onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = { ...d.data() }; }); state.ideas = o; renderQueue(); done(); }, () => done());
+    db.collection('answers').onSnapshot(s => { const o = {}; s.docs.forEach(d => { const v = d.data(); o[d.id] = { choice: String(v.choice || ''), text: String(v.text || '') }; }); if (state.qEditing && state.answers[state.qEditing]) o[state.qEditing] = state.answers[state.qEditing]; state.answers = o; renderQuestions(); done(); }, () => done());
     db.collection('notes').onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = { ...d.data() }; }); if (state.editing) o[state.editing] = state.notes[state.editing] || o[state.editing]; state.notes = o; renderQueue(); done(); }, () => done());
   })();
 })();
