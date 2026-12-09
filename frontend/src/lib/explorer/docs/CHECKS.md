@@ -28,7 +28,13 @@ Bake, build, a full vitest run and every headless Chrome run are heavy. Three at
 
 Measurements of `npx vitest run src/lib/explorer scripts` on a quiet machine:
 
-<!-- MEASUREMENTS: filled in by the w1 measurement phase (before, after, after with isolate:false) -->
+| Config | Wall time | Peak memory (whole process tree) | Result |
+|---|---|---|---|
+| Before: no config (forks, one worker per core less one) | 89 s | 2,924 MB (10 processes) | 39 files, 608 tests passed; 1 unhandled `Timeout calling "onTaskUpdate"` error, exit 1 |
+| After: `pool: 'threads'`, `maxWorkers: 2` (kept) | 107 s | 1,349 MB (3 processes) | 608 passed, exit 0 |
+| After, plus `isolate: false` (3 runs) | 74 to 79 s | 1,833 to 2,077 MB | 608 passed all three times |
+
+Measured 8 December 2026 (step w1), at a load of about 4 to 6, peak memory sampled once a second by `scripts/tree-mem.mjs`. The kept config halves the peak memory and ends the `onTaskUpdate` timeouts, for 20% more time. `isolate: false` is faster but uses about 40% more memory than the kept config, and it shares module state between test files, so it is not used. Memory is the goal here: several agents share one machine.
 
 ## The checks
 
