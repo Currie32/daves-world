@@ -89,10 +89,10 @@
       "updated": "9 Dec 2026"
     },
     {
-      "id": "k2",
-      "title": "Kit: the cell spec (k2)",
-      "plan": "plans/v1/kit-k2.md",
-      "summary": "A parameter file format for cells, and the neuron's own spec moved out of the code. No visible change: the snapshot test must stay byte-equal.",
+      "id": "w3",
+      "title": "Baseline shots for every place (phase 0)",
+      "plan": "plans/v1/w3-baseline-shots.md",
+      "summary": "A stored set of pictures of every place, with the clock frozen, so each step's shots are compared against one baseline instead of a fresh 'before'.",
       "step": "building",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "9 Dec 2026"
@@ -318,14 +318,6 @@
       "paused": true
     },
     {
-      "id": "w3",
-      "area": "platform",
-      "title": "Pinned baseline screenshots (phase 0)",
-      "summary": "After each deploy, store screenshots of every place from the deployed version, so a step shoots only its own “after” plus one control.",
-      "plan": "plans/v1/w3-baseline-shots.md",
-      "parent": "v1"
-    },
-    {
       "id": "w6",
       "area": "platform",
       "title": "Audit counts only what is drawn (phase 0)",
@@ -419,7 +411,7 @@
       "parent": "kit",
       "title": "Kit: placing organelles (k3)",
       "summary": "The code that places organelles moves into the kit, one module per kind, with the same result.",
-      "plan": "plans/v1/kit.md"
+      "plan": "plans/v1/kit-k3.md"
     },
     {
       "id": "k4",
@@ -439,6 +431,11 @@
     }
   ],
   "done": [
+    {
+      "when": "9 Dec",
+      "title": "Kit: the cell spec (k2)",
+      "d": "A cell is now described by a parameter file: shape, nucleus, organelle counts and sizes, clearances and random streams, each number with its source. The neuron's numbers moved into its own spec, and the snapshot test shows its picture did not change by a single number."
+    },
     {
       "when": "9 Dec",
       "title": "One shared low-detail switch for the checks (w4)",
