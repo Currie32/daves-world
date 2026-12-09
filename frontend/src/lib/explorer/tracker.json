@@ -320,7 +320,7 @@
       "area": "platform",
       "title": "Pinned baseline screenshots (phase 0)",
       "summary": "After each deploy, store screenshots of every place from the deployed version, so a step shoots only its own “after” plus one control.",
-      "plan": "plans/PLAN-v1.md",
+      "plan": "plans/v1/w3-baseline-shots.md",
       "parent": "v1"
     },
     {
@@ -328,7 +328,7 @@
       "area": "platform",
       "title": "One shared low-detail switch (phase 0)",
       "summary": "A single ?detail=low setting in the engine that every check script passes and names, instead of one per level.",
-      "plan": "plans/PLAN-v1.md",
+      "plan": "plans/v1/w4-shared-detail-low.md",
       "parent": "v1"
     },
     {
@@ -336,7 +336,7 @@
       "area": "platform",
       "title": "“Questions for you” on this page (phase 0)",
       "summary": "Open decisions waiting for you get their own section here, read along with your order and notes.",
-      "plan": "plans/PLAN-v1.md",
+      "plan": "plans/v1/w5-tracker-questions.md",
       "parent": "v1"
     },
     {
@@ -344,7 +344,7 @@
       "area": "platform",
       "title": "Audit counts only what is drawn (phase 0)",
       "summary": "The triangle audit script counts the form actually drawn, so two-form sets are no longer overstated.",
-      "plan": "plans/PLAN-v1.md",
+      "plan": "plans/v1/w6-audit-drawn-form.md",
       "parent": "v1"
     },
     {
