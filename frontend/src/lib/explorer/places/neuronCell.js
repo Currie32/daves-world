@@ -425,7 +425,7 @@ const CARGO_HOT = (() => {
 })();
 
 // where each step's labels should ring (the label ring prefers copies of a part near these points)
-const REF = { rer: [-2.55, 6.1], ribo: [-3.65, 5.3, -0.9], ves: [0.6, 8.0], mito: MITO_HOT, crista: MITO_HOT };
+export const REF = { rer: [-2.55, 6.1], ribo: [-3.65, 5.3, -0.9], ves: [0.6, 8.0], mito: MITO_HOT, crista: MITO_HOT };
 
 // points on the cell's own branches, for the labels: on the cut edge of the branch (where the cut plane meets its membrane), not in the
 // lumen, where filaments would hide them (rounded to 0.1 µm)
