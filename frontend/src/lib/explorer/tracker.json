@@ -71,15 +71,6 @@
       "updated": "8 Dec 2026"
     },
     {
-      "id": "cd-2e1",
-      "title": "DNA: atoms drawn ten times lighter (2e1)",
-      "plan": "plans/complete-detail/2e1-dna-impostors.md",
-      "summary": "The DNA level's atoms become exact-looking impostor spheres, from 1.48 million triangles to under 400 thousand, with the same picture.",
-      "step": "building",
-      "activity": "A Sonnet agent is writing the code and Node tests in its own worktree.",
-      "updated": "8 Dec 2026"
-    },
-    {
       "id": "cd-2e2",
       "title": "Mitochondrion: detail by distance (2e2)",
       "plan": "plans/complete-detail/2e2-mitochondrion-budget.md",
@@ -438,6 +429,11 @@
     }
   ],
   "done": [
+    {
+      "when": "8 Dec",
+      "title": "DNA: atoms drawn five times lighter (2e1, live)",
+      "d": "Every atom of the DNA level is now an impostor sphere (two triangles each, shaded like a real sphere): 1.48 million triangles at the default view down to 290 thousand, with the same picture (every step within 0.8% of pixels)."
+    },
     {
       "when": "8 Dec",
       "title": "Nucleosome: atoms on the neighbours (2b2, live)",
