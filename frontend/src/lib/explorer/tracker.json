@@ -67,17 +67,17 @@
       "plan": "plans/complete-detail/2e2-mitochondrion-budget.md",
       "summary": "Far-away parts of the mitochondrion use a lighter form you cannot tell apart; near ones keep full detail. 3.65 million triangles down to under 800 thousand.",
       "step": "building",
-      "activity": "Browser turn: screenshots, the crista close-up, triangle readings and the label checker.",
+      "activity": "Browser turn paused at the usage limit: before, after, control and the crista close-up are taken; triangle readings and the label checker are left.",
       "updated": "8 Dec 2026"
     },
     {
-      "id": "w2",
-      "title": "Rules built into the harness (step w2)",
-      "plan": "plans/v1/w2-harness.md",
-      "summary": "An explorer-step agent type with the standing rules built in, guard-rail hooks that block the commands we never run, a session-start summary of worktrees, ports, load and the lock, and a script that makes a step worktree. Runs after or together with w1.",
+      "id": "k1",
+      "title": "Kit: snapshot of “Inside a neuron” and a parts inventory (k1)",
+      "plan": "plans/v1/kit-k1.md",
+      "summary": "Locks in today's layout with a test, so the kit can move the code without changing the picture.",
       "step": "building",
-      "activity": "A Sonnet agent is building it in its own worktree.",
-      "updated": "8 Dec 2026"
+      "activity": "Paused at the usage limit after its first commit (the snapshot test); the inventory is next.",
+      "updated": "9 Dec 2026"
     }
   ],
   "queue": [
@@ -404,14 +404,6 @@
       "parent": "detail-v2"
     },
     {
-      "id": "k1",
-      "area": "platform",
-      "parent": "kit",
-      "title": "Kit: snapshot of “Inside a neuron” and a parts inventory (k1)",
-      "summary": "Locks in today's layout with a test, so the kit can move the code without changing the picture. No visible change.",
-      "plan": "plans/v1/kit-k1.md"
-    },
-    {
       "id": "k2",
       "area": "platform",
       "parent": "kit",
@@ -445,6 +437,11 @@
     }
   ],
   "done": [
+    {
+      "when": "9 Dec",
+      "title": "Rules built into the harness (w2)",
+      "d": "An explorer-step agent type carries the standing rules, guard-rail hooks refuse the commands we never run (git add -A, npm install, writing to /tmp, stopping your dev server), and each session starts with a short summary of worktrees, ports, load and the lock."
+    },
     {
       "when": "8 Dec",
       "title": "“Questions for you” on this page (w5)",
