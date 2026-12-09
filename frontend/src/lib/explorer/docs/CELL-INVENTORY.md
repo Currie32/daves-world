@@ -85,3 +85,29 @@ The parameters that would let the same code place these parts in another cell. T
 - **Anchors and links.** Which places hang off this cell (nucleus, transport, mitochondrion, membrane patch), the marked spine rule, `MITO_HOT`, `REF`, the transport anchor rule, step focus points.
 - **Look.** Colours (`COL`), stained and realistic looks.
 - **Seeds.** The stream names above; the order of draws is part of the result, so a spec must either keep the order or accept a new layout.
+
+## Where the values live now (step k2)
+
+The format is `kit/cell/spec.js` (`validateCellSpec`); the neuron's spec is `kit/cells/ca1Soma.js` (`CA1_SOMA`), and `places/neuronCell.js` reads it as `SPEC.<path>`. The snapshot is unchanged.
+
+| Value | Now in the spec at |
+|---|---|
+| `NEAR` work box | `shape.near` |
+| surface `cellSd` | `shape.sd`; branches `shape.branches` (the cell's own, computed); per-branch counts `shape.branchContent.<kind>` |
+| cut plane z = 0 | `shape.cutZ` (documented; the cut itself is still drawn by the place's clipping plane) |
+| body sampling box x, y | `shape.body` |
+| nucleus centre, radii, gap, nucleolus | `nucleus` (referring to `kit/nucleus.js` and `SOMA`, not copied) |
+| 9 stacks, 3 to 5 sheets, gap 0.2, R 0.95 to 1.35, tries 700 | `organelles.roughER` |
+| `ER2_RIBO_DENSITY` 40, `ER2_RIBO_MAX` 6,500 | `organelles.roughER.later` |
+| mitochondria 6 / 26, length, width, `C4`, tries | `organelles.mitochondria` |
+| lysosomes 9, radius 0.18 to 0.27, branch ones (distances 18, 31, 10, 14; r 0.2) | `organelles.lysosomes` |
+| 44 Golgi attempts, 70 free vesicles, radii | `organelles.vesicles` |
+| 20 smooth ER walks, 8 to 18 steps | `organelles.smoothER` |
+| 14 arcs | `organelles.filaments.arcs` |
+| 56 cargo, 30 on the apical | `organelles.cargo` |
+| `CROWD_N`, `GRAIN_N` | `organelles.crowd` |
+| `GOLGI`, `GOLGI_BEND` | `organelles.golgi` |
+| clearances in the stack, mitochondrion, Nissl, crowd and transport rules | `clearances` |
+| stream names | `streams` (`mito-<i>` and the pyramidal cell's own stay in their kit files) |
+
+Left in the place on purpose: the other literals in `makeLayout` that are positions or jitter rather than counts (lysosome, vesicle, smooth ER wall margins such as 0.35 to 0.5, the walk and filament shapes, the cargo amplitude), `COL` (colours, built with `mix` from the shared palette), the crowd seed weights and boxes, and everything in `build()` that is mesh detail.
