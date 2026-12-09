@@ -32,6 +32,12 @@ describe('tilesNeeded', () => {
     expect(moving).toContain('3,0,0');
     expect(moving.indexOf('0,0,0')).toBe(0);
   });
+  it('the look-ahead adds tiles only on the side the camera moves to, none behind it', () => {
+    const still = new Set(tilesNeeded(base));
+    const added = tilesNeeded({ ...base, velocity: [100, 0, 0], lookAhead: 1 }).filter(k => !still.has(k));
+    expect(added.length).toBeGreaterThan(0);
+    for (const k of added) expect(k.split(',').map(Number)[0]).toBeGreaterThan(0);
+  });
   it('is deterministic and respects the bounds box', () => {
     expect(tilesNeeded(base)).toEqual(tilesNeeded(base));
     const keys = tilesNeeded({ ...base, bounds: { min: [0, 0, 0], max: [40, 40, 40] } });

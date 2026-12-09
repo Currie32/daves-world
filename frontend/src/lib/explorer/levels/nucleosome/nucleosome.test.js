@@ -18,11 +18,16 @@ import * as kit from '../../kit/index.js';
 import { VIEWS } from '../../places/layout.js';
 import { stateAt } from '../../timeline.js';
 import { NUC, AT, toScene, rotate, DISC_AXIS, A0, N_ENTRY, N_EXIT, REPEAT_BP, LINKER_BP } from './anchor.js';
-import { COLORS as NUC_COLORS } from './bake.js';
+import { COLORS as NUC_COLORS, chainTable } from './bake.js';
+import * as tileGenModule from './tileGen.js';
+import { setChainSource } from './tileGen.js';
+import { handleTileMessage } from '../genWorker.js';
+import { tilesNeeded, tileBox, tileOf, keyOf, parseKey } from '../../tiles.js';
+import { getChain as getFieldChain } from '../chromatin/anchor.js';
 import { COLORS as DNA_COLORS_, model as dnaModel, sequence as dnaSequence } from '../dna/bake.js';
 import { N_PAIRS, CENTRE_PAIR } from '../dna/piece.js';
 import { DNA_ANCHOR } from '../dna/anchor.js';
-import { GEOM, HISTONES, BEAD_R } from '../../kit/nucleosome.js';
+import { GEOM, HISTONES, BEAD_R, MARKS } from '../../kit/nucleosome.js';
 import { getBaseChain } from '../chromatin/anchor.js';
 import { wrapPoints } from '../../kit/chromatin.js';
 import { fromChromatin, ROTATION } from './anchor.js';
@@ -36,6 +41,7 @@ const place = registry.get('nucleosome'), dnaPlace = registry.get('dna');
 const manifests = await levelManifests();
 const X = manifests.nucleosome.extra;
 const build = () => place.build({ THREE, rng: createRng('nucleosome'), kit, layer: null });
+const LINK_TOL_UNITS = X.chain.field.tol;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 async function arrays(id = 'nucleosome') {
@@ -464,5 +470,111 @@ describe('nucleosome place: atoms on the neighbours near the camera (step 2b2)',
     b.dispose();
     const names = detail.stats().groups.map(g => g.name);
     for (const g of nr.groups) expect(names).not.toContain(g.name);
+  });
+});
+
+describe('nucleosome tiles: the chain by tile (step 2c1)', () => {
+  const SIZE = 400, REACH = place.nav.bounds.radius;   // 40 nm tiles, units
+  const dyn = async () => {
+    const get = await arrays();
+    setChainSource({ get, plus1: X.chain.field.plus1 });
+    return get;
+  };
+  const ask = async (key, size = SIZE) => {
+    const { reply } = await handleTileMessage({ id: 1, level: 'nucleosome', key, tile: parseKey(key), size, seed: 0 }, () => tileGenModule);
+    expect(reply.ok, reply.error).toBe(true);
+    return reply;
+  };
+  const dist3 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  const row = (a, k, n) => Array.from(a.subarray(k * n, k * n + n));
+
+  it('the package holds the whole chain in three small tables, and stays at or under 1 MB', async () => {
+    const get = await dyn();
+    expect(X.chain.field.nucleosomes).toBeGreaterThan(8000);
+    expect(get('chain:pose').length).toBe(X.chain.field.nucleosomes * 13);
+    expect(get('chain:link').length).toBe(X.chain.field.links * 4);
+    expect(get('chain:corner').length).toBe(X.chain.field.corners * 4);
+    const { data } = await levelFiles('nucleosome');
+    expect(data.length).toBeLessThanOrEqual(1024 * 1024);
+  });
+
+  it('tiles over the 64 nm sphere hold today\'s neighbours with the same ids, poses and shades, once each, and the field-growth nucleosomes inside it as well', { timeout: 60000 }, async () => {
+    const get = await dyn();
+    const keys = tilesNeeded({ pos: [0, 0, 0], radius: REACH, size: SIZE });
+    const seen = new Map();
+    for (const key of keys) {
+      const r = (await ask(key)).arrays, box = tileBox(key, SIZE);
+      for (let k = 0; k < r['nuc:id'].length; k++) {
+        const id = r['nuc:id'][k], t = row(r['nuc:t'], k, 3);
+        for (let c = 0; c < 3; c++) { expect(t[c]).toBeGreaterThanOrEqual(box.min[c]); expect(t[c]).toBeLessThan(box.max[c]); }
+        expect(seen.has(id)).toBe(false);                       // in one tile only
+        seen.set(id, { rot: row(r['nuc:rot'], k, 9), t, shade: r['nuc:shade'][k] });
+      }
+    }
+    const within = [...seen].filter(([, v]) => Math.hypot(...v.t) <= REACH).map(([id]) => id).sort((a, b) => a - b);
+    expect(within).not.toContain(X.chain.field.plus1);
+    const today = [...X.chain.ids].sort((a, b) => a - b);
+    expect(within.filter(id => today.includes(id))).toEqual(today);          // all of today's 67
+    const nbRot = get('nb:rot'), nbT = get('nb:t'), nbShade = get('nb:shade');
+    X.chain.ids.forEach((id, k) => {
+      const v = seen.get(id);
+      expect(v.rot).toEqual(row(nbRot, k, 9)); expect(v.t).toEqual(row(nbT, k, 3)); expect(v.shade).toBe(nbShade[k]);
+    });
+    const extra = within.filter(id => !today.includes(id));
+    expect(extra.length).toBeGreaterThan(0);                                  // the chain grown outside the first box
+    expect(Math.min(...extra)).toBeGreaterThanOrEqual(getBaseChain().nucleosomes.length);
+    console.log(`tiles over the sphere: ${keys.length} tiles, ${within.length} nucleosomes inside it (${today.length} are today's neighbours, ${extra.length} grown later)`);
+  });
+
+  it('the whole field: every nucleosome and every link point is in exactly one tile and equals the chain (within the package\'s quantisation and the link cut)', { timeout: 300000 }, async () => {
+    await dyn();
+    const chain = getFieldChain(), want = chainTable(chain, MARKS.length), nTot = chain.nucleosomes.length;
+    let pts = 0; for (const L of chain.links) pts += L.pts.length;
+    const lo = tileOf([-4400, -3600, -2000], SIZE), hi = tileOf([4400, 3600, 1200], SIZE)   // FIELD's box plus the free ends that run out of it;
+    const ids = new Set(), runsOf = new Map();
+    let inside = 0, worstN = 0, worstL = 0;
+    for (let ix = lo[0]; ix <= hi[0]; ix++) for (let iy = lo[1]; iy <= hi[1]; iy++) for (let iz = lo[2]; iz <= hi[2]; iz++) {
+      const r = (await ask(keyOf(ix, iy, iz))).arrays;
+      for (let k = 0; k < r['nuc:id'].length; k++) {
+        const id = r['nuc:id'][k]; expect(ids.has(id)).toBe(false); ids.add(id);
+        worstN = Math.max(worstN, dist3(row(r['nuc:t'], k, 3), row(want.pose, id, 13).slice(9, 12)), ...row(r['nuc:rot'], k, 9).map((v, c) => Math.abs(v - want.pose[id * 13 + c])));
+        expect(Math.abs(r['nuc:shade'][k] - want.pose[id * 13 + 12])).toBeLessThan(1e-3);
+      }
+      const rec = r['link:rec'], P = r['link:pts'];
+      for (let q = 0; q < rec.length; q += 7) {
+        const [l, , , first, n, off, stored] = rec.subarray(q, q + 7), L = chain.links[l], pad = first > 0 ? 1 : 0;
+        inside += n; expect(stored).toBeGreaterThanOrEqual(n);
+        (runsOf.get(l) || runsOf.set(l, []).get(l)).push([first, n]);
+        for (let j = 0; j < stored; j++) {
+          const truth = fromChromatin(L.pts[first - pad + j]);
+          worstL = Math.max(worstL, dist3([P[(off + j) * 3], P[(off + j) * 3 + 1], P[(off + j) * 3 + 2]], truth));
+        }
+      }
+    }
+    // the nucleosomes: all but the +1, each once
+    expect(ids.size).toBe(nTot - 1); expect(ids.has(X.chain.field.plus1)).toBe(false);
+    expect(inside).toBe(pts);                                                  // every link point is in some tile, and the runs of a link do not overlap
+    for (const [l, runs] of runsOf) { runs.sort((a, b) => a[0] - b[0]); let next = 0; for (const [f, n] of runs) { expect(f).toBeGreaterThanOrEqual(next); next = f + n; } expect(next).toBeLessThanOrEqual(chain.links[l].pts.length); }
+    expect(worstN).toBeLessThan(0.1);           // units (0.01 nm): the package keeps 16 bits of a float, so a coordinate near 3000 units is off by up to 0.05, a distance by up to 0.09
+    expect(worstL).toBeLessThan(LINK_TOL_UNITS + 0.1);
+    console.log(`tiles over the field: worst nucleosome error ${worstN.toFixed(4)} units, worst link point error ${worstL.toFixed(4)} units`);
+  });
+
+  it('a tile outside the field is empty', async () => {
+    await dyn();
+    for (const key of ['40,40,40', '-30,0,0', '0,0,25']) {
+      const r = (await ask(key)).arrays;
+      expect(r['nuc:id'].length).toBe(0); expect(r['link:rec'].length).toBe(0); expect(r['link:pts'].length).toBe(0);
+    }
+  });
+
+  it('one 40 nm tile takes under 30 ms (tables loaded)', async () => {
+    await dyn();
+    await ask('0,0,0');
+    const times = [];
+    for (const key of ['0,0,0', '1,0,0', '-1,0,0', '0,1,0', '0,-1,0', '0,0,-1', '2,0,-1', '-2,1,-1']) { const t0 = performance.now(); await ask(key); times.push(performance.now() - t0); }
+    times.sort((a, b) => a - b);
+    console.log(`nucleosome tile (40 nm): median ${times[4].toFixed(1)} ms, worst ${times[7].toFixed(1)} ms`);
+    expect(times[7]).toBeLessThan(30);
   });
 });

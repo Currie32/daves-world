@@ -19,9 +19,9 @@ import { sourceRefs } from '../refs.js';
 import { DNA_COLORS, HISTONE_COLORS, occlusion, shade } from '../../kit/atomStyle.js';
 import { GEOM, BEAD_R, TAIL_R, PEEL_PAIRS, SH_RISE, BREATH, breathingAt, TAIL_AMP, HISTONES, MARKS, H1_RESIDUES } from '../../kit/nucleosome.js';
 import { NUC, AT, toScene, rotate, ROTATION, DISC_AXIS, DYAD_AXIS, REPEAT_BP, LINKER_BP, N_ENTRY, N_EXIT, A0, UNITS_PER_NM, fromChromatin } from './anchor.js';
-import { getBaseChain as getChain, PLUS1_AT } from '../chromatin/anchor.js';
+import { getBaseChain as getChain, getChain as getFieldChain, PLUS1_AT } from '../chromatin/anchor.js';
 import { MeshBuilder, wrapMesh, OWN_DNA } from '../chromatin/bake.js';
-import { makeTemplate, buildInstances } from '../../kit/template.js';
+import { makeTemplate, variation, copyPose, crowding } from '../../kit/template.js';
 import { N_PAIRS } from '../dna/piece.js';
 
 const U = UNITS_PER_NM;
@@ -53,6 +53,47 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 
 const regionOf = a => (a.pair < NUC.index.entry[1] ? 0 : a.pair < NUC.index.core[1] ? 1 : 2);   // 0 entry linker, 1 wrapped DNA, 2 exit linker
 const groupOf = a => (a.part === 'base' ? 2 + 'ATGC'.indexOf(a.base) : a.strand);
+
+
+// ---------- the whole chain as tables, for the tile generator (levels/nucleosome/tileGen.js reads them back) ----------
+// chain:pose   13 floats a nucleosome, row = the chain's nucleosome id: rot (9: the pose relative to the +1 nucleosome's, as nb:rot), t (3: this level's units), crowding shade
+// chain:link   4 floats a link, row = its index in the chain's links: from + 1, to + 1 (0 = a free end), number of path points, number of corners (the corners follow in link order; no
+//              running offset is stored: the package keeps 16 bits of a float, exact only up to 65535)
+// chain:corner 4 floats: the point's index in its link, then x, y, z (this level's units). A link's path is straight pieces (the DNA between two wrapped parts) and a few bends, so
+//              only the points where a piece ends are kept (the greedy cut below); the tile generator puts the other points back on the straight line, evenly by index.
+const LINK_TOL = 0.01;                 // units (0.001 nm): how far a put-back point may lie from its true place
+export function chainTable(chain, marks) {
+  const N = chain.nucleosomes, n = N.length, poses = new Float32Array(n * 12);
+  N.forEach((q, i) => { if (q.id !== i) throw new Error('chain ids are not their positions'); poses.set(copyPose([...q.R, ...q.t], variation('nucleosome', q.id, marks).seed), i * 12); });
+  const shade = crowding(poses, { spacing: CROWD_SPACING });
+  const RT = i => ROTATION[(i % 3) * 3 + Math.floor(i / 3)];                // ROTATION transposed, row-major
+  const pose = new Float32Array(n * 13);
+  for (let k = 0; k < n; k++) {
+    const Rk = poses.subarray(k * 12, k * 12 + 9);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) pose[k * 13 + r * 3 + c] = Rk[r * 3] * RT(c) + Rk[r * 3 + 1] * RT(3 + c) + Rk[r * 3 + 2] * RT(6 + c);
+    pose.set(fromChromatin([poses[k * 12 + 9], poses[k * 12 + 10], poses[k * 12 + 11]]), k * 13 + 9);
+    pose[k * 13 + 12] = shade[k];
+  }
+  const link = new Float32Array(chain.links.length * 4), corner = [];
+  chain.links.forEach((L, li) => {
+    const P = L.pts.map(fromChromatin), idx = P.length ? [0] : [];
+    for (let i = 0; i < P.length - 1;) {
+      let j = i + 1;
+      for (; j + 1 < P.length; j++) {
+        let ok = true;
+        for (let k = i + 1; k <= j && ok; k++) {
+          const t = (k - i) / (j + 1 - i);
+          for (let c = 0; c < 3; c++) if (Math.abs(P[i][c] + (P[j + 1][c] - P[i][c]) * t - P[k][c]) > LINK_TOL) { ok = false; break; }
+        }
+        if (!ok) break;
+      }
+      idx.push(j); i = j;
+    }
+    link.set([L.from === null ? 0 : L.from + 1, L.to === null ? 0 : L.to + 1, P.length, idx.length], li * 4);
+    for (const i of idx) corner.push(i, ...P[i]);
+  });
+  return { pose, link, corner: Float32Array.from(corner) };
+}
 
 // ---------- the scene ----------
 export function build() {
@@ -134,16 +175,13 @@ export function build() {
   // the template: the octamer's beads in the nucleosome's natural frame (nm), in the order the runtime lays them out (hist:H3, H4, H2A, H2B)
   const tparts = hist.flatMap(list => list.map(([b]) => ({ p: b.p, r: BEAD_R, color: shade(COLORS[b.h], 'C', NB_OCC) })));
   const tmpl = makeTemplate({ id: 'nucleosome', parts: tparts, tails: 8, marks: MARKS.length });
-  const inst = buildInstances(tmpl, copies.map(q => ({ id: q.id, pose: [...q.R, ...q.t] })), { spacing: CROWD_SPACING });
-  // a copy's pose, in this scene: relative to the +1 nucleosome's (R_k ROTATION^T, so that it acts on the +1 beads as they are in the scene) with the shift in units
-  const RT = i => ROTATION[(i % 3) * 3 + Math.floor(i / 3)];                // ROTATION transposed, row-major
-  const nbRot = new Float32Array(copies.length * 9), nbT = new Float32Array(copies.length * 3);
-  copies.forEach((q, k) => {
-    const Rk = inst.poses.subarray(k * 12, k * 12 + 9);
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) nbRot[k * 9 + r * 3 + c] = Rk[r * 3] * RT(c) + Rk[r * 3 + 1] * RT(3 + c) + Rk[r * 3 + 2] * RT(6 + c);
-    nbT.set(fromChromatin([inst.poses[k * 12 + 9], inst.poses[k * 12 + 10], inst.poses[k * 12 + 11]]), k * 3);
-  });
-  arrays.push({ name: 'nb:col', data: Float32Array.from(tmpl.colors), itemSize: 3 }, { name: 'nb:rot', data: nbRot, itemSize: 9 }, { name: 'nb:t', data: nbT, itemSize: 3 }, { name: 'nb:shade', data: inst.shade, itemSize: 1 });
+  // the poses and crowding shades of the WHOLE chain (all of FIELD, the chromatin level's chain: tiles, step 2c1), one row each; the copies below are rows of it, so a nucleosome has one
+  // shade whether it is drawn from the bake or from a tile (the crowding counts the +1 nucleosome and every nucleosome of FIELD, not only the 67 inside the bounds)
+  const table = chainTable(getFieldChain(), MARKS.length);
+  const nbRot = new Float32Array(copies.length * 9), nbT = new Float32Array(copies.length * 3), nbShade = new Float32Array(copies.length);
+  copies.forEach((q, k) => { nbRot.set(table.pose.subarray(q.id * 13, q.id * 13 + 9), k * 9); nbT.set(table.pose.subarray(q.id * 13 + 9, q.id * 13 + 12), k * 3); nbShade[k] = table.pose[q.id * 13 + 12]; });
+  arrays.push({ name: 'nb:col', data: Float32Array.from(tmpl.colors), itemSize: 3 }, { name: 'nb:rot', data: nbRot, itemSize: 9 }, { name: 'nb:t', data: nbT, itemSize: 3 }, { name: 'nb:shade', data: nbShade, itemSize: 1 },
+    { name: 'chain:pose', data: table.pose, itemSize: 13 }, { name: 'chain:link', data: table.link, itemSize: 4 }, { name: 'chain:corner', data: table.corner, itemSize: 4 });
   // the wrapped DNA of one nucleosome as a tube in this scene's axes and units (the instances need no scaling)
   const w = wrapMesh(3, 10), wp = new Float32Array(w.position.length), wn = new Float32Array(w.normal.length);
   for (let i = 0; i < w.position.length; i += 3) { wp.set(toScene([w.position[i], w.position[i + 1], w.position[i + 2]]), i); wn.set(rotate([w.normal[i], w.normal[i + 1], w.normal[i + 2]]), i); }
@@ -193,7 +231,7 @@ export function build() {
     exitEnd: toScene(frame(NUC.index.core[1] - 8).o).map(r6),
     wrapped: [0, 0, 0],
   };
-  extra.chain = { neighbours: copies.length, reach: BOUNDS_RADIUS, plus1At: PLUS1_AT_NM, nextId: nextNuc.id, templateParts: tmpl.count, dnaTint: OWN_DNA.map(r6), ids: copies.map(q => q.id), links: linkInfo };
+  extra.chain = { neighbours: copies.length, reach: BOUNDS_RADIUS, plus1At: PLUS1_AT_NM, nextId: nextNuc.id, templateParts: tmpl.count, dnaTint: OWN_DNA.map(r6), ids: copies.map(q => q.id), links: linkInfo, field: { nucleosomes: table.pose.length / 13, links: table.link.length / 4, corners: table.corner.length / 4, plus1: plus1.id, tol: LINK_TOL } };
   return { atoms, arrays, extra, spots, sites, tails, marks, arg, nbMeshes };
 }
 
