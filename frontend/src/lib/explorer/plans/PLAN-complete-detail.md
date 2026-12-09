@@ -619,11 +619,13 @@ Done: **0** (shared machinery), **3a** (flight limits for every place), **1a**, 
 | 2a | Nucleosome level: real neighbour nucleosomes from the chromatin chain table as template copies (coarse form), replacing the ghosts | 1b | screenshots from 6 spots; coincidence tests unchanged |
 | 2b1 | Nucleosome level: the +1 nucleosome's atoms as impostors (1.75M triangles to under 150k), same look | 1a | triangle count; step diff under 1.5%; label check |
 | 2b2 | Nucleosome level: atom form for neighbours within the 4 px switch (121 nm at 900 px, 243 nm on retina), nearest first under the budget; measure the 5.1 budget first | 2a, 2b1 | detail test at 200 poses; budget test |
-| 2c | Nucleosome level: tiles around the camera, so the chain continues wherever you fly | 2b2 | tiles test; fly screenshots |
-| 2d | DNA level: the strand continues past 44 bp, read from the same chain, as impostors | 1a | coincidence tests; screenshots |
-| 2e | Mitochondrion and DNA triangle cuts: mitochondrion 3.65M and dna 1.48M are over budget; impostors or simpler meshes far away | 1a | budget test |
+| 2c1 | Nucleosome level: `levels/tiles.js` and the nucleosome tile generator (the chain by 40 nm tile, read from stored poses, not regenerated); no visible change | 2b2 | tiles and generator tests; tiles over the 64 nm sphere equal today's neighbours; under 30 ms a tile |
+| 2c2 | Nucleosome level: tiles around the camera, so the chain continues wherever you fly; bounds follow readiness | 2c1 | tiles test over a 50-pose flight; fly screenshots; label check |
+| 2d | DNA level: the strand continues past 44 bp along the chain's path (NDR, then onto the +1 and -1), as impostors; faded extensions removed | 2e1, 2c1 | coincidence tests; screenshots |
+| 2e1 | DNA level: atoms as impostors (1.48M triangles at the default view, ball-and-stick) | 1a | at or under 400k; step diff under 1.5% |
+| 2e2 | Mitochondrion: low forms by the pixel rule for the heavy sets (3.65M triangles, one form today) | 0, 1a | detail test; default view at or under 800k; step diff within control |
 | 4a | Chromatin: atom form near the camera (reuses 2b2) | 2b2 | detail test |
-| 4b | Chromatin: field tiles past today's edge; haze tied to the built extent | 2c | fly screenshots |
+| 4b | Chromatin: field tiles past today's edge; haze tied to the built extent | 2c2 | fly screenshots |
 | 4c | Chromatin: real cohesin, CTCF and Pol II shapes (sourced) | 1b | sources verified; screenshots |
 | 5a | `kit/membraneShader.js`: lipid lattice shader with matched LOD | 3d | LOD coincidence test |
 | 5b | Membrane place uses it; the patch continues | 5a | screenshots |

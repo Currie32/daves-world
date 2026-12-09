@@ -60,7 +60,35 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [],
+  "now": [
+    {
+      "id": "cd-2c1",
+      "title": "Nucleosome: the chain handed out by tile (2c1)",
+      "plan": "plans/complete-detail/2c1-nucleosome-tiles-gen.md",
+      "summary": "Behind-the-scenes groundwork: the chain of nucleosomes split into 40 nm tiles that can be built on demand. No visible change.",
+      "step": "building",
+      "activity": "A Sonnet agent is writing the code and Node tests in its own worktree.",
+      "updated": "8 Dec 2026"
+    },
+    {
+      "id": "cd-2e1",
+      "title": "DNA: atoms drawn ten times lighter (2e1)",
+      "plan": "plans/complete-detail/2e1-dna-impostors.md",
+      "summary": "The DNA level's atoms become exact-looking impostor spheres, from 1.48 million triangles to under 400 thousand, with the same picture.",
+      "step": "building",
+      "activity": "A Sonnet agent is writing the code and Node tests in its own worktree.",
+      "updated": "8 Dec 2026"
+    },
+    {
+      "id": "cd-2e2",
+      "title": "Mitochondrion: detail by distance (2e2)",
+      "plan": "plans/complete-detail/2e2-mitochondrion-budget.md",
+      "summary": "Far-away parts of the mitochondrion use a lighter form you cannot tell apart; near ones keep full detail. 3.65 million triangles down to under 800 thousand.",
+      "step": "building",
+      "activity": "A Sonnet agent is writing the code and Node tests in its own worktree.",
+      "updated": "8 Dec 2026"
+    }
+  ],
   "queue": [
     {
       "id": "detail-fix",
@@ -211,11 +239,19 @@
       "paused": true
     },
     {
-      "id": "cd-2c",
+      "id": "cd-2c2",
       "area": "detail",
-      "title": "Nucleosome: the chain continues as you fly (2c)",
-      "summary": "",
-      "plan": "plans/PLAN-complete-detail.md",
+      "title": "Nucleosome: the chain continues as you fly (2c2)",
+      "summary": "Fly anywhere in the chromatin and the nucleosomes round you are built, at full detail; the camera never reaches unbuilt space.",
+      "plan": "plans/complete-detail/2c2-nucleosome-tiles-runtime.md",
+      "parent": "detail-fix"
+    },
+    {
+      "id": "cd-2d",
+      "area": "detail",
+      "title": "DNA: the strand continues past its ends (2d)",
+      "summary": "The double helix runs on at full detail to the next nucleosomes on both sides, instead of fading out.",
+      "plan": "plans/complete-detail/2d-dna-continues.md",
       "parent": "detail-fix"
     },
     {
