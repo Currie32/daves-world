@@ -67,7 +67,7 @@
       "plan": "plans/complete-detail/2e2-mitochondrion-budget.md",
       "summary": "Far-away parts of the mitochondrion use a lighter form you cannot tell apart; near ones keep full detail. 3.65 million triangles down to under 800 thousand.",
       "step": "building",
-      "activity": "Browser turn paused at the usage limit: before, after, control and the crista close-up are taken; triangle readings and the label checker are left.",
+      "activity": "Held before merge: the browser counts 3.84 M triangles, because hidden instances are still drawn (zero-scale) by the shared per-instance detail code. Fix: step 2e3 on the same branch; same picture, labels clean.",
       "updated": "8 Dec 2026"
     },
     {
@@ -77,6 +77,15 @@
       "summary": "Locks in today's layout with a test, so the kit can move the code without changing the picture.",
       "step": "building",
       "activity": "Paused at the usage limit after its first commit (the snapshot test); the inventory is next.",
+      "updated": "9 Dec 2026"
+    },
+    {
+      "id": "cd-2e3",
+      "title": "Per-instance detail draws only what it shows (2e3)",
+      "plan": "plans/complete-detail/2e3-lod-draw-count.md",
+      "summary": "The shared code that picks a high or low form per molecule still made the GPU process the hidden copies. Fixing it lightens the mitochondrion, synapse, action potential and AMPA levels.",
+      "step": "building",
+      "activity": "An explorer-step agent is fixing kit/instancedLod.js on the 2e2 branch.",
       "updated": "9 Dec 2026"
     }
   ],
