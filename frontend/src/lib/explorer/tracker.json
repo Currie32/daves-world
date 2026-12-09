@@ -67,7 +67,25 @@
       "plan": "plans/complete-detail/2e2-mitochondrion-budget.md",
       "summary": "Far-away parts of the mitochondrion use a lighter form you cannot tell apart; near ones keep full detail. 3.65 million triangles down to under 800 thousand.",
       "step": "building",
-      "activity": "A Sonnet agent is writing the code and Node tests in its own worktree.",
+      "activity": "Browser turn: screenshots, the crista close-up, triangle readings and the label checker.",
+      "updated": "8 Dec 2026"
+    },
+    {
+      "id": "w2",
+      "title": "Rules built into the harness (step w2)",
+      "plan": "plans/v1/w2-harness.md",
+      "summary": "An explorer-step agent type with the standing rules built in, guard-rail hooks that block the commands we never run, a session-start summary of worktrees, ports, load and the lock, and a script that makes a step worktree. Runs after or together with w1.",
+      "step": "building",
+      "activity": "A Sonnet agent is building it in its own worktree.",
+      "updated": "8 Dec 2026"
+    },
+    {
+      "id": "w5",
+      "title": "“Questions for you” on this page (phase 0)",
+      "plan": "plans/v1/w5-tracker-questions.md",
+      "summary": "Open decisions waiting for you get their own section here, read along with your order and notes.",
+      "step": "building",
+      "activity": "A Sonnet agent is building it in its own worktree.",
       "updated": "8 Dec 2026"
     }
   ],
@@ -291,14 +309,6 @@
       "paused": true
     },
     {
-      "id": "w2",
-      "area": "platform",
-      "parent": "v1",
-      "title": "Rules built into the harness (step w2)",
-      "summary": "An explorer-step agent type with the standing rules built in, guard-rail hooks that block the commands we never run, a session-start summary of worktrees, ports, load and the lock, and a script that makes a step worktree. Runs after or together with w1.",
-      "plan": "plans/v1/w2-harness.md"
-    },
-    {
       "id": "w3",
       "area": "platform",
       "title": "Pinned baseline screenshots (phase 0)",
@@ -312,14 +322,6 @@
       "title": "One shared low-detail switch (phase 0)",
       "summary": "A single ?detail=low setting in the engine that every check script passes and names, instead of one per level.",
       "plan": "plans/v1/w4-shared-detail-low.md",
-      "parent": "v1"
-    },
-    {
-      "id": "w5",
-      "area": "platform",
-      "title": "“Questions for you” on this page (phase 0)",
-      "summary": "Open decisions waiting for you get their own section here, read along with your order and notes.",
-      "plan": "plans/v1/w5-tracker-questions.md",
       "parent": "v1"
     },
     {
