@@ -421,6 +421,11 @@ Alternatives:
 - levels/mitochondrion/bake.js (to split into instance.js plus bake.js; with runtime.js and anchor.js)
 - places/neuronCell.js (LAYOUT.mitos, MITO_MODELS, the mitochondria proxies; export the instance set)
 - levels/loader.js (with new levels/genWorker.js and levels/instances.js), and .claude/worktrees/integ/frontend/src/pages/BodyExplorer.jsx (hash and tour UI)
+## Owner decisions (8 December 2026)
+
+- **Levels change only by a button.** "I'd rather always have to hit a button to go up or down a level." No automatic level changes and no setting for them; going down is the ring and chip (or Enter), going up is "Up a level", the breadcrumb, or a button that appears when you are held at the zoom-out edge. Step plan: `free-exploration/m1-levels-by-button.md`.
+- **No edges, in the long run, except the edge of the body.** "I don't want there to be an edge in the future unless I am at the literal edge of the body. I want to be able to explore the entire body at the level that I am at, and all other levels." Today each level is a built patch with flight limits round it, and the edge button is the stopgap. The long-term aim is that every level continues across the whole body (tiles generated round the camera, as `PLAN-complete-detail.md` S5 does for the nucleosome chain), so the only wall is the body's own surface. This needs the whole-body root (phase 6), any-instance generation (phases 4 and 5) and tiles at every level; it is a direction for future plans, not one step.
+
 ## Owner decisions (30 November 2026)
 
 - **Start view:** the brain for now. Switch the default to the whole body once it has organs beyond the nervous system.

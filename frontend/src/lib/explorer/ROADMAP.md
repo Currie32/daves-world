@@ -44,6 +44,8 @@ Progress: **Phase 2 (free camera) is built on branch `free-camera`**, the defaul
 
 Progress: item 3 is in the `explore-tours` branch (explore mode is the default, "Take the tour" opens the guided steps; see `SPEC.md`, "Explore mode and tours"); items 1, 2 and 4 are not yet merged.
 
+Owner, 8 December 2026: levels change only when you press a button (step `free-exploration/m1-levels-by-button.md`); and in the long run there should be no edges except the body's own surface: every level continues across the whole body, so you can explore all of it at whatever level you are at (`PLAN-free-exploration.md`, "Owner decisions (8 December 2026)").
+
 Disease layers are paused: the existing Alzheimer's layers stay, but new work adds none until the owner asks. Plan:
 `plans/PLAN-free-exploration.md`.
 

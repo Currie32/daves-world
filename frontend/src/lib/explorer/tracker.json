@@ -91,6 +91,13 @@
   ],
   "queue": [
     {
+      "id": "levels-by-button",
+      "area": "explore",
+      "title": "Levels change only by a button",
+      "summary": "No more automatic swaps while zooming: zoom as close or as far as you like, then press the chip to go down or “Up” to go up. At the zoom-out edge a clear “Up to …” button appears.",
+      "plan": "plans/free-exploration/m1-levels-by-button.md"
+    },
+    {
       "id": "detail-fix",
       "area": "detail",
       "title": "Complete detail in every level",
@@ -333,6 +340,13 @@
       "summary": "",
       "plan": "plans/PLAN-complete-detail.md",
       "parent": "detail-fix"
+    },
+    {
+      "id": "whole-body-seamless",
+      "area": "explore",
+      "title": "No edges except the body's own surface",
+      "summary": "Every level continues across the whole body, so you can explore all of it at whatever level you are at, and the only wall is the edge of the body. A long-term direction built from tiles, any-instance zooms and the whole-body level.",
+      "plan": "plans/PLAN-free-exploration.md"
     }
   ],
   "done": [
