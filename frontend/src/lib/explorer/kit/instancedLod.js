@@ -34,6 +34,7 @@ export class InstancedLod {
       if (m.instanceColor) m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     }
     for (let i = 0; i < n; i++) this._add(i);
+    far.count = this.owned[1];                                // the far mesh starts empty (every instance is on the near form), not drawing all n a second time
     near.userData.lodIds = this.ids[0]; far.userData.lodIds = this.ids[1];   // slot -> instance id (first `count` entries)
     far.userData.lodCount = near.userData.lodCount = n;       // the instance count, for code that loops over instances (mesh.count is the drawn number)
     far.setMatrixAt = (i, m) => { m.toArray(this.mat, i * 16); this._write(i); };

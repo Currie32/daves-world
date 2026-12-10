@@ -161,7 +161,7 @@ describe('action potential place', () => {
     b.update(0.5, 0.016, null); const rest = open();
     b.update(10, 0.016, null); const spike = open();
     expect(spike).toBeGreaterThan(rest + 10);
-    expect(ball.count).toBe(nav.userData.lodCount ?? nav.count);
+    expect(ball.userData.lodCount ?? ball.count).toBe(nav.userData.lodCount ?? nav.count);   // instance counts (mesh.count is the drawn number)
   });
 });
 
