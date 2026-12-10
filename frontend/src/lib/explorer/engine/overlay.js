@@ -81,7 +81,8 @@ export function createOverlay(c) {
   function uiRects() {
     const cr = canvas.getBoundingClientRect(), out = [];
     const root = container.closest('.bx-root') || document;
-    for (const el of root.querySelectorAll('.bx-crumbs, .bx-navbtns, .bx-layers, .bx-scale, .bx-tourbar, .bx-card.bx-sidehead')) {
+    for (const el of root.querySelectorAll('.bx-crumbs, .bx-navbtns, .bx-layers, .bx-scale, .bx-tourbar, .bx-card.bx-sidehead, [data-bx="edge-up"]')) {
+      if (el.dataset.bx === 'edge-up' && el.style.opacity !== '1') continue;   // the edge button counts only while shown
       const r = el.getBoundingClientRect(); if (!r.width) continue;
       out.push({ x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height, kind: 'ui' });
     }

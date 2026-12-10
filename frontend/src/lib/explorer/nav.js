@@ -1,6 +1,6 @@
 // Pure maths for the free camera (no DOM, no scene): how a drag, a wheel notch or a key moves the camera, how near and far planes
-// follow the distance to the nearest surface, the soft bounds, and the state machine that decides when approaching a child
-// place changes level (approach bands with hysteresis, holds, cooldown). The event wiring and rays live in engine/freecam.js and
+// follow the distance to the nearest surface, the soft bounds, and the state machine that says which child is being
+// approached and when the camera is held at the zoom-out edge (levels change only by a button, never by the camera's position). The event wiring and rays live in engine/freecam.js and
 // engine/camera.js; the spec is the "Free camera" section of SPEC.md and plans/PLAN-free-exploration.md (B1 to B3).
 //
 // Units are the current place's own units, whatever they are (1 cm to 0.1 nm of real size): nothing here has a fixed length.
@@ -132,54 +132,37 @@ export const scoreOf = (apparent, ray) => !ray.hit ? 0 : apparent * (1 - 0.5 * (
 
 // ---------- the approach state machine ----------
 // Pure and scripted by the tests. The camera module calls update() every frame with what it sees; the answer says which child is
-// being approached (for the ring and chip) and whether to change level now.
+// being approached (for the ring and chip) and whether the camera is held at the zoom-out edge (for the "Up" button). It never
+// changes level itself: levels change only by a button (the chip, Enter, double-click, the edge button, Up a level).
 export const BANDS = {
   show: 0.25,        // a child this big on screen, and on the ray, becomes the approached one
-  zoomIn: 0.9,       // zoom in at this apparent size or more, only while moving inward
-  rearmIn: 0.6,      // after a zoom in, the same child is armed again only below this
-  zoomOutK: 1.6,     // zoom out when the view height passes this many times the place's default view height, moving outward
-  rearmOutK: 1.2,    // armed again only under this
   hold: 150,         // ms a child must stay approached before the chip shows or it may be entered
-  keyHold: 400,      // ms, when only flying keys are moving the camera
-  trend: 200,        // ms window that says whether the camera is moving inward or outward
+  edgeHold: 350,     // ms the camera must stay at the zoom-out edge before the Up button shows
+  edgeTol: 0.03,     // "at the edge" means within this fraction of the bounds' radius of the boundary (or past it)
 };
+// Is the camera at (or past) the edge of the bounds? A sphere { center, radius } or a box { min, max }.
+export function atEdge(pos, b, tol = BANDS.edgeTol) {
+  if (b.min && b.max) {
+    const m = Math.min(pos.x - b.min.x, b.max.x - pos.x, pos.y - b.min.y, b.max.y - pos.y, pos.z - b.min.z, b.max.z - pos.z);
+    return m <= tol * b.radius;
+  }
+  return pos.distanceTo(b.center) >= b.radius * (1 - tol);
+}
 export function createApproach(bands = BANDS) {
   let s;
-  const reset = (how = 'jump') => {
-    // after a zoom in the way out is disarmed until the camera is back under rearmOutK; every child starts disarmed and is armed by
-    // its apparent size in the first frames (so arriving by a zoom out never flips straight back in)
-    s = { target: null, since: 0, armedIn: new Map(), armedOut: how !== 'in', outSince: 0, hist: [] };
-  };
+  const reset = () => { s = { target: null, since: 0, edgeSince: 0 }; };
   reset();
-  // input: { now (ms), cands [{ id, apparent, score }], ratio (view height / default view height), canOut, auto, manual, keys, wait (cooldown or a load), outIsZoom }
+  // input: { now (ms), cands [{ id, apparent, score }], canOut, edge (the camera is at the zoom-out edge), manual, wait (cooldown or a load) }
   function update(i) {
     const B = bands, now = i.now;
-    s.hist.push({ t: now, ratio: i.ratio, ap: Object.fromEntries(i.cands.map(c => [c.id, c.apparent])) });
-    while (s.hist.length > 2 && s.hist[1].t < now - B.trend - 100) s.hist.shift();
-    for (const c of i.cands) if (c.apparent < B.rearmIn) s.armedIn.set(c.id, true);
-    if (i.ratio < B.rearmOutK) s.armedOut = true;
     // the approached child: the best score among those on the ray and big enough
     let best = null;
     for (const c of i.cands) if (c.score > 0 && c.apparent >= B.show && (!best || c.score > best.score)) best = c;
     if ((best ? best.id : null) !== s.target) { s.target = best ? best.id : null; s.since = now; }
     const held = s.target ? now - s.since : 0;
-    // direction of travel over the last `trend` ms (the oldest sample inside the window)
-    // (on a slow machine the previous frame can be older than the window: compare with it then, never with this frame itself)
-    const prev = s.hist.slice(0, -1);
-    const old = prev.find(h => h.t >= now - B.trend - 60) || prev[prev.length - 1] || s.hist[0];
-    const inward = !!best && old.ap[best.id] !== undefined && best.apparent > old.ap[best.id] * 1.01;
-    const outward = i.ratio > old.ratio * 1.005;
-    if (i.ratio > B.zoomOutK && outward) { if (!s.outSince) s.outSince = now; } else if (i.ratio <= B.zoomOutK) s.outSince = 0;
-    let action = null;
-    const free = i.auto && i.manual && !i.wait;
-    if (free && best && held >= B.hold && best.apparent >= B.zoomIn && s.armedIn.get(best.id) && inward && (!i.keys || held >= B.keyHold)) {
-      action = { kind: 'in', id: best.id };
-      s.armedIn.set(best.id, false);
-    } else if (free && i.canOut && s.armedOut && i.ratio > B.zoomOutK && outward && (!i.keys || (s.outSince && now - s.outSince >= B.keyHold))) {
-      action = { kind: 'out' };
-      s.armedOut = false;
-    }
-    return { target: s.target, held, chip: held >= B.hold ? s.target : null, inward, outward, action };
+    if (i.edge && i.canOut) { if (!s.edgeSince) s.edgeSince = now; } else s.edgeSince = 0;
+    const edgeUp = !!s.edgeSince && now - s.edgeSince >= B.edgeHold && !!i.manual && !i.wait;
+    return { target: s.target, held, chip: held >= B.hold ? s.target : null, edgeUp };
   }
   return { reset, update, state: () => s };
 }

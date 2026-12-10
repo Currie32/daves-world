@@ -1,5 +1,5 @@
 // The camera: the OrbitControls, the poses a place can be viewed from (default, limits, a timeline step's framing), the guide's
-// flights, the clip planes, the scale bar's reading, and the automatic zoom in and out when the camera nears a child's anchor
+// flights, the clip planes, the scale bar's reading, and the approach chip and edge button (levels change only by a button)
 // or leaves its place. Shares its state through the engine context `c` (see ../engine.js).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -28,8 +28,6 @@ export function createCamera(c) {
     controls.zoomSpeed = 1.1;
   }
   const approachState = NAV.createApproach();
-  let autoLevel = true;   // "Change level automatically"
-  try { autoLevel = localStorage.getItem('bx.autoLevel') !== '0'; } catch { /* storage unavailable: the default */ }
 
   // ---------- poses ----------
   const defaultPose = (p, aspect = c.size.w / c.size.h, fitAspect) => LB.defaultPose(p, aspect, fitAspect);
@@ -122,7 +120,7 @@ export function createCamera(c) {
     if (p.parent && TR.shouldZoomOut(camera.position.distanceTo(controls.target), effMax(p))) c.startOut();
   }
 
-  // ---------- free mode: approaching a child changes level (replaces checkTriggers) ----------
+  // ---------- free mode: approaching a child offers the chip; levels change only by a button (replaces checkTriggers) ----------
   // Candidates are today's child anchors, each a one-instance set (Phase 4 adds more instances). Score = apparent size times
   // centrality; the state machine in nav.js holds, arms and disarms (bands with hysteresis).
   let lastApproach = null, ring = null, chip = null, chipFor = null, chipKey = '';
@@ -142,20 +140,36 @@ export function createCamera(c) {
   }
   function approach() {
     if (pendingHome && !c.tr && !c.queue.length && c.hold <= 0 && !c.place().parent) { pendingHome = false; resetView(); }
-    if (c.tr || c.queue.length) return;
+    if (c.tr || c.queue.length) { drawUp(null); return; }
     const p = c.place(), now = performance.now();
     const cands = candidates();
-    const ratio = camera.position.distanceTo(controls.target) / controls.defaultDist();
     const res = approachState.update({
-      now, cands, ratio, canOut: !!p.parent, auto: autoLevel,
-      manual: c.manual && !c.fly, keys: controls.keysDown() && !controls.wheeling(), wait: c.cooldown > 0 || !!c.loading,
+      now, cands, canOut: !!p.parent, edge: !!p.parent && NAV.atEdge(camera.position, controls.bounds()),
+      manual: c.manual && !c.fly, wait: c.cooldown > 0 || !!c.loading,
     });
     lastApproach = res;
     drawChip(res.chip && !c.fly && c.manual ? cands.find(k => k.id === res.chip) : null, res.chip);
-    if (res.action) {
-      if (res.action.kind === 'in') c.startIn(res.action.id, 1, { here: true });
-      else c.startOut(1, { here: true });
+    drawUp(res.edgeUp && !c.tr && !c.queue.length ? p : null);
+  }
+  // the edge button: while the camera is held at the zoom-out edge, "‹ Up to the <parent>" at the bottom centre of the view, above the play controls
+  let upBtn = null, upKey = '';
+  function drawUp(p) {
+    if (!upBtn && !p) return;
+    if (!upBtn) {
+      if (!c.overlay) return;
+      upBtn = document.createElement('button');
+      upBtn.type = 'button'; upBtn.dataset.bx = 'edge-up';
+      upBtn.style.cssText = 'position:absolute;left:50%;bottom:62px;transform:translateX(-50%);pointer-events:auto;cursor:pointer;border:1px solid var(--color-border,#e8e2da);background:rgba(255,255,255,0.95);color:var(--color-text,#1a1a1a);font:600 13px/1.2 var(--font-body,sans-serif);padding:7px 14px;border-radius:999px;box-shadow:0 1px 6px rgba(0,0,0,0.15);white-space:nowrap;opacity:0;transition:opacity .15s;';
+      upBtn.addEventListener('click', e => { e.stopPropagation(); c.startOut(1, { here: true }); });
+      c.overlay.appendChild(upBtn);
     }
+    if (!p) { upBtn.style.opacity = 0; upBtn.style.pointerEvents = 'none'; upKey = ''; return; }
+    if (upKey !== p.id) {
+      const par = registry.get(p.parent), nm = par ? NAV.shortName(par) : 'level above';
+      upBtn.textContent = `\u2039 Up to the ${/^[A-Z][a-z]/.test(nm) ? nm.charAt(0).toLowerCase() + nm.slice(1) : nm}`;
+      upBtn.setAttribute('aria-label', `Up a level to ${nm}`); upBtn.title = 'Up a level (U)'; upKey = p.id;
+    }
+    upBtn.style.opacity = 1; upBtn.style.pointerEvents = 'auto';
   }
   function ensureChip() {
     if (ring || !c.overlay) return;
@@ -181,7 +195,7 @@ export function createCamera(c) {
     ring.style.width = ring.style.height = `${2 * rpx}px`;
     ring.style.transform = `translate(${x - rpx}px, ${y - rpx}px)`;
     ring.style.opacity = showRing ? 1 : 0;
-    const key = `${child.id}|${autoLevel}`;
+    const key = child.id;
     const nm = NAV.shortName(child);
     if (key !== chipKey) { chip.textContent = `${nm} \u203a`; chip.setAttribute('aria-label', `Zoom into ${nm} (Enter)`); chip.title = 'Zoom in (Enter)'; chipKey = key; }
     const w = chip.offsetWidth || 120, h = chip.offsetHeight || 24;
@@ -229,9 +243,8 @@ export function createCamera(c) {
   function resetView() { startFly(defaultPose(c.place(), c.size.w / c.size.h, c.fitAspect()), 0.9); c.manual = false; }
   // Home flies up through the levels as Up does, then frames the root's default view
   function home() { if (c.place().parent) { pendingHome = true; c.goTo(registry.root().id); } else resetView(); }
-  const navState = () => ({ mode: free ? 'free' : 'orbit', auto: autoLevel, canUp: !!c.place().parent, isRoot: !c.place().parent });
-  function setAutoLevel(on) { autoLevel = !!on; try { localStorage.setItem('bx.autoLevel', on ? '1' : '0'); } catch { /* not saved */ } c.emit(true); }
-  const navInfo = () => ({ free, dNear: controls.info ? controls.info.dNear : null, hit: controls.info ? controls.info.hit : null, still: controls.stillMs ? controls.stillMs() : null, approach: lastApproach ? { target: lastApproach.target, chip: lastApproach.chip, held: lastApproach.held } : null, armed: approachState.state() && { out: approachState.state().armedOut, in: [...approachState.state().armedIn] }, near: camera.near, far: camera.far });
+  const navState = () => ({ mode: free ? 'free' : 'orbit', canUp: !!c.place().parent, isRoot: !c.place().parent });
+  const navInfo = () => ({ free, dNear: controls.info ? controls.info.dNear : null, hit: controls.info ? controls.info.hit : null, still: controls.stillMs ? controls.stillMs() : null, approach: lastApproach ? { target: lastApproach.target, chip: lastApproach.chip, held: lastApproach.held } : null, edgeUp: !!(lastApproach && lastApproach.edgeUp), near: camera.near, far: camera.far });
 
-  Object.assign(c, { camera, camera2, controls, defaultPose, effMax, applyLimits, setCam, lctx, stepFly, guide, setCamera, fitAspect, updateCameraPlanes, setCamPose, scaleFor, checkTriggers: free ? approach : checkTriggers, resetView, home, frameAt, enterApproached, navState, setAutoLevel, navInfo, freeNav: free });
+  Object.assign(c, { camera, camera2, controls, defaultPose, effMax, applyLimits, setCam, lctx, stepFly, guide, setCamera, fitAspect, updateCameraPlanes, setCamPose, scaleFor, checkTriggers: free ? approach : checkTriggers, resetView, home, frameAt, enterApproached, navState, navInfo, freeNav: free });
 }

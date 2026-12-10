@@ -170,162 +170,95 @@ describe('seeing a child', () => {
 });
 
 // ---------- the state machine, scripted ----------
-// A script is a list of frames (every 16 ms unless told) carrying the apparent size of one child "a" and the view-height ratio.
+// A script is a list of frames (every 16 ms) carrying the apparent size of one child "a" and whether the camera is at the zoom-out edge.
 function runner(extra = {}) {
   const ap = NAV.createApproach();
   let now = 1000;
   const log = [];
-  const frame = (apparent, ratio = 1, o = {}) => {
+  const frame = (apparent, o = {}) => {
     now += o.dt ?? 16;
-    const r = ap.update({ now, cands: [{ id: 'a', apparent, score: o.miss ? 0 : apparent }], ratio, canOut: true, auto: true, manual: true, keys: false, wait: false, ...extra, ...o });
+    const r = ap.update({ now, cands: [{ id: 'a', apparent, score: o.miss ? 0 : apparent }], canOut: true, edge: false, manual: true, wait: false, ...extra, ...o });
     if (r.action) log.push({ t: now, ...r.action });
     return r;
   };
-  // move the apparent size from a to b in `ms`
-  const ramp = (a, b, ms, ratio = 1, o = {}) => { const n = Math.max(1, Math.round(ms / 16)); let r; for (let k = 1; k <= n; k++) r = frame(a + (b - a) * k / n, ratio, o); return r; };
-  const rampRatio = (a, b, ms, ap0 = 0.1, o = {}) => { const n = Math.max(1, Math.round(ms / 16)); let r; for (let k = 1; k <= n; k++) r = frame(ap0, a + (b - a) * k / n, o); return r; };
-  return { ap, frame, ramp, rampRatio, log, now: () => now };
+  const ramp = (a, b, ms, o = {}) => { const n = Math.max(1, Math.round(ms / 16)); let r; for (let k = 1; k <= n; k++) r = frame(a + (b - a) * k / n, o); return r; };
+  const hold = (ms, o = {}) => { const n = Math.max(1, Math.round(ms / 16)); let r; for (let k = 0; k < n; k++) r = frame(0.1, o); return r; };
+  return { ap, frame, ramp, hold, log, now: () => now };
 }
 
-describe('approach: zooming in', () => {
-  it('does not trigger below 0.9, then triggers once at 0.9 or more while moving in', () => {
+describe('approach: levels never change by themselves', () => {
+  it('zooming right up to a child (and past it) never returns an action; the chip is offered from 150 ms', () => {
     const R = runner();
-    R.ramp(0.1, 0.55, 800);     // arms below 0.6
-    R.ramp(0.55, 0.88, 800);
+    R.ramp(0.1, 0.3, 400);
+    const r = R.ramp(0.3, 2, 1500);
     expect(R.log).toEqual([]);
-    R.ramp(0.88, 0.95, 400);
-    expect(R.log.map(a => a.kind)).toEqual(['in']);
-    expect(R.log[0].id).toBe('a');
+    expect(r.action).toBeUndefined();
+    expect(r.chip).toBe('a');
   });
-  it('jiggling the wheel at the band edge does not flip levels', () => {
+  it('the chip needs 150 ms on the same target, and a flicker never reaches it', () => {
     const R = runner();
-    R.ramp(0.1, 0.55, 600);
-    R.ramp(0.55, 0.87, 600);
-    // in and out around 0.9 (0.86 to 0.93), many times, each swing about 200 ms
-    for (let k = 0; k < 20; k++) { R.ramp(0.86, 0.93, 200); R.ramp(0.93, 0.86, 200); }
-    expect(R.log.filter(a => a.kind === 'in').length).toBeLessThanOrEqual(1);
-    expect(R.log.filter(a => a.kind === 'out').length).toBe(0);
+    for (let k = 0; k < 8; k++) R.frame(0.5);
+    expect(R.frame(0.5).chip).toBe(null);
+    for (let k = 0; k < 4; k++) R.frame(0.5);
+    expect(R.frame(0.5).chip).toBe('a');
+    const F = runner();
+    let any = null;
+    for (let k = 0; k < 40; k++) any = F.frame(0.5, { miss: k % 6 === 5 }).chip || any;
+    expect(any).toBe(null);
   });
-  it('after a zoom in the same child is not re-armed until it drops below 0.6', () => {
+  it('a child that is small or off the ray is not offered', () => {
     const R = runner();
-    R.ramp(0.1, 0.55, 600); R.ramp(0.55, 0.95, 600);
-    expect(R.log.length).toBe(1);
-    // hover between 0.65 and 1.2 with the host not moving levels (e.g. still loading): nothing more fires
-    for (let k = 0; k < 10; k++) { R.ramp(0.65, 1.2, 150); R.ramp(1.2, 0.65, 150); }
-    expect(R.log.length).toBe(1);
-    // now drop under 0.6 and come back in: it fires again
-    R.ramp(0.65, 0.5, 300); R.ramp(0.5, 0.95, 500);
-    expect(R.log.length).toBe(2);
+    expect(R.ramp(0.05, 0.24, 800).chip).toBe(null);
+    expect(R.ramp(0.9, 0.95, 800, { miss: true }).chip).toBe(null);
   });
-  it('does not trigger when the camera is moving away (outward) even if it is big', () => {
-    const R = runner();
-    R.ramp(0.1, 0.55, 600);
-    R.ramp(0.55, 0.95, 600);   // fires
-    const n = R.log.length;
-    R.ramp(0.95, 0.4, 600); R.ramp(0.4, 0.55, 300);
-    // still armed below 0.6: moving in again, but only from 0.55 up to 0.85 (below the band)
-    R.ramp(0.55, 0.85, 300);
-    expect(R.log.length).toBe(n);
-  });
-  it('needs the child to stay approached for 150 ms', () => {
-    const R = runner();
-    R.ramp(0.1, 0.55, 600, 1, { miss: true });   // armed (it was small), but off the ray
-    R.frame(0.8, 1, { miss: true }); R.frame(0.9, 1, { miss: true });
-    for (let k = 0; k < 8; k++) R.frame(0.93 + 0.003 * k, 1);   // on the ray now: 128 ms
-    expect(R.log).toEqual([]);
-    for (let k = 0; k < 4; k++) R.frame(0.96 + 0.003 * k, 1);
-    expect(R.log.length).toBe(1);
-  });
-  it('a target that flickers on and off never reaches the hold', () => {
-    const R = runner();
-    R.ramp(0.1, 0.55, 600, 1, { miss: true });
-    for (let k = 0; k < 40; k++) R.frame(0.9 + 0.002 * k, 1, { miss: k % 6 === 5 });   // misses every 6th frame: held at most 80 ms
-    expect(R.log).toEqual([]);
-  });
-  it('flying keys need 400 ms on the same target', () => {
-    const R = runner({ keys: true });
-    R.ramp(0.1, 0.55, 600, 1, { miss: true });
-    R.frame(0.85, 1, { miss: true });
-    const t0 = R.now();
-    let firedAt = null;
-    for (let k = 0; k < 60 && firedAt === null; k++) { R.frame(0.9 + 0.001 * k, 1); if (R.log.length) firedAt = R.now(); }
-    expect(firedAt - t0).toBeGreaterThanOrEqual(400);
-    expect(firedAt - t0).toBeLessThan(450);
-  });
-  it('keys: a target that changes restarts the 400 ms clock', () => {
-    const ap = NAV.createApproach();
-    let now = 0; const fired = [];
-    const f = (cands, ratio = 1) => { now += 16; const r = ap.update({ now, cands, ratio, canOut: false, auto: true, manual: true, keys: true, wait: false }); if (r.action) fired.push({ now, ...r.action }); };
-    for (let k = 0; k < 40; k++) f([{ id: 'a', apparent: 0.3, score: 0.3 }, { id: 'b', apparent: 0.2, score: 0.01 }]);   // arm both
-    for (let k = 0; k < 30; k++) f([{ id: 'a', apparent: 0.4, score: 0.01 }, { id: 'b', apparent: 0.4, score: 0.4 }]);
-    // alternate the winner every 100 ms with both over 0.9 and growing: never held 400 ms
-    for (let k = 0; k < 60; k++) {
-      const a = Math.floor(k / 6) % 2 === 0;
-      f([{ id: 'a', apparent: 0.3 + 0.012 * (k % 6) + 0.6, score: a ? 2 : 0.1 }, { id: 'b', apparent: 0.3 + 0.012 * (k % 6) + 0.6, score: a ? 0.1 : 2 }]);
-    }
-    // both are armed and both sit above 0.9 and growing: only the 400 ms hold stops them
-    expect(fired.length).toBeLessThanOrEqual(0);
-  });
-  it('auto off, a cooldown or a guided flight (manual false) never trigger, but the chip still shows', () => {
-    for (const o of [{ auto: false }, { wait: true }, { manual: false }]) {
+  it('a cooldown, a load or a guided flight (manual false) still offer the chip', () => {
+    for (const o of [{ wait: true }, { manual: false }]) {
       const R = runner(o);
-      R.ramp(0.1, 0.55, 600); const r = R.ramp(0.55, 1.1, 800);
+      expect(R.ramp(0.1, 1.1, 800).chip).toBe('a');
       expect(R.log).toEqual([]);
-      expect(r.chip).toBe('a');
+    }
+  });
+  it('a place without children never offers a chip', () => {
+    const ap = NAV.createApproach();
+    let r; for (let k = 0; k < 60; k++) r = ap.update({ now: k * 16, cands: [], canOut: true, edge: false, manual: true, wait: false });
+    expect(r.chip).toBe(null); expect(r.target).toBe(null);
+  });
+});
+
+describe('approach: the zoom-out edge button', () => {
+  it('shows only after the camera has been held at the edge for 350 ms, and never changes the level itself', () => {
+    const R = runner();
+    expect(R.hold(300, { edge: true }).edgeUp).toBe(false);
+    expect(R.hold(100, { edge: true }).edgeUp).toBe(true);
+    expect(R.log).toEqual([]);
+  });
+  it('goes away when the camera leaves the edge, and a brief touch of the edge does not flash it', () => {
+    const R = runner();
+    R.hold(500, { edge: true });
+    expect(R.hold(16, { edge: false }).edgeUp).toBe(false);
+    for (let k = 0; k < 10; k++) { R.hold(160, { edge: true }); R.hold(32, { edge: false }); }
+    expect(R.hold(16, { edge: false }).edgeUp).toBe(false);
+  });
+  it('never shows for the root (canOut false), a guided flight or a load', () => {
+    for (const o of [{ canOut: false }, { manual: false }, { wait: true }]) {
+      expect(runner(o).hold(1000, { edge: true }).edgeUp).toBe(false);
     }
   });
 });
 
-describe('approach: zooming out', () => {
-  it('fires above 1.6 x the default view height, moving outward, when armed', () => {
-    const R = runner();
-    R.rampRatio(0.8, 1.2, 400);
-    R.rampRatio(1.2, 1.55, 400);
-    expect(R.log).toEqual([]);
-    R.rampRatio(1.55, 1.7, 300);
-    expect(R.log.map(a => a.kind)).toEqual(['out']);
+describe('atEdge: the soft bounds', () => {
+  it('a sphere: within 3% of the radius or beyond', () => {
+    const b = { center: new THREE.Vector3(0, 0, 0), radius: 100 };
+    expect(NAV.atEdge(new THREE.Vector3(50, 0, 0), b)).toBe(false);
+    expect(NAV.atEdge(new THREE.Vector3(96, 0, 0), b)).toBe(false);
+    expect(NAV.atEdge(new THREE.Vector3(98, 0, 0), b)).toBe(true);
+    expect(NAV.atEdge(new THREE.Vector3(150, 0, 0), b)).toBe(true);
   });
-  it('arriving by a zoom in disarms the way out until the view is under 1.2', () => {
-    const ap = NAV.createApproach(); ap.reset('in');
-    let now = 0; const fired = [];
-    const f = ratio => { now += 16; const r = ap.update({ now, cands: [], ratio, canOut: true, auto: true, manual: true, keys: false, wait: false }); if (r.action) fired.push(r.action); };
-    for (let k = 0; k < 60; k++) f(1.3 + k * 0.01);   // straight out from 1.3 to 1.9: never armed
-    expect(fired).toEqual([]);
-    for (let k = 0; k < 30; k++) f(1.1);               // under 1.2: armed
-    for (let k = 0; k < 60; k++) f(1.1 + k * 0.01);
-    expect(fired.map(a => a.kind)).toEqual(['out']);
-  });
-  it('jiggling around 1.6 fires at most once, and only after re-arming', () => {
-    const R = runner();
-    R.rampRatio(1.0, 1.5, 400);
-    for (let k = 0; k < 20; k++) { R.rampRatio(1.5, 1.7, 200); R.rampRatio(1.7, 1.5, 200); }
-    expect(R.log.filter(a => a.kind === 'out').length).toBe(1);
-    R.rampRatio(1.5, 1.1, 400);    // back under 1.2: re-armed
-    R.rampRatio(1.1, 1.8, 600);
-    expect(R.log.filter(a => a.kind === 'out').length).toBe(2);
-  });
-  it('works at 3 frames a second too (the trend compares with the previous frame)', () => {
-    const R = runner();
-    for (let k = 0; k < 6; k++) R.frame(0.1, 1.0 + 0.1 * k, { dt: 330 });           // out to 1.5
-    for (let k = 1; k <= 6; k++) R.frame(0.1, 1.5 + 0.08 * k, { dt: 330 });         // on past 1.6
-    expect(R.log.map(a => a.kind)).toEqual(['out']);
-    const I = runner();
-    for (let k = 0; k < 8; k++) I.frame(0.1 + 0.06 * k, 1, { dt: 330 });            // armed (small), growing to 0.52
-    for (let k = 1; k <= 8; k++) I.frame(0.52 + 0.06 * k, 1, { dt: 330 });          // up through 0.9
-    expect(I.log.map(a => a.kind)).toEqual(['in']);
-  });
-  it('is off for a place without a parent', () => {
-    const R = runner({ canOut: false });
-    R.rampRatio(1, 2.5, 800);
-    expect(R.log).toEqual([]);
-  });
-  it('flying keys need 400 ms past the band', () => {
-    const R = runner({ keys: true });
-    R.rampRatio(1.0, 1.58, 400);
-    const t0 = R.now();
-    let firedAt = null;
-    for (let k = 0; k < 60 && firedAt === null; k++) { R.frame(0.1, 1.6 + 0.004 * k); if (R.log.length) firedAt = R.now(); }
-    expect(firedAt - t0).toBeGreaterThanOrEqual(400);
+  it('a box: within 3% of the half-diagonal of a face, or outside', () => {
+    const b = { min: new THREE.Vector3(-10, -10, -10), max: new THREE.Vector3(10, 10, 10), radius: 17.32 };
+    expect(NAV.atEdge(new THREE.Vector3(0, 0, 0), b)).toBe(false);
+    expect(NAV.atEdge(new THREE.Vector3(9.8, 0, 0), b)).toBe(true);
+    expect(NAV.atEdge(new THREE.Vector3(0, 12, 0), b)).toBe(true);
   });
 });
 
