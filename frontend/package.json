@@ -18,6 +18,7 @@
     "heavy": "node scripts/heavy.mjs",
     "docs:places": "vite-node scripts/explorer-index.mjs",
     "tracker:sync": "vite-node scripts/tracker-sync.mjs",
+    "tracker:step": "node scripts/tracker-step.mjs",
     "build:engine": "../science/build-wasm.sh",
     "knowledge:results": "node scripts/knowledge-results.mjs",
     "knowledge:parts": "vite-node scripts/build-parts-index.mjs",

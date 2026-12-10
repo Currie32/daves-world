@@ -1,9 +1,11 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { Buffer } from 'node:buffer';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { bakeLevel, joinParts, inputHash, inputFiles, indexEntry, levelIds } from './bake.js';
+import { bakeLevel, joinParts, inputHash, inputFiles, indexEntry, levelIds, isUpToDate, readHashCache } from './bake.js';
 import { decodeData } from './format.js';
 import { generate } from './hippocampus/bake.js';
 import { decodeWebp } from './node.js';
@@ -29,7 +31,28 @@ describe('the hippocampus bake', () => {
 
   it('is fresh: levels.json holds what a bake gives now (run npm run bake:levels)', () => {
     expect(LEVELS.levels.hippocampus).toEqual(JSON.parse(JSON.stringify(indexEntry(first))));
-    expect(LEVELS.levels.hippocampus.inputHash).toBe(inputHash('hippocampus'));
+    expect(LEVELS.levels.hippocampus.inputHash).toBeUndefined();   // input hashes are in the git-ignored cache, not in the committed index
+  });
+
+  it('an unchanged input skips the bake; a changed input, another directory, a missing package or a missing cache does not', () => {
+    const old = { dir: 'x.0123456789' }, ih = 'abc';
+    const cache = { levels: { x: { inputHash: ih, dir: old.dir } } };
+    const root = mkdtempSync(join(tmpdir(), 'bake-test-'));   // under TMPDIR (the repo rules point it at the checks folder)
+    try {
+      expect(isUpToDate(cache, old, 'x', ih, root), 'package files missing').toBe(false);
+      mkdirSync(join(root, old.dir)); writeFileSync(join(root, old.dir, 'manifest.json'), '{}'); writeFileSync(join(root, old.dir, 'data.bin'), 'x');
+      expect(isUpToDate(cache, old, 'x', ih, root)).toBe(true);
+      expect(isUpToDate(cache, old, 'x', 'other', root), 'input changed').toBe(false);
+      expect(isUpToDate(cache, { dir: 'x.ffffffffff' }, 'x', ih, root), 'index points elsewhere').toBe(false);
+      expect(isUpToDate({ levels: {} }, old, 'x', ih, root), 'no cache entry').toBe(false);
+      expect(isUpToDate(cache, undefined, 'x', ih, root), 'not in the index').toBe(false);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+
+  it('a missing or damaged cache reads as empty (a re-check), not as a failure', () => {
+    expect(readHashCache(join(tmpdir(), 'no-such-dir-xyz', 'c.json'))).toEqual({ levels: {} });
+    const root = mkdtempSync(join(tmpdir(), 'bake-test-'));
+    try { writeFileSync(join(root, 'c.json'), '{not json'); expect(readHashCache(join(root, 'c.json'))).toEqual({ levels: {} }); } finally { rmSync(root, { recursive: true, force: true }); }
   });
 
   it('every level that has a generator is in levels.json', () => {

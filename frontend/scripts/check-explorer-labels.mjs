@@ -6,13 +6,16 @@
 // Usage: (dev server running) node scripts/check-explorer-labels.mjs [baseUrl] [--sizes=1440x900,1100x820] [--only=place]
 // With --measure-sizes it checks nothing: it reads the engine's own view size (api.info().view) at each --sizes window, for a place with a
 // timeline and one without, and writes src/lib/explorer/labelSizes.json (the sizes the pin tool and the fast label check use).
+// Known problems: scripts/label-known.json lists problems that are understood and not fixed yet (place, size, layer, step, kind, label
+// text, a reason and a date). They are reported separately as "known"; the exit code and the "problems" count cover only new ones. A
+// known entry that no longer occurs is reported as "fixed: remove it". Only entries whose place and size were checked in this run count.
 // Needs Node 22+ (global WebSocket) and Google Chrome. Uses software rendering, so it never touches the GPU
 // your own browser is using. Exits 1 if any problem is found; screenshots of failures go to ./label-check/.
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
 import { explorerUrl } from './explorer-url.mjs';
 await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
-import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { mkdirSync, writeFileSync, mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -37,6 +40,9 @@ process.on('unhandledRejection', e => { console.error(e); killAll(); process.exi
 
 const problems = [];
 let checked = 0;
+const checkedPlaces = new Set();   // `${W}x${H} ${place}` that ran to the end (a known entry is judged only for these)
+const KNOWN_PATH = fileURLToPath(new URL('./label-known.json', import.meta.url));
+const known = existsSync(KNOWN_PATH) ? JSON.parse(readFileSync(KNOWN_PATH, 'utf8')).known || [] : [];
 
 // one headless browser (software rendering). If it dies or drops the connection, every pending call fails at once with a
 // clear message, instead of the script waiting for an answer that never comes.
@@ -103,33 +109,34 @@ async function checkPlace(b, W, H, pid) {
     }
     checked++;
     const where = `${W}x${H} ${pid}${layerName ? ` [${layerName}]` : ''}${si !== null ? ` step ${si + 1} "${title}" t=${t.toFixed(2)}` : ''}`;
-    const local = [...drift];
+    const local = drift.map(m => ({ kind: 'drift', text: m.match(/^"(.*?)":/)?.[1] ?? '', msg: m }));
+    const at = { size: `${W}x${H}`, place: pid, layer: layerName, step: si !== null ? si + 1 : null, t };
     const view = await ev(`(() => { const c = document.querySelector('.bx-canvas canvas').getBoundingClientRect(); return { w: c.width, h: c.height }; })()`);
     for (const r of rep) {
-      if ((r.kind === 'label' || r.kind === 'note') && !r.targetOk) local.push(`"${r.text}": its target is not visible from the camera (would point at nothing)`);
-      else if ((r.kind === 'label' || r.kind === 'note' || r.kind === 'mark') && !r.shown) local.push(`"${r.text}": no free space to place it (hidden)`);
-      if (r.box && r.kind !== 'ui' && (r.box.x < 0 || r.box.y < 0 || r.box.x + r.box.w > view.w + 1 || r.box.y + r.box.h > view.h + 1)) local.push(`"${r.text}": outside the 3D view`);
+      if ((r.kind === 'label' || r.kind === 'note') && !r.targetOk) local.push({ kind: 'target-hidden', text: r.text, msg: `"${r.text}": its target is not visible from the camera (would point at nothing)` });
+      else if ((r.kind === 'label' || r.kind === 'note' || r.kind === 'mark') && !r.shown) local.push({ kind: 'hidden', text: r.text, msg: `"${r.text}": no free space to place it (hidden)` });
+      if (r.box && r.kind !== 'ui' && (r.box.x < 0 || r.box.y < 0 || r.box.x + r.box.w > view.w + 1 || r.box.y + r.box.h > view.h + 1)) local.push({ kind: 'outside', text: r.text, msg: `"${r.text}": outside the 3D view` });
     }
     const boxes = rep.filter(r => r.box && (r.shown || r.kind === 'ui'));
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i].box, b = boxes[j].box;
       if (boxes[i].kind === 'ui' && boxes[j].kind === 'ui') continue;
       const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-      if (ox > 1 && oy > 1) local.push(`"${boxes[i].text || boxes[i].kind}" overlaps "${boxes[j].text || boxes[j].kind}"`);
+      if (ox > 1 && oy > 1) local.push({ kind: 'overlap', text: boxes[i].text || boxes[i].kind, by: boxes[j].text || boxes[j].kind, msg: `"${boxes[i].text || boxes[i].kind}" overlaps "${boxes[j].text || boxes[j].kind}"` });
     }
     // a ring must not sit under any text box
     for (const r of rep.filter(x => x.kind === 'label' && x.shown && x.target)) for (const b of boxes) {
       if (b === r) continue;
       const [x, y] = r.target;
-      if (x > b.box.x - 2 && x < b.box.x + b.box.w + 2 && y > b.box.y - 2 && y < b.box.y + b.box.h + 2) local.push(`target of "${r.text}" is covered by "${b.text || b.kind}"`);
+      if (x > b.box.x - 2 && x < b.box.x + b.box.w + 2 && y > b.box.y - 2 && y < b.box.y + b.box.h + 2) local.push({ kind: 'covered', text: r.text, by: b.text || b.kind, msg: `target of "${r.text}" is covered by "${b.text || b.kind}"` });
     }
     if (local.length) {
       const name = `${W}x${H}_${pid}${layerName ? '_' + layerName : ''}_${si ?? 'default'}_${t ? t.toFixed(1) : ''}`.replace(/[^\w.-]/g, '_');
       await shot(name);
-      problems.push(...local.map(m => `${where}: ${m}  [${name}.png]`));
+      problems.push(...local.map(m => ({ ...at, ...m, msg: `${where}: ${m.msg}  [${name}.png]` })));
     }
   }
-  if (errors.length) problems.push(...errors.map(e => `${W}x${H} ${pid}: page error: ${e}`));
+  if (errors.length) problems.push(...errors.map(e => ({ size: `${W}x${H}`, place: pid, kind: 'error', text: e, msg: `${W}x${H} ${pid}: page error: ${e}` })));
   return { problems, checked };
 }
 
@@ -168,13 +175,13 @@ for (const [W, H] of sizes) {
       const pb = await openBrowser(W, H);
       try {
         const r = await checkPlace(pb, W, H, pid);
-        problems.push(...r.problems); checked += r.checked;
+        problems.push(...r.problems); checked += r.checked; checkedPlaces.add(`${W}x${H} ${pid}`);
         console.log(`${W}x${H} ${pid}: ${r.checked} views, ${r.problems.length} problem(s)`);
         pb.close(); break;
       } catch (e) {
         pb.close();
         console.log(`${W}x${H} ${pid}: ${e.message}${attempt === 1 ? '; retrying in a fresh browser' : ''}`);
-        if (attempt === 2) problems.push(`${W}x${H} ${pid}: could not be checked: ${e.message}`);
+        if (attempt === 2) problems.push({ size: `${W}x${H}`, place: pid, kind: 'error', text: e.message, msg: `${W}x${H} ${pid}: could not be checked: ${e.message}` });
       }
     }
   }
@@ -185,6 +192,15 @@ if (measure) {
   console.log(JSON.stringify(measured)); process.exit(0);
 }
 console.log(`Checked ${checked} views.`);
-if (problems.length) { console.log(`${problems.length} problem(s):\n` + problems.map(p => ' - ' + p).join('\n')); process.exit(1); }
-console.log('No overlay problems.');
+// a known entry matches a problem when every field it gives is equal (a missing `layer`/`step`/`by`/`t` matches any)
+const same = (k, p) => k.size === p.size && k.place === p.place && k.kind === p.kind && k.text === p.text
+  && (k.layer === undefined || (k.layer ?? null) === (p.layer ?? null)) && (k.step === undefined || k.step === p.step)
+  && (k.by === undefined || k.by === p.by) && (k.t === undefined || (p.t != null && Math.abs(k.t - p.t) < 0.05));
+const knownHits = [], fresh = [];
+for (const p of problems) { const k = known.find(k => same(k, p)); if (k) knownHits.push({ p, k }); else fresh.push(p); }
+const fixed = known.filter(k => checkedPlaces.has(`${k.size} ${k.place}`) && !problems.some(p => same(k, p)));
+if (knownHits.length) console.log(`${knownHits.length} known problem(s) (scripts/label-known.json):\n` + knownHits.map(({ p, k }) => ` - ${p.msg}\n     known since ${k.date}: ${k.reason}`).join('\n'));
+if (fixed.length) console.log(`${fixed.length} known entr${fixed.length === 1 ? 'y' : 'ies'} no longer occur${fixed.length === 1 ? 's' : ''}; fixed: remove ${fixed.length === 1 ? 'it' : 'them'} from scripts/label-known.json:\n` + fixed.map(k => ` - ${k.size} ${k.place}${k.layer ? ` [${k.layer}]` : ''} step ${k.step ?? '-'} ${k.kind} "${k.text}"`).join('\n'));
+if (fresh.length) { console.log(`${fresh.length} problem(s):\n` + fresh.map(p => ' - ' + p.msg).join('\n')); process.exit(1); }
+console.log(knownHits.length ? `No new overlay problems (${knownHits.length} known).` : 'No overlay problems.');
 process.exit(0);

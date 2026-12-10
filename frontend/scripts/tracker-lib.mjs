@@ -110,3 +110,43 @@ export function badQuestions(questions, files, queue) {
   }
   return out;
 }
+
+// ---- tracker:step ----
+// Moves one item through tracker.json. `status` is a pipeline id (the item goes to / stays in "now" at that step) or "done"
+// (it goes from "now" to the top of "done" with `line`). Returns { data, message } (data is a changed copy) or throws Error.
+// today: a Date. A queue item moved to "now" keeps its id, title, plan and summary; its queue entry is removed.
+export function dayText(today) { return `${today.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][today.getMonth()]}`; }
+export function stepItem(input, id, status, line, today = new Date()) {
+  const data = JSON.parse(JSON.stringify(input));
+  data.now = data.now || []; data.queue = data.queue || []; data.done = data.done || [];
+  const ids = (data.pipeline || []).map(p => p.id);
+  if (!id) throw new Error('give the item id');
+  if (status !== 'done' && !ids.includes(status)) throw new Error(`status "${status}" is not "done" or a pipeline id (${ids.join(', ')})`);
+  const day = dayText(today), updated = `${day} ${today.getFullYear()}`;
+  const ni = data.now.findIndex(i => i.id === id), qi = data.queue.findIndex(i => i.id === id);
+  if (status === 'done') {
+    if (ni < 0) throw new Error(`"${id}" is not in "now" (only an item in progress can be done)`);
+    if (!line) throw new Error('"done" needs a line: npm run tracker:step -- <id> done "what it gives now"');
+    const [item] = data.now.splice(ni, 1);
+    data.done.unshift({ when: day, title: item.title, d: line });
+    return { data, message: `${id}: now -> done (${day})` };
+  }
+  if (ni >= 0) {
+    const item = data.now[ni];
+    item.step = status; item.updated = updated;
+    if (line) item.activity = line;
+    return { data, message: `${id}: now, step ${status}` };
+  }
+  if (qi < 0) throw new Error(`"${id}" is neither in "now" nor in the queue`);
+  const q = data.queue[qi];
+  if (data.queue.some(x => x.parent === id)) throw new Error(`"${id}" has child items in the queue; move the children, not the parent`);
+  data.queue.splice(qi, 1);
+  const item = { id: q.id, title: q.title };
+  if (q.plan) item.plan = q.plan;
+  item.summary = q.summary;
+  item.step = status;
+  item.activity = line || (status === 'building' ? 'An explorer-step agent is building it in its own worktree.' : `At the "${(data.pipeline.find(p => p.id === status) || {}).label || status}" step.`);
+  item.updated = updated;
+  data.now.push(item);
+  return { data, message: `${id}: queue -> now, step ${status}` };
+}

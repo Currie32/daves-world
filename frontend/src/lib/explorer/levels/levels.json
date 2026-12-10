@@ -4,7 +4,6 @@
   "chromatin": {
    "dir": "chromatin.a98a55e0c0",
    "hash": "a98a55e0c0",
-   "inputHash": "dfd8876c38a9c26d",
    "bytes": {
     "manifest": 21730,
     "data": 549095
@@ -458,7 +457,6 @@
   "dna": {
    "dir": "dna.2a02a6a038",
    "hash": "2a02a6a038",
-   "inputHash": "cbb9cccce933b8c4",
    "bytes": {
     "manifest": 10260,
     "data": 79473
@@ -873,7 +871,6 @@
   "hippocampus": {
    "dir": "hippocampus.77f65721b0",
    "hash": "77f65721b0",
-   "inputHash": "1eec6ca23d4a5de3",
    "bytes": {
     "manifest": 43265,
     "data": 2119293
@@ -1496,7 +1493,6 @@
   "mitochondrion": {
    "dir": "mitochondrion.9c1c675b37",
    "hash": "9c1c675b37",
-   "inputHash": "e477e0483bc03428",
    "bytes": {
     "manifest": 30202,
     "data": 824165
@@ -2008,7 +2004,6 @@
   "nucleosome": {
    "dir": "nucleosome.9516591e33",
    "hash": "9516591e33",
-   "inputHash": "231e8a181431a2c5",
    "bytes": {
     "manifest": 24956,
     "data": 828292
@@ -2421,7 +2416,6 @@
   "nucleus": {
    "dir": "nucleus.92a918165f",
    "hash": "92a918165f",
-   "inputHash": "76de3ad03ccea3ce",
    "bytes": {
     "manifest": 29938,
     "data": 869666
@@ -2954,7 +2948,6 @@
   "transport": {
    "dir": "transport.40f130c70e",
    "hash": "40f130c70e",
-   "inputHash": "a6f606ce8c07eb3e",
    "bytes": {
     "manifest": 21723,
     "data": 476984
