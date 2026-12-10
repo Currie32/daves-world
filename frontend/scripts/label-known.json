@@ -1,0 +1,29 @@
+{
+  "comment": "Known label problems (understood, not fixed), seen on integ on 2026-12-09 at 1100x820. See docs/CHECKS.md section 7. Fields: size, place, layer (omit = any), step (1-based; omit = any), kind, text (the label's exact text), by (what covers it), t (omit = any time), reason, date.",
+  "known": [
+    {
+      "size": "1100x820", "place": "neuronCell", "step": 1, "kind": "covered",
+      "text": "the membrane patch you saw\nis out here, on a spine", "by": "ui",
+      "reason": "Tour step 1 \"One membrane wraps the whole cell\": the label's target ring sits under the page's own control box at t = 3.0 and 4.8.",
+      "date": "2026-12-09"
+    },
+    {
+      "size": "1100x820", "place": "synapse", "layer": "alzheimers", "step": 3, "kind": "target-hidden",
+      "text": "SNARE proteins zip up",
+      "reason": "Alzheimer's step 3 \"A vesicle fuses\": the label's target is not visible from the camera.",
+      "date": "2026-12-09"
+    },
+    {
+      "size": "1100x820", "place": "synapse", "layer": "alzheimers", "step": 7, "kind": "drift",
+      "text": "Mg²⁺ plug pushed out ↑",
+      "reason": "Alzheimer's step 7 \"The magnesium block lifts\": the label's box disappears while the step plays.",
+      "date": "2026-12-09"
+    },
+    {
+      "size": "1100x820", "place": "synapse", "layer": "alzheimers", "step": 10, "kind": "target-hidden",
+      "text": "new AMPA receptor delivered ↑",
+      "reason": "Alzheimer's step 10 \"New AMPA receptors are added\": the label's target is not visible from the camera (t = 9.95 and 10.28).",
+      "date": "2026-12-09"
+    }
+  ]
+}
