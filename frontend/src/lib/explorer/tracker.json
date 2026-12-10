@@ -80,15 +80,6 @@
       "updated": "9 Dec 2026"
     },
     {
-      "id": "m1",
-      "title": "Levels change only by a button (m1)",
-      "plan": "plans/free-exploration/m1-levels-by-button.md",
-      "summary": "No automatic level swaps while zooming: the chip goes down a level, “Up” goes up, and a clear “Up to …” button appears at the zoom-out edge.",
-      "step": "labels",
-      "activity": "An explorer-step agent has built it and is running the label checker.",
-      "updated": "9 Dec 2026"
-    },
-    {
       "id": "w3",
       "title": "Baseline shots for every place (phase 0)",
       "plan": "plans/v1/w3-baseline-shots.md",
@@ -105,13 +96,6 @@
       "title": "Body Explorer v1",
       "summary": "A whole body you can fly round, every major organ system zoomable from organ to tissue, cell, organelles and molecules, everything clickable. Phase 0 process fixes first, then foundations (levels by button, cell kit, whole-body root), then organ slices.",
       "plan": "plans/PLAN-v1.md"
-    },
-    {
-      "id": "levels-by-button",
-      "area": "explore",
-      "title": "Levels change only by a button",
-      "summary": "No more automatic swaps while zooming: zoom as close or as far as you like, then press the chip to go down or “Up” to go up. At the zoom-out edge a clear “Up to …” button appears.",
-      "plan": "plans/free-exploration/m1-levels-by-button.md"
     },
     {
       "id": "kit",
@@ -431,6 +415,11 @@
     }
   ],
   "done": [
+    {
+      "when": "9 Dec",
+      "title": "Levels change only by a button (m1)",
+      "d": "Zooming never swaps the level by itself any more: zoom as close or as far as you like, press the chip to go down, and at the zoom-out edge an “Up to …” button appears beside Pause and Take the tour. The “Change level automatically” setting is gone."
+    },
     {
       "when": "9 Dec",
       "title": "Kit: the cell spec (k2)",
