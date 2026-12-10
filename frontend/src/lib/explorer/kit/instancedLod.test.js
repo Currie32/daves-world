@@ -23,6 +23,15 @@ function shown(il, m) {
 }
 
 describe('InstancedLod packing', () => {
+  it('a fresh set draws every instance once: near holds all n, far none, and a ray returns only near hits with true ids', () => {
+    const { il } = build();
+    expect(il.near.count).toBe(N); expect(il.far.count).toBe(0); expect(il.near.count + il.far.count).toBe(N);
+    for (const i of [0, 5, 30]) {
+      const ray = new THREE.Raycaster(new THREE.Vector3(i * 3, 0, 10), new THREE.Vector3(0, 0, -1));
+      const a = [], b = []; il.near.raycast(ray, a); il.far.raycast(ray, b);
+      expect(b.length).toBe(0); expect(a.length).toBeGreaterThan(0); expect(a[0].instanceId).toBe(i);
+    }
+  });
   it('near.count + far.count === n and every instance is in exactly one mesh with its true matrix and colour', () => {
     const { il } = build();
     for (let round = 0; round < 30; round++) {

@@ -305,14 +305,15 @@ describe('mitochondrion place: side by side and the cut line', () => {
     const rods = lodMeshes.filter(o => o.userData.altGeometries[1].type === 'CylinderGeometry'), balls = lodMeshes.filter(o => o.userData.altGeometries[1].type === 'SphereGeometry');
     expect(rods.length).toBe(1); expect(balls.length).toBe(1);
     const rod = rods[0], ball = balls[0];
+    const nBall = ball.userData.lodCount ?? ball.count, nRod = rod.userData.lodCount ?? rod.count;   // instance counts (mesh.count is the drawn number)
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3();
     rod.getMatrixAt(0, m); m.decompose(p, q, sc);
     expect(sc.y).toBeCloseTo(sc.z, 5); expect(sc.y * 10).toBeGreaterThanOrEqual(7 - 1e-4);   // 7 nm or more (never thinner), round in section
     // both ends of every piece have a ball on them (the pieces of a polyline share their ends, so there is one ball per point, fewer than 2 per piece)
-    const centres = []; for (let i = 0; i < ball.count; i++) { ball.getMatrixAt(i, m); centres.push([m.elements[12], m.elements[13]]); }
-    expect(ball.count).toBeLessThan(rod.count * 2);
+    const centres = []; for (let i = 0; i < nBall; i++) { ball.getMatrixAt(i, m); centres.push([m.elements[12], m.elements[13]]); }
+    expect(nBall).toBeLessThan(nRod * 2);
     const at = ([x, y]) => centres.some(c => Math.hypot(c[0] - x, c[1] - y) < 0.01);
-    for (let i = 0; i < rod.count; i++) {
+    for (let i = 0; i < nRod; i++) {
       rod.getMatrixAt(i, m);
       const e = m.elements, l = Math.hypot(e[0], e[1]);   // the piece lies along its x axis, `l` long (a piece of no length is just a point)
       const ends = l > 1e-9 ? [-1, 1].map(k => [e[12] + (e[0] / l) * l * k / 2, e[13] + (e[1] / l) * l * k / 2]) : [[e[12], e[13]]];
