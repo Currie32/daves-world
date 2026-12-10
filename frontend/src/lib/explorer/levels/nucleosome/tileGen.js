@@ -20,6 +20,7 @@
 // Time (Node, one tile of 40 nm = 400 units, tables already loaded): see "Measured (step 2c1)" in PLAN-complete-detail.md section 5.1.
 import LEVELS from '../levels.json';
 import { parseManifest, decodeData } from '../format.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';   // static: the tile worker is one file
 
 const BASE = (import.meta.env && import.meta.env.BASE_URL) || '/';
 let tables = null, source = null;
@@ -34,7 +35,6 @@ async function loadTables() {
   const text = await (await fetch(new URL(dir + 'manifest.json', self.location.href))).text();
   const manifest = parseManifest(text);
   const bytes = new Uint8Array(await (await fetch(new URL(dir + manifest.data.file, self.location.href))).arrayBuffer());
-  const { MeshoptDecoder } = await import('three/examples/jsm/libs/meshopt_decoder.module.js');
   const buffers = await decodeData(manifest, bytes, { decoder: MeshoptDecoder });
   return tables = prepare(buffers[manifest.arrays['chain:pose']], buffers[manifest.arrays['chain:link']], buffers[manifest.arrays['chain:corner']], manifest.extra.chain.field.plus1);
 }

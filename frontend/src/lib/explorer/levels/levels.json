@@ -2002,10 +2002,10 @@
    }
   },
   "nucleosome": {
-   "dir": "nucleosome.9516591e33",
-   "hash": "9516591e33",
+   "dir": "nucleosome.68366549a3",
+   "hash": "68366549a3",
    "bytes": {
-    "manifest": 24956,
+    "manifest": 24997,
     "data": 828292
    },
    "place": {
