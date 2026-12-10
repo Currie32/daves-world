@@ -69,6 +69,24 @@
       "step": "building",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "9 Dec 2026"
+    },
+    {
+      "id": "w6",
+      "title": "The detail audit counts what is drawn (phase 0)",
+      "plan": "plans/v1/w6-audit-drawn-form.md",
+      "summary": "The audit script counted both forms of every two-form molecule set; it will count only the one drawn, so planning numbers match the browser.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "9 Dec 2026"
+    },
+    {
+      "id": "cd-2c2",
+      "title": "Nucleosome: the chain continues as you fly (2c2)",
+      "plan": "plans/complete-detail/2c2-nucleosome-tiles-runtime.md",
+      "summary": "Tiles of the real chromatin chain are built around the camera, so you can fly on through the chromatin and always see nucleosomes at full detail nearby.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "9 Dec 2026"
     }
   ],
   "queue": [
@@ -293,22 +311,6 @@
       "paused": true
     },
     {
-      "id": "w6",
-      "area": "platform",
-      "title": "Audit counts only what is drawn (phase 0)",
-      "summary": "The triangle audit script counts the form actually drawn, so two-form sets are no longer overstated.",
-      "plan": "plans/v1/w6-audit-drawn-form.md",
-      "parent": "v1"
-    },
-    {
-      "id": "cd-2c2",
-      "area": "detail",
-      "title": "Nucleosome: the chain continues as you fly (2c2)",
-      "summary": "Fly anywhere in the chromatin and the nucleosomes round you are built, at full detail; the camera never reaches unbuilt space.",
-      "plan": "plans/complete-detail/2c2-nucleosome-tiles-runtime.md",
-      "parent": "detail-fix"
-    },
-    {
       "id": "cd-2d",
       "area": "detail",
       "title": "DNA: the strand continues past its ends (2d)",
@@ -386,7 +388,7 @@
       "parent": "kit",
       "title": "Kit: building the cell (k4)",
       "summary": "Meshes, detail levels and the click-card parts list move into the kit; “Inside a neuron” is rebuilt on it with the same look.",
-      "plan": "plans/v1/kit.md"
+      "plan": "plans/v1/kit-k4.md"
     },
     {
       "id": "k5",
