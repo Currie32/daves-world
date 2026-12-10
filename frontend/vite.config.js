@@ -4,8 +4,6 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
-  // module workers: the explorer's tile generator worker (levels/genWorker.js) loads each level's generator by dynamic import, which the default iife worker format cannot split
-  worker: { format: 'es' },
   plugins: [
     react(),
     tailwindcss(),

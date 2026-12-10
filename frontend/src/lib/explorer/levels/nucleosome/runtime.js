@@ -219,7 +219,7 @@ export function build(ctx, pkg, place) {
     const slotOf = new Int32Array(CAP).fill(-1), slotCopy = new Int32Array(SLOT_CAP).fill(-1), slotPh = [];
     const active = [];                                       // links drawn as atoms, in the pool's order
     let used = 0, linkSphereCount = 0, capped = false, dirty = true, hasCam = false, cx = 0, cy = 0, cz = 0, lastBudget = 0, tailsDirty = false, selCount = 0, shownCount = nCopy, desiredCount = nCopy, slotCapped = false, tilesCapped = false, hiddenCount = 0, groupDirty = false, tubesDirty = true;
-    const setCoarse = (k, shown) => { const on = shown ? 1 : 0; if (coarseOn[k] === on) return; coarseOn[k] = on; writeCopy(k); };
+    const setCoarse = (k, shown) => { const on = shown ? 1 : 0; if (coarseOn[k] === on) return; coarseOn[k] = on; writeCopy(k); tubesDirty = true; };
     const fillSlot = (s, k) => {
       const R = k * 9, T = k * 3, sh = nbShade[k], base = s * nS, cols = statSet.mesh.instanceColor.array;
       const r0 = nbRot[R], r1 = nbRot[R + 1], r2 = nbRot[R + 2], r3 = nbRot[R + 3], r4 = nbRot[R + 4], r5 = nbRot[R + 5], r6 = nbRot[R + 6], r7 = nbRot[R + 7], r8 = nbRot[R + 8];
@@ -322,11 +322,19 @@ export function build(ctx, pkg, place) {
     // the tube pieces of the tile links (not those drawn as atoms), rewritten whole when anything changed (a few thousand matrices)
     const Q1b = new THREE.Quaternion(), V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), S2 = new THREE.Vector3(), UPY = new THREE.Vector3(0, 1, 0);
     let segCount = 0;
+    // a tube is drawn only between copies that are drawn (coarse or atoms) and only when all its points are here, so that no piece stands alone (a free end needs only the copy at its other end)
+    const drawnCopy = k => k >= 0 && (coarseOn[k] === 1 || slotOf[k] >= 0);
+    const drawable = L => {
+      let inside = 0; for (const p of L.parts.values()) inside += p.inside;
+      if (inside !== L.n) return false;
+      if (L.fromId < 0 && L.toId < 0) return false;
+      return (L.fromId < 0 || drawnCopy(L.a)) && (L.toId < 0 || drawnCopy(L.b));
+    };
     const rewriteSegments = () => {
       tubesDirty = false;
       const arr = segMesh.instanceMatrix.array; let n = 0;
       outer: for (const L of tileLinks.values()) {
-        if (L.hidden) continue;
+        if (L.hidden || !drawable(L)) continue;
         for (const p of L.parts.values()) {
           const P = p.pts, m = P.length / 3; let prev = -1;
           for (let j = 0; j < m; j++) {
@@ -504,7 +512,7 @@ export function build(ctx, pkg, place) {
     }
     near = {
       groups: [nearGroup, fixedGroup, capGroup], ready, reach, atomTri, atomTri0, coarseTri, plus1Tri, slots: SLOT_CAP, idOf: k => ids[k], perCopy: { static: nS, tails: nT2, spheres: nS + nT2 }, baked: BAKED, capacity: CAP,
-      tiles: store ? { store, size: TILE_SIZE, limit: LIMIT, loaded: () => [...tileState.keys()], wanted: () => wanted.slice(), frame: tilesFrame, copyOfId, links: () => tileLinks, segments: () => segCount, bounds: () => (usingBounds ? nav.bounds : null), usingBounds } : null,
+      tiles: store ? { store, size: TILE_SIZE, limit: LIMIT, loaded: () => [...tileState.keys()], wanted: () => wanted.slice(), frame: tilesFrame, copyOfId, links: () => tileLinks, drawable: L => !L.hidden && drawable(L), segments: () => segCount, bounds: () => (usingBounds ? nav.bounds : null), usingBounds } : null,
       view(cam) {
         cx = cam.position.x; cy = cam.position.y; cz = cam.position.z; hasCam = true;
         const b = detail.getBudget().triangles; if (b !== lastBudget) { lastBudget = b; dirty = true; }

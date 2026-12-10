@@ -672,6 +672,12 @@ describe('nucleosome tiles at run time: the chain continues wherever the camera 
     const st = nr.state(); expect(st.atomCopies).toContain(k);
     expect(st.tileLinks).toBeGreaterThan(0); expect(st.segments).toBeGreaterThan(0);
     const m = bt.root.getObjectByName('nblatoms'); expect(m.count).toBeGreaterThan(500);
+    // no tube piece stands alone: a link's tube is drawn only when the copies it joins are held (and all its points are here)
+    let drawn = 0, left = 0;
+    for (const L of nr.tiles.links().values()) {
+      if (nr.tiles.drawable(L)) { drawn++; for (const id of [L.fromId, L.toId]) if (id >= 0) expect(nr.tiles.copyOfId.has(id), `link ${L.l} drawn without nucleosome ${id}`).toBe(true); } else left++;
+    }
+    expect(drawn).toBeGreaterThan(0); expect(left).toBeGreaterThanOrEqual(0);
     bt.dispose();
   });
 

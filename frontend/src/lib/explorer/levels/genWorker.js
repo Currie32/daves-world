@@ -5,10 +5,11 @@
 //
 // Messages in:  { id, level, key, tile, size, seed, params }
 // Messages out: { id, level, key, ok: true, arrays, meta, bytes }   or   { id, level, key, ok: false, error }
-const generators = import.meta.glob('./*/tileGen.js');
+// eager: the worker is built as one file (the default worker format cannot split chunks, and vite.config.js is not ours to change), so the generators are imported statically
+const generators = import.meta.glob('./*/tileGen.js', { eager: true });
 
 // pure, used by the worker and by the tests: `load(level)` returns the generator module (or a function)
-export async function handleTileMessage(msg, load = level => (generators[`./${level}/tileGen.js`] ? generators[`./${level}/tileGen.js`]() : null)) {
+export async function handleTileMessage(msg, load = level => generators[`./${level}/tileGen.js`] || null) {
   const { id, level, key } = msg;
   try {
     const mod = await load(level);
