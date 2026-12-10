@@ -26,10 +26,10 @@ import { phys, grain, MATRIX_GRAIN, OUTER_GRAIN, CUT_PLANES } from '../kit/mater
 import { createRng } from '../rng.js';
 import { makeNoise3 } from '../kit/noise.js';
 import { InstSet } from '../kit/instances.js';
-import { cutSegments, mottle, tubeSd } from '../kit/sdf.js';
-import { growPolysomes, grainPoints, segmentGrid, RIBO_R } from '../kit/cytoplasm.js';
+import { cutSegments, mottle } from '../kit/sdf.js';
+import { grainPoints, RIBO_R } from '../kit/cytoplasm.js';
 import { sheetGeometry, poreGeometry, rodGeometry, lumpGeometry, bridgeGeometry, golgiPlateGeometry } from '../kit/organelles.js';
-import { growNissl, sheetFrame, sheetPoint, inStack, SHEET, BEND_CLASSES } from '../kit/nissl.js';
+import { sheetFrame, sheetPoint, SHEET, BEND_CLASSES } from '../kit/nissl.js';
 import { golgiHoles, golgiRimTubules } from '../kit/golgi.js';
 import { mitoModel, mitoFrame, cutPlaneOf, surfacePoint } from '../kit/mitochondrion.js';
 import { NUC, GAP, NUCLEOLUS, nucDist, nucOuterPoint, shellGeometry, nucleusPores, chromatinClumps, nucleolusGeometry } from '../kit/nucleus.js';
@@ -45,6 +45,10 @@ import { AMB_SPEED } from '../timeline.js';
 import { SOMA_ANCHOR } from './neuron.js';
 import { transportAnchor, vesicleStartY } from '../levels/transport/anchorMath.js';
 import { CA1_SOMA as SPEC } from '../kit/cells/ca1Soma.js';
+import { layoutCell } from '../kit/cell/layout.js';
+import { layoutHelpers, segDist } from '../kit/cell/geom.js';
+import { makeNissl as makeNissl_ } from '../kit/cell/organelles/nissl.js';
+import { makeCrowd as makeCrowd_ } from '../kit/cell/organelles/crowd.js';
 
 const cell = ca1();
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -94,254 +98,22 @@ const BR = [
 
 export const CONTENT_BRANCHES = BR.map(x => x.b);   // the cell's own branches that carry organelles and filaments
 
-// ---------- layout of everything inside (pure, seeded, computed once) ----------
-function segDist(p, a, b) {
-  const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], L2 = bx * bx + by * by + bz * bz || 1e-9;
-  let t = ((p[0] - a[0]) * bx + (p[1] - a[1]) * by + (p[2] - a[2]) * bz) / L2; t = Math.max(0, Math.min(1, t));
-  return Math.hypot(p[0] - a[0] - bx * t, p[1] - a[1] - by * t, p[2] - a[2] - bz * t);
-}
-// is the ball (q, m) in the volume of the Golgi and its budding vesicles? (a flat cylinder along the stack axis)
-const nearGolgiVol = (q, m) => {
-  const d = [q[0] - GOLGI.c[0], q[1] - GOLGI.c[1], q[2] - GOLGI.c[2]], h = d[0] * GOLGI.axis[0] + d[1] * GOLGI.axis[1] + d[2] * GOLGI.axis[2];
-  return Math.hypot(d[0] - GOLGI.axis[0] * h, d[1] - GOLGI.axis[1] * h, d[2] - GOLGI.axis[2] * h) < 1.9 + m && h > -0.4 - m && h < 1.05 + m;
-};
+// ---------- layout of everything inside (pure, seeded, computed once; kit/cell/layout.js and its organelle modules) ----------
 const GOLGI_BEND = SO.golgi.bend;   // how far the rim of a plate lifts above its middle (µm): a bowl
 const GOLGI = SO.golgi;
-
-function makeLayout() {
-  const rng = createRng(SN.layout);
-  const L = { stacks: [], mitos: [], lyso: [], vesicles: [], golgiVes: [], ser: [], mts: [], nfs: [], cargo: [] };
-  // -- rough ER stacks (Nissl substance) around the nucleus
-  const nC = NUC.c;
-  for (let tries = 0; tries < SO.roughER.tries && L.stacks.length < SO.roughER.stacks; tries++) {
-    const th = rng.range(-Math.PI, Math.PI), dir = [Math.cos(th), Math.sin(th), 0];
-    const nSh = rng.int(...SO.roughER.sheets), gap = SO.roughER.gap;
-    const pt = nucPoint(dir[0], dir[1], 0), sR = Math.hypot(pt[0] - nC[0], pt[1] - nC[1]);
-    const off = sR + 0.55 + (nSh - 1) * gap / 2, zc = -rng.range(0.1, 2.4);
-    const c = [nC[0] + dir[0] * off, nC[1] + dir[1] * off, zc];
-    let R = rng.range(...SO.roughER.radius), ok = false;
-    const tan = [-dir[1], dir[0], 0];
-    for (let k = 0; k < 4 && !ok; k++, R *= 0.88) {
-      const pts = [c, [c[0] + tan[0] * R, c[1] + tan[1] * R, c[2]], [c[0] - tan[0] * R, c[1] - tan[1] * R, c[2]], [c[0], c[1], c[2] + R * 0.8], [c[0], c[1], c[2] - R]];
-      ok = pts.every(q => cellSd(q[0], q[1], q[2]) < -CL.stackWall && nucDist(q[0], q[1], q[2]) > CL.stackNucleus);
-    }
-    if (!ok || L.stacks.some(s => Math.hypot(s.c[0] - c[0], s.c[1] - c[1], s.c[2] - c[2]) < CL.stackApart)) continue;
-    if (Math.hypot(c[0] - GOLGI.c[0], c[1] - GOLGI.c[1]) < CL.stackGolgi) continue;
-    let n = nrm([dir[0], dir[1], 0]);
-    if (rng.chance(0.3)) n = nrm([dir[0], dir[1], rng.range(-1, 1) * 0.8]);   // a few sheets lean out of the plane
-    const rot = rng.range(-0.3, 0.3); n = [n[0] * Math.cos(rot) - n[1] * Math.sin(rot), n[0] * Math.sin(rot) + n[1] * Math.cos(rot), n[2]];
-    L.stacks.push({ c, n: nrm(n), nSh, gap, R, sheets: Array.from({ length: nSh }, () => ({ asp: rng.range(0.72, 1), roll: rng.range(0, 6.28), ph: rng.range(0, 6.28), k: rng.range(0.9, 1.08) })) });
-  }
-  const nearStack = (p, r) => L.stacks.some(s => Math.hypot(s.c[0] - p[0], s.c[1] - p[1], s.c[2] - p[2]) < s.R + r);
-  const nearGolgi = (p, r) => Math.hypot(GOLGI.c[0] - p[0], GOLGI.c[1] - p[1], GOLGI.c[2] - p[2]) < 1.5 + r;
-  // -- mitochondria: a cluster near the lower left (used by step 4), then others in the cytoplasm, then some in the branches
-  const addMito = (p, dir, w, len, roll) => L.mitos.push({ p, dir: nrm(dir), w, L: len, roll });
-  const endsOk = (p, dir, len, m) => [-1, 0, 1].every(s => { const q = [p[0] + dir[0] * len / 2 * s, p[1] + dir[1] * len / 2 * s, p[2] + dir[2] * len / 2 * s]; return cellSd(q[0], q[1], q[2]) < -m && nucDist(q[0], q[1], q[2]) > CL.mitoNucleus; });
-  const clash = (p, len) => L.mitos.some(o => Math.hypot(o.p[0] - p[0], o.p[1] - p[1], o.p[2] - p[2]) < (o.L + len) / 2 * 0.72 + 0.4);
-  const C4 = SO.mitochondria.cluster.centre;
-  for (let tries = 0; tries < SO.mitochondria.cluster.tries && L.mitos.length < SO.mitochondria.cluster.count; tries++) {
-    const len = rng.range(...SO.mitochondria.length), w = rng.range(...SO.mitochondria.width), a = rng.range(0, Math.PI), dir = [Math.cos(a), Math.sin(a), rng.range(-0.18, 0.18)];
-    const p = [C4[0] + rng.range(-1.9, 1.9), C4[1] + rng.range(-1.3, 1.3), C4[2] + rng.range(-0.7, 0.6)];
-    if (L.mitos.length < 3) p[2] = rng.range(-0.1, 0.1);   // the first few lie across the cut plane, so their insides show
-    if (!endsOk(p, nrm(dir), len, CL.mitoWall) || clash(p, len) || nearStack(p, 0.5)) continue;
-    addMito(p, dir, w, len, rng.range(0, 6.28));
-  }
-  for (let tries = 0; tries < SO.mitochondria.body.tries && L.mitos.length < SO.mitochondria.body.count; tries++) {
-    const len = rng.range(...SO.mitochondria.length), w = rng.range(...SO.mitochondria.width), a = rng.range(0, Math.PI), dir = [Math.cos(a), Math.sin(a), rng.range(-0.25, 0.25)];
-    const p = [rng.range(...SPEC.shape.body.x), rng.range(...SPEC.shape.body.y), rng.chance(0.65) ? rng.range(-2.6, 0.2) : rng.range(-5, -2.6)];
-    if (!endsOk(p, nrm(dir), len, CL.mitoWall) || clash(p, len) || nearStack(p, 0.5) || nearGolgi(p, len / 2)) continue;
-    addMito(p, dir, w, len, rng.range(0, 6.28));
-  }
-  for (const sp of BR) {
-    for (let j = 0, tries = 0; j < sp.mito && tries < 400; tries++) {
-      const hi = Math.min(sp.b.len - 3, sp.sM[1]), s = rng.range(sp.sM[0], Math.max(sp.sM[0] + 1, hi)), f = frameAt(sp.b, s);
-      const len = rng.range(1.0, 1.9), w = Math.min(rng.range(0.4, 0.55), 1.5 * f.r), off = rng.range(-0.25, 0.25) * f.r, dz = rng.range(-0.1, 0.1) + 0.05;
-      const p = [f.p[0] + f.n[0] * off + f.w[0] * dz, f.p[1] + f.n[1] * off + f.w[1] * dz, f.p[2] + f.n[2] * off + f.w[2] * dz];
-      const dir = [f.t[0], f.t[1], f.t[2] + rng.range(-0.05, 0.05)];
-      if (!inNear(p) || clash(p, len)) continue;
-      addMito(p, dir, w, len, rng.range(0, 6.28)); j++;
-    }
-  }
-  // -- lysosomes: in the cell body and a few along the apical dendrite (all behind the cut plane, so they show whole)
-  for (let tries = 0; tries < SO.lysosomes.body.tries && L.lyso.length < SO.lysosomes.body.count; tries++) {
-    const r = rng.range(...SO.lysosomes.radius), p = [rng.range(-7, 7), rng.range(-8, 8.5), -rng.range(r + 0.15, 4)];
-    if (cellSd(p[0], p[1], p[2]) > -(r + 0.5) || nucDist(p[0], p[1], p[2]) < r + 0.5 || nearStack(p, r + 0.4) || nearGolgi(p, r + 0.3)) continue;
-    if (L.mitos.some(m => Math.hypot(m.p[0] - p[0], m.p[1] - p[1], m.p[2] - p[2]) < m.L / 2 + r + 0.3)) continue;
-    if (L.lyso.some(o => Math.hypot(o.p[0] - p[0], o.p[1] - p[1], o.p[2] - p[2]) < 1.8)) continue;
-    L.lyso.push({ p, r });
-  }
-  for (const [b, ss] of [[trunk, SO.lysosomes.branchAt.apical], [obliques[0], SO.lysosomes.branchAt.oblique], [prims[0], SO.lysosomes.branchAt.basal]]) for (const s of ss) {
-    const f = frameAt(b, s), r = SO.lysosomes.branchRadius, o = Math.min(0.45, f.r - r - 0.15);   // behind the axis, and wholly inside a thin branch
-    L.lyso.push({ p: [f.p[0] + f.w[0] * o, f.p[1] + f.w[1] * o, f.p[2] + f.w[2] * o], r });
-  }
-  // -- vesicles in the Golgi region (budding off the rims and the far face) and a few free ones
-  const gp = (i, th, rr, dy) => {
-    const a = GOLGI.axis, u = nrm([a[1], -a[0], 0]), w = [a[1] * u[2] - a[2] * u[1], a[2] * u[0] - a[0] * u[2], a[0] * u[1] - a[1] * u[0]];
-    const R = GOLGI.radii[i] * rr, h = i * GOLGI.step + dy;
-    return [GOLGI.c[0] + a[0] * h + (u[0] * Math.cos(th) + w[0] * Math.sin(th)) * R, GOLGI.c[1] + a[1] * h + (u[1] * Math.cos(th) + w[1] * Math.sin(th)) * R, GOLGI.c[2] + a[2] * h + (u[2] * Math.cos(th) + w[2] * Math.sin(th)) * R];
-  };
-  for (let k = 0; k < SO.vesicles.golgiAttempts; k++) {
-    const i = rng.int(0, 4), p = gp(i, rng.range(0, 6.28), rng.range(0.98, 1.3) * (k % 4 === 0 ? 0.6 : 1), rng.range(-0.05, 0.3) + (k % 4 === 0 ? 0.18 : 0));
-    if (p[2] > -0.1 || cellSd(p[0], p[1], p[2]) > -0.35 || nucDist(p[0], p[1], p[2]) < 0.3) continue;
-    L.golgiVes.push({ p, r: rng.range(...SO.vesicles.golgiRadius), kind: k % 7 === 0 ? 'coated' : 'plain' });
-  }
-  for (let tries = 0; tries < SO.vesicles.freeTries && L.vesicles.length < SO.vesicles.free; tries++) {
-    const p = [rng.range(...SPEC.shape.body.x), rng.range(...SPEC.shape.body.y), -rng.range(0.1, 4.5)], r = rng.range(...SO.vesicles.freeRadius);
-    if (cellSd(p[0], p[1], p[2]) > -0.5 || nucDist(p[0], p[1], p[2]) < 0.4 || nearGolgi(p, 0)) continue;
-    if (L.mitos.some(m => { const a = [m.p[0] - m.dir[0] * m.L / 2, m.p[1] - m.dir[1] * m.L / 2, m.p[2] - m.dir[2] * m.L / 2], b = [m.p[0] + m.dir[0] * m.L / 2, m.p[1] + m.dir[1] * m.L / 2, m.p[2] + m.dir[2] * m.L / 2]; return segDist(p, a, b) < m.w / 2 + 0.1; })) continue;
-    if (L.lyso.some(o => Math.hypot(o.p[0] - p[0], o.p[1] - p[1], o.p[2] - p[2]) < o.r + 0.1)) continue;
-    L.vesicles.push({ p, r });
-  }
-  // -- smooth ER: branching tubules through the cell body, and long ones running down every branch
-  const free = (q) => cellSd(q[0], q[1], q[2]) < -0.4 && nucDist(q[0], q[1], q[2]) > 0.25 && !nearGolgi(q, -0.5) && q[2] < 0.1 &&
-    !L.stacks.some(s => Math.hypot(s.c[0] - q[0], s.c[1] - q[1], s.c[2] - q[2]) < s.R * 0.7);
-  const walk = (start, dir, steps, step = 0.4) => {
-    const pts = [start]; let d = nrm(dir), p = start;
-    for (let s = 0; s < steps; s++) {
-      let moved = false;
-      for (let t = 0; t < 8 && !moved; t++) {
-        const u = rng.unit(), nd = nrm([d[0] * 1.5 + u[0] * 0.8, d[1] * 1.5 + u[1] * 0.8, d[2] * 1.5 + u[2] * 0.5]);
-        const q = [p[0] + nd[0] * step, p[1] + nd[1] * step, p[2] + nd[2] * step];
-        if (free(q)) { p = q; d = nd; pts.push(q); moved = true; }
-      }
-      if (!moved) break;
-    }
-    return pts;
-  };
-  for (let tries = 0; tries < SO.smoothER.tries && L.ser.length < SO.smoothER.walks; tries++) {
-    const st = L.stacks[rng.int(0, L.stacks.length - 1)];
-    const q = [st.c[0] + rng.range(-1, 1) * st.R, st.c[1] + rng.range(-1, 1) * st.R, st.c[2] + rng.range(-0.5, 0.5)];
-    if (!free([q[0], q[1], q[2]])) continue;
-    const p = walk(q, rng.unit(), rng.int(...SO.smoothER.steps)); if (p.length > 5) L.ser.push(p);
-  }
-  for (const sp of BR) for (let k = 0; k < sp.ser; k++) {
-    const pts = [], a0 = rng.range(-0.55, 0.55), c0 = rng.range(0.1, 0.6), s0 = rng.range(0, 3), s1 = sp.b.len - rng.range(0, 5);
-    for (let s = s0; s <= s1; s += 1) {
-      const f = frameAt(sp.b, s), w = Math.sin(s * 0.22 + k * 2) * 0.1, r = f.r;
-      const q = [f.p[0] + f.n[0] * (a0 + w) * r + f.w[0] * c0 * r, f.p[1] + f.n[1] * (a0 + w) * r + f.w[1] * c0 * r, f.p[2] + f.n[2] * (a0 + w) * r + f.w[2] * c0 * r];
-      if (!inNear(q)) break;
-      pts.push(q);
-    }
-    if (pts.length > 3 && pts.every(q => q[2] < 0.1)) L.ser.push(pts);
-  }
-  // -- microtubules and neurofilaments inside each branch (the part inside the cell body fans out from the root)
-  const filament = (b, rMax, s0, s1, a0, c0, wob) => {
-    const pts = [];
-    for (let s = s0; s <= Math.min(b.len, s1); s += SP) {
-      const f = frameAt(b, s), r = f.r * rMax, w = wob * Math.sin(s * 0.14 + a0 * 5), o = -c0 * r;
-      const q = [f.p[0] + f.n[0] * (a0 * r + w) + f.w[0] * o, f.p[1] + f.n[1] * (a0 * r + w) + f.w[1] * o, f.p[2] + f.n[2] * (a0 * r + w) + f.w[2] * o];
-      if (!inNear(q)) break;
-      pts.push(q);
-    }
-    return pts;
-  };
-  const diskPoint = () => { for (;;) { const a = rng.range(-1, 1), c = rng.range(-0.95, 0.12); if (a * a + c * c < 0.85) return [a, c]; } };
-  for (const sp of BR) {
-    const [nm, nn] = sp.mt, b = sp.b;
-    for (let j = 0; j < nm; j++) { const [a, c] = diskPoint(), s0 = rng.range(0, 8), s1 = Math.min(b.len, s0 + rng.range(30, 80)); const pts = filament(b, 0.72, s0, s1, a, c, 0.05); if (pts.length > 4) L.mts.push({ branch: sp.key, pts, c }); }
-    for (let j = 0; j < nn; j++) { const [a, c] = diskPoint(), s0 = rng.range(0, 8), s1 = Math.min(b.len, s0 + rng.range(30, 80)); const pts = filament(b, 0.82, s0, s1, a, c, 0.08); if (pts.length > 4) L.nfs.push({ branch: sp.key, pts }); }
-  }
-  // microtubule arcs round the nucleus, through the cell body
-  for (let k = 0; k < SO.filaments.arcs; k++) {
-    const a0 = rng.range(-Math.PI, Math.PI), span = rng.range(1.3, 3.3) * (rng.chance(0.5) ? 1 : -1), rho = rng.range(1.0, 1.9), zc = -rng.range(0.15, 3.0), pts = [];
-    for (let s = 0; s <= 1.0001; s += 0.02) {
-      const a = a0 + span * s, dx = Math.cos(a), dy = Math.sin(a), sp = nucPoint(dx, dy, 0), R = Math.hypot(sp[0] - NUC.c[0], sp[1] - NUC.c[1]) + rho;
-      const q = [NUC.c[0] + dx * R, NUC.c[1] + dy * R, zc + 0.12 * Math.sin(a * 3 + k)];
-      if (cellSd(q[0], q[1], q[2]) > -0.35 || nucDist(q[0], q[1], q[2]) < 0.5) { if (pts.length > 6) break; pts.length = 0; continue; }
-      pts.push(q);
-    }
-    if (pts.length > 6) L.mts.push({ branch: 'soma', pts });
-  }
-  // cargo: vesicles carried along some of the microtubules (position at time t: start + amplitude * sin)
-  const long = L.mts.map((m, i) => [m, i]).filter(([m]) => m.branch !== 'soma' && m.pts.length > 40 && m.c > -0.4);   // cargo rides microtubules on the near side of the branch, so other filaments do not hide it
-  const apicalLong = long.filter(([q]) => q.branch === 'apical');
-  for (let k = 0; k < SO.cargo.count && long.length; k++) {
-    const [m, i] = k < SO.cargo.onApical && apicalLong.length ? apicalLong[rng.int(0, apicalLong.length - 1)] : long[rng.int(0, long.length - 1)];
-    const len = (m.pts.length - 1) * SP;
-    L.cargo.push({ mt: i, s0: rng.range(4, Math.max(5, len - 5)), amp: rng.range(2.5, 4.5), cycles: rng.pick([1, 1, 2]), ph: rng.range(0, 6.28), psi: rng.range(0, 1.2), side: rng.chance(0.5) ? 1 : -1, r: rng.range(0.032, 0.048) });
-  }
-  return L;
-}
-export const LAYOUT = makeLayout();
+export const CELL = { sd: cellSd, nucPoint, nucDist, frameAt, BR, trunk, obliques, prims, axon };
+export const LAYOUT = layoutCell(SPEC, CELL);
 // Each mitochondrion has its own shape and its own cristae (kit/mitochondrion.js), made from its seed name 'mito-<index>' and its width and
 // length. "Inside a mitochondrion" calls the same function with the same names, so the child shows exactly the parent's mitochondrion.
 export const mitoModelOf = i => mitoModel('mito-' + i, { w: LAYOUT.mitos[i].w, L: LAYOUT.mitos[i].L }, { cut: cutPlaneOf(LAYOUT.mitos[i]) });
 export const MITO_MODELS = LAYOUT.mitos.map((m, i) => mitoModelOf(i));
 
 // ---------- more rough ER and the crowd (appendices to the layout above: their own random streams, computed after it, so nothing above moves) ----------
-// Where the zoom into "Transport on a microtubule" lands: no new geometry may come within this of the anchor piece of microtubule (its vesicle hangs
-// 60 nm off it), so the child's picture is not crowded by what only the parent adds. Null when the layout has no transport cargo.
-function transportKeepOut(L) {
-  if (!L.cargo.some(c => c.extra)) return null;
-  const A = transportAnchor(L), pts = L.mts[A.mt].pts;
-  return { a: pts[A.seg], b: pts[A.seg + 1], d: CL.transportKeepOut };
-}
-// More rough ER (kit/nissl.js): radial stacks joined to the outer nuclear membrane by flared bridges, and stacks that wrap the nucleus. Its own random
-// stream, computed after the first nine stacks (which stay exactly where they are), and clear of every mitochondrion, lysosome, vesicle, the Golgi, the nucleus,
-// the filaments (0.05 µm of space; more round the microtubules that carry cargo), the cell wall, and the piece of microtubule and the vesicle the zoom into
-// "Transport on a microtubule" continues (0.45 µm round that piece, see `transportKeepOut`).
-export function makeNissl(L) {
-  const rng = createRng(SN.er2);
-  const cargoMt = new Set(L.cargo.map(c => c.mt)), gMt = segmentGrid(0.3), gOther = segmentGrid(0.3);
-  L.mts.forEach((m, i) => (cargoMt.has(i) ? gMt : gOther).addPolyline(m.pts, 0.0125));
-  for (const f of L.nfs) gOther.addPolyline(f.pts, 0.005);
-  for (const t of L.ser) gOther.addPolyline(t, 0.028);
-  const caps = L.mitos.map(o => ({ a: [o.p[0] - o.dir[0] * o.L / 2, o.p[1] - o.dir[1] * o.L / 2, o.p[2] - o.dir[2] * o.L / 2], b: [o.p[0] + o.dir[0] * o.L / 2, o.p[1] + o.dir[1] * o.L / 2, o.p[2] + o.dir[2] * o.L / 2], w: o.w / 2, c: o.p, reach: o.L / 2 + o.w / 2 + 0.3 }));
-  const balls = [...L.lyso.map(l => [l.p, l.r * 1.12]), ...L.vesicles.map(v => [v.p, v.r]), ...L.golgiVes.map(v => [v.p, v.r])];
-  const keep = transportKeepOut(L);
-  const clear = (q, m) => {
-    if (keep && segDist(q, keep.a, keep.b) < keep.d + m) return false;
-    if (nearGolgiVol(q, m)) return false;
-    for (const [c, r] of balls) if (Math.abs(q[0] - c[0]) < r + m && Math.abs(q[1] - c[1]) < r + m && Math.hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2]) < r + m) return false;
-    for (const o of caps) if (Math.abs(q[0] - o.c[0]) < o.reach && Math.abs(q[1] - o.c[1]) < o.reach && segDist(q, o.a, o.b) < o.w + m) return false;
-    return gMt.gap(q[0], q[1], q[2], 0) > CL.nissl.cargoMt && gOther.gap(q[0], q[1], q[2], 0) > CL.nissl.other;
-  };
-  return growNissl({ rng, nuc: { c: NUC.c, point: nucOuterPoint, dist: nucDist }, wall: q => cellSd(q[0], q[1], q[2]), clear, old: L.stacks, showBridge: p => ((p[0] - NUC.c[0]) / NUC.r[0]) ** 2 + ((p[1] - NUC.c[1]) / NUC.r[1]) ** 2 > 0.93 });
-}
-// The crowd: free ribosomes and polysomes in the cell body and the first stretches of the branches, behind the cut plane. Each is kept clear of
-// every mitochondrion (capsule), lysosome, vesicle, the Golgi, the nucleus (and its envelope), every rough ER stack, the filaments
-// (0.05 µm of space, 0.17 µm round the microtubules that carry cargo, so a vesicle on its motor never touches one), the smooth ER and the cell wall,
-// and the transport anchor (see `transportKeepOut`).
+// More rough ER and the crowd: kit/cell/organelles/nissl.js and crowd.js (same names and streams as before; thin wrappers here).
+const addonHelpers = L => ({ ...layoutHelpers(L, SPEC, CELL), transportAnchor });
+export const makeNissl = L => makeNissl_(L, SPEC, CELL, addonHelpers(L));
 export const CROWD_N = SO.crowd.ribosomes;   // free ribosomes drawn (a sample, fewer than in life; each costs 20 triangles)
-export function makeCrowd(L) {
-  const rng = createRng(SN.crowd);
-  const cargoMt = new Set(L.cargo.map(c => c.mt)), gMt = segmentGrid(0.3), gOther = segmentGrid(0.3);
-  L.mts.forEach((m, i) => (cargoMt.has(i) ? gMt : gOther).addPolyline(m.pts, 0.0125));
-  for (const f of L.nfs) gOther.addPolyline(f.pts, 0.005);
-  for (const t of L.ser) gOther.addPolyline(t, 0.028);
-  const stacks = [...L.stacks, ...(L.er2 || [])];
-  const balls = [...L.lyso.map(l => [l.p, l.r * 1.12 + 0.05]), ...L.vesicles.map(v => [v.p, v.r + 0.03]), ...L.golgiVes.map(v => [v.p, v.r + 0.03])];
-  let cur = null;   // the branch the chain being grown belongs to: { b, i0, i1 } (null in the cell body)
-  const bridges = (L.er2 || []).flatMap(st => st.bridges || []);
-  const caps = L.mitos.map(o => ({ a: [o.p[0] - o.dir[0] * o.L / 2, o.p[1] - o.dir[1] * o.L / 2, o.p[2] - o.dir[2] * o.L / 2], b: [o.p[0] + o.dir[0] * o.L / 2, o.p[1] + o.dir[1] * o.L / 2, o.p[2] + o.dir[2] * o.L / 2], c: o.p, reach: o.L / 2 + o.w / 2 + 0.2, w: o.w / 2 + 0.06 }));
-  const keep = transportKeepOut(L);
-  const free = (p, r) => {
-    if (!(p[2] < -0.03) || !inNear(p)) return false;
-    if (keep && segDist(p, keep.a, keep.b) < keep.d + r) return false;
-    const [x, y, z] = p, m = r + 0.06;
-    if (nearGolgiVol(p, r)) return false;
-    for (const [c, rr] of balls) if (Math.abs(c[0] - x) < rr + r && Math.abs(c[1] - y) < rr + r && Math.hypot(c[0] - x, c[1] - y, c[2] - z) < rr + r) return false;
-    for (const o of caps) if (Math.abs(o.c[0] - x) < o.reach && Math.abs(o.c[1] - y) < o.reach && segDist(p, o.a, o.b) < o.w + r) return false;
-    for (const st of stacks) if (inStack(st, p, r + 0.08)) return false;
-    for (const b of bridges) if (segDist(p, b.p0, b.p1) < 0.5 + r + 0.05) return false;
-    if (nucDist(x, y, z) < r + 0.08) return false;
-    if (gMt.gap(x, y, z, r) <= CL.crowd.cargoMt || gOther.gap(x, y, z, r) <= CL.crowd.other) return false;
-    return cellSd(x, y, z) < -m || !!(cur && tubeSd(x, y, z, cur.b.P, cur.b.R, cur.i0, cur.i1) < -m);
-  };
-  // where chains start: three quarters in the cell body (most of them near the cut plane, where they are in plain view), the rest in
-  // the first stretches of the branches
-  const wBr = BR.map(x => (x.key === 'apical' ? 4 : x.key === 'basal' ? 2 : 1)), wSum = wBr.reduce((a, b) => a + b, 0);
-  const seed = () => {
-    if (rng.chance(0.74)) { cur = null; return [rng.range(-10, 10), rng.range(-11, 11), -(0.04 + 6 * Math.pow(rng.next(), 1.8))]; }
-    let k = rng.next() * wSum, i = 0; while (k > wBr[i] && i < BR.length - 1) { k -= wBr[i]; i++; }
-    const b = BR[i].b, s = rng.range(0, Math.min(b.len, 26)), f = frameAt(b, s), a = rng.range(-0.85, 0.85), c = rng.range(0.04, 0.8), k0 = Math.floor(s / DS);
-    cur = { b, i0: Math.max(0, k0 - 4), i1: Math.min(b.n - 1, k0 + 5) };
-    return [f.p[0] + f.n[0] * a * f.r + f.w[0] * c * f.r, f.p[1] + f.n[1] * a * f.r + f.w[1] * c * f.r, f.p[2] + f.n[2] * a * f.r + f.w[2] * c * f.r];
-  };
-  const crowd = growPolysomes({ rng, seed, free, total: CROWD_N });
-  cur = null;
-  return { ...crowd, free };
-}
+export const makeCrowd = L => makeCrowd_(L, SPEC, CELL, addonHelpers(L));
 // The cargo the zoom into "Transport on a microtubule" continues: one more vesicle, appended after all the others (their indexes and the
 // random draws are unchanged), on the microtubule the child is anchored on, where the child's kinesin carries its vesicle when its
 // timeline starts. Same radius, colour and distance off the microtubule as the child's. It hangs along the child's x axis and moves very
