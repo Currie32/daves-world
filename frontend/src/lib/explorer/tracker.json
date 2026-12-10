@@ -62,24 +62,6 @@
   ],
   "now": [
     {
-      "id": "cd-2e2",
-      "title": "Mitochondrion: detail by distance (2e2)",
-      "plan": "plans/complete-detail/2e2-mitochondrion-budget.md",
-      "summary": "Far-away parts of the mitochondrion use a lighter form you cannot tell apart; near ones keep full detail. 3.65 million triangles down to under 800 thousand.",
-      "step": "building",
-      "activity": "Held before merge: the browser counts 3.84 M triangles, because hidden instances are still drawn (zero-scale) by the shared per-instance detail code. Fix: step 2e3 on the same branch; same picture, labels clean.",
-      "updated": "8 Dec 2026"
-    },
-    {
-      "id": "cd-2e3",
-      "title": "Per-instance detail draws only what it shows (2e3)",
-      "plan": "plans/complete-detail/2e3-lod-draw-count.md",
-      "summary": "The shared code that picks a high or low form per molecule still made the GPU process the hidden copies. Fixing it lightens the mitochondrion, synapse, action potential and AMPA levels.",
-      "step": "building",
-      "activity": "An explorer-step agent is fixing kit/instancedLod.js on the 2e2 branch.",
-      "updated": "9 Dec 2026"
-    },
-    {
       "id": "w3",
       "title": "Baseline shots for every place (phase 0)",
       "plan": "plans/v1/w3-baseline-shots.md",
@@ -130,7 +112,16 @@
       "area": "detail",
       "title": "Complete detail: finish 2c2 and 2d",
       "summary": "Narrowed by the v1 plan: the steps already running or planned finish (2c1, 2e1 and 2e2 are in progress; 2c2 and 2d next). After that, a complete-detail step is done only when it fixes something you would notice; the rest wait for v2 or join the slice that touches that level.",
-      "plan": "plans/PLAN-complete-detail.md"
+      "plan": "plans/PLAN-complete-detail.md",
+      "children": [
+        {
+          "id": "mito-close-route",
+          "area": "detail",
+          "title": "Mitochondrion: close views and route-dependent shots",
+          "summary": "Two loose ends from 2e2/2e3: the close crista pose still draws 3.28 M triangles (one form only up close), and the step-3 picture depends on how the camera got there (the see-through membrane shells fade differently), so pixel checks there need the frozen-clock baseline from w3.",
+          "parent": "detail-fix"
+        }
+      ]
     },
     {
       "id": "glia",
@@ -390,14 +381,6 @@
       "parent": "detail-v2"
     },
     {
-      "id": "k3",
-      "area": "platform",
-      "parent": "kit",
-      "title": "Kit: placing organelles (k3)",
-      "summary": "The code that places organelles moves into the kit, one module per kind, with the same result.",
-      "plan": "plans/v1/kit-k3.md"
-    },
-    {
       "id": "k4",
       "area": "platform",
       "parent": "kit",
@@ -415,6 +398,16 @@
     }
   ],
   "done": [
+    {
+      "when": "9 Dec",
+      "title": "Kit: placing moves into the kit (k3)",
+      "d": "The code that places every organelle in “Inside a neuron” now lives in the cell kit, one module per kind, drawing the same random numbers in the same order. The snapshot test shows not a single number moved."
+    },
+    {
+      "when": "9 Dec",
+      "title": "Mitochondrion: detail by distance, drawn honestly (2e2, 2e3)",
+      "d": "Far-away molecules in the mitochondrion use a lighter form you cannot tell apart, and the GPU now draws only the copies it shows. The default view went from 3.84 million triangles to 771 thousand, which also lightens the synapse, action potential and AMPA levels."
+    },
     {
       "when": "9 Dec",
       "title": "Levels change only by a button (m1)",
