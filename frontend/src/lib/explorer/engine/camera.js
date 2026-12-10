@@ -166,7 +166,7 @@ export function createCamera(c) {
     if (!p) { upBtn.style.opacity = 0; upBtn.style.pointerEvents = 'none'; upKey = ''; return; }
     if (upKey !== p.id) {
       const par = registry.get(p.parent), nm = par ? NAV.shortName(par) : 'level above';
-      upBtn.textContent = `\u2039 Up to the ${nm.charAt(0).toLowerCase()}${nm.slice(1)}`;
+      upBtn.textContent = `\u2039 Up to the ${/^[A-Z][a-z]/.test(nm) ? nm.charAt(0).toLowerCase() + nm.slice(1) : nm}`;
       upBtn.setAttribute('aria-label', `Up a level to ${nm}`); upBtn.title = 'Up a level (U)'; upKey = p.id;
     }
     upBtn.style.opacity = 1; upBtn.style.pointerEvents = 'auto';
