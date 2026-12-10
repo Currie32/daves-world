@@ -282,7 +282,7 @@ export function createEngine(container, opts = {}) {
       const u = mat.userData;
       if (u._op0 === undefined) LB.setFade(mat, 1);
       const goal = LB.fadeGoal(kept);
-      u._f += (goal - u._f) * 0.15;
+      u._f = c.snapFades ? goal : u._f + (goal - u._f) * 0.15;
       if (Math.abs(u._f - goal) < 0.005) u._f = goal; else fadesMoving = true;
       LB.setFade(mat, u._f, false);
     }
@@ -398,6 +398,7 @@ export function createEngine(container, opts = {}) {
         } else c.runAmbient(inst, dt, camera);
         applyTints(inst, now / 1000);
       }
+      c.snapFades = false;
       if (!touring) c.checkTriggers();   // a tour changes level only through its own links
       c.scaleFor(place(), camera);
     }
@@ -456,7 +457,13 @@ export function createEngine(container, opts = {}) {
     toggle() { if (c.timeline) { c.timeline.toggle(); emit(true); } },
     setSpeed(s) { if (c.timeline) { c.timeline.setSpeed(s); emit(true); } },
     step(dir) { if (c.timeline) { dir > 0 ? c.timeline.next() : c.timeline.prev(); emit(true); } },
-    goToStep(i) { if (c.timeline) { c.timeline.goToStep(i); emit(true); } },
+    // { instant: true } (shots, ?still runs): the camera and the focus fades jump to the step with no flight and no easing
+    goToStep(i, o = {}) {
+      if (!c.timeline) return;
+      c.timeline.goToStep(i);
+      if (o.instant) { const n = c.timeline.def.steps.length; c.instantStep(c.timeline.state().stepIndex ?? (((i % n) + n) % n)); c.snapFades = true; c.invalidate(3); }
+      emit(true);
+    },
     // explore mode and tours (engine/tour.js). startTour(i) opens the tour at stop i (0-based) and flies there; endTour() returns to explore mode
     startTour: (i, o) => c.startTour(i, o), endTour: () => c.endTour(),
     // "Pause motion": the ambient clock stands still (explore mode); the camera stays free

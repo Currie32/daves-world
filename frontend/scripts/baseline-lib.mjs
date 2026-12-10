@@ -1,13 +1,18 @@
 // The pure part of baseline.mjs: which places a baseline set is stale for. No Chrome, no git, no file reading here (the caller passes
-// them in), so the rule is testable with two fake commits and a file list (baseline.test.js).
+// them in), so the rule is testable with two fake commits, a file list and a fake import graph (baseline.test.js).
 //
-// A place's shots depend on: its own code (a packaged level's folder levels/<id>/, or its places/<file>.js), the package hash of a
-// packaged level, and the shared code every place draws with (kit/, engine/, engine.js, the page, the panels, ...). A change to the
-// shared code makes every place stale.
+// A place's shots depend on the files it imports, transitively (scripts/import-graph.mjs): its place file, or for a packaged level the
+// files of its folder levels/<id>/ other than bake.js (the baked output is judged by the package hash), and what they import. The
+// engine and the code every place goes through (engine.js and what it imports, places/index.js, levels/loader.js ...) is "shared": a
+// change there makes every place stale. The page and the panels are not in any set: shots show the 3D view only (overlays hidden).
 
-export const SHOOT_VERSION = 1;   // bump when the way shots are taken changes (size, steps, looks, clock freeze): every stored set is then stale
+export const SHOOT_VERSION = 2;   // bump when the way shots are taken changes (size, steps, looks, clock freeze, overlays): every stored set is then stale
 
-const EX = 'frontend/src/lib/explorer/';
+import { buildGraph, closure } from './import-graph.mjs';
+
+const SRC = 'frontend/src/';
+const EX = SRC + 'lib/explorer/';
+const X = 'lib/explorer/';   // the same, relative to src/ (the graph's paths)
 
 // the files under places/ of the places that are not packaged levels (a packaged level's code is the folder levels/<id>/)
 export const PLACE_FILES = {
@@ -19,28 +24,51 @@ export const PLACE_FILES = {
 export const PACKAGED = ['chromatin', 'dna', 'hippocampus', 'mitochondrion', 'nucleosome', 'nucleus', 'transport'];
 export const ALL_PLACES = [...Object.keys(PLACE_FILES), ...PACKAGED].sort();
 
-const isTest = f => /\.test\.js$/.test(f);
-// not code that changes a picture: docs, plans, the tracker, tests, the other places' own folders are handled per place
+// a change to any of these makes every place stale (how the shots are taken, how the app is built)
+export const EVERYTHING = ['frontend/package.json', 'frontend/vite.config.js', 'frontend/index.html', 'frontend/scripts/shoot-steps.mjs'];
+
+const isTest = f => /\.test\.(js|jsx)$/.test(f);
+// not code that changes a picture: docs, plans, the tracker, the knowledge text (it is shown in panels), levels.json (the hash judges it)
 const NOT_SHOOTING = /^(docs|plans|tracker|pins)\/|^(ROADMAP|SPEC|KNOWLEDGE)\.md$|^tracker\.json$|^levels\/levels\.json$/;
 
-// 'shared' (a change makes every place stale), a place id (that place only), or null (changes no picture)
-export function classify(file) {
+const BARRELS = [X + 'kit/index.js'];
+const isBake = r => /^levels\/[^/]+\/bake[^/]*\.js$/.test(r);
+
+// graph: Map of paths relative to src/ -> imported files (buildGraph). Returns { shared: Set, places: { id: Set } } of repo-relative paths.
+export function placeDeps(graph) {
+  const keys = [...graph.keys()];
+  const placeFiles = new Set(), entries = {};
+  for (const id of ALL_PLACES) {
+    entries[id] = PACKAGED.includes(id)
+      ? keys.filter(k => k.startsWith(`${X}levels/${id}/`) && !isBake(k.slice(X.length)))
+      : (PLACE_FILES[id] || []).map(f => X + f);
+    for (const f of entries[id]) placeFiles.add(f);
+  }
+  // the shared set: what the engine imports, without going through a place file (places/index.js itself is shared: it lists the places)
+  // kit/index.js is a barrel the engine only reads disposeObject from (kit/dispose.js): not followed, or the whole kit would be shared
+  const barred = new Map([...graph].map(([f, deps]) => [f, BARRELS.includes(f) ? [] : deps.filter(d => !placeFiles.has(d))]));
+  const shared = closure(barred, [X + 'engine.js', X + 'kit/dispose.js']);
+  for (const f of placeFiles) shared.delete(f);
+  const out = { shared: new Set([...shared].map(f => SRC + f)), places: {} };
+  for (const id of ALL_PLACES) out.places[id] = new Set([...closure(graph, entries[id])].filter(f => !shared.has(f)).map(f => SRC + f));
+  out.known = new Set(keys.map(f => SRC + f));
+  return out;
+}
+export const depsOf = files => placeDeps(buildGraph(files));
+
+// 'all' (every place is stale), a list of place ids, or null (no picture changes)
+export function affects(file, deps) {
+  if (EVERYTHING.includes(file)) return 'all';
   if (isTest(file)) return null;
   if (file.startsWith(EX)) {
     const r = file.slice(EX.length);
-    if (NOT_SHOOTING.test(r)) return null;
-    if (r.startsWith('levels/')) {
-      const id = r.split('/')[1];
-      return PACKAGED.includes(id) ? id : 'shared';   // levels/bake.js, loader.js, format.js ... feed every package
-    }
-    if (r.startsWith('places/')) {
-      for (const [id, files] of Object.entries(PLACE_FILES)) if (files.includes(r)) return id;
-      return /^places\/(__snapshots__)/.test(r) ? null : 'shared';   // places/index.js, layout.js ...
-    }
-    return 'shared';   // kit/, engine/, engine.js, labels, nav, transition, timeline, registry ...
+    if (NOT_SHOOTING.test(r) || r.startsWith('places/__snapshots__')) return null;
+    if (deps.shared.has(file)) return 'all';
+    const ids = ALL_PLACES.filter(id => deps.places[id].has(file) || (PACKAGED.includes(id) && r.startsWith(`levels/${id}/`) && !isBake(r)));
+    if (ids.length) return ids;
+    // a file the graph does not know (deleted, renamed away): code that was there may have fed anything
+    if (!deps.known.has(file) && /\.(js|json)$/.test(file)) return 'all';
   }
-  if (file.startsWith('frontend/src/components/explorer/') || file === 'frontend/src/pages/BodyExplorer.jsx' || file === 'frontend/src/index.css') return 'shared';
-  if (file === 'frontend/index.html' || file === 'frontend/vite.config.js' || file === 'frontend/package.json') return 'shared';
   return null;
 }
 
@@ -50,8 +78,9 @@ export function classify(file) {
 //   hashes     { <place>: package hash }  from levels.json (packaged places only)
 //   size       the size asked for
 //   detail     'low' | 'full' (the ?detail budget the shots are taken with)
+//   deps       placeDeps(graph) of the code in hand
 //   changedSince(commit) -> files (repo-relative) changed between that commit and the code in hand, or null when the commit is unknown
-export function stalePlaces({ places, stored, hashes, size, detail = 'low', changedSince }) {
+export function stalePlaces({ places, stored, hashes, size, detail = 'low', deps, changedSince }) {
   const out = {}, cache = new Map();
   const changed = c => { if (!cache.has(c)) cache.set(c, changedSince(c)); return cache.get(c); };
   for (const id of places) {
@@ -63,10 +92,13 @@ export function stalePlaces({ places, stored, hashes, size, detail = 'low', chan
     if (PACKAGED.includes(id) && b.hash !== hashes[id]) { out[id] = `package hash ${b.hash} -> ${hashes[id]}`; continue; }
     const files = changed(b.commit);
     if (files === null) { out[id] = `stored commit ${String(b.commit).slice(0, 8)} is unknown`; continue; }
-    const shared = files.find(f => classify(f) === 'shared');
-    if (shared) { out[id] = `shared code changed (${shared.replace(EX, '')})`; continue; }
-    const own = files.find(f => classify(f) === id);
-    if (own) out[id] = `place code changed (${own.replace(EX, '')})`;
+    let why = null;
+    for (const f of files) {
+      const a = affects(f, deps);
+      if (a === 'all') { why = `${deps.shared.has(f) ? 'shared code' : 'the shoot setup'} changed (${f.replace(EX, '').replace('frontend/', '')})`; break; }
+      if (a && a.includes(id)) { why = `place code changed (${f.replace(EX, '')})`; break; }
+    }
+    if (why) out[id] = why;
   }
   return out;
 }

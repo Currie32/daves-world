@@ -13,20 +13,29 @@
 //       It refuses a baseline that is stale for <place> as of --ref (default: where this branch left science-integration).
 // The store is outside the repo: <checks>/shots/baseline/<place>/<size>/ (PNGs only) and baseline.json there (override: BASELINE_DIR).
 // Shots are taken with ?still (the ambient clock stands still), at 1100x820 unless a step plan asks for another size. Needs Node 22.
-// The shoot script takes the heavy-job lock itself for each place, so other heavy jobs can run between places.
-import { spawnSync, spawn } from 'node:child_process';
+// `update` and `control` take the heavy-job lock ONCE and shoot every place in ONE headless Chrome and tab (shoot-steps.mjs `shootPlace`).
+// Shots show the 3D view only (overlays hidden) and each step's camera jumps there (no flights); a shot is taken when two frames match.
+// Which places are stale comes from the import graph (scripts/import-graph.mjs): a change stales only the places that import the file.
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, renameSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALL_PLACES, PACKAGED, SHOOT_VERSION, stalePlaces } from './baseline-lib.mjs';
+import { ALL_PLACES, PACKAGED, SHOOT_VERSION, stalePlaces, depsOf } from './baseline-lib.mjs';
+import { scanTree } from './import-graph.mjs';
+import { holdHeavyLock } from './heavy.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SHOOT = join(HERE, 'shoot-steps.mjs');
+const SRC = join(HERE, '..', 'src');
 const LEVELS = join(HERE, '..', 'src', 'lib', 'explorer', 'levels', 'levels.json');
 const STORE = process.env.BASELINE_DIR || resolve(HERE, '..', '..', '..', 'checks', 'shots', 'baseline');
 const CONTROL_LIMIT = 0.3;   // percentage points
 
 const argv = process.argv.slice(2);
+const MODE = argv.find(a => !a.startsWith('--'));
+if (MODE === 'update' || MODE === 'control') await holdHeavyLock();   // one lock hold for the whole run (the run's time starts when it is taken)
+process.env.EXPLORER_URL_QUIET = '1'; process.env.STILL = '1';
+const shootLib = MODE === 'update' || MODE === 'control' ? await import('./shoot-steps.mjs') : null;   // after argv is read: it strips --detail= from process.argv
 const opt = (name, dflt) => { const a = argv.find(x => x.startsWith(`--${name}=`)); return a ? a.split('=').slice(1).join('=') : dflt; };
 const detail = opt('detail', 'low');
 if (detail !== 'low' && detail !== 'full') { console.error('--detail must be low or full'); process.exit(2); }
@@ -50,17 +59,27 @@ function changedSince(commit, ref) {
   if (!ref) for (const f of lines(git('ls-files', '--others', '--exclude-standard', '--full-name', top))) files.add(f);
   return [...files];
 }
-const stale = (places, ref) => stalePlaces({ places, stored: Object.fromEntries(places.map(id => [id, readStored(id)])), hashes: hashes(), size, detail, changedSince: c => changedSince(c, ref) });
+const stale = (places, ref) => stalePlaces({ places, stored: Object.fromEntries(places.map(id => [id, readStored(id)])), hashes: hashes(), size, detail, deps: depsOf(scanTree(SRC)), changedSince: c => changedSince(c, ref) });
 
 function pngs(dir) { try { return readdirSync(dir).filter(f => f.endsWith('.png')).sort(); } catch { return []; } }
 const du = dir => { let n = 0; const walk = d => { for (const f of readdirSync(d, { withFileTypes: true })) { const p = join(d, f.name); if (f.isDirectory()) walk(p); else n += statSync(p).size; } }; if (existsSync(dir)) walk(dir); return n; };
 
-// runs shoot-steps.mjs (it takes the heavy lock itself); STILL=1 stands the ambient clock still
-function shoot(base, place, out, env = {}) {
-  return new Promise(res => {
-    const c = spawn(process.execPath, [SHOOT, 'shoot', base, place, out, size, `--detail=${detail}`], { stdio: 'inherit', env: { ...process.env, EXPLORER_URL_QUIET: '1', STILL: '1', ...env } });
-    c.on('close', code => res(code));
-  });
+// one Chrome for the whole run, reopened if a place crashes it
+const [W, H] = size.split('x').map(Number);
+let browser = null;
+async function shoot(base, place, out, env = {}) {
+  const old = {}; for (const k of Object.keys(env)) { old[k] = process.env[k]; process.env[k] = env[k]; }
+  try {
+    if (!browser) browser = await shootLib.openChrome(W, H);
+    const r = await shootLib.shootPlace(browser, base, place, out, W, H);
+    const capped = r.waits.filter(w => w.capped);
+    if (capped.length) console.log(`  ${place}: ${capped.length} shot(s) hit the wait cap (still moving): ${capped.map(w => w.name.replace(`${place}-${size}`, '')).join(', ')}`);
+    return { code: 0, waits: r.waits };
+  } catch (e) {
+    console.error(`${place}: ${e.message}`);
+    try { browser?.chrome.kill('SIGKILL'); } catch { /* gone */ } browser = null;
+    return { code: 1, waits: [] };
+  } finally { for (const k of Object.keys(env)) { if (old[k] === undefined) delete process.env[k]; else process.env[k] = old[k]; } }
 }
 function diff(a, b) {   // runs shoot-steps diff, returns [{ name, pct, text }]
   const r = spawnSync(process.execPath, [SHOOT, 'diff', a, b, `--detail=${detail}`], { encoding: 'utf8', env: { ...process.env, EXPLORER_URL_QUIET: '1' } });
@@ -92,11 +111,12 @@ if (mode === 'update') {
   printStale(st, ALL_PLACES);
   const dirty = changedSince(head()).length;
   if (dirty) console.log(`warning: ${dirty} file(s) differ from HEAD; the baseline records HEAD, so run this from the tree that serves ${base}`);
-  const t0 = Date.now(); let shots = 0, failed = 0;
+  const t0 = Date.now(); let shots = 0, failed = 0, totalWaitCaps = 0;
   for (const id of todo) {
     const tmp = join(STORE, id, `${size}.new`); rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp, { recursive: true });
     const t1 = Date.now();
-    const code = await shoot(base, id, tmp);
+    const { code, waits } = await shoot(base, id, tmp);
+    totalWaitCaps += waits.filter(w => w.capped).length;
     const files = pngs(tmp);
     if (code !== 0 || !files.length) { console.error(`${id}: shooting failed (exit ${code}, ${files.length} shots); the old baseline is kept`); rmSync(tmp, { recursive: true, force: true }); failed++; continue; }
     rmSync(dirName(id), { recursive: true, force: true }); renameSync(tmp, dirName(id));
@@ -104,7 +124,8 @@ if (mode === 'update') {
     shots += files.length;
     console.log(`${id}: ${files.length} shots in ${((Date.now() - t1) / 1000).toFixed(0)} s`);
   }
-  console.log(`done: ${todo.length - failed} place(s), ${shots} shots, ${((Date.now() - t0) / 60000).toFixed(1)} min, store ${(du(STORE) / 1048576).toFixed(1)} MB`);
+  browser?.chrome.kill();
+  console.log(`done: ${todo.length - failed} place(s), ${shots} shots, ${totalWaitCaps} hit the wait cap, ${((Date.now() - t0) / 60000).toFixed(1)} min, store ${(du(STORE) / 1048576).toFixed(1)} MB`);
   process.exit(failed ? 1 : 0);
 }
 
@@ -114,7 +135,8 @@ if (mode === 'control') {
   const b = readStored(id);
   if (!b) { console.error(`${id}: no baseline at ${size}; run update --only=${id}`); process.exit(1); }
   const tmp = join(STORE, id, `${size}.control`); rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp, { recursive: true });
-  const code = await shoot(base, id, tmp, { STEPS: '1' });
+  const { code } = await shoot(base, id, tmp, { STEPS: '1' });
+  browser?.chrome.kill();
   const got = pngs(tmp);
   if (code !== 0 || !got.length) { console.error(`${id}: control shot failed`); process.exit(1); }
   // compare each control picture (step 1, in every look) with the baseline's picture of the same name
