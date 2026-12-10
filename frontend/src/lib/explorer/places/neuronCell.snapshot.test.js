@@ -45,7 +45,10 @@ function meshInfo(o) {
   if (o.isPoints) info.triangles = 0;
   if (pos) info.positionHash = sha(pos.array);
   if (g.index) info.indexHash = createHash('sha256').update(Array.from(g.index.array).join(',')).digest('hex').slice(0, 16);
-  if (o.isInstancedMesh) { info.instances = o.count; info.matrixHash = sha(o.instanceMatrix.array.slice(0, o.count * 16)); }
+  if (o.isInstancedMesh) { info.instances = o.count; info.matrixHash = sha(o.instanceMatrix.array.slice(0, o.count * 16)); if (o.instanceColor) info.instanceColorHash = sha(o.instanceColor.array.slice(0, o.count * 3)); }
+  if (g.attributes.color) info.vertexColorHash = sha(g.attributes.color.array);
+  const m = Array.isArray(o.material) ? o.material[0] : o.material;
+  if (m) info.material = { color: m.color ? '#' + m.color.getHexString() : null, opacity: r6(m.opacity), transparent: !!m.transparent };
   info.trianglesDrawn = info.triangles * (o.isInstancedMesh ? o.count : 1);
   return info;
 }
