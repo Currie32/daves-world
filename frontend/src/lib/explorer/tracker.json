@@ -62,15 +62,6 @@
   ],
   "now": [
     {
-      "id": "w3",
-      "title": "Baseline shots for every place (phase 0)",
-      "plan": "plans/v1/w3-baseline-shots.md",
-      "summary": "A stored set of pictures of every place, with the clock frozen, so each step's shots are compared against one baseline instead of a fresh 'before'.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "9 Dec 2026"
-    },
-    {
       "id": "cd-2c2",
       "title": "Nucleosome: the chain continues as you fly (2c2)",
       "plan": "plans/complete-detail/2c2-nucleosome-tiles-runtime.md",
@@ -95,7 +86,16 @@
       "area": "body",
       "title": "Body Explorer v1",
       "summary": "A whole body you can fly round, every major organ system zoomable from organ to tissue, cell, organelles and molecules, everything clickable. Phase 0 process fixes first, then foundations (levels by button, cell kit, whole-body root), then organ slices.",
-      "plan": "plans/PLAN-v1.md"
+      "plan": "plans/PLAN-v1.md",
+      "children": [
+        {
+          "id": "baseline-refresh",
+          "area": "platform",
+          "title": "Refresh the baseline shots",
+          "summary": "The first baseline was shot before the latest mitochondrion and kit merges, so every place reads out of date. Reshoot it once from the integration server when the machine is quiet (1 to 3 hours).",
+          "parent": "v1"
+        }
+      ]
     },
     {
       "id": "kit",
@@ -392,6 +392,11 @@
     }
   ],
   "done": [
+    {
+      "when": "9 Dec",
+      "title": "Baseline shots for every place (w3)",
+      "d": "A stored set of 86 pictures of all 16 places, taken with the clock standing still, so each step compares its pictures against one baseline instead of shooting a fresh “before”. A script says which places are out of date and reshoots only those."
+    },
     {
       "when": "9 Dec",
       "title": "Low-form copies start empty (2e4)",
