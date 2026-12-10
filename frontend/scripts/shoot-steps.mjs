@@ -1,19 +1,25 @@
 // Screenshots of every timeline step of one explorer place (both looks where the place offers looks), and a pixel
 // comparison of two such sets. Used to prove that a change (e.g. moving a level to a baked package) looks the same.
 //   node scripts/shoot-steps.mjs shoot <baseUrl> <placeId> <outDir> [WxH]
+//   (baseline.mjs imports `openChrome` and `shootPlace` from here and shoots every place in ONE Chrome under ONE lock hold)
 //   node scripts/shoot-steps.mjs diff <dirA> <dirB> [outDir]      (prints, per picture, the share of pixels that differ)
-// Environment: STEPS=1,3 (only those steps), STILL=1 (?still: the ambient clock stands still), LAYERS, EXPLORE, CLOSE, NAV, SETTLE_MAX.
+// Environment: STEPS=1,3 (only those steps), STILL=1 (?still: the ambient clock stands still), LAYERS, EXPLORE, CLOSE, NAV, SETTLE_MAX
+// (seconds to wait for a still picture, default 8), OVERLAYS=1 (keep the page's labels, panels and buttons; by default the shots show the
+// 3D view only, the overlays are hidden with visibility so nothing moves).
+// With STILL=1 each step's camera and fades jump to the step (`__explorer.goToStep(i, { instant: true })`), with no flight.
 // scripts/baseline.mjs drives this script for the pinned baseline shots.
 // Needs Node 22+ (global WebSocket) and Google Chrome. Software rendering (SwiftShader), never the real GPU.
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
 import { explorerUrl } from './explorer-url.mjs';
-await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs)
+const MAIN = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (MAIN) await holdHeavyLock(); // one heavy job at a time (scripts/heavy.mjs); an importer (baseline.mjs) takes the lock itself
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const [mode, a1, a2, a3, a4] = process.argv.slice(2);
+const [mode, a1, a2, a3, a4] = MAIN ? process.argv.slice(2) : [];
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // every browser this script starts is killed when the script ends, however it ends (a crash used to leave software-rendering
@@ -25,7 +31,7 @@ for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { killA
 process.on('uncaughtException', e => { console.error(e); killAll(); process.exit(1); });
 process.on('unhandledRejection', e => { console.error(e); killAll(); process.exit(1); });
 
-async function openChrome(W, H) {
+export async function openChrome(W, H) {
   const port = 9900 + Math.floor(Math.random() * 90);
   const chrome = spawn(CHROME, ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', `--window-size=${W},${H}`, `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'bxshot-'))}`, 'about:blank']); browsers.add(chrome);
   let page;
@@ -39,61 +45,76 @@ async function openChrome(W, H) {
   return { chrome, send, ev };
 }
 
-// wait until nothing moves except endless animations (e.g. signals running along fibres): no flight, transition or fade
-async function settle(ev, ms = 1500) {
-  let calm = 0;
-  for (let k = 0; k < (Number(process.env.SETTLE_MAX) || 400) && calm < ms; k += 1) {   // SETTLE_MAX: iterations to wait (raise it when the machine is busy and frames are slow)
-    await sleep(100);
+// Wait until the picture is still: the engine reports no transition, flight, fade or pending redraw, and two low-quality frames
+// 200 ms apart are identical. Capped (SETTLE_MAX seconds, default 8): returns { ms, capped } so the caller can report places that hit
+// the cap (a place with an endless animation never settles).
+export async function waitStill({ send, ev }, cap = (Number(process.env.SETTLE_MAX) || 8) * 1000) {
+  const t0 = Date.now(), frame = async () => (await send('Page.captureScreenshot', { format: 'jpeg', quality: 30 })).data;
+  let prev = null, calmOnly = false;
+  while (Date.now() - t0 < cap) {
     const why = (await ev('window.__explorer.isTransitioning() ? "transition" : window.__explorer.info().why')) || '';
-    calm = /transition|flight|fades|want/.test(why) ? 0 : calm + 100;
+    if (!/transition|flight|fades|want|playing/.test(why)) {
+      const f = await frame();
+      if (f === prev) return { ms: Date.now() - t0, capped: false };
+      prev = f; calmOnly = true;
+    } else prev = null;
+    await sleep(200);
   }
+  return { ms: Date.now() - t0, capped: true, calmOnly };
 }
 
-if (mode === 'shoot') {
-  const [base, placeId, outDir, size = '1440x900'] = [a1, a2, a3, a4];
-  const [W, H] = size.split('x').map(Number);
-  const out = resolve(outDir); mkdirSync(out, { recursive: true });
-  const { chrome, send, ev } = await openChrome(W, H);
-  await send('Page.navigate', { url: explorerUrl(base, placeId, { nav: process.env.NAV, still: process.env.STILL ? '1' : '' }) });
-  for (let k = 0; k < 160 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${placeId}' && !window.__explorer.isTransitioning()`)); k++) await sleep(250);
-  await sleep(2500);
+const HIDE_OVERLAYS = '.bx-root > :not(.bx-stage), .bx-stage > :not(.bx-canvas), .bx-canvas > div { visibility: hidden !important; }';
+// the page, loaded fresh in the given tab (about:blank first, so a hash-only change is not a same-document move)
+async function load(b, url, placeId) {
+  await b.send('Page.navigate', { url: 'about:blank' });
+  await b.send('Page.navigate', { url });
+  for (let k = 0; k < 600 && !(await b.ev(`!!window.__explorer && window.__explorer.getState().placeId === '${placeId}' && !window.__explorer.isTransitioning()`)); k++) await sleep(100);
+  if (!process.env.OVERLAYS) await b.ev(`(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(HIDE_OVERLAYS)}; document.head.appendChild(s); return 1; })()`);
+}
+
+// Shoots one place into outDir with the browser b (from openChrome, window W x H). Returns { shots: [names], waits: [{ name, ms, capped }] }.
+export async function shootPlace(b, base, placeId, outDir, W, H) {
+  const { send, ev } = b, out = resolve(outDir); mkdirSync(out, { recursive: true });
+  const still = !!process.env.STILL, shots = [], waits = [];
+  const take = async name => {
+    const w = await waitStill(b); waits.push({ name, ...w });
+    writeFileSync(join(out, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    shots.push(name);
+  };
+  await load(b, explorerUrl(base, placeId, { nav: process.env.NAV, still: still ? '1' : '' }), placeId);
   // EXPLORE=3,9 shoots the place in explore mode (no dock, motion running) with the ambient clock set to each of those seconds
   // (setClock + pause make it deterministic); the steps are then not shot. Without it the steps are shot as a tour.
   const EXPLORE = (process.env.EXPLORE || '').split(',').filter(Boolean).map(Number);
   if (EXPLORE.length) {
-    const shots = [];
     for (const [k, clk] of EXPLORE.entries()) {
       await ev(`window.__explorer.setPaused(true); window.__explorer.setClock(${clk}); 1`);
-      await sleep(600); await settle(ev, 1000);
-      const name = `${placeId}-${W}x${H}-explore${k + 1}`;
-      writeFileSync(join(out, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
-      shots.push(name);
+      await take(`${placeId}-${W}x${H}-explore${k + 1}`);
     }
-    console.log(`${shots.length} explore screenshots in ${out}`);
-    chrome.kill(); process.exit(0);
+    return { shots, waits };
   }
   // the guided steps are a tour: a place opens in explore mode, so start the tour (paused at its first stop)
   await ev('window.__explorer.getState().tourStops > 0 && window.__explorer.startTour(0, { play: false }); 1');
-  await sleep(600);
   const st = await ev('window.__explorer.getState()');
   const steps = st.timeline ? st.timeline.steps.length : 0;
-  const shots = [];
   // LAYERS=healthy,alzheimers shoots every step in each layer of a place that has layers
   const LAYERS = (process.env.LAYERS || '').split(',').filter(Boolean); if (!LAYERS.length) LAYERS.push(null);
   // STEPS=1,3 shoots only those steps (1-based): the control shot of baseline.mjs is STEPS=1
   const ONLY = (process.env.STEPS || '').split(',').filter(Boolean).map(Number);
+  // with the clock standing still the camera and fades jump to each step; otherwise the guide flies there and we wait for it
+  const goStep = i => ev(`window.__explorer.goToStep(${i}${still ? ', { instant: true }' : ''}); window.__explorer.pause(); 1`);
   for (const layer of LAYERS) for (let i = 0; i < Math.max(1, steps); i++) {
-    if (layer && i === 0) { await ev(`window.__explorer.setLayer('${layer}'); 1`); await sleep(800); await settle(ev, 1000); }
+    if (layer && i === 0) await ev(`window.__explorer.setLayer('${layer}'); 1`);
     if (ONLY.length && !ONLY.includes(i + 1)) continue;
-    if (steps) await ev(`window.__explorer.goToStep(${i}); window.__explorer.pause(); 1`);
-    await sleep(600); await settle(ev);
+    if (steps) {
+      await goStep(i);
+      // a flight starts on the next frame: wait until the guide has taken the step, or the picture would look "still" before it moves
+      if (!still) for (let k = 0; k < 30 && (await ev('window.__explorer.info().guideStep')) !== i; k++) await sleep(100);
+    }
     const s = await ev('window.__explorer.getState()');
     const looks = s.looks && s.looksHere ? s.looks.map(l => l.id) : [null];
     for (const look of looks) {
-      if (look) { await ev(`window.__explorer.setLook('${look}'); 1`); await sleep(400); await settle(ev, 1000); }
-      const name = `${placeId}-${W}x${H}${layer ? '-' + layer : ''}-step${i + 1}${look ? '-' + look : ''}`;
-      writeFileSync(join(out, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
-      shots.push(name);
+      if (look) await ev(`window.__explorer.setLook('${look}'); 1`);
+      await take(`${placeId}-${W}x${H}${layer ? '-' + layer : ''}-step${i + 1}${look ? '-' + look : ''}`);
     }
   }
   // close-ups (CLOSE="x,y,z,dist;..." in the place's units): the camera looks straight at each point from `dist` away, in every look;
@@ -104,14 +125,21 @@ if (mode === 'shoot') {
     for (const look of s.looks ? s.looks.map(l => l.id) : [null]) {
       if (look) await ev(`window.__explorer.setLook('${look}'); 1`);
       await ev(`window.__explorer.setCamera([${x}, ${y}, ${z + d}], [${x}, ${y}, ${z}]); 1`);
-      await sleep(600); await settle(ev, 1000);
-      const name = `${placeId}-${W}x${H}-close${k + 1}${look ? '-' + look : ''}`;
-      writeFileSync(join(out, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
-      shots.push(name);
+      await take(`${placeId}-${W}x${H}-close${k + 1}${look ? '-' + look : ''}`);
     }
   }
-  console.log(`${shots.length} screenshots in ${out}`);
-  chrome.kill(); process.exit(0);
+  return { shots, waits };
+}
+
+if (mode === 'shoot') {
+  const [base, placeId, outDir, size = '1440x900'] = [a1, a2, a3, a4];
+  const [W, H] = size.split('x').map(Number);
+  const b = await openChrome(W, H);
+  const { shots, waits } = await shootPlace(b, base, placeId, outDir, W, H);
+  const capped = waits.filter(w => w.capped);
+  if (capped.length) console.log(`${capped.length} shot(s) hit the ${process.env.SETTLE_MAX || 8} s wait cap (the picture was still moving): ${capped.map(w => w.name).join(', ')}`);
+  console.log(`${shots.length} screenshots in ${resolve(outDir)}`);
+  b.chrome.kill(); process.exit(0);
 }
 
 if (mode === 'diff') {
@@ -149,5 +177,7 @@ if (mode === 'diff') {
   chrome.kill(); process.exit(worst > 0.01 ? 1 : 0);
 }
 
-console.log('usage: shoot <baseUrl> <placeId> <outDir> [WxH] | diff <dirA> <dirB> [outDir]');
-process.exit(2);
+if (MAIN) {
+  console.log('usage: shoot <baseUrl> <placeId> <outDir> [WxH] | diff <dirA> <dirB> [outDir]');
+  process.exit(2);
+}
