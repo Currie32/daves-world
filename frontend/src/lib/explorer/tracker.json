@@ -60,17 +60,7 @@
       "explain": "Deployed to the site and verified there."
     }
   ],
-  "now": [
-    {
-      "id": "cd-2c2",
-      "title": "Nucleosome: the chain continues as you fly (2c2)",
-      "plan": "plans/complete-detail/2c2-nucleosome-tiles-runtime.md",
-      "summary": "Tiles of the real chromatin chain are built around the camera, so you can fly on through the chromatin and always see nucleosomes at full detail nearby.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "9 Dec 2026"
-    }
-  ],
+  "now": [],
   "queue": [
     {
       "id": "v1",
@@ -120,6 +110,13 @@
           "area": "detail",
           "title": "Mitochondrion: close views and route-dependent shots",
           "summary": "Two loose ends from 2e2/2e3: the close crista pose still draws 3.28 M triangles (one form only up close), and the step-3 picture depends on how the camera got there (the see-through membrane shells fade differently), so pixel checks there need the frozen-clock baseline from w3.",
+          "parent": "detail-fix"
+        },
+        {
+          "id": "tour-target",
+          "area": "explore",
+          "title": "Tour steps keep their framed point",
+          "summary": "Found in 2c2: when something visible sits far behind a tour step's subject, the view centre jumps onto it, so the scale bar and the turning point refer to the far object. Keep the step's own target unless the hit is near it.",
           "parent": "detail-fix"
         }
       ]
@@ -375,6 +372,11 @@
     }
   ],
   "done": [
+    {
+      "when": "10 Dec",
+      "title": "Nucleosome: the chain continues as you fly (2c2)",
+      "d": "The nucleosome's chain now continues as you fly: tiles of the real chain are built around the camera, all 159 nucleosomes inside the first 64 nm are drawn (92 more than before), and the camera stays where tiles are ready."
+    },
     {
       "when": "10 Dec",
       "title": "Cheaper steps (phase 0)",
