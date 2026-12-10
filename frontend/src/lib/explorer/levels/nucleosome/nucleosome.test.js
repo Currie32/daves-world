@@ -632,9 +632,13 @@ describe('nucleosome tiles at run time: the chain continues wherever the camera 
         if (cb) coarse++;
       }
       expect(coarse + atoms.length).toBe(st.shown);
-      // nearest first: every chain nucleosome nearer than the farthest atom copy (and than the 4 px switch: past it the dither decides) is an atom copy; and with no cap, every one within the 4 px switch is
-      const d = id => Math.max(0, Math.hypot(...posOf(id).map((v, i) => v - [x, y, z][i])) - nr.reach);
-      if (atoms.length) { const far = Math.max(...atoms.map(k => d(nr.idOf(k)))); for (let id = 0; id < nuc; id++) if (id !== plus1 && d(id) < Math.min(far, thr)) expect(atomIds.has(id), `pose ${x | 0},${y | 0},${z | 0}: nucleosome ${id} at ${d(id).toFixed(0)} is nearer than an atom copy (${far.toFixed(0)})`).toBe(true); }
+            const d = id => Math.max(0, Math.hypot(...posOf(id).map((v, i) => v - [x, y, z][i])) - nr.reach);
+      // tiles come nearest first (by the tile's cube): with no room for the rest, `u` is the nearest tile left out, and every chain nucleosome whose centre is nearer than that is held
+      const cube = key => { const [a, b, c] = parseKey(key), q = [a, b, c]; return Math.hypot(...q.map((t, i) => Math.max(t * size - [x, y, z][i], 0, [x, y, z][i] - (t + 1) * size))); };
+      const loaded = new Set(nr.tiles.loaded()), u = Math.min(Math.min(thr, 1800) + size, ...nr.tiles.wanted().filter(k => !loaded.has(k)).map(cube));
+      for (let id = 0; id < nuc; id++) if (id !== plus1 && d(id) + nr.reach < u) expect(nr.tiles.copyOfId.has(id), `pose ${x | 0},${y | 0},${z | 0}: nucleosome ${id} at ${d(id).toFixed(0)} is nearer than the nearest tile left out, or than the tile radius (${u.toFixed(0)})`).toBe(true);
+      // nearest first among the copies held: every held copy nearer than the farthest atom copy (and than the 4 px switch: past it the dither decides) is an atom copy
+      if (atoms.length) { const far = Math.max(...atoms.map(k => d(nr.idOf(k)))); for (const id of nr.tiles.copyOfId.keys()) if (d(id) < Math.min(far, thr)) expect(atomIds.has(id), `pose ${x | 0},${y | 0},${z | 0}: copy ${id} at ${d(id).toFixed(0)} is nearer than an atom copy (${far.toFixed(0)})`).toBe(true); }
       let want = 0; for (let id = 0; id < nuc; id++) if (id !== plus1 && d(id) < thr) want++;
       if (!st.capped) { uncapped++; for (let id = 0; id < nuc; id++) if (id !== plus1 && d(id) < thr) expect(atomIds.has(id), `uncapped pose: nucleosome ${id}`).toBe(true); }
       else { capped++; expect(detail.overBudget, 'capped, so the demand must exceed the budget').toBe(true); }
@@ -644,10 +648,11 @@ describe('nucleosome tiles at run time: the chain continues wherever the camera 
       const bd = bt.info.near.tiles.bounds(); expect(bd.min && bd.max).toBeTruthy();
       for (let c = 0; c < 3; c++) { expect(bd.min[c]).toBeGreaterThanOrEqual(lim.min[c] * size); expect(bd.max[c]).toBeLessThanOrEqual((lim.max[c] + 1) * size); }
       const lo = bd.min.map(v => Math.floor(v / size)), hi = bd.max.map(v => Math.ceil(v / size) - 1);
-      for (let ix = lo[0] - 1; ix <= hi[0] + 1; ix++) for (let iy = lo[1] - 1; iy <= hi[1] + 1; iy++) for (let iz = lo[2] - 1; iz <= hi[2] + 1; iz++) {
+      const ring = lo[0] === hi[0] && lo[1] === hi[1] && lo[2] === hi[2] ? 0 : 1;   // a box of one tile is the camera's own tile held while no box with a built ring exists
+      for (let ix = lo[0] - ring; ix <= hi[0] + ring; ix++) for (let iy = lo[1] - ring; iy <= hi[1] + ring; iy++) for (let iz = lo[2] - ring; iz <= hi[2] + ring; iz++) {
         const inLimit = ix >= lim.min[0] && ix <= lim.max[0] && iy >= lim.min[1] && iy <= lim.max[1] && iz >= lim.min[2] && iz <= lim.max[2];
         if (!inLimit) continue;
-        expect(store.ready(keyOf(ix, iy, iz)), `tile ${ix},${iy},${iz} in or next to the bounds is not finished`).toBe(true);
+        expect(store.ready(keyOf(ix, iy, iz)), `tile ${ix},${iy},${iz} in or next to the bounds is not finished (pose ${x | 0},${y | 0},${z | 0} at ${cx.viewPx} px, box ${JSON.stringify(bd)}, ready ${store.stats().ready}, camera tile ${[x, y, z].map(v => Math.floor(v / size))})`).toBe(true);
       }
       maxCopies = Math.max(maxCopies, st.copies); maxTiles = Math.max(maxTiles, st.tilesLoaded);
     }

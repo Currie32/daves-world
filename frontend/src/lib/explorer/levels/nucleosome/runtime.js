@@ -19,7 +19,7 @@ import { switchDistance, ERROR_PX_ATOMS } from '../../kit/lod.js';
 import { variation, tailPhases } from '../../kit/template.js';
 import { shade as atomShade } from '../../kit/atomStyle.js';
 import { createTileStore } from '../instances.js';
-import { tilesNeeded, tileOf, keyOf, parseKey } from '../../tiles.js';
+import { tilesNeeded, tileOf, tileBox, keyOf, parseKey } from '../../tiles.js';
 
 const ATOM_FEATURE = 3.4;   // units: a DNA atom is 0.34 nm across; it is the feature that decides the switch (4 px, kit/lod.js ERROR_PX_ATOMS, an owner decision)
 const LINK_OCC = 0.45;     // occlusion assumed for linker atoms made at run time: chosen so their mean luminance matches the +1 nucleosome's own entry linker atoms (0.18 with the occlusion computed at bake time; 0.2 gave 0.31, too light)
@@ -490,12 +490,17 @@ export function build(ctx, pkg, place) {
     const fixedGroup = { name: `nucleosome:${builtCount}:plus1`, count: 1, positions: new Float32Array(3), radius: 0, thresholds: [Infinity], triangles: [plus1Tri] };
     // what could not be drawn for lack of room (atom slots or the coarse share of the budget) is demand the budget does not cover: this group makes detail.overBudget say so
     const capGroup = { name: `nucleosome:${builtCount}:cap`, count: 1, positions: new Float32Array(3), radius: 0, thresholds: [Infinity], triangles: [0] };
-    // the camera's reach follows the tiles that are built (nav.bounds, engine/freecam.js reads it every frame): the box of finished tiles round the camera's, minus one ring; until the first tile is done,
+    // the camera's reach follows the tiles that are built (nav.bounds, engine/freecam.js reads it every frame): the box of finished tiles round the camera's, minus one ring (the camera's own tile when there is none); until the first box exists,
     // the package's own sphere
     const nav = place && place.nav, usingBounds = !!(store && nav);
     if (usingBounds) {
       nav.staticBounds = nav.staticBounds || nav.bounds;
-      store.followBounds(nav, () => camTile, nav.staticBounds);
+      // (not store.followBounds: when there is no box with a built ring round it, the camera is held in its own tile, not in an older box somewhere else)
+      let seen = false;
+      Object.defineProperty(nav, 'bounds', { enumerable: true, configurable: true, get() {
+        const b = store.bounds(camTile); if (b) { seen = true; return b; }
+        return seen ? tileBox(camTile, TILE_SIZE) : nav.staticBounds;
+      } });
     }
     near = {
       groups: [nearGroup, fixedGroup, capGroup], ready, reach, atomTri, atomTri0, coarseTri, plus1Tri, slots: SLOT_CAP, idOf: k => ids[k], perCopy: { static: nS, tails: nT2, spheres: nS + nT2 }, baked: BAKED, capacity: CAP,
