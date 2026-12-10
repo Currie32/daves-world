@@ -78,6 +78,15 @@
       "step": "building",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "9 Dec 2026"
+    },
+    {
+      "id": "w7",
+      "title": "Faster baseline shots (phase 0)",
+      "plan": "plans/v1/w7-faster-baseline.md",
+      "summary": "A full refresh of the baseline took 1 to 3 hours. Now: only the places whose code really changed are reshot, the shots show the 3D view only, one browser runs the whole set without fixed waits. Then the baseline is refreshed. Software rendering only.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "9 Dec 2026"
     }
   ],
   "queue": [
@@ -87,15 +96,7 @@
       "title": "Body Explorer v1",
       "summary": "A whole body you can fly round, every major organ system zoomable from organ to tissue, cell, organelles and molecules, everything clickable. Phase 0 process fixes first, then foundations (levels by button, cell kit, whole-body root), then organ slices.",
       "plan": "plans/PLAN-v1.md",
-      "children": [
-        {
-          "id": "baseline-refresh",
-          "area": "platform",
-          "title": "Refresh the baseline shots",
-          "summary": "The first baseline was shot before the latest mitochondrion and kit merges, so every place reads out of date. Reshoot it once from the integration server when the machine is quiet (1 to 3 hours).",
-          "parent": "v1"
-        }
-      ]
+      "children": []
     },
     {
       "id": "kit",
