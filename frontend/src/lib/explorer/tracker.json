@@ -78,6 +78,15 @@
       "step": "building",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "9 Dec 2026"
+    },
+    {
+      "id": "k4",
+      "title": "Kit: building moves into the kit (k4)",
+      "plan": "plans/v1/kit-k4.md",
+      "summary": "The code that builds every organelle's meshes moves into the cell kit. First the snapshot test is made stricter (geometry, instance and colour fingerprints), so nothing can change unnoticed.",
+      "step": "building",
+      "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "9 Dec 2026"
     }
   ],
   "queue": [
@@ -372,14 +381,6 @@
       "summary": "",
       "plan": "plans/PLAN-complete-detail.md",
       "parent": "detail-v2"
-    },
-    {
-      "id": "k4",
-      "area": "platform",
-      "parent": "kit",
-      "title": "Kit: building the cell (k4)",
-      "summary": "Meshes, detail levels and the click-card parts list move into the kit; “Inside a neuron” is rebuilt on it with the same look.",
-      "plan": "plans/v1/kit-k4.md"
     },
     {
       "id": "k5",
