@@ -71,15 +71,6 @@
       "updated": "9 Dec 2026"
     },
     {
-      "id": "k4",
-      "title": "Kit: building moves into the kit (k4)",
-      "plan": "plans/v1/kit-k4.md",
-      "summary": "The code that builds every organelle's meshes moves into the cell kit. First the snapshot test is made stricter (geometry, instance and colour fingerprints), so nothing can change unnoticed.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "9 Dec 2026"
-    },
-    {
       "id": "w7",
       "title": "Faster baseline shots (phase 0)",
       "plan": "plans/v1/w7-faster-baseline.md",
@@ -402,6 +393,11 @@
     }
   ],
   "done": [
+    {
+      "when": "10 Dec",
+      "title": "Kit: building moves into the kit (k4)",
+      "d": "The code that builds every organelle's meshes now lives in the cell kit. A stricter snapshot test (geometry, instance and colour fingerprints) shows nothing changed, and the pictures match within the noise. “Inside a neuron” is down to 532 lines: its surface, cut, timeline and words."
+    },
     {
       "when": "9 Dec",
       "title": "Baseline shots for every place (w3)",
