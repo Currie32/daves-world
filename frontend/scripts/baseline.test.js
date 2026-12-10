@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
+import * as registry from '../src/lib/explorer/registry.js';
+import '../src/lib/explorer/places/index.js';
 import { stalePlaces, classify, ALL_PLACES, PACKAGED, SHOOT_VERSION } from './baseline-lib.mjs';
 
 const EX = 'frontend/src/lib/explorer/';
@@ -11,6 +13,7 @@ const hashes = Object.fromEntries(PACKAGED.map(id => ['' + id, 'h-' + id]));
 const run = (files, over = {}) => stalePlaces({ places: ALL_PLACES, stored, hashes, size, changedSince: c => (c === 'aaa' ? files : null), ...over });
 
 describe('baseline staleness', () => {
+  it('knows exactly the places the registry has', () => { expect(registry.all().map(p => p.id).sort()).toEqual(ALL_PLACES); });
   it('no change makes nothing stale', () => { expect(run([])).toEqual({}); });
   it('docs, plans, tests, the tracker and the scripts change no picture', () => {
     expect(run([EX + 'docs/CHECKS.md', EX + 'plans/v1/x.md', EX + 'kit/dna.test.js', EX + 'tracker.json', 'frontend/scripts/baseline.mjs', EX + 'SPEC.md'])).toEqual({});
