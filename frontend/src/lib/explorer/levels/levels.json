@@ -1494,12 +1494,12 @@
    }
   },
   "mitochondrion": {
-   "dir": "mitochondrion.01ccd24f60",
-   "hash": "01ccd24f60",
-   "inputHash": "47db91b011804892",
+   "dir": "mitochondrion.9c1c675b37",
+   "hash": "9c1c675b37",
+   "inputHash": "41a5dcbc36bd4239",
    "bytes": {
-    "manifest": 27691,
-    "data": 811315
+    "manifest": 30202,
+    "data": 824165
    },
    "place": {
     "id": "mitochondrion",

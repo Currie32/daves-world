@@ -156,11 +156,12 @@ describe('action potential place', () => {
   it('Na+ channels open at the spike and the membrane colours by voltage', () => {
     const b = build();
     const ball = b.parts.find(x => x.id === 'ball').objects[0], nav = b.parts.find(x => x.id === 'nav').objects[0];
-    const open = () => { let n = 0; const ic = nav.instanceColor.array; for (let i = 0; i < nav.count; i++) if (ic[i * 3 + 1] - ic[i * 3] > 0.3) n++; return n; };   // the open colour is teal (green well above red)
+    const navNear = nav.parent.children.find(c => c.isInstancedMesh && c !== nav && c.geometry === nav.userData.altGeometries?.[1]);
+    const open = () => { let n = 0; for (const m of [nav, navNear].filter(Boolean)) { const ic = m.instanceColor.array; for (let i = 0; i < m.count; i++) if (ic[i * 3 + 1] - ic[i * 3] > 0.3) n++; } return n; };   // packed meshes: both forms, each holds only its own instances   // the open colour is teal (green well above red)
     b.update(0.5, 0.016, null); const rest = open();
     b.update(10, 0.016, null); const spike = open();
     expect(spike).toBeGreaterThan(rest + 10);
-    expect(ball.count).toBe(nav.count);
+    expect(ball.count).toBe(nav.userData.lodCount ?? nav.count);
   });
 });
 
@@ -331,7 +332,7 @@ describe('protein detail follows the camera', () => {
       const meshes = []; b.root.traverse(o => { if (o.isInstancedMesh && o.userData.altGeometries) meshes.push(o); });
       expect(meshes.length).toBeGreaterThan(2);
       // both places choose per instance through the detail owner (engine/detail.js)
-      const tris = () => meshes.reduce((n, m) => n + kit.triangleCount(m.geometry), 0) + meshes.reduce((n, m) => n + m.parent.children.filter(c => c.isInstancedMesh && c !== m && c.geometry === m.userData.altGeometries[1]).reduce((k, c) => k + kit.triangleCount(c.geometry) * c.instanceMatrix.array.reduce((z, v, j) => z + (j % 16 === 0 && v !== 0 ? 1 : 0), 0), 0), 0);
+      const tris = () => meshes.reduce((n, m) => n + kit.triangleCount(m.geometry), 0) + meshes.reduce((n, m) => n + m.parent.children.filter(c => c.isInstancedMesh && c !== m && c.geometry === m.userData.altGeometries[1]).reduce((k, c) => k + kit.triangleCount(c.geometry) * c.count, 0), 0);
       const far = { position: new THREE.Vector3(0, 0, 400) }, near = { position: new THREE.Vector3(0, 2, 1) };
       const drive = cam => { b.update(3, 0.016, null, cam); detail.view(cam, { fov: 35, viewPx: 820, owner: b }); };
       drive(far); const lo = tris();

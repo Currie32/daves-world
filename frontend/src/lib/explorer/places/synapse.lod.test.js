@@ -12,7 +12,7 @@ import './synapse.js';
 const CTX = { fov: FOV, viewPx: 820 };
 const place = registry.get('synapse');
 const build = () => place.build({ THREE, rng: createRng(place.id), kit, layer: null });
-const drawn = (mesh, i) => mesh.instanceMatrix.array[i * 16 + 15] === 1 && mesh.instanceMatrix.array.slice(i * 16, i * 16 + 15).some(v => v !== 0);
+const drawn = (mesh, i) => mesh.userData.lodIds.subarray(0, mesh.count).includes(i);   // instance i is in this mesh's packed front (the mesh draws it)
 
 describe('synapse protein detail is chosen per instance', () => {
   const b = build();
@@ -56,16 +56,16 @@ describe('synapse protein detail is chosen per instance', () => {
       expect(near.material).toBe(far.material);
     }
     // force a mixed state on the ampa set and check the routing
-    const g = groups.find(x => x.name.endsWith(':ampa') && x.count > 1), far = lods.find(m => m.count === g.count && m.geometry === lods[0].geometry) || lods[0];
+    const g = groups.find(x => x.name.endsWith(':ampa') && x.count > 1), far = lods.find(m => m.userData.lodCount === g.count && m.geometry === lods[0].geometry) || lods[0];
     const il = lods.map(m => m).length; expect(il).toBeGreaterThan(0);
     const lodsArr = new Uint8Array(g.count).map((_, i) => i % 2);
     g.apply(lodsArr);
-    const all = []; b.root.traverse(o => { if (o.isInstancedMesh && o.count === g.count) all.push(o); });
+    const all = []; b.root.traverse(o => { if (o.isInstancedMesh && o.userData.lodCount === g.count) all.push(o); });
     const pairs = all.filter(m => m.userData.altGeometries);
     let checked = false;
     for (const f of pairs) {
       const n = f.parent.children.find(c => c.isInstancedMesh && c !== f && c.geometry === f.userData.altGeometries[1]);
-      if (f.count !== g.count) continue;
+      if (f.userData.lodCount !== g.count) continue;
       const nDrawnBoth = Array.from({ length: g.count }, (_, i) => (drawn(f, i) ? 1 : 0) + (drawn(n, i) ? 1 : 0));
       if (nDrawnBoth.every(v => v <= 1) && nDrawnBoth.some(v => v === 1)) checked = true;
       expect(nDrawnBoth.every(v => v <= 1)).toBe(true);
@@ -78,7 +78,7 @@ describe('synapse protein detail is chosen per instance', () => {
     for (const lv of [0, 1]) {
       g.apply(new Uint8Array(g.count).fill(lv));
       b.root.traverse(o => {
-        if (!o.isInstancedMesh || o.count !== g.count || !o.userData.altGeometries) return;
+        if (!o.isInstancedMesh || o.userData.lodCount !== g.count || !o.userData.altGeometries) return;
         const m = new THREE.Matrix4(); o.getMatrixAt(0, m); g.position(0, out);
         expect(m.elements[12]).toBeCloseTo(out.x, 6); expect(Math.hypot(m.elements[0], m.elements[1], m.elements[2])).toBeGreaterThan(0.5);
       });

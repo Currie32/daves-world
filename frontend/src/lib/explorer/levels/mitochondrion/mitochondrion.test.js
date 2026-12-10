@@ -17,7 +17,11 @@ import { matrixHidden } from '../../labels.js';
 import { MITO_ANCHOR, MITO_MODEL, mitoAnchor } from './anchor.js';
 import { stateAt } from '../../timeline.js';
 import { childScale, viewHeight } from '../../transition.js';
-import { monomers, complexes, modelOf, T, AT, CLIP, layerData } from './bake.js';
+import { monomers, complexes, modelOf, T, AT, CLIP, layerData, CELL_HI, CELL_LO, synStatic, synRotor, supercomplex, formDeviationNm, meshDeviation } from './bake.js';
+import { RIM_LOD } from './runtime.js';
+import { detail, evaluate } from '../../engine/detail.js';
+import { switchDistance, ERROR_PX } from '../../kit/lod.js';
+import { FOV } from '../../transition.js';
 
 await loadLevelsForNode();
 const place = registry.get('mitochondrion');
@@ -32,7 +36,7 @@ const toModel = v => {
   const q = [v[0] / 100 + AT[0] - MITO_ANCHOR.mito.p[0], v[1] / 100 + AT[1] - MITO_ANCHOR.mito.p[1], v[2] / 100 + AT[2] - MITO_ANCHOR.mito.p[2]], R = FRAME.R;
   return [R[0] * q[0] + R[3] * q[1] + R[6] * q[2], R[1] * q[0] + R[4] * q[1] + R[7] * q[2], R[2] * q[0] + R[5] * q[1] + R[8] * q[2]];
 };
-const geomOf = (b, partId, k = 0) => { const o = partOf(b, partId).objects[k]; return o.geometry; };
+const geomOf = (b, partId, k = 0) => { const o = partOf(b, partId).objects[k]; return o.userData.altGeometries ? o.userData.altGeometries[1] : o.geometry; };   // the full form of a set that has two
 const verts = g => Array.from({ length: g.attributes.position.count }, (_, i) => [g.attributes.position.getX(i), g.attributes.position.getY(i), g.attributes.position.getZ(i)]);
 
 describe('mitochondrion place: registration and structure', () => {
@@ -296,12 +300,166 @@ describe('mitochondrion place: side by side and the cut line', () => {
     expect(near(a.sc.pos, sp.face, 42)).toBeLessThan(near(h.sc.pos, sp.face, 42));
     expect(X.spots.ad.synthase).toEqual(sp.synthase);   // one framing serves both
   });
-  it('the cut line of the membranes is made of round rods with round ends (not slabs), one ball at each end of every piece', () => {
-    const b = build(null), rods = b.root.children.filter(o => o.isInstancedMesh && o.geometry.type === 'CylinderGeometry'), balls = b.root.children.filter(o => o.isInstancedMesh && o.geometry.type === 'SphereGeometry');
-    expect(rods.length).toBe(1); expect(balls.length).toBeGreaterThanOrEqual(1);
-    const rod = rods[0], ball = balls.find(o => o.count === rod.count * 2); expect(ball).toBeTruthy();
+  it('the cut line of the membranes is made of round rods with round ends (not slabs), a ball at every point where pieces meet or end', () => {
+    const b = build(null), lodMeshes = b.root.children.filter(o => o.isInstancedMesh && o.userData.altGeometries);
+    const rods = lodMeshes.filter(o => o.userData.altGeometries[1].type === 'CylinderGeometry'), balls = lodMeshes.filter(o => o.userData.altGeometries[1].type === 'SphereGeometry');
+    expect(rods.length).toBe(1); expect(balls.length).toBe(1);
+    const rod = rods[0], ball = balls[0];
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3();
     rod.getMatrixAt(0, m); m.decompose(p, q, sc);
     expect(sc.y).toBeCloseTo(sc.z, 5); expect(sc.y * 10).toBeGreaterThanOrEqual(7 - 1e-4);   // 7 nm or more (never thinner), round in section
+    // both ends of every piece have a ball on them (the pieces of a polyline share their ends, so there is one ball per point, fewer than 2 per piece)
+    const centres = []; for (let i = 0; i < ball.count; i++) { ball.getMatrixAt(i, m); centres.push([m.elements[12], m.elements[13]]); }
+    expect(ball.count).toBeLessThan(rod.count * 2);
+    const at = ([x, y]) => centres.some(c => Math.hypot(c[0] - x, c[1] - y) < 0.01);
+    for (let i = 0; i < rod.count; i++) {
+      rod.getMatrixAt(i, m);
+      const e = m.elements, l = Math.hypot(e[0], e[1]);   // the piece lies along its x axis, `l` long (a piece of no length is just a point)
+      const ends = l > 1e-9 ? [-1, 1].map(k => [e[12] + (e[0] / l) * l * k / 2, e[13] + (e[1] / l) * l * k / 2]) : [[e[12], e[13]]];
+      for (const end of ends) expect(at(end), `end of piece ${i}`).toBe(true);
+    }
+    // and no two balls on one point
+    for (let i = 0; i < centres.length; i += 37) expect(centres.filter(c => Math.hypot(c[0] - centres[i][0], c[1] - centres[i][1]) < 0.0005).length).toBe(1);
+  }, 60000);
+});
+
+// Step 2e2: the biggest sets have a low form, chosen per instance by the pixel rule (plans/complete-detail/2e2-mitochondrion-budget.md)
+describe('mitochondrion place: level of detail by the pixel rule', () => {
+  const CTX = { fov: FOV, viewPx: 820 };
+  const b = build(null), groups = b.lodGroups;
+  const tris = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
+  const near = far => far.parent.children.find(c => c.isInstancedMesh && c !== far && c.geometry === far.userData.altGeometries[1]);
+  const pairs = b.root.children.filter(o => o.isInstancedMesh && o.userData.altGeometries).map(far => ({ far, near: near(far) }));
+  const drawn = (mesh, i) => mesh.userData.lodIds.subarray(0, mesh.count).includes(i);   // instance i is in this mesh's packed front (the mesh draws it)
+  // triangles drawn by the whole scene: every mesh, every instance that is not hidden (no view culling: an upper bound)
+  const drawnTriangles = () => {
+    let n = 0;
+    b.root.traverse(o => {
+      if (!o.isMesh) return;
+      if (!o.isInstancedMesh) { n += tris(o.geometry); return; }
+      let c = 0; if (o.userData.lodIds) c = o.count; else { const a = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) if (a[i * 16] * a[i * 16] + a[i * 16 + 1] * a[i * 16 + 1] + a[i * 16 + 2] * a[i * 16 + 2] > 0) c++; }
+      n += c * tris(o.geometry);
+    });
+    return n;
+  };
+  const setCamera = cam => { for (const g of groups) g.apply(evaluate(g, cam, CTX).lods); };
+  const rnd = (seed => () => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff)(5);
+  const inSphere = r => { for (;;) { const v = [rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1]; if (Math.hypot(...v) <= 1) return { x: v[0] * r, y: v[1] * r, z: v[2] * r }; } };
+  const poses = Array.from({ length: 200 }, () => inSphere(place.nav.bounds.radius));
+
+  it('five sets choose per instance: the synthase heads and rotors, the supercomplexes, and the rods and balls of the cut line; all registered with the detail owner', () => {
+    expect(groups.length).toBe(5);
+    const names = detail.stats().groups.map(g => g.name);
+    for (const g of groups) expect(names).toContain(g.name);
+    expect(pairs.length).toBe(5);
+    // the count of molecules is the count the package has: nothing thinned out (groups: rods, balls, synthase heads, rotors, supercomplexes)
+    const synN = X.counts.healthy.synthase, scN = X.counts.healthy.supercomplex;
+    expect(groups.slice(2).map(g => g.count)).toEqual([synN, synN, scN]);
+    expect(groups[0].count).toBe(groups[0].radius.length); expect(groups[1].count).toBe(groups[1].radius.length);
+  });
+  it('the feature size of each molecule set is the measured largest difference between its two forms (baked), and it is what a fresh measurement finds', () => {
+    const forms = { 'syn:static': synStatic, 'syn:rotor': synRotor, sc: supercomplex };
+    for (const [name, make] of Object.entries(forms)) {
+      const hi = make(CELL_HI[name]), lo = make(CELL_LO[name]), L = X.lod[name];
+      expect(L.cellHiNm).toBe(CELL_HI[name]); expect(L.cellLoNm).toBe(CELL_LO[name]);
+      expect(L.triangles).toEqual([tris(hi), tris(lo)]);
+      expect(L.featureNm, name).toBe(formDeviationNm(lo, hi));
+      expect(L.featureNm, name).toBeGreaterThan(0.3);   // a measured difference, not a grid cell or zero
+      expect(tris(lo), name).toBeLessThan(tris(hi) / 3);   // a real saving
+    }
+  }, 120000);
+  it('the two forms of a molecule coincide: same residues (same box, same colours) and the high form of the package is the generator\'s default', () => {
+    const forms = { 'syn:static': synStatic, 'syn:rotor': synRotor, sc: supercomplex }, box = g => { g.computeBoundingBox(); return g.boundingBox; };
+    const meanColor = g => { const c = g.attributes.color.array; const m = [0, 0, 0]; for (let i = 0; i < c.length; i += 3) for (let k = 0; k < 3; k++) m[k] += c[i + k]; return m.map(v => v / (c.length / 3)); };
+    for (const [name, make] of Object.entries(forms)) {
+      const hi = make(), lo = make(CELL_LO[name]), tol = X.lod[name].featureNm * 0.1 + 1e-6;
+      expect(tris(hi), name).toBe(X.lod[name].triangles[0]);   // the package's high form is the one the default cell makes
+      const bh = box(hi), bl = box(lo);
+      for (const k of ['x', 'y', 'z']) { expect(Math.abs(bh.min[k] - bl.min[k]), name + ' min ' + k).toBeLessThan(tol); expect(Math.abs(bh.max[k] - bl.max[k]), name + ' max ' + k).toBeLessThan(tol); }
+      const ch = meanColor(hi), cl = meanColor(lo);       for (let k = 0; k < 3; k++) expect(Math.abs(ch[k] - cl[k]), name + ' colour').toBeLessThan(0.08);
+    }
+  }, 120000);
+  it('the low rod and the low ball of the cut line differ from the full ones by no more than ROD / BALL times the radius, which sets their switch distance', () => {
+    for (const { far } of pairs) {
+      const [lo, hi] = far.userData.altGeometries;
+      if (hi.type === 'CylinderGeometry') expect(meshDeviation(lo, hi) / 0.5).toBeLessThanOrEqual(RIM_LOD.rod);
+      if (hi.type === 'SphereGeometry') expect(meshDeviation(lo, hi) / 0.5).toBeLessThanOrEqual(RIM_LOD.ball);
+    }
+    // the group's feature is that fraction of the smallest radius the line ever has (7 nm across)
+    const rod = groups.find(g => g.triangles[0] === 16), ball = groups.find(g => g.triangles[0] === 56);
+    expect(rod.featureSize).toBeCloseTo(RIM_LOD.rod * RIM_LOD.minRadius, 9); expect(ball.featureSize).toBeCloseTo(RIM_LOD.ball * RIM_LOD.minRadius, 9);
+  });
+  it('no instance within its 1 px switch distance is ever drawn at low detail (200 seeded cameras inside nav.bounds), and both forms are on screen together in some views', () => {
+    const out = { x: 0, y: 0, z: 0 };
+    let mixed = 0;
+    for (const cam of poses) {
+      for (const g of groups) {
+        const T = switchDistance(g.featureSize, ERROR_PX, CTX.fov, CTX.viewPx), r = evaluate(g, cam, CTX);
+        g.apply(r.lods);
+        for (let i = 0; i < g.count; i++) {
+          g.position(i, out);
+          const rad = typeof g.radius === 'number' ? g.radius : g.radius[i];
+          const dist = Math.max(0, Math.hypot(out.x - cam.x, out.y - cam.y, out.z - cam.z) - rad);
+          if (dist < T) expect(r.lods[i], `${g.name} ${i}`).toBe(0);
+        }
+        if (r.counts[0] && r.counts[1]) mixed++;
+      }
+    }
+    expect(mixed).toBeGreaterThan(0);
+  }, 60000);
+  it('the cameras near the molecules do get full detail: a camera 5 units from a synthase has it at full detail on the near mesh', () => {
+    const g = groups[2], p = {}; g.position(0, p);
+    const cam = { x: p.x + 3, y: p.y + 3, z: p.z + 3 };
+    setCamera(cam);
+    const { far, near: nr } = pairs.find(q => q.far.userData.lodCount === g.count && q.near.geometry.index.count / 3 === g.triangles[0]);
+    expect(drawn(nr, 0)).toBe(true); expect(drawn(far, 0)).toBe(false);
+  });
+  it('draws every instance exactly once, on the mesh its level names; the full-form mesh is last in every part that holds the low one (pin mesh indices do not move), shares its material and is not pickable apart from it', () => {
+    for (let s = 0; s < 6; s++) {
+      setCamera(poses[s * 30]);
+      for (const { far, near: nr } of pairs) {
+        expect(far.count + nr.count).toBe(far.userData.lodCount);
+        for (let i = 0; i < far.userData.lodCount; i++) {
+          expect((drawn(far, i) ? 1 : 0) + (drawn(nr, i) ? 1 : 0), `${far.geometry.uuid} ${i}`).toBe(1);   // every instance, zero-size ones too, is in exactly one mesh
+        }
+        expect(nr.material).toBe(far.material);
+        for (const p of b.parts) if (p.objects.includes(far)) expect(p.objects.indexOf(nr)).toBeGreaterThan(p.objects.indexOf(far));
+      }
+    }
+    // a click on the full-form mesh is the same part as on the low one
+    for (const { far, near: nr } of pairs) { const holders = b.parts.filter(p => p.objects.includes(far)); for (const h of holders) expect(h.objects).toContain(nr); }
+  });
+  it('labels and framing read the true matrix of an instance from either mesh, whichever one draws it', () => {
+    const syn = partOf(b, 'synthase').objects[0], m = new THREE.Matrix4(), pos = {}, g = groups[2];
+    for (const lv of [0, 1]) {
+      g.apply(new Uint8Array(g.count).fill(lv));
+      syn.getMatrixAt(5, m); g.position(5, pos);
+      expect(m.elements[12]).toBeCloseTo(pos.x, 6); expect(Math.hypot(m.elements[0], m.elements[1], m.elements[2])).toBeGreaterThan(0.5);
+    }
+  });
+  it('the triangles drawn: at the default pose at most 800 k (the plan\'s laptop target), and under the 5 M hard limit at each of 200 seeded poses inside the bounds', () => {
+    const dp = place.camera, cam = { x: dp.pos[0], y: dp.pos[1], z: dp.pos[2] };
+    const out = {};
+    for (const viewPx of [820, 900]) {
+      for (const g of groups) g.apply(evaluate(g, cam, { fov: FOV, viewPx }).lods);
+      out[viewPx] = drawnTriangles();
+      expect(out[viewPx], `default pose at ${viewPx} px`).toBeLessThanOrEqual(800000);
+    }
+    let worst = 0, over = 0;
+    for (const c of poses) { setCamera(c); const n = drawnTriangles(); worst = Math.max(worst, n); if (n >= 3e6) over++; }
+    expect(worst).toBeLessThan(5e6);
+    console.log(`mitochondrion triangles: default pose ${(out[820] / 1e3).toFixed(0)} k at 820 px, ${(out[900] / 1e3).toFixed(0)} k at 900 px; worst of 200 poses ${(worst / 1e3).toFixed(0)} k, ${over} of 200 poses at or over 3 M`);
+  });
+  // Known discrepancy (reported with step 2e2): the plan asks for under 3 M at every pose. A camera within about 150 units (1.5 um) of the middle of the
+  // mitochondrion (8 of the 200 seeded poses) has every synthase head, rotor and supercomplex inside its 1 px switch distance (139 to 152 units at 820 px, 153 to 167 at 900 px),
+  // so the pixel rule leaves nothing to simplify there: 343 x (3,300 + 3,396) + 70 x 5,272 triangles of molecules alone, 3.27 M with the rest. This test is
+  // expected to fail until that is solved (a fix would make it pass, and `it.fails` then reports it so the marker can be removed).
+  it.fails('known discrepancy: under 3 M at every one of 200 seeded poses', () => {
+    for (const c of poses) { setCamera(c); expect(drawnTriangles()).toBeLessThan(3e6); }
+  });
+  it('unregisters on dispose', () => {
+    const b2 = build(null); b2.dispose();
+    const names = detail.stats().groups.map(g => g.name);
+    for (const g of b2.lodGroups) expect(names).not.toContain(g.name);
   });
 });
