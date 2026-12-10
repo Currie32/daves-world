@@ -669,6 +669,11 @@
       "path": "docs/PLACES.md",
       "title": "Places",
       "blurb": "Generated index of every place."
+    },
+    {
+      "title": "Science Atlas: own repo and website",
+      "blurb": "How the Body Explorer moves to its own public repo and Firebase site, as the start of the Science Atlas project.",
+      "path": "plans/PLAN-science-atlas-repo.md"
     }
   ],
   "questions": [
