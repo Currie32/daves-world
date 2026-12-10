@@ -78,15 +78,6 @@
       "step": "building",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "9 Dec 2026"
-    },
-    {
-      "id": "cd-2e4",
-      "title": "Low-form copies start empty (2e4)",
-      "plan": "plans/complete-detail/2e4-lod-far-count.md",
-      "summary": "Found in the w6 review: until the first change of level, the shared per-molecule detail code drew every molecule twice, once in each form. A one-line fix plus tests.",
-      "step": "building",
-      "activity": "An explorer-step agent is fixing it in its own worktree.",
-      "updated": "9 Dec 2026"
     }
   ],
   "queue": [
@@ -400,6 +391,11 @@
     }
   ],
   "done": [
+    {
+      "when": "9 Dec",
+      "title": "Low-form copies start empty (2e4)",
+      "d": "The shared per-molecule detail code no longer draws every molecule twice before its first change of level. Same picture; the audit's figures for the mitochondrion, synapse and action potential now match what is drawn."
+    },
     {
       "when": "9 Dec",
       "title": "The detail audit counts what is drawn (w6)",
