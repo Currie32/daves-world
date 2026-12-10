@@ -151,7 +151,7 @@ export function createCamera(c) {
     drawChip(res.chip && !c.fly && c.manual ? cands.find(k => k.id === res.chip) : null, res.chip);
     drawUp(res.edgeUp && !c.tr && !c.queue.length ? p : null);
   }
-  // the edge button: while the camera is held at the zoom-out edge, "‹ Up to the <parent>" near the middle of the view
+  // the edge button: while the camera is held at the zoom-out edge, "‹ Up to the <parent>" at the bottom centre of the view, above the play controls
   let upBtn = null, upKey = '';
   function drawUp(p) {
     if (!upBtn && !p) return;
@@ -159,7 +159,7 @@ export function createCamera(c) {
       if (!c.overlay) return;
       upBtn = document.createElement('button');
       upBtn.type = 'button'; upBtn.dataset.bx = 'edge-up';
-      upBtn.style.cssText = 'position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;border:1px solid rgba(192,98,47,0.7);background:rgba(255,255,255,0.95);color:#7a3410;font:600 13px/1.2 var(--font-body,sans-serif);padding:7px 14px;border-radius:999px;box-shadow:0 1px 8px rgba(0,0,0,0.2);white-space:nowrap;opacity:0;transition:opacity .15s;';
+      upBtn.style.cssText = 'position:absolute;left:50%;bottom:62px;transform:translateX(-50%);pointer-events:auto;cursor:pointer;border:1px solid var(--color-border,#e8e2da);background:rgba(255,255,255,0.95);color:var(--color-text,#1a1a1a);font:600 13px/1.2 var(--font-body,sans-serif);padding:7px 14px;border-radius:999px;box-shadow:0 1px 6px rgba(0,0,0,0.15);white-space:nowrap;opacity:0;transition:opacity .15s;';
       upBtn.addEventListener('click', e => { e.stopPropagation(); c.startOut(1, { here: true }); });
       c.overlay.appendChild(upBtn);
     }
