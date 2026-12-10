@@ -17,6 +17,9 @@ import { sourceRefs } from './refs.js';
 const FRONTEND = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../');
 export const PUBLIC_LEVELS = join(FRONTEND, 'public/explorer/levels');
 export const INDEX_PATH = join(FRONTEND, 'src/lib/explorer/levels/levels.json');
+// input hashes live next to the packages (git-ignored with them), not in levels.json: a changed input that gives the same package
+// must not change a committed file. Missing or unreadable means "unknown", and the level is baked again.
+export const HASH_CACHE_PATH = join(PUBLIC_LEVELS, '.input-hashes.json');
 
 const generators = import.meta.glob('./*/bake.js');
 const partFiles = import.meta.glob('../../../knowledge/parts/*.json', { eager: true, import: 'default' });
@@ -185,40 +188,57 @@ export async function bakeLevel(id) {
   const g = gen.generate();
   const parts = joinParts(id, g.parts, partFiles[`../../../knowledge/parts/${id}.json`]);
   const enc = await encodePackage({ id, meshes: g.meshes, textures: g.textures, arrays: g.arrays, parts, extra: g.extra });
-  return { id, place: g.place, ...enc, inputHash: inputHash(id) };
+  return { id, place: g.place, ...enc, inputHash: inputHash(id) };   // inputHash goes to the cache, not to levels.json
 }
 
 export const readIndex = () => (existsSync(INDEX_PATH) ? JSON.parse(readText(INDEX_PATH)) : { format: FORMAT, levels: {} });
 export function indexEntry(r) {
-  return { dir: `${r.id}.${r.hash}`, hash: r.hash, inputHash: r.inputHash, bytes: { manifest: Buffer.byteLength(r.manifestText), data: r.data.length }, place: r.place };
+  return { dir: `${r.id}.${r.hash}`, hash: r.hash, bytes: { manifest: Buffer.byteLength(r.manifestText), data: r.data.length }, place: r.place };
+}
+export function readHashCache(path = HASH_CACHE_PATH) {
+  try { const c = JSON.parse(readText(path)); return c && typeof c === 'object' && c.levels ? c : { levels: {} }; } catch { return { levels: {} }; }
+}
+export function writeHashCache(cache, path = HASH_CACHE_PATH) { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify(cache, null, 1) + '\n'); }
+// true when the cache says this input hash gave this package directory, and the package files are there
+export function isUpToDate(cache, old, id, ih, root = PUBLIC_LEVELS) {
+  const c = cache.levels[id];
+  return !!(old && c && c.inputHash === ih && c.dir === old.dir && existsSync(join(root, old.dir, 'manifest.json')) && existsSync(join(root, old.dir, 'data.bin')));
 }
 export function writeIndex(index) { writeFileSync(INDEX_PATH, JSON.stringify(index, null, 1) + '\n'); }
 
 export function writeLevel(r, root = PUBLIC_LEVELS) {
   const dir = join(root, `${r.id}.${r.hash}`);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'manifest.json'), r.manifestText);
-  writeFileSync(join(dir, 'data.bin'), r.data);
+  // a package folder is content-hashed: if it is already there with the same bytes (a worktree links integ's), leave it alone
+  const same = (() => { try { return readText(join(dir, 'manifest.json')) === r.manifestText && Buffer.from(readFileSync(join(dir, 'data.bin'))).equals(Buffer.from(r.data)); } catch { return false; } })();
+  if (!same) {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'manifest.json'), r.manifestText);
+    writeFileSync(join(dir, 'data.bin'), r.data);
+  }
   for (const d of readdirSync(root)) if (d.startsWith(`${r.id}.`) && d !== `${r.id}.${r.hash}`) rmSync(join(root, d), { recursive: true, force: true });   // older versions of this level
   return dir;
 }
 
 // bakes every level whose input hash changed (or whose directory is missing); `force` bakes all. Returns what it did.
 export async function bakeAll({ force = false, log = console.log } = {}) {
-  const index = readIndex(), done = [];
+  const index = readIndex(), cache = readHashCache(), done = [];
   index.levels = index.levels || {};
   for (const id of levelIds()) {
     const old = index.levels[id], ih = inputHash(id);
-    if (!force && old && old.inputHash === ih && existsSync(join(PUBLIC_LEVELS, old.dir, 'manifest.json')) && existsSync(join(PUBLIC_LEVELS, old.dir, 'data.bin'))) {
+    if (!force && isUpToDate(cache, old, id, ih)) {
       log(`${id}: up to date (${old.dir}, ${(old.bytes.data / 1024).toFixed(0)} KB)`); done.push({ id, skipped: true }); continue;
     }
     const t0 = Date.now();
     const r = await bakeLevel(id);
     writeLevel(r);
     index.levels[id] = indexEntry(r);
+    cache.levels[id] = { inputHash: ih, dir: index.levels[id].dir };
     log(`${id}: baked in ${((Date.now() - t0) / 1000).toFixed(1)} s -> ${index.levels[id].dir} (manifest ${(index.levels[id].bytes.manifest / 1024).toFixed(1)} KB, data ${(index.levels[id].bytes.data / 1024).toFixed(0)} KB)`);
     done.push({ id, skipped: false, entry: index.levels[id] });
   }
+  for (const id of Object.keys(cache.levels)) if (!index.levels[id]) delete cache.levels[id];
+  for (const d of done) if (d.skipped) cache.levels[d.id] = { inputHash: inputHash(d.id), dir: index.levels[d.id].dir };
+  writeHashCache(cache);
   const text = JSON.stringify({ format: FORMAT, levels: Object.fromEntries(Object.keys(index.levels).sort().map(k => [k, index.levels[k]])) }, null, 1) + '\n';
   if (!existsSync(INDEX_PATH) || readText(INDEX_PATH) !== text) writeFileSync(INDEX_PATH, text);
   return done;

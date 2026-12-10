@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseGitLog, staleMerges, buildDocs, firstHeading, missingPlans, unitText, badSteps, badParents, badQuestions } from './tracker-lib.mjs';
+import { parseGitLog, staleMerges, buildDocs, firstHeading, missingPlans, unitText, badSteps, badParents, badQuestions, stepItem, dayText } from './tracker-lib.mjs';
 
 const E = 'frontend/src/lib/explorer/', J = E + 'tracker.json', T = E + 'tracker/';
 const log = [
@@ -94,5 +94,46 @@ describe('questions for the owner', () => {
     const out = badQuestions([{ id: 'q1', question: 'A?', item: 'zzz' }], files, queue);
     expect(out).toHaveLength(1);
     expect(out[0]).toMatch(/not a queue id/);
+  });
+});
+
+describe('tracker:step', () => {
+  const base = () => ({
+    pipeline: [{ id: 'planned', label: 'Planned' }, { id: 'building', label: 'Building' }, { id: 'review', label: 'Reviewed by Claude' }],
+    now: [{ id: 'a', title: 'A', plan: 'plans/a.md', summary: 'sa', step: 'building', activity: 'x', updated: '1 Dec 2026' }],
+    queue: [{ id: 'b', area: 'x', title: 'B', summary: 'sb', plan: 'plans/b.md' }, { id: 'p', title: 'P', summary: 'sp' }, { id: 'c', parent: 'p', title: 'C', summary: 'sc' }],
+    done: [{ when: '1 Dec', title: 'Old', d: 'old' }],
+  });
+  const day = new Date(2026, 11, 9);
+  it('dayText gives "9 Dec"', () => expect(dayText(day)).toBe('9 Dec'));
+  it('building moves a queue item to now with its title, plan and summary, and removes the queue entry', () => {
+    const { data } = stepItem(base(), 'b', 'building', undefined, day);
+    expect(data.queue.map(q => q.id)).toEqual(['p', 'c']);
+    expect(data.now[1]).toEqual({ id: 'b', title: 'B', plan: 'plans/b.md', summary: 'sb', step: 'building', activity: 'An explorer-step agent is building it in its own worktree.', updated: '9 Dec 2026' });
+  });
+  it('another step id moves an item already in now and keeps the rest', () => {
+    const { data } = stepItem(base(), 'a', 'review', undefined, day);
+    expect(data.now[0]).toMatchObject({ id: 'a', step: 'review', activity: 'x', updated: '9 Dec 2026', summary: 'sa' });
+    expect(data.queue.length).toBe(3);
+  });
+  it('done moves it from now to the top of done with the line and the date', () => {
+    const { data } = stepItem(base(), 'a', 'done', 'It works.', day);
+    expect(data.now).toEqual([]);
+    expect(data.done[0]).toEqual({ when: '9 Dec', title: 'A', d: 'It works.' });
+    expect(data.done[1].title).toBe('Old');
+  });
+  it('does not change its input and refuses bad requests', () => {
+    const b = base(); stepItem(b, 'a', 'done', 'x', day);
+    expect(b).toEqual(base());
+    expect(() => stepItem(base(), 'a', 'done', '', day)).toThrow(/needs a line/);
+    expect(() => stepItem(base(), 'b', 'done', 'x', day)).toThrow(/not in "now"/);
+    expect(() => stepItem(base(), 'zz', 'building', '', day)).toThrow(/neither/);
+    expect(() => stepItem(base(), 'a', 'nonsense', '', day)).toThrow(/pipeline id/);
+    expect(() => stepItem(base(), 'p', 'building', '', day)).toThrow(/child items/);
+  });
+  it('the result passes the structure checks', () => {
+    const { data } = stepItem(base(), 'b', 'building', undefined, day);
+    expect(badSteps(data.now, data.pipeline)).toEqual([]);
+    expect(badParents(data.queue)).toEqual([]);
   });
 });

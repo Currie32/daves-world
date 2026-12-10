@@ -77,8 +77,24 @@ gtimeout 2400 npx -y node@22 scripts/check-explorer-labels.mjs http://127.0.0.1:
 
 - Places open in explore mode; the script starts the place's tour (`startTour(0, { play: false })`) and then walks the steps. Its results are the same as the old guided mode's.
 - It walks every step (and layer) of the place in headless Chrome and checks what depends on fonts and the page: text boxes that overlap each other or the page's controls, boxes outside the view, labels whose target is not drawn, boxes that move while a step plays.
-- It exits 1 if it finds a problem and saves screenshots of the failures in `frontend/label-check/` (git-ignored).
+- **Known problems.** `scripts/label-known.json` lists understood, unfixed problems (`place`, `size`, `layer`, `step`, `kind`, label `text`, optional `by` and `t`, a one-line `reason` and the `date`). The checker prints them under "known", separately; the exit code and the "N problem(s)" count cover only new ones. A known entry that no longer occurs (its place and size were checked) is printed as "fixed: remove it"; remove it in your commit (an entry with `"intermittent": true` is never reported as fixed). Confirm a new entry on integ before adding it. Kinds: `target-hidden`, `hidden`, `outside`, `overlap`, `covered`, `drift`, `error`.
+- Sizes: during a step, check your own places at one size, `--sizes=1100x820`. At merge, both sizes run.
+- It exits 1 if it finds a new problem and saves screenshots of the failures in `frontend/label-check/` (git-ignored).
 - `--measure-sizes` checks nothing: it measures the engine's real view size and writes `labelSizes.json`, which the pin tool and the fast check use. Only run it if the page layout changed.
+
+## 7b. Related tests
+
+During a step run `npm run heavy -- npx vitest related --run <the files you changed>` and your own new or changed test files; `npm run check:explorer` at merge is the full run. Measured on 9 December 2026 (w8), in a worktree with the full explorer suite:
+
+| Changed file | Tests picked |
+|---|---|
+| `kit/lod.js` (a kit file everything uses) | 27 files, 456 tests: `lod`, `instancedLod`, every level test, all place tests, the neuronCell snapshot, bake, loader, tour, labels |
+| `levels/nucleus/runtime.js` (a level runtime) | 18 files, 398 tests: the registry-level tests (`places`, `placesTree`, `bake`, `loader`, `nucleus`, every other level test) |
+| `places/synapse.js` (a place file) | 21 files, 418 tests, including `synapse.lod` and `ampa.lod` |
+| `levels/nucleosome/tileGen.js` | 2 files, 45 tests: `nucleosome`, `instances` |
+| `kit/hippoSection.js` | 18 files, 398 tests |
+
+It follows static imports and `import.meta.glob`, so the level registry (`levels/index.js`, `bake.js`) pulls in the registry-level tests: it did not miss one of them in these cases, and no fallback is needed for a level, kit or place file. It can miss what is reached only at run time (a `fetch` of a baked package, a path built from a string, a script run as a child process). For such a change, add the test by hand: `npx vitest run <that test file>`. A change to `scripts/*.mjs` is covered by `scripts/*.test.js`: run that file by name.
 
 ## 8. Step screenshots
 
