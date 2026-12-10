@@ -95,6 +95,9 @@ export function build(ctx, pkg, place) {
   // 538 beads, 42 arginine beads, 80 H1 beads) plus 268 tail spheres = 6,955 spheres = 13.9 k triangles; a coarse copy is 538 spheres = 1.1 k triangles; the +1 nucleosome is 13.7 k
   // spheres = 27.4 k triangles. At the default view every copy is nearer than 121 nm, so all 67 would be atoms: 67 x 13.9 k + links = about 1.1 M triangles; under 400 k the nearest
   // 20 or so (with the links between them) fit.
+  // Step 2c2: the chain does not stop at the 64 nm sphere. Tiles (40 nm cubes, levels/nucleosome/tileGen.js) round the camera bring the rest of the field's chain: their copies join the
+  // dense arrays below and go through the same code (coarse, atoms, links); nav.bounds follows the finished tiles (see "the tile chain"). Budget: the coarse copies take at most half of
+  // the triangle budget (nearest first), the atom copies the rest (nearest first, at most SLOT_CAP); what has no room is reported through the cap group (detail.overBudget).
   let neighbourInfo = null, near = null, owner = null;
   const tint = E.chain.dnaTint, nbCol = A('nb:col');
   // The copies live in dense arrays with room for TILE_COPIES more than the baked ones: the first BAKED rows are the package's own (nb:*; they are never removed or moved, so an index below
