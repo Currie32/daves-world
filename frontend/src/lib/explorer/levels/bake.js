@@ -208,9 +208,13 @@ export function writeIndex(index) { writeFileSync(INDEX_PATH, JSON.stringify(ind
 
 export function writeLevel(r, root = PUBLIC_LEVELS) {
   const dir = join(root, `${r.id}.${r.hash}`);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'manifest.json'), r.manifestText);
-  writeFileSync(join(dir, 'data.bin'), r.data);
+  // a package folder is content-hashed: if it is already there with the same bytes (a worktree links integ's), leave it alone
+  const same = (() => { try { return readText(join(dir, 'manifest.json')) === r.manifestText && Buffer.from(readFileSync(join(dir, 'data.bin'))).equals(Buffer.from(r.data)); } catch { return false; } })();
+  if (!same) {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'manifest.json'), r.manifestText);
+    writeFileSync(join(dir, 'data.bin'), r.data);
+  }
   for (const d of readdirSync(root)) if (d.startsWith(`${r.id}.`) && d !== `${r.id}.${r.hash}`) rmSync(join(root, d), { recursive: true, force: true });   // older versions of this level
   return dir;
 }
