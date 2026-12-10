@@ -5,7 +5,7 @@
 //   node scripts/shoot-steps.mjs diff <dirA> <dirB> [outDir]      (prints, per picture, the share of pixels that differ)
 // Environment: STEPS=1,3 (only those steps), STILL=1 (?still: the ambient clock stands still), LAYERS, EXPLORE, CLOSE, NAV, SETTLE_MAX
 // (seconds to wait for a still picture, default 8), OVERLAYS=1 (keep the page's labels, panels and buttons; by default the shots show the
-// 3D view only, the overlays are hidden with visibility so nothing moves).
+// 3D view only, the overlays are hidden with visibility so nothing moves, and the picture is clipped to the 3D stage).
 // With STILL=1 each step's camera and fades jump to the step (`__explorer.goToStep(i, { instant: true })`), with no flight.
 // scripts/baseline.mjs drives this script for the pinned baseline shots.
 // Needs Node 22+ (global WebSocket) and Google Chrome. Software rendering (SwiftShader), never the real GPU.
@@ -78,7 +78,9 @@ export async function shootPlace(b, base, placeId, outDir, W, H) {
   const still = !!process.env.STILL, shots = [], waits = [];
   const take = async name => {
     const w = await waitStill(b); waits.push({ name, ...w });
-    writeFileSync(join(out, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    // the 3D view only: the picture is clipped to the stage (no site header or footer, no panel area); OVERLAYS=1 shoots the whole page
+    const r = process.env.OVERLAYS ? null : await ev('(() => { const r = document.querySelector(".bx-stage").getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 }; })()');
+    writeFileSync(join(out, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png', ...(r ? { clip: r } : {}) })).data, 'base64'));
     shots.push(name);
   };
   await load(b, explorerUrl(base, placeId, { nav: process.env.NAV, still: still ? '1' : '' }), placeId);

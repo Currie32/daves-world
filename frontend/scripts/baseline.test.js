@@ -54,7 +54,7 @@ describe('baseline staleness', () => {
     expect(run([EX + 'levels/dna/bake.js'])).toEqual({});
   });
   it('a place file change makes that place stale and no other (what imports it follows)', () => {
-    expect(Object.keys(run([EX + 'places/synapse.js'])).sort()).toEqual(['ampa', 'synapse']);   // ampa imports synapse
+    expect(Object.keys(run([EX + 'places/synapse.js'])).sort()).toEqual(['ampa', 'membrane', 'synapse']);   // ampa and membrane import synapse
     expect(Object.keys(run([EX + 'places/brain.js']))).toEqual(['brain']);
   });
   it('kit/instancedLod.js stales exactly the places that import it, through what they import', () => {
