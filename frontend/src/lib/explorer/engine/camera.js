@@ -80,6 +80,12 @@ export function createCamera(c) {
     const pose = stepPose(c.place().timeline.steps[si]);
     if (pose) startFly(pose);
   }
+  // jump the camera to a step's framing with no flight (the baseline shots): the guide then sees the step as already framed
+  function instantStep(si) {
+    c.guideStep = si; c.fly = null;
+    const pose = c.focus && c.timeline && c.place().timeline ? stepPose(c.place().timeline.steps[si]) : null;
+    if (pose) { setCam(pose.pos, pose.target); c.manual = false; c.dirty = true; }
+  }
   function setCamera(pos, target) { setCam(V3(pos), V3(target)); c.userMoved = true; c.manual = true; c.dirty = true; }
   function fitAspect() { return c.isSide() ? c.size.w / 2 / c.size.h : c.size.w / c.size.h; }
 
@@ -246,5 +252,5 @@ export function createCamera(c) {
   const navState = () => ({ mode: free ? 'free' : 'orbit', canUp: !!c.place().parent, isRoot: !c.place().parent });
   const navInfo = () => ({ free, dNear: controls.info ? controls.info.dNear : null, hit: controls.info ? controls.info.hit : null, still: controls.stillMs ? controls.stillMs() : null, approach: lastApproach ? { target: lastApproach.target, chip: lastApproach.chip, held: lastApproach.held } : null, edgeUp: !!(lastApproach && lastApproach.edgeUp), near: camera.near, far: camera.far });
 
-  Object.assign(c, { camera, camera2, controls, defaultPose, effMax, applyLimits, setCam, lctx, stepFly, guide, setCamera, fitAspect, updateCameraPlanes, setCamPose, scaleFor, checkTriggers: free ? approach : checkTriggers, resetView, home, frameAt, enterApproached, navState, navInfo, freeNav: free });
+  Object.assign(c, { camera, camera2, controls, defaultPose, effMax, applyLimits, setCam, lctx, stepFly, guide, instantStep, setCamera, fitAspect, updateCameraPlanes, setCamPose, scaleFor, checkTriggers: free ? approach : checkTriggers, resetView, home, frameAt, enterApproached, navState, navInfo, freeNav: free });
 }
