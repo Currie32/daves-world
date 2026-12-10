@@ -71,21 +71,21 @@
       "updated": "9 Dec 2026"
     },
     {
-      "id": "w6",
-      "title": "The detail audit counts what is drawn (phase 0)",
-      "plan": "plans/v1/w6-audit-drawn-form.md",
-      "summary": "The audit script counted both forms of every two-form molecule set; it will count only the one drawn, so planning numbers match the browser.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree.",
-      "updated": "9 Dec 2026"
-    },
-    {
       "id": "cd-2c2",
       "title": "Nucleosome: the chain continues as you fly (2c2)",
       "plan": "plans/complete-detail/2c2-nucleosome-tiles-runtime.md",
       "summary": "Tiles of the real chromatin chain are built around the camera, so you can fly on through the chromatin and always see nucleosomes at full detail nearby.",
       "step": "building",
       "activity": "An explorer-step agent is building it in its own worktree.",
+      "updated": "9 Dec 2026"
+    },
+    {
+      "id": "cd-2e4",
+      "title": "Low-form copies start empty (2e4)",
+      "plan": "plans/complete-detail/2e4-lod-far-count.md",
+      "summary": "Found in the w6 review: until the first change of level, the shared per-molecule detail code drew every molecule twice, once in each form. A one-line fix plus tests.",
+      "step": "building",
+      "activity": "An explorer-step agent is fixing it in its own worktree.",
       "updated": "9 Dec 2026"
     }
   ],
@@ -400,6 +400,11 @@
     }
   ],
   "done": [
+    {
+      "when": "9 Dec",
+      "title": "The detail audit counts what is drawn (w6)",
+      "d": "The audit now runs the same detail pass as the browser and reports what is drawn, what three.js submits (which matches the browser's count within 2 triangles) and what is built, so plans quote real numbers."
+    },
     {
       "when": "9 Dec",
       "title": "Kit: placing moves into the kit (k3)",
