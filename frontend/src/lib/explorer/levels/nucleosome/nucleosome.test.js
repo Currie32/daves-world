@@ -577,3 +577,104 @@ describe('nucleosome tiles: the chain by tile (step 2c1)', () => {
     expect(times[7]).toBeLessThan(30);
   });
 });
+
+describe('nucleosome tiles at run time: the chain continues wherever the camera flies (step 2c2)', () => {
+  const SIZE = 400, CTX = { fov: FOV, viewPx: 900 }, tick = () => new Promise(r => setTimeout(r, 0));
+  // a stand-in for the generator worker: the real tile generator, answering on a microtask
+  const standIn = () => { const w = { onmessage: null, postMessage(msg) { handleTileMessage(msg, () => tileGenModule).then(({ reply }) => Promise.resolve().then(() => w.onmessage && w.onmessage({ data: reply }))); } }; return w; };
+  let get, bt, nr, table;
+  const open = async () => {
+    get = await arrays();
+    setChainSource({ get, plus1: X.chain.field.plus1 });
+    table = get('chain:pose');
+    bt = place.build({ THREE, rng: createRng('nucleosome'), kit, layer: null, tileWorker: standIn() }); nr = bt.info.near;
+    await nr.ready;
+    return bt;
+  };
+  // one frame at a camera, then more until the tiles that were asked for are in and the scene has stopped changing
+  const settle = async (x, y, z, ctx = CTX) => {
+    const c = { position: { x, y, z }, fov: FOV };
+    let last = -1, still = 0;
+    for (let i = 0; i < 600 && still < 3; i++) {
+      bt.view(c); detail.view(c, { ...ctx, owner: bt });
+      const st = nr.state(), sig = `${st.copies}/${st.tiles.pending}/${st.tilesLoaded}/${st.atomCopies.length}`;
+      if (st.tiles.pending === 0 && sig === last) still++; else still = 0;
+      last = sig; await tick();
+    }
+    return c;
+  };
+  const posOf = id => [table[id * 13 + 9], table[id * 13 + 10], table[id * 13 + 11]];
+  const POSES = (() => {   // 50 poses across the field (and above it, where the default camera is), seeded
+    let seed = 7; const rnd = () => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff, out = [];
+    for (let i = 0; i < 50; i++) out.push([-2700 + rnd() * 5700, -2150 + rnd() * 4400, -800 + rnd() * 1200]);
+    return out;
+  })();
+
+  it('a scripted flight of 50 poses across the field: the nearest chain nucleosomes are atoms (or the cap is hit and overBudget says so), none is drawn twice, the bounds hold only finished tiles', { timeout: 300000 }, async () => {
+    detail.setBudget({ triangles: 3e6 });
+    const b2 = await open();
+    const store = nr.tiles.store, size = nr.tiles.size, lim = nr.tiles.limit, nuc = table.length / 13, plus1 = X.chain.field.plus1;
+    const beadM = b2.root.getObjectByName('nbbeads').instanceMatrix.array, wrapM = b2.root.getObjectByName('nbwrap').instanceMatrix.array;
+    let uncapped = 0, capped = 0, tileAtoms = 0, maxCopies = 0, maxTiles = 0;
+    const SMALL = { fov: FOV, viewPx: 120 };   // a small render height: the 4 px switch is 16 nm, so a pose near the chain's edge has few copies to draw and nothing is capped
+    const runs = [...POSES.map(p => [p, CTX]), ...POSES.slice(0, 12).map(p => [p, SMALL])];
+    for (const [[x, y, z], cx] of runs) {
+      await settle(x, y, z, cx);
+      const thr = switchDistance(3.4, ERROR_PX_ATOMS, FOV, cx.viewPx);
+      const st = nr.state(), atoms = st.atomCopies, atomIds = new Set(atoms.map(k => nr.idOf(k)));
+      // no copy twice: one row per chain nucleosome, and the coarse form is shown exactly when the copy is neither an atom copy nor left out
+      const seen = new Set(); let coarse = 0;
+      for (let k = 0; k < st.copies; k++) {
+        const id = nr.idOf(k); expect(seen.has(id), `chain nucleosome ${id} twice`).toBe(false); seen.add(id); expect(id).not.toBe(plus1);
+        const cb = beadM[k * 538 * 16] > 0, cw = wrapM[k * 16] !== 0;
+        expect(cb, `copy ${k} beads and wrap together`).toBe(cw);
+        expect(cb && atomIds.has(id), `copy ${id} as coarse and atoms`).toBe(false);
+        if (cb) coarse++;
+      }
+      expect(coarse + atoms.length).toBe(st.shown);
+      // nearest first: every chain nucleosome nearer than the farthest atom copy (and than the 4 px switch: past it the dither decides) is an atom copy; and with no cap, every one within the 4 px switch is
+      const d = id => Math.max(0, Math.hypot(...posOf(id).map((v, i) => v - [x, y, z][i])) - nr.reach);
+      if (atoms.length) { const far = Math.max(...atoms.map(k => d(nr.idOf(k)))); for (let id = 0; id < nuc; id++) if (id !== plus1 && d(id) < Math.min(far, thr)) expect(atomIds.has(id), `pose ${x | 0},${y | 0},${z | 0}: nucleosome ${id} at ${d(id).toFixed(0)} is nearer than an atom copy (${far.toFixed(0)})`).toBe(true); }
+      let want = 0; for (let id = 0; id < nuc; id++) if (id !== plus1 && d(id) < thr) want++;
+      if (!st.capped) { uncapped++; for (let id = 0; id < nuc; id++) if (id !== plus1 && d(id) < thr) expect(atomIds.has(id), `uncapped pose: nucleosome ${id}`).toBe(true); }
+      else { capped++; expect(detail.overBudget, 'capped, so the demand must exceed the budget').toBe(true); }
+      if (want > atoms.length) expect(st.capped).toBe(true);
+      tileAtoms += atoms.filter(k => k >= nr.baked).length;
+      // the bounds: only finished tiles inside the box (and the ring round it), never past the chain's extent
+      const bd = bt.info.near.tiles.bounds(); expect(bd.min && bd.max).toBeTruthy();
+      for (let c = 0; c < 3; c++) { expect(bd.min[c]).toBeGreaterThanOrEqual(lim.min[c] * size); expect(bd.max[c]).toBeLessThanOrEqual((lim.max[c] + 1) * size); }
+      const lo = bd.min.map(v => Math.floor(v / size)), hi = bd.max.map(v => Math.ceil(v / size) - 1);
+      for (let ix = lo[0] - 1; ix <= hi[0] + 1; ix++) for (let iy = lo[1] - 1; iy <= hi[1] + 1; iy++) for (let iz = lo[2] - 1; iz <= hi[2] + 1; iz++) {
+        const inLimit = ix >= lim.min[0] && ix <= lim.max[0] && iy >= lim.min[1] && iy <= lim.max[1] && iz >= lim.min[2] && iz <= lim.max[2];
+        if (!inLimit) continue;
+        expect(store.ready(keyOf(ix, iy, iz)), `tile ${ix},${iy},${iz} in or next to the bounds is not finished`).toBe(true);
+      }
+      maxCopies = Math.max(maxCopies, st.copies); maxTiles = Math.max(maxTiles, st.tilesLoaded);
+    }
+    expect(tileAtoms).toBeGreaterThan(100);
+    expect(uncapped).toBeGreaterThan(5);
+    console.log(`2c2 flight of ${runs.length} poses (50 at 900 px, 12 at 120 px; budget 3 M): ${uncapped} uncapped, ${capped} capped; most copies at once ${maxCopies} (${nr.baked} baked), most tiles held ${maxTiles}; ${tileAtoms} atom copies from tiles in all; store ${JSON.stringify(nr.state().tiles)}`);
+    bt.dispose();
+  });
+
+  it('a copy from a tile near the camera is an atom copy, and the links tiles bring are drawn (tube pieces, and atoms between atom copies)', { timeout: 120000 }, async () => {
+    detail.setBudget({ triangles: 3e6 });
+    await open();
+    const id0 = 4000, p = posOf(id0);
+    await settle(p[0], p[1], p[2] + 150);
+    const k = nr.tiles.copyOfId.get(id0); expect(k).toBeGreaterThanOrEqual(nr.baked);
+    const nbT = bt.info.near.idOf; expect(nbT(k)).toBe(id0);
+    const st = nr.state(); expect(st.atomCopies).toContain(k);
+    expect(st.tileLinks).toBeGreaterThan(0); expect(st.segments).toBeGreaterThan(0);
+    const m = bt.root.getObjectByName('nblatoms'); expect(m.count).toBeGreaterThan(500);
+    bt.dispose();
+  });
+
+  it('the default view is unchanged: before the first tile the package\'s own sphere is the bounds, and the baked copies keep their rows', async () => {
+    const b3 = await open(), nav = place.nav;
+    expect(nav.staticBounds.radius).toBe(place.nav.bounds.radius ?? nav.staticBounds.radius);
+    for (let k = 0; k < nr.baked; k++) expect(nr.idOf(k)).toBe(X.chain.ids[k]);
+    b3.dispose();
+    expect(place.nav.bounds.radius).toBe(640);   // disposed: the plain sphere again
+  });
+});

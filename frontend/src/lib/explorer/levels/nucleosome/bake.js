@@ -231,7 +231,7 @@ export function build() {
     exitEnd: toScene(frame(NUC.index.core[1] - 8).o).map(r6),
     wrapped: [0, 0, 0],
   };
-  extra.chain = { neighbours: copies.length, reach: BOUNDS_RADIUS, plus1At: PLUS1_AT_NM, nextId: nextNuc.id, templateParts: tmpl.count, dnaTint: OWN_DNA.map(r6), ids: copies.map(q => q.id), links: linkInfo, field: { nucleosomes: table.pose.length / 13, links: table.link.length / 4, corners: table.corner.length / 4, plus1: plus1.id, tol: LINK_TOL } };
+  extra.chain = { neighbours: copies.length, reach: BOUNDS_RADIUS, plus1At: PLUS1_AT_NM, nextId: nextNuc.id, templateParts: tmpl.count, dnaTint: OWN_DNA.map(r6), ids: copies.map(q => q.id), links: linkInfo, base: { nucleosomes: chain.nucleosomes.length, links: chain.links.length }, field: { nucleosomes: table.pose.length / 13, links: table.link.length / 4, corners: table.corner.length / 4, plus1: plus1.id, tol: LINK_TOL } };
   return { atoms, arrays, extra, spots, sites, tails, marks, arg, nbMeshes };
 }
 
