@@ -69,15 +69,6 @@
       "step": "building",
       "activity": "An explorer-step agent is building it in its own worktree.",
       "updated": "9 Dec 2026"
-    },
-    {
-      "id": "w8",
-      "title": "Cheaper steps (phase 0)",
-      "plan": "plans/v1/w8-cheaper-steps.md",
-      "summary": "Less repeated work per step: related tests during a step and the full run once at merge, shared baked levels for new worktrees, no bake noise in a committed file, a list of known label-checker failures, and a one-line tracker update command.",
-      "step": "building",
-      "activity": "An explorer-step agent is building it in its own worktree, alongside w7.",
-      "updated": "9 Dec 2026"
     }
   ],
   "queue": [
@@ -384,6 +375,11 @@
     }
   ],
   "done": [
+    {
+      "when": "10 Dec",
+      "title": "Cheaper steps (phase 0)",
+      "d": "Steps now do less repeated work: related tests during a step and the full run once at merge, new worktrees share the baked levels, bakes no longer touch a committed file, the label checker knows the long-standing failures, and the tracker updates with one command."
+    },
     {
       "when": "10 Dec",
       "title": "Faster baseline shots (w7)",
