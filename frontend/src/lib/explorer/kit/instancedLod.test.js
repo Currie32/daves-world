@@ -75,4 +75,25 @@ describe('InstancedLod packing', () => {
     let d2 = 0; for (let k = 0; k < mid.length; k++) if (il.near.instanceMatrix.array[k] !== mid[k]) d2++;
     expect(d2).toBeLessThanOrEqual(16);     // one swap-remove: one slot rewritten
   });
+  it('colours read back from each mesh\'s own instanceColor array at the packed slot, for instances that moved near to far and back, and for colours set after the moves', () => {
+    const { il, set } = build();
+    for (let round = 0; round < 20; round++) {
+      const lods = new Uint8Array(N); for (let i = 0; i < N; i++) lods[i] = rng() < 0.5 ? 1 : 0;
+      il.apply(lods);
+      if (round % 4 === 3) for (let i = 0; i < N; i += 3) set.color(i, new THREE.Color(rng(), rng(), rng()).getHex());   // recoloured while split between the meshes
+      for (const [k, m] of [[0, il.near], [1, il.far]]) {
+        expect(m.instanceColor).toBeTruthy();
+        for (let s = 0; s < m.count; s++) {
+          const id = il.ids[k][s];
+          for (let c = 0; c < 3; c++) expect(m.instanceColor.array[s * 3 + c]).toBeCloseTo(il.col[id * 3 + c], 6);
+        }
+      }
+    }
+    // a set that had no colours at all when it was wrapped: the first setColorAt makes both colour buffers
+    const lo = new THREE.BoxGeometry(1, 1, 1), hi = new THREE.SphereGeometry(0.5, 8, 6); lo.computeBoundingSphere(); hi.computeBoundingSphere();
+    const plain = new InstSet(lo, new THREE.MeshBasicMaterial(), 6, 100); for (let i = 0; i < 6; i++) plain.set(i, i, 0, 0, 1);
+    const p = new InstancedLod(plain, { lo, hi }, 0.3); p.apply(new Uint8Array([1, 0, 1, 0, 1, 0]));
+    plain.color(2, 0xff0000); plain.color(3, 0x0000ff);
+    expect(p.far.instanceColor.array[p.slot[2] * 3]).toBe(1); expect(p.near.instanceColor.array[p.slot[3] * 3 + 2]).toBe(1);
+  });
 });
