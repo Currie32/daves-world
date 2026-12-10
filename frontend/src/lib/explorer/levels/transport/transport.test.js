@@ -23,7 +23,8 @@ const manifests = await levelManifests();
 const X = manifests.transport.extra;
 const build = layer => place.build({ THREE, rng: createRng('transport'), kit, layer });
 const partOf = (b, id) => b.parts.find(p => p.id === id);
-const parentSource = readFileSync(new URL('../../places/neuronCell.js', import.meta.url), 'utf8');
+// the parent's drawing constants now live in the cell kit's build modules (k4): filaments and cargo
+const parentSource = ['filaments', 'cargo'].map(m => readFileSync(new URL(`../../kit/cell/build/${m}.js`, import.meta.url), 'utf8')).join('\n');
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const hexOf = c => new THREE.Color(c).getHex();
@@ -87,8 +88,8 @@ describe('transport place: registration and structure', () => {
 
 describe('transport place is the same scene as its parent, in more detail', () => {
   const b = build(null);
-  const parentMt = /rodsOf\(LAYOUT\.mts, \d+, ([0-9.]+), COL\.mt/.exec(parentSource), parentR0 = /const \{ at, up \} = cargoPose\(i, t\), r0 = ([0-9.]+)/.exec(parentSource), parentGap = /const d = r0 \+ ([0-9.]+) \+ c\.r/.exec(parentSource);
-  const parentNf = /rodsOf\(LAYOUT\.nfs, \d+, ([0-9.]+), COL\.nf/.exec(parentSource);
+  const parentMt = /rodsOf\(layout\.mts, \d+, ([0-9.]+), COL\.mt/.exec(parentSource), parentR0 = /const \{ at, up \} = cargoPose\(i, t\), r0 = ([0-9.]+)/.exec(parentSource), parentGap = /const d = r0 \+ ([0-9.]+) \+ c\.r/.exec(parentSource);
+  const parentNf = /rodsOf\(layout\.nfs, \d+, ([0-9.]+), COL\.nf/.exec(parentSource);
 
   it('the anchor is on the parent\'s own microtubule (an axon one), along it, at a point where the parent draws it', () => {
     const A = TRANSPORT_ANCHOR, m = LAYOUT.mts[A.mt], p = m.pts[A.seg], q = m.pts[A.seg + 1];

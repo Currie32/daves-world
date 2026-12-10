@@ -5775,6 +5775,11 @@
     "triangles": 16529,
     "positionHash": "369c443e546320c7",
     "indexHash": "bfc6cd322cd33978",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": true
+    },
     "trianglesDrawn": 16529
    },
    {
@@ -5784,6 +5789,11 @@
     "triangles": 4380,
     "positionHash": "884739750df1823a",
     "indexHash": "fc262ab48b197e1d",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 4380
    },
    {
@@ -5793,6 +5803,11 @@
     "triangles": 59012,
     "positionHash": "373e5dde149c08d5",
     "indexHash": "abe866fb6036f03d",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 59012
    },
    {
@@ -5802,6 +5817,11 @@
     "triangles": 14384,
     "positionHash": "ef40346997801375",
     "indexHash": "5798d341c29151c5",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 14384
    },
    {
@@ -5811,6 +5831,11 @@
     "triangles": 47752,
     "positionHash": "e9c80b6f50e36c3e",
     "indexHash": "2a563cb040f030e2",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 47752
    },
    {
@@ -5820,6 +5845,11 @@
     "triangles": 408,
     "positionHash": "7ac4c7faaaa7add5",
     "indexHash": "b05f3761e25846b7",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 408
    },
    {
@@ -5829,6 +5859,11 @@
     "triangles": 15472,
     "positionHash": "f47e3cd946081ef5",
     "indexHash": "163d6326f0465848",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 15472
    },
    {
@@ -5840,6 +5875,11 @@
     "indexHash": "6f20e8910d07bd2e",
     "instances": 0,
     "matrixHash": "e3b0c44298fc1c14",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 0
    },
    {
@@ -5851,6 +5891,11 @@
     "indexHash": "6f20e8910d07bd2e",
     "instances": 0,
     "matrixHash": "e3b0c44298fc1c14",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 0
    },
    {
@@ -5862,6 +5907,11 @@
     "indexHash": "6f20e8910d07bd2e",
     "instances": 0,
     "matrixHash": "e3b0c44298fc1c14",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 0
    },
    {
@@ -5873,6 +5923,11 @@
     "indexHash": "e301ca2d6a93ce79",
     "instances": 6,
     "matrixHash": "2b3f68472ae50917",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 360
    },
    {
@@ -5884,6 +5939,11 @@
     "indexHash": "e301ca2d6a93ce79",
     "instances": 17,
     "matrixHash": "ed266b5c30e888ea",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 1020
    },
    {
@@ -5895,6 +5955,11 @@
     "indexHash": "3b1a373d4fd96eab",
     "instances": 3,
     "matrixHash": "f0579c5e25a1edd0",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 120
    },
    {
@@ -5906,6 +5971,11 @@
     "indexHash": "c43f1e3dd4656c26",
     "instances": 149,
     "matrixHash": "fa7bb46325cdd232",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 2682
    },
    {
@@ -5914,6 +5984,11 @@
     "vertices": 27442,
     "triangles": 0,
     "positionHash": "71253e37c891fe3d",
+    "material": {
+     "color": "#e9a9cd",
+     "opacity": 0,
+     "transparent": true
+    },
     "trianglesDrawn": 0
    },
    {
@@ -5923,6 +5998,11 @@
     "triangles": 2160,
     "positionHash": "2a578f949fdb92ef",
     "indexHash": "6dfc5db96ae45323",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 2160
    },
    {
@@ -5932,6 +6012,11 @@
     "triangles": 2,
     "positionHash": "f513f654a5bef0b2",
     "indexHash": "4774adf6898f4b2e",
+    "material": {
+     "color": "#d9cfe6",
+     "opacity": 0.14,
+     "transparent": true
+    },
     "trianglesDrawn": 2
    },
    {
@@ -5941,6 +6026,11 @@
     "triangles": 2,
     "positionHash": "9ffc1de70e8a6bf9",
     "indexHash": "4774adf6898f4b2e",
+    "material": {
+     "color": "#e6d3dc",
+     "opacity": 0.55,
+     "transparent": true
+    },
     "trianglesDrawn": 2
    },
    {
@@ -5950,6 +6040,11 @@
     "triangles": 2,
     "positionHash": "ce8e7eeac926e1c3",
     "indexHash": "4774adf6898f4b2e",
+    "material": {
+     "color": "#e9e1ea",
+     "opacity": 0.14,
+     "transparent": true
+    },
     "trianglesDrawn": 2
    },
    {
@@ -5959,6 +6054,11 @@
     "triangles": 2,
     "positionHash": "e23e6655dea5c173",
     "indexHash": "4774adf6898f4b2e",
+    "material": {
+     "color": "#ddd6e8",
+     "opacity": 0.22,
+     "transparent": true
+    },
     "trianglesDrawn": 2
    },
    {
@@ -5968,6 +6068,11 @@
     "triangles": 16529,
     "positionHash": "369c443e546320c7",
     "indexHash": "bfc6cd322cd33978",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 16529
    },
    {
@@ -5977,6 +6082,11 @@
     "triangles": 4380,
     "positionHash": "884739750df1823a",
     "indexHash": "fc262ab48b197e1d",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 4380
    },
    {
@@ -5986,6 +6096,11 @@
     "triangles": 59012,
     "positionHash": "373e5dde149c08d5",
     "indexHash": "abe866fb6036f03d",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 59012
    },
    {
@@ -5995,6 +6110,11 @@
     "triangles": 14384,
     "positionHash": "ef40346997801375",
     "indexHash": "5798d341c29151c5",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 14384
    },
    {
@@ -6004,6 +6124,11 @@
     "triangles": 47752,
     "positionHash": "e9c80b6f50e36c3e",
     "indexHash": "2a563cb040f030e2",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 47752
    },
    {
@@ -6013,6 +6138,11 @@
     "triangles": 408,
     "positionHash": "7ac4c7faaaa7add5",
     "indexHash": "b05f3761e25846b7",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 408
    },
    {
@@ -6022,6 +6152,11 @@
     "triangles": 15472,
     "positionHash": "f47e3cd946081ef5",
     "indexHash": "163d6326f0465848",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 15472
    },
    {
@@ -6033,6 +6168,11 @@
     "indexHash": "06dcbaae58c8e12b",
     "instances": 1122,
     "matrixHash": "255665014f673b66",
+    "material": {
+     "color": "#7b385c",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 13464
    },
    {
@@ -6042,6 +6182,11 @@
     "triangles": 12096,
     "positionHash": "5864aceb501744cb",
     "indexHash": "f63d2000a865b8d2",
+    "material": {
+     "color": "#8d94bd",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 12096
    },
    {
@@ -6051,6 +6196,12 @@
     "triangles": 12096,
     "positionHash": "aa098aba06c5b344",
     "indexHash": "f63d2000a865b8d2",
+    "vertexColorHash": "882f4e18daf4551c",
+    "material": {
+     "color": "#d9d3ea",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 12096
    },
    {
@@ -6062,6 +6213,11 @@
     "indexHash": "06dcbaae58c8e12b",
     "instances": 788,
     "matrixHash": "fca148b8e7ab216c",
+    "material": {
+     "color": "#4d4a78",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 9456
    },
    {
@@ -6073,6 +6229,11 @@
     "indexHash": "7570663f484ad76f",
     "instances": 1593,
     "matrixHash": "4e9d7cc92c5e827e",
+    "material": {
+     "color": "#6f77a6",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 127440
    },
    {
@@ -6084,6 +6245,12 @@
     "indexHash": "ec4aff035bafa931",
     "instances": 230,
     "matrixHash": "b99ca716a466cb3b",
+    "instanceColorHash": "ec3e61c6407f3f44",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 18400
    },
    {
@@ -6093,6 +6260,12 @@
     "triangles": 320,
     "positionHash": "b52f90f03f752a62",
     "indexHash": "93a6c98fd394308f",
+    "vertexColorHash": "1401cff403814134",
+    "material": {
+     "color": "#7b4f7a",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 320
    },
    {
@@ -6104,6 +6277,11 @@
     "indexHash": "39035a8712ab3cec",
     "instances": 35,
     "matrixHash": "81c66a1105dc5742",
+    "material": {
+     "color": "#73a7b8",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 40320
    },
    {
@@ -6115,6 +6293,11 @@
     "indexHash": "abc20cff2f42952e",
     "instances": 4,
     "matrixHash": "ffe894ffd4c27820",
+    "material": {
+     "color": "#73a7b8",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 5120
    },
    {
@@ -6126,6 +6309,11 @@
     "indexHash": "abc20cff2f42952e",
     "instances": 11,
     "matrixHash": "966734b03f34e45f",
+    "material": {
+     "color": "#73a7b8",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 14080
    },
    {
@@ -6135,6 +6323,11 @@
     "triangles": 1440,
     "positionHash": "f86144c8f702f0cd",
     "indexHash": "15ac448c787183bd",
+    "material": {
+     "color": "#73a7b8",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 1440
    },
    {
@@ -6145,6 +6338,11 @@
     "positionHash": "ff921b76287a8064",
     "instances": 7565,
     "matrixHash": "da2f2e749fb059b8",
+    "material": {
+     "color": "#33485a",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 151300
    },
    {
@@ -6156,6 +6354,11 @@
     "indexHash": "81a92f390cf4a4c2",
     "instances": 712,
     "matrixHash": "f84c5b01964b64fb",
+    "material": {
+     "color": "#c6d392",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 9968
    },
    {
@@ -6167,6 +6370,11 @@
     "indexHash": "85a7304c23ce8c97",
     "instances": 5,
     "matrixHash": "9fee9a8433b660fc",
+    "material": {
+     "color": "#d6b052",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 37060
    },
    {
@@ -6178,6 +6386,11 @@
     "indexHash": "dbaf39f497199e65",
     "instances": 212,
     "matrixHash": "67f50ee8dae91f92",
+    "material": {
+     "color": "#d6b052",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 2544
    },
    {
@@ -6188,6 +6401,12 @@
     "positionHash": "59dd47af746e5a56",
     "instances": 108,
     "matrixHash": "e952dc794530060e",
+    "instanceColorHash": "9f7b2cb2c51cbd44",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 8640
    },
    {
@@ -6197,6 +6416,12 @@
     "triangles": 23744,
     "positionHash": "3acf88ef2e6c1e13",
     "indexHash": "76b611b6bc4c8fef",
+    "vertexColorHash": "e6eec5158090075b",
+    "material": {
+     "color": "#ffffff",
+     "opacity": 0.68,
+     "transparent": true
+    },
     "trianglesDrawn": 23744
    },
    {
@@ -6206,6 +6431,11 @@
     "triangles": 23744,
     "positionHash": "69227faa16967727",
     "indexHash": "76b611b6bc4c8fef",
+    "material": {
+     "color": "#e9bb95",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 23744
    },
    {
@@ -6215,6 +6445,11 @@
     "triangles": 168728,
     "positionHash": "9d0b94ff82dac94f",
     "indexHash": "f7871be38ba79982",
+    "material": {
+     "color": "#b4633f",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 168728
    },
    {
@@ -6224,6 +6459,11 @@
     "triangles": 168728,
     "positionHash": "9d0b94ff82dac94f",
     "indexHash": "f7871be38ba79982",
+    "material": {
+     "color": "#e3a88a",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 168728
    },
    {
@@ -6235,6 +6475,11 @@
     "indexHash": "06dcbaae58c8e12b",
     "instances": 16114,
     "matrixHash": "55539d1b3aaf6995",
+    "material": {
+     "color": "#8f5238",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 193368
    },
    {
@@ -6246,6 +6491,11 @@
     "indexHash": "0e6a9a10e1258ba5",
     "instances": 13,
     "matrixHash": "e3b710942997b530",
+    "material": {
+     "color": "#8b8444",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 2340
    },
    {
@@ -6257,6 +6507,11 @@
     "indexHash": "e55ad63922bbbf5f",
     "instances": 9453,
     "matrixHash": "6f90f82069a5237e",
+    "material": {
+     "color": "#6faf8c",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 94530
    },
    {
@@ -6268,6 +6523,11 @@
     "indexHash": "b436a44151d5840c",
     "instances": 5969,
     "matrixHash": "cecc9e4125ab0730",
+    "material": {
+     "color": "#bba9d1",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 35814
    },
    {
@@ -6278,6 +6538,11 @@
     "positionHash": "59dd47af746e5a56",
     "instances": 57,
     "matrixHash": "a255eac6456e071b",
+    "material": {
+     "color": "#d98fb5",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 4560
    },
    {
@@ -6288,6 +6553,11 @@
     "positionHash": "0631bff1d4c10cc8",
     "instances": 57,
     "matrixHash": "b69dab9502db6e8c",
+    "material": {
+     "color": "#8f7bb0",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 5244
    },
    {
@@ -6298,6 +6568,11 @@
     "positionHash": "ff921b76287a8064",
     "instances": 5003,
     "matrixHash": "3a43a012cdd26ffd",
+    "material": {
+     "color": "#33485a",
+     "opacity": 1,
+     "transparent": false
+    },
     "trianglesDrawn": 100060
    },
    {
@@ -6306,6 +6581,11 @@
     "vertices": 42000,
     "triangles": 0,
     "positionHash": "3efbad461ca7f210",
+    "material": {
+     "color": "#7f6a76",
+     "opacity": 0.34,
+     "transparent": true
+    },
     "trianglesDrawn": 0
    }
   ],

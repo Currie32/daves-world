@@ -20,20 +20,12 @@
 //    ribosomes and those on the ER sheets are a sample of the real thousands (each drawn at true size, but far fewer), organelles are only placed within about 50 µm of the cell body, only a few dozen of the hundreds of
 //    microtubules are drawn, and cargo moves back and forth (real cargo goes one way for seconds at a time).
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { register, get as getPlace } from '../registry.js';
-import { phys, grain, MATRIX_GRAIN, OUTER_GRAIN, CUT_PLANES } from '../kit/materials.js';
-import { createRng } from '../rng.js';
-import { makeNoise3 } from '../kit/noise.js';
+import { CUT_PLANES } from '../kit/materials.js';
 import { InstSet } from '../kit/instances.js';
-import { cutSegments, mottle } from '../kit/sdf.js';
-import { grainPoints, RIBO_R } from '../kit/cytoplasm.js';
-import { sheetGeometry, poreGeometry, rodGeometry, lumpGeometry, bridgeGeometry, golgiPlateGeometry } from '../kit/organelles.js';
-import { sheetFrame, sheetPoint, SHEET, BEND_CLASSES } from '../kit/nissl.js';
-import { golgiHoles, golgiRimTubules } from '../kit/golgi.js';
-import { mitoModel, mitoFrame, cutPlaneOf, surfacePoint } from '../kit/mitochondrion.js';
-import { NUC, GAP, NUCLEOLUS, nucDist, nucOuterPoint, shellGeometry, nucleusPores, chromatinClumps, nucleolusGeometry } from '../kit/nucleus.js';
-import { mitoMeshes } from '../kit/mitochondrionMesh.js';
+import { cutSegments } from '../kit/sdf.js';
+import { mitoModel, cutPlaneOf } from '../kit/mitochondrion.js';
+import { NUC, GAP, NUCLEOLUS, nucDist, nucOuterPoint } from '../kit/nucleus.js';
 import { ca1, DS, SOMA, frames } from '../kit/pyramidal.js';
 import {
   makeShared, cellMaterial, somaGeometry, stripStemCaps, dendriteGeometries, axonGeometries, nucleusGeometry, nucleusPoint,
@@ -46,7 +38,9 @@ import { SOMA_ANCHOR } from './neuron.js';
 import { transportAnchor, vesicleStartY } from '../levels/transport/anchorMath.js';
 import { CA1_SOMA as SPEC } from '../kit/cells/ca1Soma.js';
 import { layoutCell } from '../kit/cell/layout.js';
-import { layoutHelpers, segDist } from '../kit/cell/geom.js';
+import { buildCell } from '../kit/cell/build.js';
+import { mat, BIG } from '../kit/cell/build/util.js';
+import { layoutHelpers } from '../kit/cell/geom.js';
 import { makeNissl as makeNissl_ } from '../kit/cell/organelles/nissl.js';
 import { makeCrowd as makeCrowd_ } from '../kit/cell/organelles/crowd.js';
 
@@ -333,7 +327,6 @@ export const neuronCellTimeline = {
 
 
 // ---------- build ----------
-const mat = (c, o = {}) => phys(c, { r: 0.6, clip: true, ...o });
 const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
 const hex = c => '#' + new THREE.Color(c).getHexString();
 // the inner face of the membrane: a paler tone of the same pink (of the same palette entry, thin and thick)
@@ -359,16 +352,7 @@ function build() {
   const within = new THREE.Group();   // everything that only shows once the cell is cut open: lining, cut lines, organelles
   within.visible = false;
   const parts = [];
-  const noise = makeNoise3(SN.surface);
-  const rngB = createRng(SN.build);
   const mk = (id, name, objects, extra = {}) => { parts.push({ id, name, text: TXT[id][0], objects, sources: SRC[id] || [], ...extra }); };
-  const m4 = new THREE.Matrix4(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), vp = new THREE.Vector3(), vs = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-  const put = (set, i, p, dir, roll, sx, sy, sz) => {
-    qa.setFromUnitVectors(UP, vp.set(dir[0], dir[1], dir[2]).normalize());
-    if (roll) { qb.setFromAxisAngle(vp, roll); qa.premultiply(qb); }
-    vs.set(sx, sy, sz); m4.compose(vp.set(p[0], p[1], p[2]), qa, vs); set.mesh.setMatrixAt(i, m4);
-  };
-  const BIG = 120;
 
   // ---- the cut plane (owned by this place) ----
   const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
@@ -439,286 +423,12 @@ function build() {
   root.add(within);
   cellView(shared, sp, spineMat, defaultCam);
 
-  // ---- the nucleus: envelope (two shells), nucleoplasm lining, pores, chromatin, nucleolus ----
-  const envOuter = shellGeometry(0), envInner = shellGeometry(GAP);
-  const nucOuter = new THREE.Mesh(envOuter, mat(COL.nucOuter, { r: 0.5, side: THREE.FrontSide }));
-  const nucIn = new THREE.Mesh(envInner, mat(COL.nucLining, { r: 0.9, side: THREE.BackSide }));
-  mottle(envInner, 0xffffff, noise, 0.08, 0.7); nucIn.material.vertexColors = true;
-  within.add(nucOuter, nucIn);
-  const envRim = lineSet([...cutSegments(envOuter), ...cutSegments(envInner)], COL.envRim, 0.8);
-  within.add(envRim.mesh);
-  mk('nucleus', 'Nucleus', [nucIn], { anchorMinScale: 0 });
-  mk('envelope', 'Nuclear envelope (double membrane)', [nucOuter, envRim.mesh], { anchorMinScale: 0, anchorPenalty: p => 0.05 * Math.hypot(p.x + 4.9, p.y - 1.2, 0) });
-
-  // nuclear pores: dart throwing on the outer membrane, only on the half we can see (kit/nucleus.js)
-  {
-    const pores = nucleusPores(rngB, envOuter);
-    const set = new InstSet(poreGeometry(8), mat(0x6f77a6, { r: 0.55, side: THREE.DoubleSide }), pores.length, BIG);
-    pores.forEach((q, i) => put(set, i, q.p, q.n, rngB.range(0, 6.28), 1, 1, 1));
-    set.flush(); within.add(set.mesh);
-    mk('pores', 'Nuclear pores', [set.mesh], { anchorMinScale: 0 });
-  }
-
-  // chromatin: dark clumps lining the envelope and scattered through the nucleus
-  {
-    const clumpG = lumpGeometry(1, noise, { detail: 1, amount: 0.3, freq: 1.2 });
-    const list = chromatinClumps(rngB);
-    const set = new InstSet(clumpG, mat(0xffffff, { r: 0.9 }), list.length, BIG);
-    const col = new THREE.Color();
-    list.forEach((c, i) => {
-      if (c.edge) put(set, i, c.p, c.d, rngB.range(0, 6.28), c.size * 1.5, c.size * 0.5, c.size * 1.4); else put(set, i, c.p, rngB.unit(), rngB.range(0, 6.28), c.size, c.size * rngB.range(0.6, 1), c.size * rngB.range(0.8, 1.2));
-      set.mesh.setColorAt(i, col.set(c.edge ? COL.chromatin : COL.euchromatin).multiplyScalar(rngB.range(0.85, 1.12)));
-    });
-    set.flush(); within.add(set.mesh);
-    mk('chromatin', 'Chromatin (DNA and protein)', [set.mesh], { anchorMinScale: 0 });
-    const nuGeo = nucleolusGeometry(noise);
-    const nu = new THREE.Mesh(nuGeo, mat(COL.nucleolus, { r: 0.85 })); nu.material.vertexColors = true;
-    nu.position.set(...NUCLEOLUS.c); within.add(nu);
-    mk('nucleolus', 'Nucleolus', [nu]);
-  }
-
-  // ---- rough ER: stacks of sheets, and the ribosomes on them ----
-  {
-    const sheetG = sheetGeometry({ h: 0.04, wob: 0.13, segs: 36, phase: 0.4 });
-    let nSheets = 0; for (const s of LAYOUT.stacks) nSheets += s.nSh;
-    const set = new InstSet(sheetG, mat(COL.rer, { r: 0.55, side: THREE.DoubleSide }), nSheets, BIG);
-    const ribo = [];
-    let k = 0;
-    for (const st of LAYOUT.stacks) {
-      for (let j = 0; j < st.nSh; j++, k++) {
-        const sh = st.sheets[j], off = (j - (st.nSh - 1) / 2) * st.gap, R = st.R * sh.k;
-        const c = [st.c[0] + st.n[0] * off, st.c[1] + st.n[1] * off, st.c[2] + st.n[2] * off];
-        put(set, k, c, st.n, sh.roll, R, 1, R * sh.asp);
-        // ribosomes on both faces of the sheet (a local frame: y along the normal)
-        qa.setFromUnitVectors(UP, vp.set(st.n[0], st.n[1], st.n[2]).normalize()); qb.setFromAxisAngle(vp, sh.roll); qa.premultiply(qb);
-        const area = Math.PI * (R * 0.78) * (R * 0.78) * sh.asp, n = Math.round(area * 2 * 55);
-        for (let q = 0; q < n; q++) {
-          const rr = Math.sqrt(rngB.next()) * 0.78, a = rngB.range(0, 6.2832), face = q % 2 ? 1 : -1;
-          const lp = new THREE.Vector3(Math.cos(a) * rr * R, face * 0.054, Math.sin(a) * rr * R * sh.asp).applyQuaternion(qa);
-          const wp = [c[0] + lp.x, c[1] + lp.y, c[2] + lp.z];
-          if (wp[2] > 0.12) continue;
-          ribo.push(wp);
-        }
-      }
-    }
-    set.flush(); within.add(set.mesh);
-    const rerObjs = [set.mesh];   // more meshes are appended below (never inserted), so the pins keep their mesh index
-    mk('rer', 'Rough endoplasmic reticulum (Nissl substance)', rerObjs, { anchorMinScale: 0.5, anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.rer[0], p.y - REF.rer[1]) });
-    // more Nissl substance (layout: LAYOUT.er2): bowed sheets, and flared bridges to the outer nuclear membrane. Appended after the first nine
-    // stacks (their instances and ribosomes keep their indexes); its own random stream, so nothing above moves.
-    {
-      const rng2 = createRng(SN.build2);
-      const bx = new THREE.Matrix4(), qq = new THREE.Quaternion(), vx = new THREE.Vector3(), vn = new THREE.Vector3(), vz = new THREE.Vector3(), vc = new THREE.Vector3(), sc = new THREE.Vector3();
-      const groups = BEND_CLASSES.map(b => ({ b, items: [] }));
-      for (const st of LAYOUT.er2) for (let j = 0; j < st.nSh; j++) groups[BEND_CLASSES.indexOf(st.bend)].items.push([st, j]);
-      for (const g of groups) {
-        if (!g.items.length) continue;
-        const gs = new InstSet(sheetGeometry({ h: SHEET.h, wob: SHEET.wob, segs: 40, phase: SHEET.phase, bend: g.b }), mat(COL.rer, { r: 0.55, side: THREE.DoubleSide }), g.items.length, BIG);
-        g.items.forEach(([st, j], i) => {
-          const f = sheetFrame(st, j);
-          bx.makeBasis(vx.set(...f.x), vn.set(...f.n), vz.set(...f.z)); qq.setFromRotationMatrix(bx);
-          bx.compose(vc.set(...f.c), qq, sc.set(f.R, 1, f.R * f.asp)); gs.mesh.setMatrixAt(i, bx);
-        });
-        gs.flush(); within.add(gs.mesh); rerObjs.push(gs.mesh);
-      }
-      // ribosomes on both faces of every new sheet (40 per µm² of face, fewer than the first nine so the whole stays light), appended to the same instanced array
-      // (when the density would give more than ER2_RIBO_MAX, every sheet gets the same share of its count, so no stack is left bare)
-      const want = st => Array.from({ length: st.nSh }, (_, j) => { const f = sheetFrame(st, j); return Math.round(Math.PI * (0.78 * f.R) * (0.78 * f.R) * f.asp * 2 * ER2_RIBO_DENSITY); });
-      const share = Math.min(1, ER2_RIBO_MAX / Math.max(1, LAYOUT.er2.reduce((a, st) => a + want(st).reduce((x, y) => x + y, 0), 0)));
-      for (const st of LAYOUT.er2) for (let j = 0; j < st.nSh; j++) {
-        const f = sheetFrame(st, j), n = Math.round(want(st)[j] * share);
-        for (let q = 0; q < n; q++) {
-          const rr = Math.sqrt(rng2.next()) * 0.78, a = rng2.range(0, 6.2832), face = q % 2 ? 1 : -1;
-          if (st.kind === 'radial' && rr > 0.55 && Math.cos(a) > 0.85) continue;   // keep the neck clear
-          const wp = sheetPoint(st, j, Math.cos(a) * rr * f.R, face * 0.054 + st.bend * rr * rr, Math.sin(a) * rr * f.R * f.asp);
-          if (wp[2] > 0) continue;
-          ribo.push(wp);
-        }
-      }
-      // the bridges: the outer nuclear membrane opens into the sheet (end points on the membrane, flared where they meet it)
-      const snap = p => nucOuterPoint(p[0] - NUC.c[0], p[1] - NUC.c[1], p[2] - NUC.c[2]);
-      const geos = LAYOUT.er2.flatMap(st => (st.bridges || []).map(b => bridgeGeometry({ ...b, snap }).geometry));
-      if (geos.length) {
-        const bm = new THREE.Mesh(mergeGeometries(geos), mat(COL.rer, { r: 0.55, side: THREE.DoubleSide }));
-        geos.forEach(g => g.dispose());
-        within.add(bm); rerObjs.push(bm);
-      }
-    }
-    const rset = new InstSet(new THREE.IcosahedronGeometry(0.014, 0), mat(COL.ribo, { r: 0.6 }), ribo.length, BIG);
-    ribo.forEach((p, i) => rset.set(i, p[0], p[1], p[2], 1));
-    rset.flush(); within.add(rset.mesh);
-    mk('ribosomes', 'Ribosomes', [rset.mesh], { anchorMinScale: 0.5, anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.ribo[0], p.y - REF.ribo[1], p.z - REF.ribo[2]) });
-  }
-
-  // ---- smooth ER ----
-  {
-    const rods = [];
-    for (const path of LAYOUT.ser) for (let i = 0; i < path.length - 1; i++) rods.push([path[i], path[i + 1]]);
-    const set = new InstSet(rodGeometry(7), mat(COL.ser, { r: 0.55 }), rods.length, BIG);
-    rods.forEach(([a, b], i) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) * 1.12; put(set, i, a, d, 0, 0.028, l, 0.028); });
-    set.flush(); within.add(set.mesh);
-    mk('ser', 'Smooth endoplasmic reticulum', [set.mesh], { anchorMinScale: 0 });
-  }
-
-  // ---- Golgi: five bowl-shaped plates, and vesicles ----
-  {
-    const rngG = createRng(SN.golgi);
-    const plateG = golgiPlateGeometry({ h: 0.017, bend: GOLGI_BEND, bulge: 1.3, wob: 0.1, segs: 72, phase: 1.1, holes: golgiHoles(rngG, 18) });
-    plateG.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.02, 0), 1.3);   // anchor in the plate itself, not in the hollow of the bowl
-    const set = new InstSet(plateG, mat(COL.golgi, { r: 0.55, side: THREE.DoubleSide }), GOLGI.radii.length, BIG);
-    GOLGI.radii.forEach((R, i) => {
-      const a = GOLGI.axis, h = i * GOLGI.step;
-      put(set, i, [GOLGI.c[0] + a[0] * h, GOLGI.c[1] + a[1] * h, GOLGI.c[2] + a[2] * h], a, i * 0.9, R, 1, R * 0.88);
-    });
-    set.flush(); within.add(set.mesh);
-    // short tubules off the rim of every plate (appended as a second mesh of the part: mesh 0 stays the plates)
-    const tubs = [];
-    GOLGI.radii.forEach((R, i) => {
-      const a = GOLGI.axis, origin = [GOLGI.c[0] + a[0] * i * GOLGI.step, GOLGI.c[1] + a[1] * i * GOLGI.step, GOLGI.c[2] + a[2] * i * GOLGI.step];
-      qa.setFromUnitVectors(UP, vp.set(a[0], a[1], a[2]).normalize()); qb.setFromAxisAngle(vp, i * 0.9); qa.premultiply(qb);
-      for (const t of golgiRimTubules(rngG, { count: 11, bend: GOLGI_BEND, wob: 0.1, phase: 1.1 })) {
-        const w = t.map(l => { const v = new THREE.Vector3(l[0] * R, l[1], l[2] * R * 0.88).applyQuaternion(qa); return [origin[0] + v.x, origin[1] + v.y, origin[2] + v.z]; });
-        if (w.some(q => q[2] > 0.02)) continue;
-        if (LAYOUT.golgiVes.some(v => w.some(q => Math.hypot(q[0] - v.p[0], q[1] - v.p[1], q[2] - v.p[2]) < v.r + 0.0175 + 0.02))) continue;   // never through a vesicle
-        tubs.push(w);
-      }
-    });
-    const trods = tubs.flatMap(t => t.slice(0, -1).map((q, k) => [q, t[k + 1]]));
-    const tset = new InstSet(rodGeometry(6), mat(COL.golgi, { r: 0.55 }), trods.length, BIG);
-    trods.forEach(([p0, p1], k) => { const d = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], l = Math.hypot(...d) * 1.1; put(tset, k, p0, d, 0, 0.0175, l, 0.0175); });
-    tset.flush(); within.add(tset.mesh);
-    mk('golgi', 'Golgi apparatus', [set.mesh, tset.mesh], { anchorMinScale: 0 });
-    const list = [...LAYOUT.golgiVes, ...LAYOUT.vesicles.map(v => ({ ...v, kind: 'plain' }))];
-    const vset = new InstSet(new THREE.IcosahedronGeometry(1, 1), mat(0xffffff, { r: 0.5 }), list.length, BIG);
-    const col = new THREE.Color();
-    list.forEach((v, i) => { vset.set(i, v.p[0], v.p[1], v.p[2], v.r); vset.mesh.setColorAt(i, col.set(v.kind === 'coated' ? COL.coated : COL.ves).multiplyScalar(rngB.range(0.92, 1.08))); });
-    vset.flush(); within.add(vset.mesh);
-    mk('vesicles', 'Vesicles', [vset.mesh], { anchorMinScale: 0, anchorPenalty: p => 0.4 * Math.hypot(p.x - REF.ves[0], p.y - REF.ves[1]) });
-  }
-
-  let mitoRim = null;
-  // ---- mitochondria: each its own shape, merged into one mesh per part (positions are in the cell's frame, as the instances were) ----
-  // Only a mitochondrion that the cut plane (z = 0) opens, or is about to open while it sweeps in, shows its inside, so only those get an
-  // inner membrane and cristae; the others are closed shells whose insides nothing can see.
-  {
-    const col = new THREE.Color(), outerG = [], innerG = [], cristaeG = [], cutG = [];
-    LAYOUT.mitos.forEach((m, i) => {
-      const model = MITO_MODELS[i], frame = mitoFrame(m);
-      let zlo = Infinity, zhi = -Infinity;
-      for (let a = 1; a < 10; a++) for (let j = 0; j < 12; j++) { const q = frame(surfacePoint(model, 'outer', -1 + a / 5, (j / 12) * Math.PI * 2)); zlo = Math.min(zlo, q[2]); zhi = Math.max(zhi, q[2]); }
-      const open = true, g = mitoMeshes(model, 'low', { frame, cristae: open });
-      const shade = 0.92 + 0.14 * ((i * 37) % 11) / 11, n = g.outer.attributes.position.count, C = new Float32Array(n * 3);
-      col.set(COL.mitoOut).multiplyScalar(shade);
-      for (let k = 0; k < n; k++) { C[k * 3] = col.r; C[k * 3 + 1] = col.g; C[k * 3 + 2] = col.b; }
-      g.outer.setAttribute('color', new THREE.BufferAttribute(C, 3));
-      outerG.push(g.outer);
-      if (open) { innerG.push(g.inner); cristaeG.push(g.cristae); if (zlo < 0 && zhi > 0) cutG.push(g.outer, g.inner, g.cristae); } else g.inner.dispose();
-    });
-    const merged = list => { const out = mergeGeometries(list, false); out.computeBoundingSphere(); return out; };
-    // the outer membrane is a little translucent (the folds show faintly through it), the matrix is a finely granular fill (kit/materials.js grain),
-    // the cristae are seen from outside in the membrane colour and from inside (where the cut opens them) in the paler lumen colour
-    const outerMat = grain(mat(0xffffff, { r: 0.9, op: COL.mitoOuterOp, depthWrite: false, side: THREE.DoubleSide }), OUTER_GRAIN); outerMat.vertexColors = true;
-    const outer = new THREE.Mesh(merged(outerG), outerMat), inner = new THREE.Mesh(merged(innerG), grain(mat(COL.mitoMatrix, { r: 0.95, side: THREE.BackSide }), MATRIX_GRAIN));
-    const crG = merged(cristaeG), cr = new THREE.Mesh(crG, mat(COL.crista, { r: 0.8, side: THREE.FrontSide })), crIn = new THREE.Mesh(crG, mat(COL.cristaLumen, { r: 0.85, side: THREE.BackSide }));
-    outer.renderOrder = 2;
-    // where the cut plane crosses the membranes and the cristae: a thin dark line, as in a micrograph (like the cell's own cut edge)
-    mitoRim = lineSet(nearSeg(cutG.flatMap(g => cutSegments(g))), COL.mitoRim, 1.4);
-    for (const o of [outer, inner, cr, crIn]) within.add(o);
-    within.add(mitoRim.mesh);
-    mk('mito', 'Mitochondria', [outer, inner]);
-    mk('cristae', 'Cristae', [cr, crIn]);
-  }
-
-  // ---- lysosomes ----
-  {
-    const set = new InstSet(lumpGeometry(1, noise, { detail: 2, amount: 0.1, freq: 1.5 }), mat(COL.lyso, { r: 0.75 }), LAYOUT.lyso.length, BIG);
-    LAYOUT.lyso.forEach((l, i) => put(set, i, l.p, rngB.unit(), rngB.range(0, 6.28), l.r, l.r, l.r));
-    set.flush(); within.add(set.mesh);
-    mk('lyso', 'Lysosomes', [set.mesh], { anchorMinScale: 0.1 });
-  }
-
-  // ---- microtubules, neurofilaments (instanced rods) and cargo ----
-  const rodsOf = (list, sides, radius, color, id, name) => {
-    const rods = [];
-    for (const f of list) for (let i = 0; i < f.pts.length - 1; i++) rods.push([f.pts[i], f.pts[i + 1]]);
-    const set = new InstSet(rodGeometry(sides), mat(color, { r: 0.5 }), rods.length, BIG);
-    rods.forEach(([a, b], i) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) * 1.06; put(set, i, a, d, 0, radius, l, radius); });
-    set.flush(); within.add(set.mesh);
-    mk(id, name, [set.mesh], { anchorMinScale: 0 });
-  };
-  rodsOf(LAYOUT.mts, 5, 0.0125, COL.mt, 'mt', 'Microtubules');
-  rodsOf(LAYOUT.nfs, 3, 0.005, COL.nf, 'nf', 'Neurofilaments');
-
-  // cargo: a vesicle (80 nm) on a kinesin (stalk and two feet), riding a microtubule
-  const motorG = (() => {
-    const stalk = new THREE.CylinderGeometry(0.0045, 0.0045, 0.06, 5); stalk.translate(0, 0.03, 0);
-    const feet = [-1, 1].map(s => { const f = new THREE.SphereGeometry(0.008, 6, 4); f.translate(s * 0.007, -0.002, 0); return f; });
-    const a = [stalk, ...feet].map(x => { const y = x.toNonIndexed(); y.deleteAttribute('uv'); return y; });
-    return a.reduce((acc, x) => (acc ? mergeGeo(acc, x) : x), null);
-  })();
-  function mergeGeo(a, b) {
-    const pa = a.attributes.position.array, pb = b.attributes.position.array, na = a.attributes.normal.array, nb = b.attributes.normal.array;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from([...pa, ...pb]), 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from([...na, ...nb]), 3));
-    return g;
-  }
-  const cargoSet = new InstSet(new THREE.IcosahedronGeometry(1, 1), mat(COL.cargo, { r: 0.45 }), LAYOUT.cargo.length, BIG);
-  const motorSet = new InstSet(motorG, mat(COL.motor, { r: 0.5 }), LAYOUT.cargo.length, BIG);
-  within.add(cargoSet.mesh, motorSet.mesh);
-  function placeCargo(t) {
-    LAYOUT.cargo.forEach((c, i) => {
-      const { at, up } = cargoPose(i, t), r0 = 0.0125;
-      put(motorSet, i, [at[0] + up[0] * r0, at[1] + up[1] * r0, at[2] + up[2] * r0], up, 0, 1, 1, 1);
-      const d = r0 + 0.06 + c.r;
-      cargoSet.set(i, at[0] + up[0] * d, at[1] + up[1] * d, at[2] + up[2] * d, c.r);
-    });
-    cargoSet.flush(); motorSet.flush();
-  }
-  placeCargo(0);
-  mk('cargo', 'Cargo vesicle on a motor', [cargoSet.mesh, motorSet.mesh], { anchorMinScale: 0 });
-
-  // ---- the crowd: free ribosomes and polysomes (a part), and the cytosol grain (not a part) ----
-  // Appended after every part above, so the pins of the label rig (part, mesh, instance) keep pointing at what they did. A ribosome that
-  // would sit within 0.15 µm of a pinned label target is left out, so nothing new hides what a label points at.
-  {
-    const pinAt = [], m4p = new THREE.Matrix4();
-    for (const pin of Object.values(PINS.pins)) {
-      const part = parts.find(q => q.id === pin.part); if (!part) continue;
-      const meshes = []; for (const o of part.objects) o.traverse(m => { if (m.isMesh) meshes.push(m); });
-      const m = meshes[pin.mesh]; if (!m) continue;
-      const v = new THREE.Vector3(...pin.at);
-      if (pin.instance != null && m.isInstancedMesh) { m.getMatrixAt(pin.instance, m4p); v.applyMatrix4(m4p); }
-      m.updateMatrix(); v.applyMatrix4(m.matrix); pinAt.push(v);
-    }
-    const C = LAYOUT.crowd, keep = [];
-    for (let i = 0; i < C.p.length; i += 3) if (!pinAt.some(v => Math.hypot(v.x - C.p[i], v.y - C.p[i + 1], v.z - C.p[i + 2]) < 0.15)) keep.push(i);
-    const pset = new InstSet(new THREE.IcosahedronGeometry(RIBO_R, 0), mat(COL.ribo, { r: 0.6 }), keep.length, BIG);
-    keep.forEach((i, k) => pset.set(k, C.p[i], C.p[i + 1], C.p[i + 2], 1));
-    pset.flush(); within.add(pset.mesh);
-    mk('polysomes', 'Free ribosomes and polysomes (cytoplasm)', [pset.mesh], { anchorMinScale: 0.5 });
-    // the grain: faint points that fade with distance, in the cell body behind the cut, clear of the nucleus and the mitochondria
-    const caps = LAYOUT.mitos.map(o => ({ a: [o.p[0] - o.dir[0] * o.L / 2, o.p[1] - o.dir[1] * o.L / 2, o.p[2] - o.dir[2] * o.L / 2], b: [o.p[0] + o.dir[0] * o.L / 2, o.p[1] + o.dir[1] * o.L / 2, o.p[2] + o.dir[2] * o.L / 2], c: o.p, reach: o.L / 2 + o.w / 2 + 0.1, w: o.w / 2 + 0.03 }));
-    const gp = grainPoints({
-      rng: createRng(SN.grain), n: GRAIN_N, box: [-10, 10, -11, 11, -6, -0.02],
-      free: p => {
-        if (cellSd(p[0], p[1], p[2]) > -0.1 || nucDist(p[0], p[1], p[2]) < 0.04) return false;
-        for (const o of caps) if (Math.abs(o.c[0] - p[0]) < o.reach && Math.abs(o.c[1] - p[1]) < o.reach && segDist(p, o.a, o.b) < o.w) return false;
-        return true;
-      },
-    });
-    const grainGeo = new THREE.BufferGeometry(); grainGeo.setAttribute('position', new THREE.BufferAttribute(gp, 3));
-    const grainMat = new THREE.PointsMaterial({ color: GRAIN, size: 1.7, sizeAttenuation: false, transparent: true, opacity: 0.34, depthWrite: false, clippingPlanes: [cutPlane] });
-    grainMat.onBeforeCompile = sh => {
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDepth;').replace('#include <project_vertex>', '#include <project_vertex>\nvDepth = -mvPosition.z;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDepth;').replace('#include <color_fragment>', '#include <color_fragment>\nif (length(gl_PointCoord - 0.5) > 0.5) discard;\ndiffuseColor.a *= 1.0 - 0.8 * clamp((vDepth - 8.0) / 60.0, 0.0, 1.0);');
-    };
-    grainMat.customProgramCacheKey = () => 'neuron-cell-grain-1';
-    const grain = new THREE.Points(grainGeo, grainMat);
-    grain.raycast = () => {};   // not a part: nothing to pick, and it never hides a label's target
-    grain.frustumCulled = false; grain.renderOrder = 1;
-    within.add(grain);
-  }
+  // ---- the inside: kit/cell/build.js (nucleus, ER, Golgi, mitochondria, lysosomes, filaments, cargo, crowd and grain) ----
+  // The place adds the words (text and sources) to each part; `placed` is the parts so far (the crowd keeps clear of label targets on them).
+  const inside = buildCell(SPEC, LAYOUT, CELL, { COL, REF, PINS, cutPlane, GRAIN, cargoPose, mitoModels: MITO_MODELS, lineSet, nearSeg, priorParts: parts });
+  within.add(inside.within);
+  for (const q of inside.parts) mk(q.id, q.name, q.objects, q.extra);
+  const { envRim, mitoRim } = inside.rims, { placeCargo } = inside;
 
   // every organelle that the cut-away hides uses this place's own plane (the shared one would cut at z = 0 from the start)
   root.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) if (m.clippingPlanes === CUT_PLANES) m.clippingPlanes = [cutPlane]; });
