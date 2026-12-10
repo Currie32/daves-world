@@ -29,6 +29,7 @@ You build ONE step of the Body Explorer. Your brief names three things: the step
 - To wait for a job (the lock, a bake, a shot run), start ONE background command that exits when the job ends (`until <done>; do sleep 5; done`) and wait to be told. Never start repeated background `sleep`s or wait loops.
 
 ## Checks and shots
+- Step shots: shoot your "after" set and ONE control shot of your place's first step on the integ server, then run `baseline.mjs compare` against the pinned baseline (`docs/CHECKS.md`, section 8). Do not shoot a "before" set.
 - Screenshots must show the final code. After any change that can alter a picture (colour, shade, size, switch distance), re-shoot the affected views before reporting, and say which shots were retaken.
 - Look at your own screenshots.
 - Do not start subagents of your own.

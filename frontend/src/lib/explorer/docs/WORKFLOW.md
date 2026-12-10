@@ -129,6 +129,7 @@ The owner's standing rule: **deploy explorer work once it is complete and every 
 
    Do this only if the main checkout has no uncommitted changes to files the merge would touch. Never touch other sessions' uncommitted files there.
 5. Update ROADMAP.md (what is live) and, if needed, `docs/PLACES.md` (`npm run docs:places`).
+6. Refresh the baseline shots from integ, with the server for the deployed code on 5203 running: `cd frontend && npx -y node@22 scripts/baseline.mjs update http://127.0.0.1:5203`. It prints which places are stale and why (package hash changed, a level or place file changed, or `kit/`, `engine/` or the page changed, which stales every place), then shoots only those into `.claude/worktrees/checks/shots/baseline/` (PNGs only). Steps compare against these shots instead of shooting a "before" set ([CHECKS.md](CHECKS.md), section 8).
 
 ## Tracker
 
@@ -162,6 +163,7 @@ Launch steps with `subagent_type: explorer-step` (`.claude/agents/explorer-step.
 - Never invent a source or an id. Own geometry only.
 - Commit after each working part, staging your own paths only.
 - Run the checks and report in the format of [ADDING-A-LEVEL.md](ADDING-A-LEVEL.md) ("Report format").
+- Step shots are the "after" set, ONE control shot and `baseline.mjs compare` against the pinned baseline; never a "before" set ([CHECKS.md](CHECKS.md), section 8).
 - Screenshots must show the final code: any change that can alter the picture after the shots were taken (a colour, a shade, a size, a switch distance) means re-shooting the affected views before you report. Say which shots were retaken.
 
 ## Small steps

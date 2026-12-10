@@ -2,6 +2,8 @@
 // comparison of two such sets. Used to prove that a change (e.g. moving a level to a baked package) looks the same.
 //   node scripts/shoot-steps.mjs shoot <baseUrl> <placeId> <outDir> [WxH]
 //   node scripts/shoot-steps.mjs diff <dirA> <dirB> [outDir]      (prints, per picture, the share of pixels that differ)
+// Environment: STEPS=1,3 (only those steps), STILL=1 (?still: the ambient clock stands still), LAYERS, EXPLORE, CLOSE, NAV, SETTLE_MAX.
+// scripts/baseline.mjs drives this script for the pinned baseline shots.
 // Needs Node 22+ (global WebSocket) and Google Chrome. Software rendering (SwiftShader), never the real GPU.
 import { spawn } from 'node:child_process';
 import { holdHeavyLock } from './heavy.mjs';
@@ -52,7 +54,7 @@ if (mode === 'shoot') {
   const [W, H] = size.split('x').map(Number);
   const out = resolve(outDir); mkdirSync(out, { recursive: true });
   const { chrome, send, ev } = await openChrome(W, H);
-  await send('Page.navigate', { url: explorerUrl(base, placeId, { nav: process.env.NAV }) });
+  await send('Page.navigate', { url: explorerUrl(base, placeId, { nav: process.env.NAV, still: process.env.STILL ? '1' : '' }) });
   for (let k = 0; k < 160 && !(await ev(`!!window.__explorer && window.__explorer.getState().placeId === '${placeId}' && !window.__explorer.isTransitioning()`)); k++) await sleep(250);
   await sleep(2500);
   // EXPLORE=3,9 shoots the place in explore mode (no dock, motion running) with the ambient clock set to each of those seconds
@@ -78,8 +80,11 @@ if (mode === 'shoot') {
   const shots = [];
   // LAYERS=healthy,alzheimers shoots every step in each layer of a place that has layers
   const LAYERS = (process.env.LAYERS || '').split(',').filter(Boolean); if (!LAYERS.length) LAYERS.push(null);
+  // STEPS=1,3 shoots only those steps (1-based): the control shot of baseline.mjs is STEPS=1
+  const ONLY = (process.env.STEPS || '').split(',').filter(Boolean).map(Number);
   for (const layer of LAYERS) for (let i = 0; i < Math.max(1, steps); i++) {
     if (layer && i === 0) { await ev(`window.__explorer.setLayer('${layer}'); 1`); await sleep(800); await settle(ev, 1000); }
+    if (ONLY.length && !ONLY.includes(i + 1)) continue;
     if (steps) await ev(`window.__explorer.goToStep(${i}); window.__explorer.pause(); 1`);
     await sleep(600); await settle(ev);
     const s = await ev('window.__explorer.getState()');

@@ -92,7 +92,20 @@ LAYERS=healthy,alzheimers,side gtimeout 1500 npx -y node@22 scripts/shoot-steps.
 - Steps are shot as a tour (the script calls `startTour`). `EXPLORE=3,9` shoots the place in explore mode instead (no dock, motion running), with the ambient clock paused at each of those seconds: `<place>-<W>x<H>-explore<N>.png`.
 - `CLOSE="x,y,z,dist;..."` also shoots close-ups at points in the place's own units.
 - `NAV=orbit` in the environment loads the page with `?nav=orbit` (the old OrbitControls and fixed-anchor triggers instead of the free camera, which is the default). Use it to show that the old behaviour is unchanged: shoot a baseline from a server running the older code, shoot the same places with `NAV=orbit` against the new code, and diff.
-- Compare two sets (before and after a refactor that must not change the picture):
+- **A step takes its "after" set plus ONE control shot, and compares with the pinned baseline** (`scripts/baseline.mjs`). It does not shoot a "before" set: the baseline holds the step shots of the deployed version, outside the repo, in `.claude/worktrees/checks/shots/baseline/<place>/<size>/` with a `baseline.json` (commit, package hash, date, size, shoot-script version). The default size is 1100x820; use 1440x900 only when the step plan asks.
+
+  ```bash
+  npx -y node@22 scripts/shoot-steps.mjs shoot http://127.0.0.1:<port> <place> <outDir>/after 1100x820      # the "after" set (add STILL=1, as the baseline does)
+  npx -y node@22 scripts/baseline.mjs control http://127.0.0.1:5203 <place>     # ONE control shot: the place's first step on the integ server against the baseline
+  npx -y node@22 scripts/baseline.mjs compare <outDir>/after <place> [--limit=1.5]   # step, percent of pixels that differ, pass or fail
+  npx -y node@22 scripts/baseline.mjs status                                     # which places are stale and why
+  ```
+
+  - `control` catches drift between the baseline and today's renderer (a Chrome update, the machine's load). If it differs by more than 0.3 points, the baseline is stale: refresh it with `node scripts/baseline.mjs update http://127.0.0.1:5203 --only=<place>` (from integ) and say so in the report.
+  - `compare` refuses a baseline that is stale for the place (its package hash changed, a file under its level or place folder changed, or `kit/`, `engine/` or the page changed, as of the commit where the branch left `science-integration`), and says why. A step that changes its own place on purpose is judged against the baseline of the code it started from.
+  - Shots for the baseline and the control are taken with `?still` (`STILL=1`, which `baseline.mjs` sets itself), which stands the ambient clock still. Measured on 10 December 2026 (same code, two shoots): dna step 1 differs 0.06%, nucleosome steps 0.09 to 0.17%, hippocampus steps 0.05 to 0.28% (the circuit step's beads run on the real clock, so hippocampus sits closest to the 0.3 limit). Before the flag, the nucleosome control differed by up to 21%. If a place still moves, judge it against its own control plus 0.3 points, not a fixed limit, and say which place.
+  - After each deploy the main session runs `update` ([WORKFLOW.md](WORKFLOW.md), Deploying, step 6). Only stale places are reshot.
+- Compare two arbitrary sets (a refactor that must not change the picture, two branches):
 
   ```bash
   npx -y node@22 scripts/shoot-steps.mjs diff <dirA> <dirB> [diffOutDir]
