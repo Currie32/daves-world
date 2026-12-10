@@ -14,9 +14,9 @@
       "date": "2026-12-09"
     },
     {
-      "size": "1100x820", "place": "synapse", "layer": "alzheimers", "step": 7, "kind": "drift",
+      "size": "1100x820", "place": "synapse", "step": 7, "kind": "drift",
       "text": "Mg²⁺ plug pushed out ↑",
-      "reason": "Alzheimer's step 7 \"The magnesium block lifts\": the label's box disappears while the step plays.",
+      "reason": "Step 7 \"The magnesium block lifts\": the label's box disappears while the step plays; intermittent, seen in the Alzheimer's layer in one run and the healthy layer in the next, so the entry matches either layer.",
       "date": "2026-12-09"
     },
     {
