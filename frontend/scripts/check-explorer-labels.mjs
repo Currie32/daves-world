@@ -198,7 +198,7 @@ const same = (k, p) => k.size === p.size && k.place === p.place && k.kind === p.
   && (k.by === undefined || k.by === p.by) && (k.t === undefined || (p.t != null && Math.abs(k.t - p.t) < 0.05));
 const knownHits = [], fresh = [];
 for (const p of problems) { const k = known.find(k => same(k, p)); if (k) knownHits.push({ p, k }); else fresh.push(p); }
-const fixed = known.filter(k => checkedPlaces.has(`${k.size} ${k.place}`) && !problems.some(p => same(k, p)));
+const fixed = known.filter(k => !k.intermittent && checkedPlaces.has(`${k.size} ${k.place}`) && !problems.some(p => same(k, p)));
 if (knownHits.length) console.log(`${knownHits.length} known problem(s) (scripts/label-known.json):\n` + knownHits.map(({ p, k }) => ` - ${p.msg}\n     known since ${k.date}: ${k.reason}`).join('\n'));
 if (fixed.length) console.log(`${fixed.length} known entr${fixed.length === 1 ? 'y' : 'ies'} no longer occur${fixed.length === 1 ? 's' : ''}; fixed: remove ${fixed.length === 1 ? 'it' : 'them'} from scripts/label-known.json:\n` + fixed.map(k => ` - ${k.size} ${k.place}${k.layer ? ` [${k.layer}]` : ''} step ${k.step ?? '-'} ${k.kind} "${k.text}"`).join('\n'));
 if (fresh.length) { console.log(`${fresh.length} problem(s):\n` + fresh.map(p => ' - ' + p.msg).join('\n')); process.exit(1); }
