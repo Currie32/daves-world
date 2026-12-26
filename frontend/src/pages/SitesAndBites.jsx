@@ -33,10 +33,19 @@ const CATEGORIES = [
   { key: 'museum', label: 'Museums & Culture', icon: 'M3 9l9-5 9 5zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18' },
   { key: 'neighbourhood', label: 'Neighbourhoods', icon: 'M5 19c4 0 3-7 7-7s3-7 7-7M5 19h.01M19 5h.01' },
   { key: 'attraction', label: 'Attractions', icon: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z' },
+  { key: 'entertainment', label: 'Entertainment', icon: 'M4 7h16v3.5a1.5 1.5 0 0 0 0 3V17H4v-3.5a1.5 1.5 0 0 0 0-3zM14 7v2M14 11v2M14 15v2' },
   { key: 'activity', label: 'Activities', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z' },
   { key: 'outdoors', label: 'Outdoors', icon: 'M4 19l5-9 3.5 6 2.5-4 5 7zM15 6.5h.01' },
 ];
 const CAT_BY_KEY = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
+// Guides are written by the backend, which can gain categories before this page
+// does. Unknown ones show under "Other" instead of crashing the page.
+const OTHER_CATEGORY = { key: 'other', label: 'Other', icon: 'M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12zM12 9h.01' };
+const categoryOf = p => CAT_BY_KEY[p.category] || OTHER_CATEGORY;
+function categoryLabel(p) {
+  if (p.category !== 'neighbourhood') return categoryOf(p).label;
+  return p.kind === 'street' ? 'Street' : 'Neighbourhood';
+}
 
 // Neighbourhood-category places are tagged as a district or a single street.
 function categoryLabel(p) {
@@ -54,7 +63,7 @@ function pinIcon(place, color, active) {
     className: 'sb-pin',
     html: `<div style="background:${color};width:${size}px;height:${size}px;border-radius:50%;
       display:flex;align-items:center;justify-content:center;border:${active ? 3 : 2}px solid #fff;
-      box-shadow:0 1px 5px rgba(0,0,0,${active ? 0.55 : 0.35});">${iconSvg(CAT_BY_KEY[place.category].icon, Math.round(size * 0.55))}</div>`,
+      box-shadow:0 1px 5px rgba(0,0,0,${active ? 0.55 : 0.35});">${iconSvg(categoryOf(place).icon, Math.round(size * 0.55))}</div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -size / 2],
@@ -135,7 +144,7 @@ function Rating({ p }) {
 }
 
 function PlaceCard({ p, area, color, active, onSelect, cardRef }) {
-  const cat = CAT_BY_KEY[p.category];
+  const cat = categoryOf(p);
   return (
     <div
       ref={cardRef}
@@ -244,7 +253,7 @@ export default function SitesAndBites() {
   }, [dest, cats, areaFilter, mustOnly, kidsOnly]);
 
   const grouped = useMemo(
-    () => CATEGORIES.map(c => ({ cat: c, items: filtered.filter(p => p.category === c.key) })).filter(g => g.items.length),
+    () => [...CATEGORIES, OTHER_CATEGORY].map(c => ({ cat: c, items: filtered.filter(p => categoryOf(p) === c) })).filter(g => g.items.length),
     [filtered],
   );
 
