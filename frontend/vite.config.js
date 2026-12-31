@@ -59,6 +59,15 @@ export default defineConfig({
             },
           },
           {
+            urlPattern: ({ url }) => url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/pyodide/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'pyodide',
+              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 90 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             urlPattern: ({ url }) => url.hostname === 'unpkg.com',
             handler: 'CacheFirst',
             options: {

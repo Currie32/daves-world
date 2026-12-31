@@ -108,7 +108,7 @@
     "title": "Science",
     "description": "An interactive textbook of the human body: zoom from organs to molecules and follow diseases from cause to effect.",
     "emoji": "🧬",
-    "route": "/science",
+    "route": "https://science-atlas-32.web.app/",
     "comingSoon": false
   },
   {
@@ -125,6 +125,14 @@
     "description": "Every trail around Port Moody, preloaded, with your live location.",
     "emoji": "🥾",
     "route": "/trails",
+    "comingSoon": false
+  },
+  {
+    "id": "data-science",
+    "title": "Data Science",
+    "description": "Interactive statistics, distributions and machine learning, powered by scikit-learn.",
+    "emoji": "📊",
+    "route": "/data-science",
     "comingSoon": false
   }
 ]

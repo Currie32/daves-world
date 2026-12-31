@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Cookbooks from './pages/Cookbooks';
@@ -15,11 +15,16 @@ import CityWalkPlanner from './pages/CityWalkPlanner';
 import PriceTracker from './pages/PriceTracker';
 import BetterSpotify from './pages/BetterSpotify';
 import SitesAndBites from './pages/SitesAndBites';
-import BodyAtlas from './pages/BodyAtlas';
 import Trails from './pages/Trails';
-const BodyExplorer = lazy(() => import('./pages/BodyExplorer'));
+import DataScience from './pages/DataScience';
 import Layout from './components/Layout';
 import UpdatePrompt from './components/UpdatePrompt';
+
+// Science has its own site; old links to it here are sent on.
+function ScienceSite() {
+  useEffect(() => { window.location.replace('https://science-atlas-32.web.app/'); }, []);
+  return null;
+}
 
 export default function App() {
   return (
@@ -46,11 +51,10 @@ export default function App() {
           <Route path="/price-tracker" element={<PriceTracker />} />
           <Route path="/better-spotify" element={<BetterSpotify />} />
           <Route path="/sites-and-bites" element={<SitesAndBites />} />
-          <Route path="/science" element={<BodyAtlas />} />
-          <Route path="/science/explore" element={<Suspense fallback={<div style={{ padding: '2rem' }}>Loading the explorer…</div>}><BodyExplorer /></Suspense>} />
-          <Route path="/science/*" element={<Navigate to="/science" replace />} />
+                    <Route path="/science" element={<ScienceSite />} />
           <Route path="/trails" element={<Trails />} />
-          <Route path="/body-model" element={<Navigate to="/science" replace />} />
+          <Route path="/data-science" element={<DataScience />} />
+          <Route path="/data-science/:demoId" element={<DataScience />} />
         </Routes>
       </Layout>
     </BrowserRouter>

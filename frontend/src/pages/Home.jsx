@@ -114,5 +114,8 @@ function ProjectCard({ project, mobile }) {
   );
 
   if (project.comingSoon) return inner;
-  return <Link to={project.route} style={{ textDecoration: 'none', display: 'block', minWidth: 0 }}>{inner}</Link>;
+  const linkStyle = { textDecoration: 'none', display: 'block', minWidth: 0 };
+  // A full URL means the tool lives on its own site.
+  if (project.route.startsWith('https://')) return <a href={project.route} style={linkStyle}>{inner}</a>;
+  return <Link to={project.route} style={linkStyle}>{inner}</Link>;
 }
