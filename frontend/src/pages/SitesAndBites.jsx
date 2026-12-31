@@ -33,7 +33,6 @@ const CATEGORIES = [
   { key: 'museum', label: 'Museums & Culture', icon: 'M3 9l9-5 9 5zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18' },
   { key: 'neighbourhood', label: 'Neighbourhoods', icon: 'M5 19c4 0 3-7 7-7s3-7 7-7M5 19h.01M19 5h.01' },
   { key: 'attraction', label: 'Attractions', icon: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z' },
-  { key: 'entertainment', label: 'Entertainment', icon: 'M4 7h16v3.5a1.5 1.5 0 0 0 0 3V17H4v-3.5a1.5 1.5 0 0 0 0-3zM14 7v2M14 11v2M14 15v2' },
   { key: 'activity', label: 'Activities', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z' },
   { key: 'outdoors', label: 'Outdoors', icon: 'M4 19l5-9 3.5 6 2.5-4 5 7zM15 6.5h.01' },
 ];
@@ -49,7 +48,7 @@ function categoryLabel(p) {
 
 // Neighbourhood-category places are tagged as a district or a single street.
 function categoryLabel(p) {
-  if (p.category !== 'neighbourhood') return CAT_BY_KEY[p.category].label;
+  if (p.category !== 'neighbourhood') return categoryOf(p).label;
   return p.kind === 'street' ? 'Street' : 'Neighbourhood';
 }
 
