@@ -41,11 +41,6 @@ const CAT_BY_KEY = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
 // does. Unknown ones show under "Other" instead of crashing the page.
 const OTHER_CATEGORY = { key: 'other', label: 'Other', icon: 'M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12zM12 9h.01' };
 const categoryOf = p => CAT_BY_KEY[p.category] || OTHER_CATEGORY;
-function categoryLabel(p) {
-  if (p.category !== 'neighbourhood') return categoryOf(p).label;
-  return p.kind === 'street' ? 'Street' : 'Neighbourhood';
-}
-
 // Neighbourhood-category places are tagged as a district or a single street.
 function categoryLabel(p) {
   if (p.category !== 'neighbourhood') return categoryOf(p).label;
