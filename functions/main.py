@@ -2500,7 +2500,7 @@ import threading
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
 SITES_BITES_MODEL = os.environ.get("SITES_BITES_MODEL", "claude-sonnet-5-5")
 SITES_BITES_ADMIN_UID = os.environ.get("ADMIN_UID", "8THLJbKP0qRINQ5RqjoUKIMtdVY2")
-SITES_BITES_CATEGORIES = ("eat", "drink", "cafe", "museum", "neighbourhood", "attraction", "activity", "outdoors")
+SITES_BITES_CATEGORIES = ("eat", "drink", "cafe", "entertainment", "museum", "neighbourhood", "attraction", "activity", "outdoors")
 
 SITES_BITES_MIN_RATING = 4.1  # drop verified places rated below this (once they have 20+ reviews)
 
@@ -2533,6 +2533,12 @@ SITES_BITES_CATEGORY_SPECS = {
     "eat": ("Restaurants", "restaurant", "Restaurants and places for a proper meal, across price points and cuisines, including standout casual spots.", 25),
     "drink": ("Bars and drinks", "bar or drinks venue", "Bars, cocktail lounges, breweries, wineries, distilleries and notable pubs.", 15),
     "cafe": ("Cafes and bakeries", "cafe, bakery or dessert shop", "Coffee shops, bakeries, patisseries, ice cream and dessert spots.", 15),
+    "entertainment": (
+        "Entertainment and nightlife", "entertainment venue",
+        "Venues for live entertainment: comedy clubs, improv, theatres, live music venues and jazz clubs, cabaret, "
+        "dance and drag shows, concert halls, cinemas worth visiting (historic or repertory), and other places to catch a show in the evening. Favour intimate, characterful venues. Exclude stadiums, large arenas and sports venues, even when they also host concerts.",
+        12,
+    ),
     "museum": ("Museums and culture", "museum, gallery or cultural site", "Museums, galleries, historic sites, architecture and notable cultural venues.", 12),
     "neighbourhood": (
         "Neighbourhoods and streets", "neighbourhood or street",
@@ -2541,8 +2547,8 @@ SITES_BITES_CATEGORY_SPECS = {
         "(use \"street\" only when a single street or strip is the attraction, not the whole district).",
         12,
     ),
-    "attraction": ("Attractions", "attraction", "Landmarks, markets, shopping districts and entertainment venues.", 15),
-    "activity": ("Activities", "activity or experience", "Things to do and book: tours, spas, classes, adventure and sports experiences, scenic rides, shows.", 15),
+    "attraction": ("Attractions", "attraction", "Landmarks, markets and shopping districts (not live-entertainment venues, which are covered separately).", 15),
+    "activity": ("Activities", "activity or experience", "Things to do and book: tours, spas, classes, adventure and sports experiences, scenic rides (not live-entertainment venues, which are covered separately).", 15),
     "outdoors": ("Outdoors", "outdoor spot", "Parks, beaches, trails, gardens and viewpoints.", 12),
 }
 

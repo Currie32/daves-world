@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { collection, getDocs, deleteDoc, doc, onSnapshot } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
-import { MapContainer, TileLayer, Marker, Popup, Polygon, Tooltip, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Polygon, ScaleControl, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { db, app } from '../lib/firebase';
@@ -29,6 +29,7 @@ const CATEGORIES = [
   { key: 'eat', label: 'Eat', icon: 'M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M17 21V3c-2 1-3.5 4-3.5 8 0 1.5 1.5 2 3.5 2' },
   { key: 'drink', label: 'Drink', icon: 'M6 4h12l-6 8zM12 12v8M8 20h8' },
   { key: 'cafe', label: 'Cafes & Bakeries', icon: 'M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3' },
+  { key: 'entertainment', label: 'Entertainment', icon: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z' },
   { key: 'museum', label: 'Museums & Culture', icon: 'M3 9l9-5 9 5zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18' },
   { key: 'neighbourhood', label: 'Neighbourhoods', icon: 'M5 19c4 0 3-7 7-7s3-7 7-7M5 19h.01M19 5h.01' },
   { key: 'attraction', label: 'Attractions', icon: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z' },
@@ -504,6 +505,7 @@ export default function SitesAndBites() {
                 />
                 <FitBounds places={filtered} center={dest.center} trigger={`${dest.id}|${[...cats].join()}|${areaFilter}|${mustOnly}|${kidsOnly}|${building ? filtered.length : 'done'}`} />
                 <FlyToActive place={activePlace} />
+                <ScaleControl position="bottomleft" metric imperial={false} />
                 {areaCells.map(({ place, positions, labelled }) => {
                   const dim = areaFilter && areaFilter !== place.areaId;
                   return (
