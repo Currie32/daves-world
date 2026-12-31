@@ -1,0 +1,812 @@
+<title>Book Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+/* Layout: calm three-column writing desk; manuscript is the wide centre, chapters left, Claude threads right; drawers on phones. */
+:root{
+  --bg:#faf8f5; --surface:#ffffff; --surface-2:#f5f1ea; --border:#e8e2da; --accent:#c0622f; --accent-ink:#ffffff;
+  --text:#1a1a1a; --muted:#6b6b6b; --hl:#f6e3d5; --hl-2:#ecc3a4;
+  --good:#2f6b3f; --good-bg:#e5f1e6; --bad:#a3392b; --bad-bg:#f8e4e0; --ink:#1a1a1a; --ink-text:#ffffff;
+  --shadow:0 6px 24px rgba(40,25,10,.12);
+  --f-head:'Playfair Display',Georgia,serif; --f-ui:'DM Sans',system-ui,-apple-system,sans-serif; --f-text:'Literata',Georgia,'Times New Roman',serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#171513; --surface:#1f1c19; --surface-2:#26221e; --border:#352f29; --accent:#e0875a; --accent-ink:#1a1a1a;
+  --text:#ece8e2; --muted:#a39b91; --hl:#4a3326; --hl-2:#7a4a30;
+  --good:#8cc79a; --good-bg:#1f3324; --bad:#e58a7b; --bad-bg:#3a1f1a; --ink:#ece8e2; --ink-text:#1a1a1a;
+  --shadow:0 6px 24px rgba(0,0,0,.5); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#171513; --surface:#1f1c19; --surface-2:#26221e; --border:#352f29; --accent:#e0875a; --accent-ink:#1a1a1a;
+  --text:#ece8e2; --muted:#a39b91; --hl:#4a3326; --hl-2:#7a4a30;
+  --good:#8cc79a; --good-bg:#1f3324; --bad:#e58a7b; --bad-bg:#3a1f1a; --ink:#ece8e2; --ink-text:#1a1a1a;
+  --shadow:0 6px 24px rgba(0,0,0,.5); color-scheme:dark;}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--f-ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{height:100%;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* header */
+.top{display:flex;align-items:center;gap:20px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-family:var(--f-head);font-size:20px;font-weight:600;white-space:nowrap}
+.brand small{font:400 13px var(--f-ui);color:var(--muted);margin-left:10px}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{background:none;border:0;padding:8px 14px;border-radius:8px;color:var(--muted);font-weight:500}
+.tab:hover{background:var(--surface-2);color:var(--text)}
+.tab[aria-selected=true]{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent);border-radius:8px 8px 0 0}
+.top .sp{flex:1}
+.chip{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 10px;background:var(--surface)}
+/* views */
+.view{display:none;flex:1;min-height:0;flex-direction:column}
+.view.on{display:flex}
+.page{flex:1;overflow:auto;padding:28px 0 60px}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-head);font-weight:600;margin:0;text-wrap:balance}
+.page h1{font-size:28px;margin-bottom:4px}
+.lede{color:var(--muted);margin:0 0 22px;max-width:60ch}
+.btn{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:6px 12px;font-weight:500;font-size:13.5px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.07);color:var(--accent-ink)}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.btn.ghost{background:none}
+.link{background:none;border:0;color:var(--accent);padding:0;font-weight:500}
+.link:hover{text-decoration:underline}
+input[type=text],textarea,select{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 10px}
+textarea{resize:vertical;min-height:2.6em;line-height:1.45}
+label.f{display:block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 3px}
+.ai-box{margin-top:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px}
+.ai-box b.who{display:block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
+.ai-box ul{margin:6px 0 0;padding-left:18px}
+.typing::after{content:"";display:inline-block;width:6px;height:1em;background:var(--accent);margin-left:2px;vertical-align:text-bottom;animation:blink 1s steps(2) infinite}
+.dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--muted);margin-right:4px;animation:pulse 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:0}}@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.typing::after,.dots i{animation:none}}
+
+/* manuscript */
+.mtabs{display:none;gap:6px;padding:8px 0}
+.mtabs button{flex:1;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:6px}
+.mtabs button[aria-pressed=true]{background:var(--ink);color:var(--ink-text)}
+.ms{flex:1;min-height:0;display:grid;grid-template-columns:250px minmax(0,1fr) 350px;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.pane{min-width:0;min-height:0;overflow:auto}
+.side{background:var(--surface-2);border-right:1px solid var(--border);padding:16px 12px}
+.side h4{margin:0 4px 8px;font:600 11.5px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chi{margin-bottom:4px}
+.chi>button.ct{display:flex;width:100%;align-items:baseline;gap:8px;text-align:left;border:0;background:none;padding:7px 8px;border-radius:8px}
+.chi>button.ct:hover{background:var(--border)}
+.chi.cur>button.ct{background:var(--surface);box-shadow:0 0 0 1px var(--border)}
+.chi .num{font:500 12px var(--f-ui);color:var(--muted);width:1.4em}
+.chi .ttl{flex:1;font-weight:500;min-width:0}
+.chi.planned .ttl{color:var(--muted);font-weight:400}
+.wc{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.st{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:1px 7px;border:1px solid var(--border);color:var(--muted)}
+.st.written{color:var(--good);border-color:var(--good)}
+.st.drafting{color:var(--accent);border-color:var(--accent)}
+.scs{margin:2px 0 6px 28px;display:flex;flex-direction:column}
+.scs button{display:flex;justify-content:space-between;gap:8px;border:0;background:none;text-align:left;padding:4px 8px;border-radius:6px;color:var(--muted);font-size:13.5px}
+.scs button:hover{background:var(--border);color:var(--text)}
+.newch{margin:10px 4px 0;width:calc(100% - 8px);border:1px dashed var(--border);background:none;border-radius:8px;padding:7px;color:var(--muted)}
+.newch:hover{border-color:var(--accent);color:var(--accent)}
+.centre{background:var(--bg);position:relative}
+.cbar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 18px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.sheet{max-width:40rem;margin:0 auto;padding:42px 20px 140px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.chead h2{font-size:34px;line-height:1.15;margin:6px 0 10px;outline:none}
+.sample{font-size:12.5px;color:var(--muted);border-left:3px solid var(--hl-2);padding:2px 10px;margin:0 0 34px}
+#art{font-family:var(--f-text);font-size:18px;line-height:1.78;outline:none;caret-color:var(--accent);font-optical-sizing:auto}
+#art p{margin:0;text-indent:1.6em}
+#art h3+p,#art p.first{text-indent:0}
+#art .scene h3{font:italic 500 15px var(--f-head);color:var(--muted);text-align:center;margin:44px 0 20px;letter-spacing:.02em;text-wrap:balance}
+#art .scene:first-child h3{margin-top:0}
+#art p:empty::before,#art p>br:only-child{content:"Start writing…"}
+#art ::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+mark.anchor{background:var(--hl);color:inherit;border-radius:3px;padding:1px 0;cursor:pointer;box-decoration-break:clone}
+mark.anchor:hover,mark.anchor.active{background:var(--hl-2)}
+mark.anchor mark.anchor{box-shadow:inset 0 -2px var(--accent)}
+mark.anchor.flash{animation:flash 1.3s}
+@keyframes flash{0%,60%{background:var(--accent);color:var(--accent-ink)}}
+del{color:var(--bad);text-decoration:line-through;background:var(--bad-bg)}
+ins{color:var(--good);text-decoration:none;background:var(--good-bg)}
+p.ghost{margin-top:0;border-left:3px solid var(--good);padding-left:10px}
+.ibtns{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle;font-family:var(--f-ui);user-select:none;-webkit-user-select:none;text-indent:0}
+.ibtns button{border:1px solid var(--border);background:var(--surface);border-radius:6px;font-size:12px;padding:0 8px;line-height:1.7}
+.ibtns .ok{background:var(--good);border-color:var(--good);color:var(--surface)}
+.ibtns button:hover{border-color:var(--accent)}
+.status{display:flex;gap:18px;align-items:center;padding:6px 0;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.status .sp{flex:1}
+.saved::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:6px}
+.saved.busy::before{background:var(--accent)}
+/* selection toolbar */
+.tb{position:fixed;z-index:50;background:var(--ink);color:var(--ink-text);border-radius:10px;box-shadow:var(--shadow);padding:4px;display:flex;flex-direction:column;max-width:calc(100vw - 16px)}
+.tb-row{display:flex;gap:2px;flex-wrap:wrap}
+.tb button{background:none;border:0;color:inherit;padding:5px 9px;border-radius:7px;font-size:13px;font-weight:500}
+.tb button:hover{background:color-mix(in srgb,var(--ink-text) 18%,transparent)}
+.tb form{display:flex;gap:4px;padding:2px}
+.tb input{background:color-mix(in srgb,var(--ink-text) 14%,transparent);border:0;color:inherit;width:280px;max-width:60vw}
+.tb input::placeholder{color:color-mix(in srgb,var(--ink-text) 60%,transparent)}
+/* claude panel */
+.claude{background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.cl-h{padding:14px 16px 10px;border-bottom:1px solid var(--border)}
+.cl-h h3{font-size:17px}
+.cl-h p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.threads{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.empty{color:var(--muted);font-size:14px;padding:8px 4px}
+.thread{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.thread.focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent)}
+.th-head{display:flex;gap:8px;align-items:baseline;cursor:pointer;margin-bottom:6px}
+.th-kind{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);font-weight:600;white-space:nowrap}
+.th-quote{font:italic 13px var(--f-text);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.th-q{background:var(--surface-2);border-radius:10px;padding:6px 10px;margin:0 0 8px;font-size:14px}
+.th-body p{margin:0 0 6px;font-size:14px}
+.th-body ul{margin:4px 0 8px;padding-left:18px;font-size:14px}
+.th-body li{margin-bottom:3px}
+.sug{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:8px 10px;font:14px/1.55 var(--f-text);margin:6px 0}
+.sug .row{display:flex;gap:6px;margin-top:8px;font-family:var(--f-ui)}
+.state{font-size:12px;color:var(--muted)}
+.sv{width:100%;height:auto;display:block;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.sv-ax{stroke:var(--border);stroke-width:1}
+.sv-line{stroke:var(--accent);stroke-width:2.5;fill:none;stroke-linejoin:round}
+.sv-area{fill:var(--hl);stroke:none}
+.sv-dot{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.sv-txt{fill:var(--muted);font:11px var(--f-ui)}
+.sv-txt.b{fill:var(--text);font-weight:600}
+.sv-node{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+details.ctx{margin-top:8px;font-size:12.5px;color:var(--muted)}
+details.ctx summary{cursor:pointer;font-weight:500}
+details.ctx dl{margin:6px 0 0}
+details.ctx dt{font-weight:600;color:var(--text);margin-top:6px;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase}
+details.ctx dd{margin:1px 0 0;overflow-wrap:anywhere}
+details.ctx .note{background:var(--surface-2);border-radius:6px;padding:5px 8px;margin:8px 0 0}
+.chatbox{border-top:1px solid var(--border);padding:10px 12px 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{border:1px solid var(--border);background:var(--bg);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--muted)}
+.chips button:hover{border-color:var(--accent);color:var(--accent)}
+.chatbox form{display:flex;gap:6px}
+/* modal */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(20,12,5,.45);display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px;overflow:auto}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);width:100%;max-width:720px;padding:20px 22px}
+.modal h2{font-size:22px}
+.diff{font:16px/1.75 var(--f-text);margin-top:10px}
+.diff ins{background:var(--good-bg)}
+.modal .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--ink-text);padding:8px 16px;border-radius:99px;font-size:13.5px;z-index:80;box-shadow:var(--shadow);max-width:90vw}
+
+/* characters, ideas, outline: simple editable cards */
+.pagehead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start}
+.ostack{display:flex;flex-direction:column;gap:12px;max-width:720px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:0}
+.cname{width:100%;font:600 20px var(--f-head);border:1px solid transparent;background:none;padding:2px 6px;margin-left:-6px;border-radius:6px}
+.cname:hover,.cname:focus{border-color:var(--border);background:var(--bg)}
+.pagehead h2{font-size:22px}
+.foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn[disabled]{opacity:.4;cursor:default}
+
+/* narrow */
+@media (max-width:1100px){.ms{grid-template-columns:220px minmax(0,1fr) 300px}}
+@media (max-width:900px){
+  .mtabs{display:flex}
+  .ms{grid-template-columns:minmax(0,1fr);border-left:0;border-right:0}
+  .ms>.pane{display:none}
+  .ms[data-pane=side]>.side,.ms[data-pane=text]>.centre,.ms[data-pane=claude]>.claude{display:flex}
+  .ms[data-pane=side]>.side,.ms[data-pane=text]>.centre{display:block}
+  .claude{flex-direction:column}
+  .sheet{padding-top:24px}
+  #art{font-size:17px}
+  .chead h2{font-size:28px}
+  .brand small{display:none}
+}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">Book Studio<small>The Salt Orchard</small></div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-act="tab" data-view="manuscript">Manuscript</button>
+      <button class="tab" role="tab" data-act="tab" data-view="characters">Characters</button>
+      <button class="tab" role="tab" data-act="tab" data-view="relationships">Relationships</button>
+      <button class="tab" role="tab" data-act="tab" data-view="plan">Outline &amp; Ideas</button>
+    </nav>
+    <span class="sp"></span>
+    <span class="chip">Mockup: replies are canned</span>
+  </header>
+
+  <!-- MANUSCRIPT -->
+  <section class="view" id="v-manuscript">
+    <div class="mtabs" id="mtabs">
+      <button data-act="pane" data-pane="side">Chapters</button>
+      <button data-act="pane" data-pane="text">Manuscript</button>
+      <button data-act="pane" data-pane="claude">Claude <span id="thN"></span></button>
+    </div>
+    <div class="ms" id="ms" data-pane="text">
+      <aside class="pane side" id="side"></aside>
+      <main class="pane centre" id="centre">
+        <div class="cbar">
+          <span class="state" id="cbarInfo">Select any passage to ask Claude about it.</span>
+          <button class="btn sm" data-act="openDiff">Changes since last session</button>
+        </div>
+        <div class="sheet">
+          <div class="chead" id="chead"></div>
+          <article id="art" contenteditable="true" spellcheck="true" aria-label="Manuscript text"></article>
+        </div>
+      </main>
+      <aside class="pane claude" id="claude">
+        <div class="cl-h">
+          <h3>Claude</h3>
+          <p>Claude sees the passage, nearby paragraphs, recent changes, the chapter summary and relevant character cards. It does not read the whole book each time.</p>
+        </div>
+        <div class="threads" id="threads"></div>
+        <div class="chatbox">
+          <div class="chips">
+            <button data-act="chip" data-q="Summarise this chapter so far">Summarise chapter</button>
+            <button data-act="chip" data-q="Where does the pacing drag?">Where does it drag?</button>
+            <button data-act="chip" data-q="Is Nell’s voice consistent here?">Voice check</button>
+          </div>
+          <form id="chatForm"><input type="text" id="chatQ" placeholder="Ask about this chapter…" autocomplete="off"><button class="btn pri" type="submit">Send</button></form>
+        </div>
+      </aside>
+    </div>
+    <div class="status">
+      <span>Book <b id="stTotal">0</b> words</span>
+      <span>Chapter <b id="stCh">0</b> words</span>
+      <span class="sp"></span>
+      <span class="saved" id="stSave">Saved</span>
+    </div>
+  </section>
+
+  <!-- CHARACTERS -->
+  <section class="view" id="v-characters"><div class="page"><div class="wrap">
+    <div class="pagehead"><div><h1>Characters</h1><p class="lede" style="margin:0">One card per person. Write whatever you want to remember about them.</p></div><button class="btn pri" data-act="addChar">+ Character</button></div>
+    <div id="charCards" class="cgrid"></div>
+  </div></div></section>
+
+  <!-- RELATIONSHIPS -->
+  <section class="view" id="v-relationships"><div class="page"><div class="wrap">
+    <div class="pagehead"><div><h1>Relationships</h1><p class="lede" style="margin:0">One card per pair or group, and how it should move through the book.</p></div><button class="btn pri" data-act="addRel">+ Relationship</button></div>
+    <div id="relCards" class="cgrid"></div>
+  </div></div></section>
+
+  <!-- OUTLINE & IDEAS -->
+  <section class="view" id="v-plan"><div class="page"><div class="wrap">
+    <h1>Outline &amp; Ideas</h1><p class="lede">The plan in order, then everything that is not in it yet.</p>
+    <div class="pagehead"><h2>Outline</h2><button class="btn pri" data-act="addOl">+ Add</button></div>
+    <div id="olist" class="ostack"></div>
+    <div class="pagehead" style="margin-top:44px"><h2>Ideas</h2><button class="btn pri" data-act="addIdea">+ Idea</button></div>
+    <div id="igrid" class="cgrid"></div>
+  </div></div></section>
+</div>
+
+<!-- selection toolbar -->
+<div class="tb" id="tb" hidden>
+  <div class="tb-row" id="tbRow">
+    <button data-k="ask">Ask</button><button data-k="critique">Critique</button><button data-k="rewrite">Rewrite</button><button data-k="tighten">Tighten</button><button data-k="continue">Continue</button><button data-k="visualize">Visualize</button>
+  </div>
+  <form id="tbAsk" hidden><input type="text" id="tbQ" placeholder="Ask Claude about this passage…" autocomplete="off"><button type="submit">Ask</button></form>
+</div>
+<div id="modalHost"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wc=s=>(String(s).trim().match(/\S+/g)||[]).length;
+const short=(s,n)=>{s=String(s).replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
+let uid=0; const nid=p=>p+(++uid);
+try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+
+/* ---------- sample text (placeholder) ---------- */
+const S1=[
+ {t:`Low tide`,p:[
+  `The causeway to Cray Island is only a road for four hours a day. Nell Harrow had forgotten this, or had let herself forget it, and she sat in the rental car at the mainland end with the engine ticking, watching the sea draw back from the tarmac like a cloth being slowly pulled from a table. Gulls walked the wet margin. Beyond them, the island lay low and brown against a sky the colour of dishwater, and she could not tell, from this distance, whether anyone still lived there.`,
+  `The tide table was pinned to a post by the barrier, as it had always been, its paper soft and furred with salt. Somebody had written a correction in biro across the Thursday column. Nell read it twice. She had spent eleven years in a city where nothing was ever closed because of the weather, and the plain authority of the table, <em>you may go now; you may not</em>, struck her as almost indecent.`,
+  `At ten past two the last of the water slid off the road and the barrier arm lifted by itself, rattling on its chain. She drove out over the stones with the window down. The air smelled of rot and iron and something sweet beneath it, windfall apples, though it was March and there could be no apples. Her mother used to say the island remembered its seasons the way an old dog remembers a whistle.`,
+  `Halfway across she passed a man walking the other way, a long coat, a bucket in each hand. She slowed. He did not look up. It was only when she had passed him and checked the mirror that she saw he had stopped and was watching her go, bucket handles creaking, quite still, and she thought: Tobias. And then, because the thought was unwelcome: no. It couldn’t be. He would be old by now.`,
+  `She was thirty-four. It had been eleven years. Of course he was old; so was she.`]},
+ {t:`The kitchen`,p:[
+  `The key was where it had always been, under the third flowerpot from the step, and the lock took it with a reluctance that felt personal. Inside, the house had the held breath of a place that had been looked after by nobody but the damp. Nell stood in the hall with her bag still on her shoulder and listened for her mother’s radio, which was foolish, since the radio was what the funeral director had called “among the effects”.`,
+  `The kitchen was unchanged. The same oilcloth, the same bread bin, the tide table nailed to the back of the door with its columns of numbers ruled in her mother’s hand. Agnes Harrow had kept the times of every tide for fifty-one years, and in the margin of the last page, in a hand that had begun to wander, she had written only: <em>Ask Tobias about the orchard.</em>`,
+  `Nell sat down at the table. The chair gave its familiar complaint. She thought of ringing Ione, and took out her phone, and found there was no signal anywhere in the house except, as there had always been, on the second stair; and she stood on the second stair with her sister’s name lit up in her hand and did not press it, for a long time, until the screen dimmed and went out and left her looking at herself.`,
+  `On the dresser, under a saucer of buttons, lay the ledger. She knew it at once: green cloth, red spine, the corners worn to board. Her mother had never let anyone touch it. Nell lifted the cover and the first line was a date from six years ago and a sum and a name, and the name was not her mother’s.`]},
+ {t:`Tobias at the door`,p:[
+  `He came at dusk, as the water was coming back, and knocked on the open door rather than the closed one, which was the sort of courtesy she remembered and had hoped to find he’d lost.`,
+  `“Nell,” he said.`,
+  `“Tobias.” She had not meant it to sound like a verdict.`,
+  `He stood on the step with his hat in his hands. He was not old. He was fifty, perhaps, weathered the way fence posts are weathered, and his eyes went past her once, quickly, to the kitchen table where the ledger lay, and came back. “I’m sorry about Agnes,” he said. “I wanted to come to the service. The tide wouldn’t have it.”`,
+  `“The tide never would,” said Nell.`,
+  `“No.” He turned the hat a quarter turn. “You’ll be wanting to sort the house. There’s no hurry on my account.” The phrase sat in the air between them, <em>on my account</em>, and she watched him hear it himself. “I mean there’s nobody pressing.”`,
+  `“Is anybody?”`,
+  `“The orchard needs somebody,” said Tobias, which was not an answer, and behind him the sea came on across the causeway without a sound and closed the road.`]}
+];
+const S2=[
+ {t:`Ione arrives`,p:[
+  `Ione came on the Friday ferry, which Nell had not known still ran, and she came the way she did everything, as though the world had been arranged for her convenience and she was kindly overlooking its flaws. She stood in the yard in a coat that cost more than the car and looked at the house for a long moment before she looked at her sister.`,
+  `“You’ve let the gutter go,” she said.`,
+  `“I’ve been here three days.”`,
+  `“It’s been going for years. I’m only pointing.”`,
+  `They did not embrace. Nell had rehearsed this, in the rental car, in the cold bed, on the second stair; she had planned to say something generous and brief. What she said was, “You didn’t come to the funeral.”`,
+  `“I was in Lisbon.” Ione took off her gloves, one finger at a time. “I was told the tide would make it impossible whatever I did. Wasn’t that the arrangement? That nobody could blame anyone?”`,
+  `This was, Nell understood, Ione’s gift: to find the one true thing in a quarrel and hold it up like a lantern so that you could see nothing else. She turned and went into the house and, after a moment, heard her sister follow, and the two of them stood in the kitchen with the oilcloth between them and the ledger lying on it like a third person.`,
+  `“You’ve read it,” said Ione.`,
+  `“Some.”`,
+  `“Then you know what Mother did.” Ione set her gloves down on the green cloth, squarely, as if closing a lid. “And you know why I didn’t come.”`]},
+ {t:`The orchard at night`,p:[
+  `That night Nell could not sleep, and at some hour after one she went out through the back door in her mother’s boots and walked up into the orchard with a torch she did not switch on. The trees stood in their rows like a congregation that had stopped believing without leaving. Salt had killed the lower rows years ago; the bark there was white and cracked as old glaze. Higher up, where the ground rose clear of the spring tides, a few survived.`,
+  `She put her hand on one. The trunk was cold and wet and entirely alive. She had a memory, sudden and total, of being six and lifted into this same fork by her father, and of the whole island opening beneath her, and of her mother below saying, <em>Not too high, she’ll get ideas.</em>`,
+  `A light moved between the trees at the far end. Nell stood still. It was a lantern, low, swinging, and the man who carried it was working along the row with a knife, pruning, in the dark, in March, as though he had been doing it every night and did not intend to stop because she had come home.`,
+  `She might have called out. She did not. After a while the light went out and the orchard was only the orchard again, and she walked down through the wet grass thinking of the name in the ledger, and the sum beside it, and how very exactly her mother had kept her accounts, down to the last pound, and how little she had ever said.`]}
+];
+const secHtml=ss=>ss.map(s=>`<section class="scene"><h3>${s.t}</h3>${s.p.map(p=>`<p>${p}</p>`).join('')}</section>`).join('');
+// seed thread anchor inside chapter 1
+S1[2].p[3]=S1[2].p[3].replace('He stood on the step with his hat in his hands.','<mark class="anchor" data-t="t0">He stood on the step with his hat in his hands.</mark>');
+const clone=o=>JSON.parse(JSON.stringify(o));
+const B1=clone(S1), B2=clone(S2);
+B1[0].p.splice(4,1); B1[0].p[2]=B1[0].p[2].replace(' with the window down','');
+B2[0].p[1]=`“The gutter’s gone,” she said.`; B2[0].p[3]=`“It’s been going for years.”`; B2[0].p.splice(4,0,`Nell said nothing.`);
+const EMPTY=`<section class="scene"><h3>Untitled scene</h3><p><br></p></section>`;
+
+let chapters=[
+ {id:'c1',title:`The Causeway`,status:'written',summary:`Nell Harrow returns to Cray Island after her mother Agnes’s death, crossing the tidal causeway. She finds the house, a tide table with a note to “Ask Tobias about the orchard”, and a ledger with an unfamiliar name. Tobias Vane visits at dusk and hides something.`,html:secHtml(S1)},
+ {id:'c2',title:`The Ledger`,status:'drafting',summary:`Ione arrives on the ferry, brittle and quick; the sisters quarrel over the funeral and over what their mother did. Nell walks the orchard at night and sees a lantern: someone is pruning in the dark.`,html:secHtml(S2)},
+ {id:'c3',title:`Salt Rights`,status:'planned',summary:``,html:''},
+ {id:'c4',title:`The Buyer`,status:'planned',summary:``,html:''},
+ {id:'c5',title:`Spring Tide`,status:'planned',summary:``,html:''},
+ {id:'c6',title:`What the Ledger Owes`,status:'planned',summary:``,html:''},
+ {id:'c7',title:`Harvest, Such As It Is`,status:'planned',summary:``,html:''},
+ {id:'c8',title:`Slack Water`,status:'planned',summary:``,html:''}
+];
+const baseline={c1:secHtml(B1),c2:secHtml(B2)};
+
+let characters=[
+ {id:'nell',name:`Nell Harrow`,text:`34, tall, her mother’s jaw, hands chapped from a city winter. She wants to settle her mother’s house quickly and leave without feeling anything. She fears she was the one who left, and that leaving was the damage. Voice: observant and dry, notices objects before feelings; long sentences when anxious, short ones when she lies.`},
+ {id:'ione',name:`Ione Harrow`,text:`38, immaculate coat, turns her rings when cornered. She wants to sell, take her share and be thanked for it. Secret: she read the ledger years ago and never told Nell what it says. Voice: elegant and ironic, finished sentences, uses questions as weapons.`},
+ {id:'tobias',name:`Tobias Vane`,text:`About fifty, weathered, long coat, always a hat in his hands. Born on the island, worked the orchard beside Agnes for thirty years. Slow and courteous, answers a different question than the one asked; his tic is “on my account”.`},
+ {id:'agnes',name:`Agnes Harrow`,text:`Dead before the book opens. We know her through tide tables, margin notes and the ledger. Terse, practical, dry humour. Kept the tide times for fifty-one years.`}
+];
+let relationships=[
+ {id:nid('r'),chars:`Nell & Ione`,desc:`Sisters, estranged. Eleven years of silence kept up by both: Ione sent money, Nell sent nothing, and each believes the other left first. By the midpoint a forced night together lets one admit she was relieved when their mother died.`},
+ {id:nid('r'),chars:`Nell & Tobias`,desc:`A secret debt. Tobias owes the Harrows more than money, and Nell senses it before she understands it. She reads the ledger and realises the debt runs both ways; by the end he confesses.`},
+ {id:nid('r'),chars:`Tobias & Agnes`,desc:`They kept the books together for thirty years like business partners. Something went wrong six years ago, which is the first entry in the ledger.`},
+ {id:nid('r'),chars:`Ione & Tobias`,desc:`Twenty years ago they nearly married, and neither has told Nell. A look in the orchard that Nell catches; late in the book Ione speaks for him, to his surprise.`}
+];
+let ideas=[
+ {id:nid('i'),title:`The tide table’s margins`,body:`Nell finds the margin notes go back fifty-one years; someone has been correcting them in biro.`},
+ {id:nid('i'),title:`Inheritance as debt`,body:`You can own a place only by owing it something.`},
+ {id:nid('i'),title:`Salted bark`,body:`Apple bark rimed white with salt, like old glaze, in the lower rows.`},
+ {id:nid('i'),title:`A line for Tobias`,body:`“You can’t owe a place and live in it too.”`},
+ {id:nid('i'),title:`Research: salt and orchards`,body:`Salt-tolerant apple rootstocks; what a tidal surge does to an orchard after one season.`},
+ {id:nid('i'),title:`Ione’s ring`,body:`Ione hides her wedding ring in the ledger’s spine, then forgets where.`}
+];
+let outline=[
+ {id:nid('o'),chapter:`1`,title:`The Causeway`,body:`Nell crosses at low tide, finds the house and the ledger, and Tobias comes to the door as the road closes.`},
+ {id:nid('o'),chapter:`2`,title:`The Ledger`,body:`Ione arrives; the quarrel over the funeral. Nell sees a lantern in the orchard at night.`},
+ {id:nid('o'),chapter:`3`,title:`Salt Rights`,body:`Nell visits the solicitor and learns the orchard is mortgaged to a name she does not know.`},
+ {id:nid('o'),chapter:``,title:`The Buyer`,body:`Mr Dray walks the island with an offer. Ione is tempted.`},
+ {id:nid('o'),chapter:`5`,title:`Spring Tide`,body:`The sisters are cut off by an unusually high tide. A night in the old house; secrets traded.`},
+ {id:nid('o'),chapter:``,title:`What the Ledger Owes`,body:`Nell works out whose debt it is. Tobias confesses.`}
+];
+const wcOf=html=>{const d=document.createElement('div');d.innerHTML=html;return plainWords(d)};
+function plainText(root){const c=root.cloneNode(true);$$('.ibtns,ins,p.ghost',c).forEach(x=>x.remove());return $$('h3,p',c).map(x=>x.textContent.trim()).filter(Boolean).join(' ¶ ')}
+function plainWords(root){return plainText(root).split(/\s+/).filter(w=>w&&w!=='¶').length}
+chapters.forEach(c=>c.wc=c.html?wcOf(c.html):0);
+
+let cur='c1', view='manuscript', threads=[], tbMode='', saved=null, vizN=0, askN=0;
+const art=$('#art');
+const chap=id=>chapters.find(c=>c.id===id);
+const chIdx=id=>chapters.findIndex(c=>c.id===id);
+
+/* ---------- toast / typing ---------- */
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
+function typeInto(sel,text,cb){
+  const w=text.split(' ');let i=0;let el=typeof sel==='string'?$(sel):sel;if(!el){cb&&cb();return}
+  el.textContent='';el.classList.add('typing');
+  const iv=setInterval(()=>{el=typeof sel==='string'?$(sel):el;if(!el||!el.isConnected&&typeof sel==='string'){clearInterval(iv);cb&&cb();return}
+    el.textContent+=(i?' ':'')+w[i++];if(i>=w.length){clearInterval(iv);el.classList.remove('typing');cb&&cb()}},26);
+}
+const dots=`<span class="dots" aria-label="Claude is thinking"><i></i><i></i><i></i></span>`;
+function aiBox(el,html,after){ // canned reply in a box with thinking + stream
+  el.innerHTML=`<div class="ai-box"><b class="who">Claude</b><div class="ai-t">${dots}</div></div>`;
+  const box=$('.ai-t',el);
+  setTimeout(()=>{typeInto(box,html.intro,()=>{if(html.bullets){box.insertAdjacentHTML('beforeend',`<ul>${html.bullets.map(b=>`<li>${b}</li>`).join('')}</ul>`)}after&&after()})},600);
+}
+
+/* ---------- routing ---------- */
+function show(v){
+  view=v;
+  $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  $$('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.view===v)));
+  try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}
+  hideTb();
+  if(v==='characters')renderChars();if(v==='relationships')renderRels();if(v==='plan'){renderOutline();renderIdeas()}
+  if(v==='manuscript')renderSide();
+}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['manuscript','characters','relationships','plan'].includes(h)&&h!==view)show(h)});
+
+/* ---------- manuscript ---------- */
+function saveCur(){
+  const c=chap(cur);$$('mark.flash').forEach(m=>m.classList.remove('flash'));
+  c.html=art.innerHTML;c.wc=plainWords(art);
+  if(c.html.trim()&&!c.html.includes('<h3'))c.html=EMPTY;
+}
+function totalWords(){return chapters.reduce((a,c)=>a+(c.wc||0),0)}
+function updateCounts(){
+  const c=chap(cur);c.wc=plainWords(art);
+  $('#stTotal').textContent=totalWords().toLocaleString();$('#stCh').textContent=c.wc.toLocaleString();
+}
+function scenesOf(c){const d=document.createElement('div');d.innerHTML=c.html||'';return $$('section.scene',d).map(s=>({t:$('h3',s)?.textContent||'Untitled scene',w:plainWords(s)}))}
+const stLabel=s=>s==='drafting'?'Draft':s==='written'?'Written':'Planned';
+function renderSide(){
+  $('#side').innerHTML=`<h4>Chapters</h4>`+chapters.map((c,i)=>{
+    const sc=c.id===cur?scenes_live():scenesOf(c);
+    return `<div class="chi ${c.id===cur?'cur':''} ${c.status}">
+      <button class="ct" data-act="openCh" data-id="${c.id}"><span class="num">${i+1}</span><span class="ttl">${esc(c.title)}</span><span class="wc">${(c.wc||0).toLocaleString()}</span></button>
+      ${c.id===cur||c.html?`<div class="scs">${sc.map((s,k)=>`<button data-act="openScene" data-id="${c.id}" data-i="${k}"><span>${esc(s.t)}</span><span class="wc">${s.w}</span></button>`).join('')}</div>`:''}
+      <div style="margin:0 0 0 36px"><span class="st ${c.status}">${stLabel(c.status)}</span></div></div>`}).join('')+`<button class="newch" data-act="newCh">+ New chapter</button>`;
+}
+function scenes_live(){return $$('section.scene',art).map(s=>({t:$('h3',s)?.textContent||'Untitled scene',w:plainWords(s)}))}
+function renderHead(){
+  const c=chap(cur),i=chIdx(cur);
+  $('#chead').innerHTML=`<div class="eyebrow">Chapter ${i+1} · ${stLabel(c.status)}</div><h2 contenteditable="true" spellcheck="false" id="chTitle">${esc(c.title)}</h2>
+    <p class="sample">${c.html?`Sample text for this mockup. It is placeholder fiction, not your book.`:`This chapter is planned and empty. Start writing below.`}</p>`;
+}
+function renderArticle(){art.innerHTML=chap(cur).html||EMPTY;updateCounts()}
+function renderAll(){renderSide();renderHead();renderArticle();renderThreads();$('#cbarInfo').textContent='Select any passage to ask Claude about it.'}
+function openChapter(id,si){
+  if(id!==cur){saveCur();cur=id}
+  show('manuscript');renderAll();setPane('text');
+  if(si!=null){const s=$$('section.scene',art)[si];s&&s.scrollIntoView({block:'start',behavior:'smooth'})}else $('#centre').scrollTop=0;
+}
+let saveT;
+art.addEventListener('input',()=>{
+  const s=$('#stSave');s.textContent='Saving…';s.classList.add('busy');updateCounts();
+  clearTimeout(saveT);saveT=setTimeout(()=>{saveCur();renderSide();s.textContent='Saved';s.classList.remove('busy')},700);
+});
+$('#chead').addEventListener('input',e=>{if(e.target.id==='chTitle'){chap(cur).title=e.target.textContent;clearTimeout(saveT);saveT=setTimeout(renderSide,600)}});
+$('#chead').addEventListener('keydown',e=>{if(e.target.id==='chTitle'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+
+function setPane(p){$('#ms').dataset.pane=p;$$('#mtabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pane===p)))}
+
+/* ---------- selection toolbar ---------- */
+const tb=$('#tb');
+function hideTb(){tb.hidden=true;tbMode='';$('#tbAsk').hidden=true;$('#tbRow').hidden=false}
+let selT;
+document.addEventListener('selectionchange',()=>{
+  if(tbMode==='ask')return;clearTimeout(selT);selT=setTimeout(()=>{
+    const sel=getSelection();
+    if(!sel.rangeCount||sel.isCollapsed||view!=='manuscript'){if(!tb.contains(document.activeElement))hideTb();return}
+    const r=sel.getRangeAt(0);
+    if(!art.contains(r.commonAncestorContainer)||sel.toString().trim().length<3){hideTb();return}
+    saved=r.cloneRange();
+    const rc=r.getBoundingClientRect();tb.hidden=false;
+    const w=tb.offsetWidth,h=tb.offsetHeight;
+    let top=rc.top-h-8;if(top<8)top=rc.bottom+8;
+    tb.style.top=top+'px';tb.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+'px';
+  },120);
+});
+tb.addEventListener('mousedown',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
+$('#centre').addEventListener('scroll',()=>{if(tbMode!=='ask')hideTb()},{passive:true});
+document.addEventListener('mousedown',e=>{if(tbMode==='ask'&&!tb.contains(e.target))hideTb()});
+$('#tbRow').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+  if(k==='ask'){tbMode='ask';$('#tbRow').hidden=true;$('#tbAsk').hidden=false;$('#tbQ').value='';$('#tbQ').focus();return}
+  runAction(k,'');
+});
+$('#tbAsk').addEventListener('submit',e=>{e.preventDefault();const q=$('#tbQ').value.trim()||'What do you make of this passage?';runAction('ask',q)});
+$('#tbQ').addEventListener('keydown',e=>{if(e.key==='Escape')hideTb()});
+
+/* ---------- canned replies ---------- */
+const SYN=[[/\bwalked\b/g,'crossed'],[/\blooked\b/g,'glanced'],[/\bsaid\b/g,'murmured'],[/\bbig\b/g,'vast'],[/\bquickly\b/g,'at once'],[/\bsat\b/g,'settled'],[/\bcold\b/g,'raw'],[/\bstood\b/g,'held his ground'],[/\bturned\b/g,'swung'],[/\bwatching\b/g,'tracking']];
+function lowerFirst(s){return s.charAt(0).toLowerCase()+s.slice(1)}
+function doRewrite(t){let r=t;SYN.forEach(([a,b])=>r=r.replace(a,b));
+  if(r===t){r=/^[“"‘]/.test(t)?t.replace(/([.!?]?)([”"]?)$/,', and he did not look away$1$2'):'Without quite meaning to, '+lowerFirst(t)}
+  return r}
+function doTighten(t){let r=t.replace(/\b(just|very|really|quite|rather|somehow|a little|a bit|simply|only|of course|for a long time)\b,?\s*/gi,'').replace(/\s{2,}/g,' ').replace(/\s+([,.;])/g,'$1').trim();
+  if(r===t.trim()){const m=r.match(/^(.*[a-z])[,;] [^,;]{12,}?([.!?”"]*)$/s);if(m)r=m[1]+m[2]}
+  return r}
+const CRIT=[
+ [`Quick notes on this passage:`,[`<b>Strong:</b> the physical detail carries the feeling, and nobody has to name it.`,`<b>Watch:</b> two sentences in a row start the same way; vary the opening of the second.`,`<b>Question:</b> is this Nell’s perception or the narrator’s? A slip into “knowing” breaks the close focus.`]],
+ [`A few things I noticed:`,[`The rhythm drops into a list near the end. That is good for tension, but it is the third list in this scene.`,`The image is vivid, but the verb is doing less work than the noun. Try a more specific verb.`,`Nell’s reaction arrives a beat too early. Let the reader feel it before she explains it.`]],
+ [`Short critique:`,[`This earns its place: it plants the ledger without announcing it.`,`The dialogue tag is heavier than the line. Consider dropping it.`,`There is one abstract word (“arrangement”) in a passage that is otherwise concrete.`]]
+];
+const ASK=[
+ q=>`On “${short(q,60)}”: I would answer from what the page already gives us. The restraint here suits the book, since Nell notices objects rather than naming feelings. If you want more weight, add one concrete detail instead of backstory.`,
+ q=>`Good question. “${short(q,60)}” depends on how much the reader already suspects. At this point they know something is off but not what. I would let the passage stay ambiguous and pay it off two scenes later.`,
+ q=>`Reading closely for “${short(q,60)}”: the passage works, but the emotional turn happens inside a subordinate clause. Giving it its own short sentence would make it land.`
+];
+const CONT=[
+ `She waited for him to say more, and when he did not, she found she was counting the seconds the way her mother had counted tides: not hoping for anything, only knowing when the water would turn.`,
+ `Neither of them moved. Somewhere behind the house a gate swung on its chain and knocked, and knocked, and was still.`,
+ `It was a small thing, and she told herself so. But small things were the whole of the island’s economy, and she had been away long enough to forget what they cost.`
+];
+function svgTension(){return {title:`Tension arc, this scene`,svg:`<svg class="sv" viewBox="0 0 300 150" role="img" aria-label="Tension arc"><line class="sv-ax" x1="24" y1="120" x2="286" y2="120"/><line class="sv-ax" x1="24" y1="14" x2="24" y2="120"/><polygon class="sv-area" points="24,120 24,102 80,94 140,76 200,40 250,58 286,30 286,120"/><polyline class="sv-line" points="24,102 80,94 140,76 200,40 250,58 286,30"/><circle class="sv-dot" cx="200" cy="40" r="5"/><circle class="sv-dot" cx="286" cy="30" r="5"/><text class="sv-txt" x="6" y="22">high</text><text class="sv-txt" x="6" y="118">low</text><text class="sv-txt" x="24" y="136">open</text><text class="sv-txt b" x="170" y="30">the ledger</text><text class="sv-txt" x="244" y="136">close</text><text class="sv-txt" x="100" y="146">time in scene</text></svg>`}}
+function svgCast(){return {title:`Who is in the scene`,svg:`<svg class="sv" viewBox="0 0 300 150" role="img" aria-label="Cast of the scene"><line class="sv-line" x1="70" y1="75" x2="150" y2="42" style="stroke-width:1.5"/><line class="sv-line" x1="150" y1="42" x2="230" y2="75" style="stroke-width:1.5;stroke-dasharray:4 4"/><line class="sv-line" x1="70" y1="75" x2="230" y2="75" style="stroke-width:1.5;stroke-dasharray:2 5"/><circle class="sv-node" cx="70" cy="75" r="22"/><circle class="sv-node" cx="230" cy="75" r="22"/><rect class="sv-node" x="132" y="26" width="36" height="32" rx="6"/><text class="sv-txt b" x="70" y="79" text-anchor="middle">Nell</text><text class="sv-txt b" x="230" y="79" text-anchor="middle">Tobias</text><text class="sv-txt b" x="150" y="46" text-anchor="middle">ledger</text><text class="sv-txt" x="95" y="48">reads</text><text class="sv-txt" x="190" y="48">hides</text><text class="sv-txt" x="118" y="102">watches him look</text><text class="sv-txt" x="70" y="124" text-anchor="middle">on stage</text><text class="sv-txt" x="230" y="124" text-anchor="middle">on stage</text></svg>`}}
+function svgTimeline(){return {title:`Scene timeline`,svg:`<svg class="sv" viewBox="0 0 300 150" role="img" aria-label="Scene timeline"><line class="sv-line" x1="20" y1="70" x2="280" y2="70"/>${[[30,'dusk','tide returns'],[100,'knock','open door'],[170,'glance','at the ledger'],[250,'road closes','sea behind him']].map(([x,a,b],i)=>`<circle class="sv-dot" cx="${x}" cy="70" r="6"/><text class="sv-txt b" x="${x}" y="${i%2?100:48}" text-anchor="middle">${a}</text><text class="sv-txt" x="${x}" y="${i%2?114:62}" text-anchor="middle">${b}</text>`).join('')}</svg>`}}
+const VIZ=[svgTension,svgCast,svgTimeline];
+function genReply(kind,passage,q){
+  if(kind==='ask'){return {intro:ASK[askN++%ASK.length](q)}}
+  if(kind==='critique'){const c=CRIT[Math.floor(Math.random()*CRIT.length)];return {intro:c[0],bullets:c[1]}}
+  if(kind==='rewrite'){const n=doRewrite(passage);return {intro:`Here is a rewrite that keeps the content and changes the rhythm. It is shown in the manuscript; accept or reject it there or here.`,oldT:passage,newT:n}}
+  if(kind==='tighten'){const n=doTighten(passage);return {intro:n===passage.trim()?`This passage is already tight, so I only checked for filler. Nothing to cut.`:`I cut filler words and one trailing clause. Meaning and voice are unchanged.`,oldT:passage,newT:n}}
+  if(kind==='continue'){return {intro:`Here is a possible next paragraph, in the same register. It is shown after the passage.`,newT:CONT[Math.floor(Math.random()*CONT.length)]}}
+  if(kind==='visualize'){const v=VIZ[vizN++%VIZ.length]();return {intro:`${v.title}. This is a quick sketch from the passage and the chapter summary.`,svg:v.svg,vtitle:v.title}}
+  return {intro:''}
+}
+const KIND={ask:'Ask',critique:'Critique',rewrite:'Rewrite',tighten:'Tighten',continue:'Continue',visualize:'Visualize',chat:'Chat',changes:'Review'};
+
+/* ---------- context sent ---------- */
+function buildCtx(block,passage,chId){
+  const ps=$$('p',art).filter(p=>!p.classList.contains('ghost'));const i=ps.indexOf(block);
+  const c=chap(chId);
+  return {passage:passage,before:i>0?short(ps[i-1].textContent,200):'',after:i>=0&&ps[i+1]?short(ps[i+1].textContent,200):'',
+    around:short(block?block.textContent:passage,300)};
+}
+function changeSummary(chId){
+  const c=chap(chId);if(!baseline[chId])return `No earlier session saved for this chapter.`;
+  if(chId===cur&&view==='manuscript')saveCur();
+  const d=diffHtml(baseline[chId],c.html);return d.add||d.del?`+${d.add} words, −${d.del} words since last session (only these changed lines are sent, not the whole chapter).`:`No changes since last session.`;
+}
+function ctxHtml(t){
+  const c=chap(t.chId),x=t.ctx||{};
+  const text=plainText((()=>{const d=document.createElement('div');d.innerHTML=c.html;return d})());
+  const chars=characters.filter(ch=>text.includes(ch.name.split(' ')[0]));
+  const rels=relationships.filter(r=>chars.some(ch=>r.chars.includes(ch.name.split(' ')[0])));
+  const other=totalWords()-(c.wc||0);
+  return `<details class="ctx"><summary>Context sent to Claude</summary><dl>
+   ${x.passage?`<dt>Selected passage</dt><dd>“${esc(short(x.passage,320))}”</dd>`:`<dt>Your question</dt><dd>${esc(t.q||'')}</dd>`}
+   ${x.before||x.after?`<dt>Surrounding paragraphs</dt><dd>${x.before?`Before: ${esc(x.before)}<br>`:''}${x.after?`After: ${esc(x.after)}`:''}</dd>`:''}
+   <dt>Recent changes (diff since last session)</dt><dd>${esc(changeSummary(t.chId))}</dd>
+   <dt>Chapter summary</dt><dd>${esc(c.summary||'No summary yet for this chapter.')}</dd>
+   <dt>Relevant character cards</dt><dd>${chars.length?chars.map(ch=>`<b>${esc(ch.name)}</b>: ${esc(short(ch.text,90))}`).join('<br>'):'None matched.'}</dd>
+   <dt>Relevant relationship cards</dt><dd>${rels.length?rels.map(r=>`<b>${esc(r.chars)}</b>: ${esc(short(r.desc,90))}`).join('<br>'):'None matched.'}</dd>
+  </dl><div class="note">Not sent: the other ${chapters.length-1} chapters (about ${other.toLocaleString()} words) and the rest of this chapter.</div></details>`;
+}
+
+/* ---------- threads ---------- */
+const seedCtx={passage:`He stood on the step with his hat in his hands.`,before:`“Tobias.” She had not meant it to sound like a verdict.`,after:`“The tide never would,” said Nell.`};
+threads.push({id:'t0',chId:'c1',kind:'critique',status:'done',q:'',passage:seedCtx.passage,ctx:seedCtx,reply:{intro:`Quick notes on this sentence:`,bullets:[`The hat is a good, quiet detail; it tells us he is deferring to her without saying so.`,`“On the step” puts Tobias outside the house, which pays off when the road closes behind him.`,`Consider one concrete detail about the hat (felt? sea-stained?) so it reads as his, not generic.`]}});
+function threadHtml(t){
+  const r=t.reply||{};let body='';
+  if(t.status==='thinking')body=`<div class="th-body">${dots}</div>`;
+  else if(t.status==='streaming')body=`<div class="th-body"><p class="stream typing"></p></div>`;
+  else{
+    body=`<div class="th-body"><p>${esc(r.intro)}</p>`;
+    if(r.bullets)body+=`<ul>${r.bullets.map(b=>`<li>${b}</li>`).join('')}</ul>`;
+    if(t.kind==='rewrite'||t.kind==='tighten'){
+      body+=`<div class="sug"><del>${esc(r.oldT)}</del><br><ins>${esc(r.newT)}</ins>
+      <div class="row">${t.state?`<span class="state">${t.state==='accepted'?'Accepted':'Rejected'}</span>`:`<button class="btn sm pri" data-act="accept" data-id="${t.id}">Accept</button><button class="btn sm" data-act="reject" data-id="${t.id}">Reject</button>`}</div></div>`}
+    if(t.kind==='continue'){
+      body+=`<div class="sug"><ins>${esc(r.newT)}</ins><div class="row">${t.state?`<span class="state">${t.state==='accepted'?'Accepted':'Rejected'}</span>`:`<button class="btn sm pri" data-act="accept" data-id="${t.id}">Accept</button><button class="btn sm" data-act="reject" data-id="${t.id}">Reject</button>`}</div></div>`}
+    if(r.svg)body+=`${r.svg}<div style="margin-top:8px"><button class="btn sm" data-act="pin" data-id="${t.id}" ${t.pinned?'disabled':''}>${t.pinned?'Pinned to Ideas':'Pin to Ideas'}</button></div>`;
+    body+=`</div>`}
+  return `<div class="th-head" data-act="goto" data-id="${t.id}"><span class="th-kind">${KIND[t.kind]}</span><span class="th-quote">${t.passage?'“'+esc(short(t.passage,70))+'”':esc(short(t.q,70))}</span></div>
+    ${t.q&&t.kind!=='critique'&&t.passage?`<div class="th-q">${esc(t.q)}</div>`:t.kind==='chat'||t.kind==='changes'?`<div class="th-q">${esc(t.q)}</div>`:''}${body}${t.status==='done'?ctxHtml(t):''}`;
+}
+function renderThread(t){
+  let el=$('#th-'+t.id);
+  if(!el){if(t.chId!==cur)return;el=document.createElement('div');el.className='thread';el.id='th-'+t.id;el.dataset.t=t.id;$('#threads').appendChild(el);const e=$('#threads .empty');e&&e.remove()}
+  const open=$('details',el)?.open;
+  el.innerHTML=threadHtml(t);if(open){const d=$('details',el);d&&(d.open=true)}
+}
+function renderThreads(){
+  const box=$('#threads');const mine=threads.filter(t=>t.chId===cur);
+  box.innerHTML=mine.length?'':`<p class="empty">No threads in this chapter yet. Select text in the manuscript and choose Ask, Critique, Rewrite, Tighten, Continue or Visualize, or ask a question below.</p>`;
+  mine.forEach(renderThread);
+  $('#thN').textContent=mine.length?`(${mine.length})`:'';
+}
+function startThread(t){
+  threads.push(t);renderThread(t);$('#thN').textContent=`(${threads.filter(x=>x.chId===cur).length})`;
+  const el=$('#th-'+t.id);el&&el.scrollIntoView({block:'end',behavior:'smooth'});
+  setTimeout(()=>{t.status='streaming';renderThread(t);
+    typeInto(`#th-${t.id} .stream`,t.reply.intro,()=>finish(t));},750);
+}
+function finish(t){
+  t.status='done';
+  if(t.chId===cur){
+    if(t.kind==='rewrite'||t.kind==='tighten'){
+      const m=$(`mark[data-t="${t.id}"]`,art);
+      if(m){m.innerHTML=`<del>${esc(t.reply.oldT)}</del> <ins>${esc(t.reply.newT)}</ins><span class="ibtns" contenteditable="false"><button class="ok" data-act="accept">Accept</button><button data-act="reject">Reject</button></span>`}}
+    if(t.kind==='continue'){
+      const m=$(`mark[data-t="${t.id}"]`,art);const blk=m&&m.closest('p');
+      if(blk){const g=document.createElement('p');g.className='ghost';g.dataset.g=t.id;g.innerHTML=`<ins>${esc(t.reply.newT)}</ins><span class="ibtns" contenteditable="false"><button class="ok" data-act="accept">Accept</button><button data-act="reject">Reject</button></span>`;blk.after(g)}}
+    saveCur();
+  }
+  renderThread(t);const el=$('#th-'+t.id);el&&el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function resolve(id,accept){
+  const t=threads.find(x=>x.id===id);if(!t||t.state)return;
+  const m=$(`mark[data-t="${id}"]`,art);
+  if(t.kind==='continue'){
+    const g=$(`p.ghost[data-g="${id}"]`,art);
+    if(g){if(accept){g.className='';delete g.dataset.g;g.textContent=t.reply.newT}else g.remove()}
+  }else{
+    if(!m){toast('That passage is not on screen.');return}
+    m.replaceChildren(document.createTextNode(accept?t.reply.newT:t.reply.oldT));
+  }
+  t.state=accept?'accepted':'rejected';
+  saveCur();updateCounts();renderSide();renderThread(t);
+  toast(accept?'Change accepted':'Change rejected, original restored');
+}
+function focusThread(id){
+  $$('.thread.focus').forEach(x=>x.classList.remove('focus'));$$('mark.active').forEach(x=>x.classList.remove('active'));
+  const el=$('#th-'+id);if(el){el.classList.add('focus');el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  $$(`mark[data-t="${id}"]`,art).forEach(m=>m.classList.add('active'));
+  if(innerWidth<=900)setPane('claude');
+}
+function gotoPassage(id){
+  const ms=$$(`mark[data-t="${id}"]`,art);focusThread(id);
+  if(!ms.length){toast('That passage was rewritten, so its highlight is gone.');return}
+  if(innerWidth<=900)setPane('text');
+  setTimeout(()=>{ms[0].scrollIntoView({block:'center',behavior:'smooth'});ms.forEach(m=>m.classList.remove('flash'));void ms[0].offsetWidth;ms.forEach(m=>m.classList.add('flash'))},60);
+}
+art.addEventListener('click',e=>{
+  const b=e.target.closest('.ibtns button');
+  if(b){const host=b.closest('mark[data-t],p[data-g]');const id=host.dataset.t||host.dataset.g;resolve(id,b.classList.contains('ok'));return}
+  const m=e.target.closest('mark.anchor');if(m&&m.dataset.t&&getSelection().isCollapsed)focusThread(m.dataset.t);
+});
+
+function normRange(){
+  if(!saved)return null;const r=saved.cloneRange();
+  const blk=n=>(n.nodeType===1?n:n.parentElement).closest('p,h3');
+  const sb=blk(r.startContainer);if(!sb||!art.contains(sb))return null;
+  if(blk(r.endContainer)!==sb)r.setEnd(sb,sb.childNodes.length);
+  return {r,block:sb};
+}
+function runAction(kind,q){
+  const n=normRange();hideTb();
+  if(!n||!n.r.toString().trim()){toast('Select some text first.');return}
+  const {r,block}=n;
+  const frag=r.cloneContents();
+  const inSug=n=>n&&(n.nodeType===1?n:n.parentElement).closest('del,ins,.ibtns,p.ghost');
+  if(frag.querySelector('del,ins,.ibtns,p.ghost')||inSug(r.startContainer)||inSug(r.endContainer)){
+    toast('Accept or reject the suggestion first.');return}
+  const passage=r.toString();const id=nid('t');
+  const m=document.createElement('mark');m.className='anchor';m.dataset.t=id;
+  m.appendChild(r.extractContents());r.insertNode(m);
+  const ctx=buildCtx(block,passage,cur);
+  getSelection().removeAllRanges();saveCur();
+  if(innerWidth<=900)setPane('claude');
+  startThread({id,chId:cur,kind,status:'thinking',q,passage,ctx,reply:genReply(kind,passage,q)});
+  $('#cbarInfo').textContent=`${KIND[kind]} started on “${short(passage,40)}”.`;
+}
+const CHAT=[
+ [/pac|drag|slow|fast/i,`Reading the chapter summary and the scene openings, the pace is steady until the kitchen scene, where three paragraphs in a row describe the room. Consider moving the ledger discovery up a paragraph so the stakes arrive before the description.`,[`The causeway opening is well paced; the tide table gives it a ticking clock.`,`The kitchen is where it softens. Trim one of the three room paragraphs.`,`The door scene is brisk. Keep it.`]],
+ [/summar/i,`Here is a summary I would keep with this chapter: Nell returns to Cray Island across the tidal causeway, finds her mother’s house and a ledger carrying an unfamiliar name, and is visited at dusk by Tobias, who hides something about the orchard. I only need this, not the full text, for most questions.`],
+ [/voice|consist|dialog/i,`Nell’s narration is consistent: dry, object-first, long sentences when anxious. One drift: in the kitchen she names a feeling directly (“foolish”), which is more explicit than her usual register. It is minor, and a quick fix.`,[`Most consistent in the causeway scene.`,`One explicit emotion word in the kitchen.`,`Tobias’s dialogue is steady; “on my account” is a good verbal tic.`]],
+ [/./,`Looking at this chapter with the summary and the passages near your cursor: the strongest thread is the ledger, and the weakest is how long Nell waits before opening it. I would let her see the name earlier, then slow down once she does. If you want, select a passage and I will look closer.`]
+];
+function chat(q){
+  const r=CHAT.find(c=>c[0].test(q));const id=nid('t');
+  startThread({id,chId:cur,kind:'chat',status:'thinking',q,passage:'',ctx:{},reply:{intro:r[1],bullets:r[2]}});
+  if(innerWidth<=900)setPane('claude');
+}
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();const q=$('#chatQ').value.trim();if(!q)return;$('#chatQ').value='';chat(q)});
+
+/* ---------- diff ---------- */
+function toks(html){const d=document.createElement('div');d.innerHTML=html||'';return plainText(d).split(/\s+/).filter(Boolean)}
+function diffHtml(a,b){
+  const x=toks(a),y=toks(b),n=x.length,m=y.length;
+  const dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=x[i]===y[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const ops=[];let i=0,j=0;
+  while(i<n&&j<m){if(x[i]===y[j]){ops.push(['=',x[i]]);i++;j++}else if(dp[i+1][j]>=dp[i][j+1]){ops.push(['-',x[i++]])}else ops.push(['+',y[j++]])}
+  while(i<n)ops.push(['-',x[i++]]);while(j<m)ops.push(['+',y[j++]]);
+  let out='',add=0,del=0,run=null,buf=[];
+  const flush=()=>{if(!buf.length)return;const t=buf.join(' ');out+=run==='+'?`<ins>${esc(t)}</ins> `:run==='-'?`<del>${esc(t)}</del> `:esc(t)+' ';buf=[]};
+  ops.forEach(([k,w])=>{
+    if(w==='¶'){flush();run=null;out+='<br><br>';return}
+    if(k!==run){flush();run=k}
+    if(k==='+')add++;if(k==='-')del++;buf.push(w)});
+  flush();return {html:out,add,del};
+}
+function openDiff(){
+  saveCur();
+  const parts=chapters.filter(c=>baseline[c.id]).map(c=>({c,d:diffHtml(baseline[c.id],c.html)}));
+  const add=parts.reduce((a,p)=>a+p.d.add,0),del=parts.reduce((a,p)=>a+p.d.del,0);
+  $('#modalHost').innerHTML=`<div class="scrim" data-act="closeDiff"><div class="modal" role="dialog" aria-modal="true" aria-label="Changes since last session">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><h2>Changes since last session</h2><p class="state" style="margin:4px 0 0">Compared with your text on Tuesday evening. <ins>+${add} words</ins> <del>−${del} words</del></p></div><button class="btn sm" data-act="closeDiff">Close</button></div>
+    ${parts.map(p=>`<h3 style="font-size:16px;margin:18px 0 0">Chapter ${chIdx(p.c.id)+1}: ${esc(p.c.title)} <span class="state" style="font-family:var(--f-ui);font-weight:400">+${p.d.add} −${p.d.del}</span></h3><div class="diff">${p.d.html}</div>`).join('')}
+    <div id="diffReply"></div>
+    <div class="foot"><button class="btn" data-act="closeDiff">Close</button><button class="btn pri" data-act="diffFeedback">Get feedback on these changes</button></div></div></div>`;
+}
+function closeDiff(){$('#modalHost').innerHTML=''}
+
+/* ---------- characters, relationships, outline, ideas ---------- */
+function delCtl(on,k,id,label){
+  const d=`data-k="${k}" data-id="${id}"`;
+  return on?`<span class="state">Delete this ${label}?</span><button class="btn sm danger" data-act="delYes" ${d}>Yes, delete</button><button class="btn sm ghost" data-act="delNo" ${d}>Keep</button>`:`<button class="btn sm ghost" data-act="delAsk" ${d}>Delete ${label}</button>`;
+}
+function delTarget(el){
+  const arr={ch:characters,rel:relationships,idea:ideas,ol:outline}[el.dataset.k],o=arr.find(x=>x.id===el.dataset.id);
+  return {obj:o,remove:()=>arr.splice(arr.indexOf(o),1),redraw:{ch:renderChars,rel:renderRels,idea:renderIdeas,ol:renderOutline}[el.dataset.k]};
+}
+function focusLater(sel){setTimeout(()=>{const x=$(sel);if(x){x.scrollIntoView({block:'center',behavior:'smooth'});x.focus();x.select&&x.select()}},30)}
+function renderChars(){
+  $('#charCards').innerHTML=characters.map(c=>`<div class="card" id="cc-${c.id}">
+    <input class="cname" id="cn-${c.id}" type="text" data-bind="c|${c.id}|name" value="${esc(c.name)}" aria-label="Character name">
+    <textarea rows="7" style="margin-top:8px" data-bind="c|${c.id}|text" aria-label="About ${esc(c.name)}" placeholder="Who are they? What do they want, fear, sound like?">${esc(c.text)}</textarea>
+    <div class="foot"><button class="link" data-act="charAsk" data-id="${c.id}">Ask Claude about this character</button></div>
+    <div class="foot" style="margin-top:8px">${delCtl(c.confirm,'ch',c.id,'character')}</div>
+    <div id="cr-${c.id}"></div></div>`).join('')||`<p class="empty">No characters yet. Add the first one.</p>`;
+}
+function charReply(c){
+  const f=c.name.split(' ')[0];
+  return {intro:`I read ${f}’s card (${wc(c.text)} words) and nothing else. Two thoughts:`,bullets:[`Check that what ${f} wants shows up in a choice on the page, not only in narration.`,`If the card is thin anywhere, add one concrete detail (an object, a phrase, a habit) and I can look for scenes that contradict it.`]};
+}
+function renderRels(){
+  $('#relCards').innerHTML=relationships.map(r=>`<div class="card">
+    <label class="f" for="rc-${r.id}" style="display:block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Characters</label>
+    <input type="text" id="rc-${r.id}" data-bind="r|${r.id}|chars" value="${esc(r.chars)}" placeholder="Nell &amp; Ione">
+    <label class="f" for="rd-${r.id}" style="display:block;margin-top:10px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Description</label>
+    <textarea id="rd-${r.id}" rows="5" data-bind="r|${r.id}|desc" placeholder="What is it, and how should it change across the book?">${esc(r.desc)}</textarea>
+    <div class="foot">${delCtl(r.confirm,'rel',r.id,'relationship')}</div></div>`).join('')||`<p class="empty">No relationships yet. Add one.</p>`;
+}
+function renderIdeas(){
+  $('#igrid').innerHTML=ideas.map(i=>`<div class="card"><input class="cname" id="it-${i.id}" type="text" data-bind="i|${i.id}|title" value="${esc(i.title)}" aria-label="Idea title" placeholder="Title">
+    <textarea rows="4" style="margin-top:8px" data-bind="i|${i.id}|body" aria-label="Idea text" placeholder="Write the idea…">${esc(i.body)}</textarea>
+    <div class="foot">${delCtl(i.confirm,'idea',i.id,'idea')}</div></div>`).join('')||`<p class="empty">No ideas yet. Add one.</p>`;
+}
+function renderOutline(){
+  $('#olist').innerHTML=outline.map((o,i)=>`<div class="card"><div style="display:flex;gap:8px;align-items:center"><input type="text" id="oc-${o.id}" data-bind="o|${o.id}|chapter" value="${esc(o.chapter)}" aria-label="Chapter (optional)" placeholder="Chapter (optional)" style="width:11ch;flex:none"><input class="cname" id="ot-${o.id}" type="text" data-bind="o|${o.id}|title" value="${esc(o.title)}" aria-label="Title" placeholder="Title" style="margin-left:0"></div>
+    <textarea rows="3" style="margin-top:8px" data-bind="o|${o.id}|body" aria-label="Outline text" placeholder="What happens…">${esc(o.body)}</textarea>
+    <div class="foot"><button class="btn sm" data-act="olUp" data-id="${o.id}" ${i===0?'disabled':''} aria-label="Move up">↑ Up</button><button class="btn sm" data-act="olDown" data-id="${o.id}" ${i===outline.length-1?'disabled':''} aria-label="Move down">↓ Down</button>${delCtl(o.confirm,'ol',o.id,'card')}</div></div>`).join('')||`<p class="empty">The outline is empty. Add a card.</p>`;
+}
+
+/* ---------- bindings (inputs) ---------- */
+document.addEventListener('input',e=>{
+  const el=e.target.closest('[data-bind]');if(!el)return;const p=el.dataset.bind.split('|');
+  const arr={c:characters,r:relationships,i:ideas,o:outline}[p[0]];
+  if(arr)arr.find(x=>x.id===p[1])[p[2]]=el.value;
+});
+
+/* ---------- click dispatcher ---------- */
+const A={
+  tab:el=>show(el.dataset.view),
+  pane:el=>setPane(el.dataset.pane),
+  openCh:el=>openChapter(el.dataset.id),
+  openScene:el=>openChapter(el.dataset.id,+el.dataset.i),
+  newCh:()=>{saveCur();const id=nid('c');chapters.push({id,title:'Untitled chapter',status:'drafting',summary:'',html:EMPTY,wc:0});openChapter(id);toast('New chapter added');setTimeout(()=>{const t=$('#chTitle');t&&t.focus()},50)},
+  accept:el=>resolve(el.dataset.id,true),
+  reject:el=>resolve(el.dataset.id,false),
+  goto:el=>gotoPassage(el.dataset.id),
+  chip:el=>chat(el.dataset.q),
+  pin:el=>{const t=threads.find(x=>x.id===el.dataset.id);t.pinned=true;ideas.unshift({id:nid('i'),title:t.reply.vtitle,body:`Sketched from Ch ${chIdx(t.chId)+1}, “${short(t.passage,40)}”. Pinned from a Visualize thread.`});renderThread(t);toast('Pinned to Ideas')},
+  openDiff:()=>openDiff(),
+  closeDiff:(el,e)=>{if(el.classList.contains('scrim')&&e.target!==el)return;closeDiff()},
+  diffFeedback:()=>{
+    closeDiff();show('manuscript');setPane('claude');
+    const id=nid('t');
+    startThread({id,chId:cur,kind:'changes',status:'thinking',q:'Get feedback on the changes since last session',passage:'',ctx:{},reply:{intro:`Reviewing only the diff and the chapter summaries, not the full text. Overall the changes make Ione sharper and Nell more reactive, which suits the quarrel.`,bullets:[`<b>Gutter line:</b> “You’ve let the gutter go” is a better opener for Ione than the earlier version. It accuses without raising her voice.`,`<b>Cut “Nell said nothing”:</b> faster, but you lose a beat of silence before the funeral line. Consider restoring it.`,`<b>Ch 1 addition:</b> “Of course he was old; so was she” adds wry humour, but it explains Tobias before the dusk scene shows him. You may want to hold it back.`]}});
+  },
+  addChar:()=>{const id=nid('p');characters.unshift({id,name:'New character',text:''});renderChars();focusLater('#cn-'+id)},
+  addRel:()=>{const id=nid('r');relationships.unshift({id,chars:'',desc:''});renderRels();focusLater('#rc-'+id)},
+  charAsk:el=>{const c=characters.find(x=>x.id===el.dataset.id);aiBox($('#cr-'+c.id),charReply(c))},
+  delAsk:el=>{const t=delTarget(el);t.obj.confirm=true;t.redraw()},
+  delNo:el=>{const t=delTarget(el);t.obj.confirm=false;t.redraw()},
+  delYes:el=>{const t=delTarget(el);t.remove();t.redraw();toast('Deleted')},
+  addIdea:()=>{const id=nid('i');ideas.unshift({id,title:'',body:''});renderIdeas();focusLater('#it-'+id)},
+  addOl:()=>{const id=nid('o');outline.push({id,chapter:String(outline.length+1),title:'',body:''});renderOutline();focusLater('#ot-'+id)},
+  olUp:el=>{const i=outline.findIndex(o=>o.id===el.dataset.id);if(i>0){[outline[i-1],outline[i]]=[outline[i],outline[i-1]];renderOutline()}},
+  olDown:el=>{const i=outline.findIndex(o=>o.id===el.dataset.id);if(i<outline.length-1){[outline[i+1],outline[i]]=[outline[i],outline[i+1]];renderOutline()}}
+
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el||el.closest('#art')&&!el.closest('.ibtns'))return;
+  const f=A[el.dataset.act];if(f){if(el.closest('.ibtns'))return;f(el,e)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modalHost').firstChild)closeDiff()});
+
+/* ---------- init ---------- */
+setPane('text');renderAll();
+show(['manuscript','characters','relationships','plan'].includes(location.hash.slice(1))?location.hash.slice(1):'manuscript');
+$('#stTotal').textContent=totalWords().toLocaleString();
+})();
+</script>
