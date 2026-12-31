@@ -7,3 +7,4 @@
 //! `solver::OdeSystem`.
 
 pub mod smith2004;
+pub mod ohara_rudy_2011;

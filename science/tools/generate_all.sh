@@ -8,3 +8,4 @@ cd "$SCIENCE"
 gen() { python3 tools/cellml_to_rust.py "reference/cellml/$1.cellml" "$2" --out "crates/cellml-models/src/$2.rs"; }
 
 gen smith_chase_nokes_shaw_wake_2004 smith2004
+gen ohara_rudy_2011_endo ohara_rudy_2011

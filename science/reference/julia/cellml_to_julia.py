@@ -12,8 +12,9 @@ Output defines:
     MASS          diagonal mass matrix (1 = differential, 0 = algebraic)
     f!(du, u, p, t)
 
-Supported MathML: apply with plus, minus, times, divide, power, exp, eq, lt,
-gt, leq, geq, and, or, diff; piecewise; ci; cn. Anything else raises.
+Supported MathML: apply with plus, minus, times, divide, power, exp, ln, floor,
+root (square root only), eq, lt, gt, leq, geq, and, or, diff; piecewise; ci; cn
+(including e-notation with sep). Anything else raises.
 """
 import sys
 import xml.etree.ElementTree as ET
@@ -73,6 +74,9 @@ def main(src, dst):
         if tag == 'ci':
             return canon[(comp, e.text.strip())]
         if tag == 'cn':
+            sep = e.find(M + 'sep')
+            if sep is not None:   # e-notation: <cn>mantissa<sep/>exponent</cn>
+                return f'({float(e.text.strip() + "e" + sep.tail.strip())!r})'
             return f'({float(e.text.strip())!r})'
         if tag == 'piecewise':
             out = None
@@ -88,7 +92,7 @@ def main(src, dst):
             op = e[0].tag.replace(M, '')
             args = [a for a in e[1:] if a.tag.replace(M, '') not in ('bvar', 'degree')]
             a = [expr(x, comp) for x in args]
-            binary = {'plus': '+', 'times': '*', 'divide': '/', 'lt': '<', 'gt': '>', 'leq': '<=', 'geq': '>=', 'and': '&&', 'or': '||'}
+            binary = {'plus': '+', 'times': '*', 'divide': '/', 'lt': '<', 'gt': '>', 'leq': '<=', 'eq': '==', 'geq': '>=', 'and': '&&', 'or': '||'}
             if op in binary:
                 return '(' + f' {binary[op]} '.join(a) + ')'
             if op == 'minus':
@@ -97,6 +101,14 @@ def main(src, dst):
                 return f'({a[0]} ^ {a[1]})'
             if op == 'exp':
                 return f'exp({a[0]})'
+            if op == 'ln':
+                return f'log({a[0]})'
+            if op == 'floor':
+                return f'floor({a[0]})'
+            if op == 'root':
+                if any(x.tag.replace(M, '') == 'degree' for x in e[1:]):
+                    raise ValueError('root with degree is not supported')
+                return f'sqrt({a[0]})'
             raise ValueError(f'unsupported operator {op}')
         if tag in ('true', 'false'):
             return tag
